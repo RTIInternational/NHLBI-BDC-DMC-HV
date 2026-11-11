@@ -93,6 +93,8 @@ def _derive_valid_keys():
         "implements", "is_a", "joins", "mirror_source", "mixins", "name",
         "overrides", "populated_from", "slot_derivations", "sources",
         "target_definition", "value_mappings",
+        # Added in linkml-map 0.6.1:
+        "filter_rows",
     })
     _SD_FROZEN = frozenset({
         "aggregation_operation", "cast_collection_as", "comments",

@@ -272,13 +272,14 @@
 - class_derivations:
     Visit:
       populated_from: pht001019
+      filter_rows: '{phv00079850} == 3 and {phv00079851} == 2'
       joins:
         pht000998:
           source_key: phv00079849
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00079850} == 3 and {phv00079851} == 2, uuid5('https://w3id.org/bdchm/Visit', str({phv00079849}) + ':WHI YEAR 2')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00079849}) + ':WHI YEAR 2')"
         name:
           value: WHI YEAR 2
         associated_participant:
@@ -299,13 +300,14 @@
 - class_derivations:
     Visit:
       populated_from: pht002118
+      filter_rows: '{phv00154926} == 3 and {phv00154927} == 10'
       joins:
         pht000998:
           source_key: phv00154925
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00154926} == 3 and {phv00154927} == 10, uuid5('https://w3id.org/bdchm/Visit', str({phv00154925}) + ':WHI YEAR 10')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00154925}) + ':WHI YEAR 10')"
         name:
           value: WHI YEAR 10
         associated_participant:
@@ -326,13 +328,14 @@
 - class_derivations:
     Visit:
       populated_from: pht002118
+      filter_rows: '{phv00154926} == 3 and {phv00154927} == 11'
       joins:
         pht000998:
           source_key: phv00154925
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00154926} == 3 and {phv00154927} == 11, uuid5('https://w3id.org/bdchm/Visit', str({phv00154925}) + ':WHI YEAR 11')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00154925}) + ':WHI YEAR 11')"
         name:
           value: WHI YEAR 11
         associated_participant:
@@ -353,13 +356,14 @@
 - class_derivations:
     Visit:
       populated_from: pht002118
+      filter_rows: '{phv00154926} == 2 and {phv00154927} == 1'
       joins:
         pht000998:
           source_key: phv00154925
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00154926} == 2 and {phv00154927} == 1, uuid5('https://w3id.org/bdchm/Visit', str({phv00154925}) + ':WHI SEMI-ANNUAL VISIT YEAR 1')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00154925}) + ':WHI SEMI-ANNUAL VISIT YEAR 1')"
         name:
           value: WHI SEMI-ANNUAL VISIT YEAR 1
         associated_participant:
@@ -380,13 +384,14 @@
 - class_derivations:
     Visit:
       populated_from: pht000987
+      filter_rows: '{phv00077370} == 4'
       joins:
         pht000998:
           source_key: phv00077369
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00077370} == 4, uuid5('https://w3id.org/bdchm/Visit', str({phv00077369}) + ':WHI NON-ROUTINE')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00077369}) + ':WHI NON-ROUTINE')"
         name:
           value: WHI NON-ROUTINE
         associated_participant:
@@ -412,13 +417,14 @@
 - class_derivations:
     Visit:
       populated_from: pht006215
+      filter_rows: '{phv00283185} == 15'
       joins:
         pht000998:
           source_key: phv00283183
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00283185} == 15, uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 15')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 15')"
         name:
           value: WHI EXTENSION 2 YEAR 15
         associated_participant:
@@ -436,13 +442,14 @@
 - class_derivations:
     Visit:
       populated_from: pht006215
+      filter_rows: '{phv00283185} == 16'
       joins:
         pht000998:
           source_key: phv00283183
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00283185} == 16, uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 16')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 16')"
         name:
           value: WHI EXTENSION 2 YEAR 16
         associated_participant:
@@ -460,13 +467,14 @@
 - class_derivations:
     Visit:
       populated_from: pht006215
+      filter_rows: '{phv00283185} == 17'
       joins:
         pht000998:
           source_key: phv00283183
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00283185} == 17, uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 17')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 17')"
         name:
           value: WHI EXTENSION 2 YEAR 17
         associated_participant:
@@ -484,13 +492,14 @@
 - class_derivations:
     Visit:
       populated_from: pht006215
+      filter_rows: '{phv00283185} == 18'
       joins:
         pht000998:
           source_key: phv00283183
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00283185} == 18, uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 18')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 18')"
         name:
           value: WHI EXTENSION 2 YEAR 18
         associated_participant:
@@ -508,13 +517,14 @@
 - class_derivations:
     Visit:
       populated_from: pht006215
+      filter_rows: '{phv00283185} == 19'
       joins:
         pht000998:
           source_key: phv00283183
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00283185} == 19, uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 19')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 19')"
         name:
           value: WHI EXTENSION 2 YEAR 19
         associated_participant:
@@ -532,13 +542,14 @@
 - class_derivations:
     Visit:
       populated_from: pht006215
+      filter_rows: '{phv00283185} == 20'
       joins:
         pht000998:
           source_key: phv00283183
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00283185} == 20, uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 20')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 20')"
         name:
           value: WHI EXTENSION 2 YEAR 20
         associated_participant:
@@ -556,13 +567,14 @@
 - class_derivations:
     Visit:
       populated_from: pht006215
+      filter_rows: '{phv00283185} == 21'
       joins:
         pht000998:
           source_key: phv00283183
           lookup_key: phv00078435
       slot_derivations:
         id:
-          expr: "case(({phv00283185} == 21, uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 21')), (True, None))"
+          expr: "uuid5('https://w3id.org/bdchm/Visit', str({phv00283183}) + ':WHI EXTENSION 2 YEAR 21')"
         name:
           value: WHI EXTENSION 2 YEAR 21
         associated_participant:
