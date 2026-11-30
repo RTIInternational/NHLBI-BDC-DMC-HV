@@ -5,6 +5,7 @@ Albumin Creatinine ratio in urine	Measurement of the ratio of albumin to creatin
 Albumin in blood	Measurement of albumin in blood	g/dL		albumin_bld		
 Albumin in urine	Concentration of albumin in urine	mg/L		albumin_urine		
 Alcohol servings	Servings of alcohol consumed per week	{#}/wk		alcohol_servings		
+Alpha-1 antitrypsin in blood	Alpha-1 antitrypsin in serum | The amount of alpha-1-antitrypsin when measured in blood serum.	mg/dL		aat		
 ALT in blood	Concentration of ALT/SGPT in the blood. ALT, or alanine transaminase, is the same as SGPT, which stands for serum glutamic-pyruvic transaminase. Typically measured in serum or plasma.	[IU]/L		alt_sgpt		
 Ankle brachial pressure index	The ankle-brachial pressure index (ABPI), or ankle-brachial index (ABI), is a quick, painless, non-invasive test that compares the blood pressure measured at your ankle with the blood pressure measured at your arm. Divide the highest systolic (top number) blood pressure measured in your ankle by the highest systolic pressure measured in either of your arms	{ratio}		ankle_brachial_index		
 Apnea Hypopnea Index	Measurement used to diagnose and assess the severity of sleep apnea. It is calculated by counting the number of apneas and hypopneas that occur per hour of sleep. RDI variables use Respiratory Disturbance Index (OMOP:1175351).	/h		apnea_hypop_index		
@@ -30,6 +31,8 @@ C-reactive protein in blood	Concentration of c-reactive protein (CRP) in blood, 
 CAC score	The Coronary Artery Calcium Score is a measure of the amount of calcium in the arteries of the heart. Measured from a CT Scan.	{score}		cac_score		
 CAC volume	Volume of coronary artery calcium in the arteries of the heart. Measured by CT Scan.	mm3	V1 lists Hounsfield units, which is not a volume unit	cac_volume		
 Carotid IMT	Carotid intima-media thickness (IMT) measures the thickness of the inner two layers (intima and media layers) of the carotid artery walls - there are many ways to take this measurement	mm		carotid_imt		
+Carotid stenosis left	SNOMED Left carotid artery stenosis	%		carotid_sten_left		
+Carotid stenosis right	SNOMED Right carotid artery stenosis	%		carotid_sten_right		
 CD40 in blood	Concentration of CD40 (Cluster of differentiation antigen 40) in blood, typically measured in serum or plasma	pg/mL		cd40		
 CESD score	Score from a self-report questionnaire, the CES-D (Center for Epidemiological Studies Depression Scale)	{score}		cesd_score		
 Chloride in blood	Concentration of chloride in blood, also known as serum chloride	mmol/L		chloride_bld		
@@ -58,13 +61,23 @@ FEF 50%	airflow in L/s when the exhalation is 50% complete	L/s	L/min /60	fef_50
 FEF 75%	airflow in L/s when the exhalation is 75% complete	L/s	L/min /60	fef_75		
 Ferritin in blood	Concentration of ferritin in blood, typically measured in serum or plasma	ng/mL		ferritin		
 FET	Time to fully exhale a breath. Also known as Forced Expiratory Time.	s		fet		
+FEV0.5	FEV0.5 | FEV.5	L		spirometry		
+FEV0.75	SNOMED | FEV0.75 | Forced expired volume in 0.75 seconds	L		spirometry		
 FEV1	Volume of air a person can exhale forcefully in one second, measured before the administration of bronchodilator medication. Spirometry decision table (code per cell; output file per the output-file column; post-BD measured, predicted and % predicted cells write to the same file as their pre-BD concept; % change keeps its own file). Pre-BD or BD status not stated: FEV1 OMOP:4241837, FVC CMO:0000251, FEV1/FVC CMO:0000241; predicted OMOP:3022891 / OMOP:3002094 / OMOP:3024594; % predicted OMOP:3011708 / OMOP:3005600 / OMOP:4196583; % change none. Post-BD: FEV1 OMOP:4294874 (not yet in BDC-HM), FVC OMOP:4248526, FEV1/FVC OMOP:42868459 (not yet in BDC-HM). Post-BD % change: FEV1 OMOP:44813037, FVC OMOP:42868471, FEV1/FVC OMOP:42868473. Rules: (1) BD status not stated -> pre-bronchodilator: write the PLAIN code with no BEFORE context. (2) Apply this default only in population cohorts where variable name, description and table are all silent; COPD-enrolled cohorts (COPDGene, SPIROMICS, LTRC and any new one) must state it or go to review. (3) Never default percent-change or 'post' variables. (4) Post-BD values use the post-BD code and Context BRONCHODILATOR_MEDICATION_USE with relative_timing AFTER (the measurement is after the bronchodilator); predicted and % predicted post values keep the plain predicted codes plus Context AFTER. (5) The reference equation (GLI, NHANES III) goes in method_type or instrument, not in the code.	L		spirometry	PRE_FEV1|FEV1_pre|PRE_FEV1_DERV|PFTA26	Pre-bronchodilator Forced expiratory volume in one second (FEV1)|FEV1 pre-bronchodilator|PRE_FEV1_DERV|FEV(1) (liters) [Pulmonary Function Test, PFTA. Visit 1]
+FEV1 percent change post bronchodilator	SNOMED Forced expired volume in 1 second percentage change post bronchodilator | FEV1	%		spirometry		
+FEV1 Percent Predicted	LOINC FEV1 percent predicted | FEV1 measured/predicted	%		spirometry		
+FEV1/FEV6	SNOMED | FEV1/FEV6 | Forced expiratory volume in one second/Forced expiratory volume in six seconds ratio	{ratio}		spirometry		
 FEV1/FVC	Ratio of the volume of air a person can exhale forcefully in one second (FEV1) to the total volume of air a person can exhale from their lungs after taking the deepest possible breath and then exhaling as forcefully and as completely as possible (FVC), measured before the administration of bronchodilator medication. See the spirometry decision table and rules in the FEV1 concept row.	{ratio}		spirometry	PRE_FEV1FVC|PRE_FEV1FVC_DERV|PFTA31|FEV1_FVC_RATIO|RATIO18	Pre-bronchodilator Ratio of FEV1 over FVC|PRE_FEV1FVC_DERV|FEV(1) over FVC [Pulmonary Function Test, PFTA. Visit 1]|FEV1_FVC (%)|FEV1/FVC (%)
+FEV1/FVC percent change post bronchodilator	LOINC FEV1/FVC percent change post bronchodilator	%		spirometry		
+FEV1/FVC Percent Predicted	SNOMED FEV1/FVC percent predicted | FEV1/FVC measured/predicted	%		spirometry		
+FEV3	FEV3	L		spirometry		
+FEV6	FEV6	L		spirometry		
 Fibrinogen in blood	Concentration of fibrinogen in blood, typically measured in plasma	mg/dL		fibrin		
 Fractional shortening	percentage change in the heart's diameter as it beats	%		fractional_shortening	MMLVFS43|FS4|FS|lvfs20	LV PERCENT FRACTIONAL SHORTENING|FRACTIONAL SHORTENING, CALCULATED: (LVDD4 - LVDS4)/LVDD4|Fractional Shortening|FRACTIONAL SHORTENING, CALCULATED: (LVDD20 - LVDS20)/LVDD20
 Fruit servings	Servings of fruits consumed per week (excluding fruit juice). The Variables codes are per day, so the target unit is per day.	{#}/d	x1/7 for sources reported per week; the description says per week but the codes are per day	fruit_serving		
 FVC	Total volume of air a person can exhale from their lungs after taking the deepest possible breath and then exhaling as forcefully and as completely as possible, measured before the administration of bronchodilator medication. See the spirometry decision table and rules in the FEV1 concept row.	L		spirometry	PRE_FVC|FVC_pre|PRE_FVC_DERV|PFTA24	Pre-bronchodilator Forced vital capacity (FVC)|FVC pre-bronchodilator|PRE_FVC_DERV|FVC (liters) [Pulmonary Function Test, PFTA. Visit 1]
 FVC Percent change post bronchodilator	Percent change in FVC before and after bronchodilator.	%		fvc_percent_change_post_bronch	BDR_pct_FVC|PDPBDFVC51|FVC_BDRESPONSE_PCT	Pre/Post-bronchodilator FVC % change|% Change Post-bronchodilator forced vital capacity [Cohort Visit Derived Variables. Visit 5]|FVC Bronchodilator response, percent
+FVC Percent Predicted	LOINC FVC percent predicted | FVC measured/predicted	%		spirometry		
 GCS Eye	Glasgow Coma Scale (GCS) Eye subscore	{score}		gcs_eye		
 GCS Motor	Glasgow Coma Scale (GCS) Motor subscore	{score}		gcs_motor		
 GCS Verbal	Glasgow Coma Scale (GCS) Verbal subscore	{score}		gcs_verbal		
@@ -79,6 +92,7 @@ HDL3 in blood	high density lipoprotein 3 cholesterol in blood	mg/dL	mmol/L x38.6
 Heart rate - maximum	Your maximum heart rate is the highest number of times your heart can beat in one minute during intense physical activity	{beats}/min		hrt_rt_maximum		
 Heart rate	Number of times a heart beats per minute - also known as pulse rate	{beats}/min		hrtrt		
 Heart rate - resting	Heart rate while resting	{beats}/min		hrt_rt_resting		
+Heart wall thickness	Heart wall thickness	mm		hrt_wall_thick		
 Heart rate reserve	difference between your maximum heart rate (HRmax) and resting heart rate (RHR)	{beats}/min		hrt_rt_reserve		
 Hematocrit	The percentage of whole blood volume that consists of red blood cells - also known as packed cell volume (PCV)	%		hemat		
 Hemoglobin A1c	Percentage of hemoglobin in your red blood cells that has glucose attached to it. Also known as HbA1c	%	mmol/mol: % = mmol/mol x0.0915 + 2.15 (IFCC to NGSP)	hemo_a1c		
@@ -111,6 +125,7 @@ Mean corpuscular volume	Average size/volume of a red blood cell, also known as M
 Mean platelet volume	Average size/volume of a platelet, also known as MPV	fL		pmv		
 MMP9 in blood	Concentration of Matrix Metalloproteinase-9 (MMP-9) in blood, typically measured in serum or plasma	ng/mL		mmp9		
 Monocyte count in blood	Concentration of monocyte cells in whole blood	10*3/uL		monocyte_ncnc_bld		
+Monocyte percent in blood	LOINC | monocyte percentage | Monocytes/100 leukocytes in Blood	%{WBCs}		mono_pct		
 MVV	maximum voluntary ventilation - breathe in and out as fast and hard as you can for 12 seconds	L/min	L/s x60	mvv		
 Myeloperoxidase in blood	Concentration of Myeloperoxidase (MPO) in blood, typically measured in plasma or serum	ng/mL		mpo		
 Neutrophil count in blood	Concentration of neutrophil cells in whole blood	10*3/uL		neutro_ct		
@@ -119,8 +134,10 @@ NT pro BNP	Concentration of NT-proBNP in blood, typically measured in serum or p
 Osteoprotegerin in blood	Concentration of Osteoprotegerin (OPG) in blood, typically measured in serum or plasma	ng/mL		opg		
 P-selectin in blood	Concentration of P-selectin in blood, typically measured in plasma	ng/mL		pselectin		
 Peak Expiratory Flow Rate	Peak expiratory flow rate (PEFR), also called peak flow, is the maximum speed at which you can forcefully breathe air out of your lungs. It is measured in liters per minute (L/min) using a small, handheld device called a peak flow meter.	L/min	L/s x60 (V2 uses L/s)	peak_expiratory_flow_rate		
+pH of blood	pH of blood | The acidity of blood.	[pH]		blood_ph		
 Platelet count in blood	Concentration of platelets in whole blood	10*3/uL		platelet_ct		
 Potassium in blood	Concentration of potassium in blood, typically measured in whole blood or serum. Not for dietary potassium intake (mg) from nutrient tables; the guide has only Sodium intake as a diet concept.	mmol/L		potassium_bld		
+Procalcitonin in blood	LOINC | Procalcitonin | Procalcitonin [Mass/volume] in Serum or Plasma	ng/mL		procal		
 PR interval	Time it takes for electrical impulses to travel from the atria to the ventricles of the heart. Measured using ECG/EKG	ms		pr_qrs_qt		
 QRS interval	Time that elapses from the beginning of the Q wave to the end of the S wave. Measured using ECG/EKG	ms		pr_qrs_qt		
 QT interval	Time it takes for the ventricles of the heart to depolarize and repolarize. Measured using ECG/EKG	ms		pr_qrs_qt		
@@ -148,6 +165,7 @@ Total lipids in blood - fasting	Concentration of lipids in blood after not eatin
 Total triglycerides in blood	Concentration of triglycerides in blood, typically measured in serum or plasma. Plain concept: use when the variable does not state fasting. A fasting variable that names no specimen also uses this concept's generic blood code, with Context FASTING; see the fasting rule on the matching '- fasting' concept.	mg/dL	mmol/L x88.57	triglyc_bld	LIPA02|TRIG|trig1|LABA67|CORETRI	Total Triglycerides (mg/dL) [Lipid Lab, LIPA. Visit 1]|Triglycerides, plasma|TRIGLYCERIDES (mg/dl)|Triglycerides (mg/dL) (LABA67)|Core Triglyceride (Mg/dl)
 Total triglycerides in blood - fasting	Concentration of triglycerides in blood after not eating or drinking (except water) for a set period, typically 8-12 hours. Fasting rule: use a fasting concept ONLY when the variable name or description states fasting (cite the words); a lab drawn in a fasting protocol that does not say so stays plain. Use serum or plasma fasting variants only when the source names the specimen. Context FASTING goes on every fasting row (see Metadata Context rule). A fasting variable with no specimen named (e.g. JHS 'Fasting ... Level', FHS FD48/B358) takes the plain concept's generic blood code plus Context FASTING, because this concept has only serum and plasma fasting codes. A plain variable whose cohort records hours fasted also gets Context FASTING, with the hours from that variable (see Metadata Context rule).	mg/dL	mmol/L x88.57	triglyc_bld	trigs|FD48|B358	Fasting Triglyceride Level (mg/dL)|BLOOD ANALYSIS, FASTING: TRIGLYCERIDE|BLOOD ANALYSIS-FASTING LIPIDS TRIGLYCERIDE (FHS lab)
 Troponin in blood	Concentration of all types of troponin in blood	ng/mL	ng/L x0.001; ug/L x1	troponin	LIP38|Value_HS_TnI|Value_TROP|CTNI|troponin	High sensitive Troponin T, [Central Lab Data]|High Sensitive Troponin - I (ng/L, Plasma)|HS Troponin Value T (mcg/L, Plasma)|High-sensitivity cardiac troponin I (cTnI)(sample: citrated plasma)|Troponin (sample type: plasma)
+VCO2	SNOMED | VCO2 | Carbon dioxide output	mL/kg/min		vco2		
 VE	minute ventilation - total volume of gas inhaled or exhaled from the lungs per minute	L/min		ve		
 VE/VCO2	ratio of minute ventilation (the total volume of air breathed per minute) to carbon dioxide production (CO₂ exhaled)	{ratio}		ve_vco2		
 Vegetable servings	Servings of vegetables consumed per week. The Variables codes are per day, so the target unit is per day.	{#}/d	x1/7 for sources reported per week; the description says per week but the codes are per day	vege_serving		
