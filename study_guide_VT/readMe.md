@@ -61,7 +61,7 @@ The other columns, and their order, differ by file:
 |---|---|
 | `Condition Concepts` | `Concept`, `CURIE`, `Concept Description`, `Example source variable labels`, `Example source variable description`, `output file`, `VT notes` |
 | `Demography Concepts` | `Concept`, `CURIE`, `Concept Description`, `output file`, `Example source variable labels`, `Example source variable description` |
-| `DrugExposure Concepts` | `Concept`, `CURIE`, `Concept Description`, `Example source variable labels`, `Example source variable description`, `output file`, `Notes`, and two empty trailing columns |
+| `DrugExposure Concepts` | `Concept`, `CURIE`, `Concept Description`, `Example source variable labels`, `Example source variable description`, `output file`, `Notes` |
 | `MeasurementObservation Concepts` | `Concept`, `Concept Description`, `target unit`, `other units and conversion`, `output file`, `Example source variable labels`, `Example source variable description` (the two example columns are filled only for concepts that are easy to confuse). Codes are in the Variables file. |
 | `MeasurementObservation Variables` | `Concept`, `Variable`, `CURIE`, `variable description`, `VT notes` |
 | `Person Concepts` | `Concept`, `CURIE`, `Concept Description`, `output file`, `Example source variable labels`, `Example source variable description` |
@@ -87,8 +87,7 @@ The other columns, and their order, differ by file:
 - `VT notes` -- an optional last column for the harmonization (virtual) team's notes, added only
   where needed (today: `Condition Concepts.tsv` and `MeasurementObservation Variables.tsv`).
   Notes are a few short plain sentences, with no tabs, newlines or pipes. Existing `Notes` and
-  team notes columns are left untouched, and the empty trailing `DrugExposure Concepts`
-  columns are kept.
+  team notes columns are left untouched.
 
 ## Enum values: name or meaning CURIE
 
