@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
+      filter_rows: '{phv00100556} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'

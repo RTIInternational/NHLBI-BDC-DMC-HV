@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht006223
+      filter_rows: '{phv00283677} != None'
       joins:
         pht000998:
           source_key: phv00283451
@@ -24,6 +25,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht006223
+      filter_rows: '{phv00283678} != None'
       joins:
         pht000998:
           source_key: phv00283451

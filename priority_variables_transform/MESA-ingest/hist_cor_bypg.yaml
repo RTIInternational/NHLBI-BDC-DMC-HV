@@ -1,6 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht001111
+      filter_rows: '{phv00082876} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -18,6 +19,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht001123
+      filter_rows: '{phv00087865} != None'
       joins:
         pht001116:
           source_key: phv00087848

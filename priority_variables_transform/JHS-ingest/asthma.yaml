@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001967
+      filter_rows: '{phv00128103} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
@@ -70,6 +71,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008729
+      filter_rows: '{phv00401161} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -92,6 +94,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008753
+      filter_rows: '{phv00402795} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402777}) + ":JHS")'
@@ -117,6 +120,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008778
+      filter_rows: '{phv00403643} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'

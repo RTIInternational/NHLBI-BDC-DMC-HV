@@ -1,6 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004067
+      filter_rows: '{phv00205047} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205057}) + ":ARIC")'
@@ -19,6 +20,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004102
+      filter_rows: '{phv00206911} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -36,6 +38,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004128
+      filter_rows: '{phv00207815} != None'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207836}) + ":ARIC")'
