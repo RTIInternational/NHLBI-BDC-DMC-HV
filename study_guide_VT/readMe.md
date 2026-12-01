@@ -25,18 +25,18 @@ One set of files per BDC-HM class, named with the exact BDC-HM class name:
 
 Classes so far: `Condition`, `Demography`, `DrugExposure`, `MeasurementObservation`,
 `Person`, `Procedure`, `SdohObservation`. Only `MeasurementObservation` has a Variables
-file so far. Others to follow use the same pattern (`Observation`,
-`MeasurementObservationSet`). There is no `Diagnosis` class in BDC-HM; diagnoses are
-`Condition`.
+file so far. Others to follow use the same pattern (`Observation`). `MeasurementObservationSet`
+has no files of its own: its members are MeasurementObservation concepts, marked with the
+`observation set` column (see Observation sets below). There is no `Diagnosis` class in
+BDC-HM; diagnoses are `Condition`.
 
 ## Concept names are the key
 
 The concept name joins the files to each other and to the harmonization pipeline.
 
-1. **Spell each name the same in every file.** Capitalisation, punctuation and extra spaces
-   are ignored when names are compared, so `Respiratory Rate` and `respiratory rate` are the
-   same concept. Different words or spelling are not: `BNP` and `BNP in blood` are two
-   names.
+1. **Spell each name exactly the same in every file**, including capitalisation, punctuation
+   and spacing. Names are matched exactly: `Respiratory Rate` and `Respiratory rate` are two
+   different names, as are `BNP` and `BNP in blood`.
 2. **Call out renames in the PR description** (old name -> new name), so downstream users can
    carry the change over.
 3. Every row repeats its slot or concept name; a blank cell never means "same as the row
@@ -62,7 +62,7 @@ The other columns, and their order, differ by file:
 | `Condition Concepts` | `Concept`, `CURIE`, `Concept Description`, `Example source variable labels`, `Example source variable description`, `output file`, `VT notes` |
 | `Demography Concepts` | `Concept`, `CURIE`, `Concept Description`, `output file`, `Example source variable labels`, `Example source variable description` |
 | `DrugExposure Concepts` | `Concept`, `CURIE`, `Concept Description`, `Example source variable labels`, `Example source variable description`, `output file`, `Notes` |
-| `MeasurementObservation Concepts` | `Concept`, `Concept Description`, `target unit`, `other units and conversion`, `output file`, `Example source variable labels`, `Example source variable description` (the two example columns are filled only for concepts that are easy to confuse). Codes are in the Variables file. |
+| `MeasurementObservation Concepts` | `Concept`, `Concept Description`, `target unit`, `other units and conversion`, `output file`, `observation set`, `Example source variable labels`, `Example source variable description` (the two example columns are filled only for concepts that are easy to confuse). Codes are in the Variables file. |
 | `MeasurementObservation Variables` | `Concept`, `Variable`, `CURIE`, `variable description`, `VT notes` |
 | `Person Concepts` | `Concept`, `CURIE`, `Concept Description`, `output file`, `Example source variable labels`, `Example source variable description` |
 | `Procedure Concepts` | `Concept`, `CURIE`, `Concept Description`, `output file`, `Example source variable labels`, `Example source variable description`, `Team notes` |
@@ -80,6 +80,9 @@ The other columns, and their order, differ by file:
   column, the guide column wins and the existing blocks move.
   "Use when" sentences that tell sibling concepts apart go in the `VT notes` column
   where the file has one, and otherwise in the concept description.
+- `observation set` -- MeasurementObservation only: the name of the MeasurementObservationSet
+  the concept is built in (`blood_pressure`, `pr_qrs_qt`, `spirometry`). Blank for a concept
+  that is built on its own. See Observation sets below.
 - Example lists are `|`-separated. Labels and descriptions do not need to line up one to one.
   Example descriptions are copied verbatim from dbGaP, typos included, because they are used
   to match real source text.
@@ -88,6 +91,20 @@ The other columns, and their order, differ by file:
   where needed (today: `Condition Concepts.tsv` and `MeasurementObservation Variables.tsv`).
   Notes are a few short plain sentences, with no tabs, newlines or pipes. Existing `Notes` and
   team notes columns are left untouched.
+
+## Observation sets
+
+Concepts that share an `observation set` value are written together as one
+`MeasurementObservationSet`. Sharing an `output file` alone does not make a set: the fasting
+and non-fasting glucose, insulin and lipid concepts share files but are built on their own.
+
+- One set per measurement event: the members measured from the same source table at the
+  same occasion go in one set. Measurements before and after a bronchodilator are two sets,
+  both written to the `spirometry` file, with the timing recorded on each member.
+- The set itself has no code. In BDC-HM a `MeasurementObservationSet` holds its
+  observations; each member carries its own `observation_type` from the Variables file.
+- Settings such as body position, method and bronchodilator timing go on each member, as
+  described in `MeasurementObservation Metadata`.
 
 ## Enum values: name or meaning CURIE
 
