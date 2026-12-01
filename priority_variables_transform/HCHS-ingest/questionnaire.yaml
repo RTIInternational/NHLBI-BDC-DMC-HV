@@ -5,7 +5,7 @@
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire" + str({phv00226250}) + "CESD10" + ":HCHS EXAM")'
         associated_visit:
-          value: "HCHS EXAM"
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00226250}) + ":HCHS EXAM")'
         age_at_response:
           expr: '{phv00226251} * 365'
         items:
