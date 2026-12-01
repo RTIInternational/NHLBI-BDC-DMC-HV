@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001111
-      filter_rows: '{phv00082974} != None'
+      filter_rows: "str({phv00082974}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -26,7 +26,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001116
-      filter_rows: '{phv00085210} != None'
+      filter_rows: "str({phv00085210}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -51,7 +51,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001118
-      filter_rows: '{phv00085935} != None'
+      filter_rows: "str({phv00085935}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085772}) + ":MESA")'
@@ -76,7 +76,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001119
-      filter_rows: '{phv00086417} != None'
+      filter_rows: "str({phv00086417}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086258}) + ":MESA")'
@@ -101,7 +101,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001120
-      filter_rows: '{phv00086869} != None'
+      filter_rows: "str({phv00086869}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086726}) + ":MESA")'
@@ -126,7 +126,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001121
-      filter_rows: '{phv00087118} != None'
+      filter_rows: "str({phv00087118}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'

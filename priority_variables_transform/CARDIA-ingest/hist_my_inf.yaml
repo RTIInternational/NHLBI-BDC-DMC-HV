@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001570
-      filter_rows: '{phv00113025} != None'
+      filter_rows: "str({phv00113025}) in ['1', '2', '8', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113019}) + ":CARDIA")'
@@ -28,7 +28,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001607
-      filter_rows: '{phv00114389} != None'
+      filter_rows: "str({phv00114389}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00114388}) + ":CARDIA")'
@@ -54,7 +54,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001656
-      filter_rows: '{phv00115429} != None'
+      filter_rows: "str({phv00115429}) in ['1', '2', '8', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115423}) + ":CARDIA")'
@@ -81,7 +81,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001715
-      filter_rows: '{phv00116960} != None'
+      filter_rows: "str({phv00116960}) in ['1', '2', '8', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
@@ -108,7 +108,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001749
-      filter_rows: '{phv00117946} != None'
+      filter_rows: "str({phv00117946}) in ['1', '2', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117898}) + ":CARDIA")'
@@ -132,7 +132,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001749
-      filter_rows: '{phv00117973} != None'
+      filter_rows: "str({phv00117973}) in ['1', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117898}) + ":CARDIA")'
@@ -155,7 +155,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001761
-      filter_rows: '{phv00118434} != None'
+      filter_rows: "str({phv00118434}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118426}) + ":CARDIA")'
@@ -180,7 +180,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001811
-      filter_rows: '{phv00119809} != None'
+      filter_rows: "str({phv00119809}) in ['2', '1', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119801}) + ":CARDIA")'
@@ -206,7 +206,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001869
-      filter_rows: '{phv00121288} != None'
+      filter_rows: "str({phv00121288}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
@@ -229,7 +229,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001870
-      filter_rows: '{phv00121461} != None'
+      filter_rows: "str({phv00121461}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121454}) + ":CARDIA")'
@@ -251,7 +251,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001871
-      filter_rows: '{phv00121505} != None'
+      filter_rows: "str({phv00121505}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'

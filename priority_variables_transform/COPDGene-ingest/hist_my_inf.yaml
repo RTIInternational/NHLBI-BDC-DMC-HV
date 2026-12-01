@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht002239
-      filter_rows: '{phv00159615} != None'
+      filter_rows: "str({phv00159615}) in ['0', '1']"
       slot_derivations:
         associated_visit:
           expr: case(({phv00568798} == 'P1', uuid5('https://w3id.org/bdchm/Visit',

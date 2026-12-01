@@ -1,7 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004047
-      filter_rows: '{phv00203793} != None'
+      filter_rows: "str({phv00203793}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -20,7 +20,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004053
-      filter_rows: '{phv00203945} != None'
+      filter_rows: "str({phv00203945}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -38,7 +38,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004053
-      filter_rows: '{phv00203981} != None'
+      filter_rows: "str({phv00203981}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -56,7 +56,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004104
-      filter_rows: '{phv00207175} != None'
+      filter_rows: "str({phv00207175}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207191}) + ":ARIC")'
@@ -74,7 +74,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004106
-      filter_rows: '{phv00207215} != None'
+      filter_rows: "str({phv00207215}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207252}) + ":ARIC")'
@@ -93,7 +93,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004143
-      filter_rows: '{phv00208853} != None'
+      filter_rows: "str({phv00208853}) in ['Y', 'N', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208902}) + ":ARIC")'
@@ -112,7 +112,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004143
-      filter_rows: '{phv00208854} != None'
+      filter_rows: "str({phv00208854}) in ['Y', 'N', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208902}) + ":ARIC")'

@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003413
-      filter_rows: '{phv00193631} != None'
+      filter_rows: "str({phv00193631}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193628
@@ -27,7 +27,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003414
-      filter_rows: '{phv00193741} != None'
+      filter_rows: "str({phv00193741}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -53,7 +53,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006223
-      filter_rows: '{phv00283510} != None'
+      filter_rows: "str({phv00283510}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451

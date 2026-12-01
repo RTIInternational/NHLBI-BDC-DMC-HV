@@ -39,7 +39,7 @@
 - class_derivations:
     Condition:
       populated_from: pht002769
-      filter_rows: '{phv00170567} != None'
+      filter_rows: "str({phv00170567}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00170566
@@ -63,7 +63,7 @@
 - class_derivations:
     Condition:
       populated_from: pht002769
-      filter_rows: '{phv00170569} != None'
+      filter_rows: "str({phv00170569}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00170566
@@ -87,7 +87,7 @@
 - class_derivations:
     Condition:
       populated_from: pht002770
-      filter_rows: '{phv00170649} != None'
+      filter_rows: "str({phv00170649}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00170648
@@ -111,7 +111,7 @@
 - class_derivations:
     Condition:
       populated_from: pht002770
-      filter_rows: '{phv00170651} != None'
+      filter_rows: "str({phv00170651}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00170648
@@ -135,7 +135,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003402
-      filter_rows: '{phv00192501} != None'
+      filter_rows: "str({phv00192501}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00192476
@@ -161,7 +161,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003407
-      filter_rows: '{phv00193178} != None'
+      filter_rows: "str({phv00193178}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193141
@@ -187,7 +187,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193554} != None'
+      filter_rows: "str({phv00193554}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -205,7 +205,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193555} != None'
+      filter_rows: "str({phv00193555}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -223,7 +223,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193557} != None'
+      filter_rows: "str({phv00193557}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -242,7 +242,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193558} != None'
+      filter_rows: "str({phv00193558}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -261,7 +261,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193559} != None'
+      filter_rows: "str({phv00193559}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -280,7 +280,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193560} != None'
+      filter_rows: "str({phv00193560}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -299,7 +299,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193561} != None'
+      filter_rows: "str({phv00193561}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -318,7 +318,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193565} != None'
+      filter_rows: "str({phv00193565}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -337,7 +337,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193566} != None'
+      filter_rows: "str({phv00193566}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -356,7 +356,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193567} != None'
+      filter_rows: "str({phv00193567}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -375,7 +375,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193568} != None'
+      filter_rows: "str({phv00193568}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -394,7 +394,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003410
-      filter_rows: '{phv00193569} != None'
+      filter_rows: "str({phv00193569}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193552}) + ":WHI")'
@@ -413,7 +413,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003414
-      filter_rows: '{phv00202394} != None'
+      filter_rows: "str({phv00202394}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -439,7 +439,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003414
-      filter_rows: '{phv00193691} != None'
+      filter_rows: "str({phv00193691}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -465,7 +465,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003414
-      filter_rows: '{phv00193693} != None'
+      filter_rows: "str({phv00193693}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -491,7 +491,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003414
-      filter_rows: '{phv00193695} != None'
+      filter_rows: "str({phv00193695}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -517,7 +517,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003414
-      filter_rows: '{phv00193697} != None'
+      filter_rows: "str({phv00193697}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -543,7 +543,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006223
-      filter_rows: '{phv00283512} != None'
+      filter_rows: "str({phv00283512}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451
@@ -570,7 +570,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006223
-      filter_rows: '{phv00283701} != None'
+      filter_rows: "str({phv00283701}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451
@@ -597,7 +597,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006223
-      filter_rows: '{phv00283703} != None'
+      filter_rows: "str({phv00283703}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451

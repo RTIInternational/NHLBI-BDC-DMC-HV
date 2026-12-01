@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001967
-      filter_rows: '{phv00128095} != None'
+      filter_rows: "str({phv00128095}) in ['Yes', 'No', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
@@ -26,7 +26,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
-      filter_rows: '{phv00400921} != None'
+      filter_rows: "str({phv00400921}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -49,7 +49,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008729
-      filter_rows: '{phv00401130} != None'
+      filter_rows: "str({phv00401130}) in ['Yes', 'No']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -89,7 +89,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008730
-      filter_rows: '{phv00401318} != None'
+      filter_rows: "str({phv00401318}) in ['Yes', 'No']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
@@ -129,7 +129,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008731
-      filter_rows: '{phv00401421} != None'
+      filter_rows: "str({phv00401421}) in ['Yes', 'No']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
@@ -169,7 +169,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008753
-      filter_rows: '{phv00402803} != None'
+      filter_rows: "str({phv00402803}) in ['1', '2', '7', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402777}) + ":JHS")'
@@ -195,7 +195,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008768
-      filter_rows: '{phv00403326} != None'
+      filter_rows: "str({phv00403326}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403315}) + ":JHS")'
@@ -218,7 +218,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008769
-      filter_rows: '{phv00403380} != None'
+      filter_rows: "str({phv00403380}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403369}) + ":JHS")'
@@ -241,7 +241,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008778
-      filter_rows: '{phv00403636} != None'
+      filter_rows: 'str({phv00403636}) in ["Yes", "No", "Don''t know", "Don''t Know"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'

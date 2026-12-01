@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001963
-      filter_rows: '{phv00127708} != None'
+      filter_rows: "str({phv00127708}) in ['No', 'Yes', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127670}) + ":JHS")'
@@ -26,7 +26,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001967
-      filter_rows: '{phv00128091} != None'
+      filter_rows: "str({phv00128091}) in ['No', 'Yes', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
@@ -51,7 +51,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008729
-      filter_rows: '{phv00401208} != None'
+      filter_rows: "str({phv00401208}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -73,7 +73,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008730
-      filter_rows: '{phv00401346} != None'
+      filter_rows: "str({phv00401346}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
@@ -95,7 +95,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008731
-      filter_rows: '{phv00401473} != None'
+      filter_rows: "str({phv00401473}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
@@ -117,7 +117,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008753
-      filter_rows: '{phv00402799} != None'
+      filter_rows: "str({phv00402799}) in ['2', '1', '7', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402777}) + ":JHS")'
@@ -143,7 +143,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008764
-      filter_rows: '{phv00403095} != None'
+      filter_rows: 'str({phv00403095}) in ["No", "Yes", "Don''t Know"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403058}) + ":JHS")'

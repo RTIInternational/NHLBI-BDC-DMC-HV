@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000990
-      filter_rows: '{phv00077635} != None'
+      filter_rows: "str({phv00077635}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00077450}) + ":WHI")'
@@ -25,7 +25,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000991
-      filter_rows: '{phv00077760} != None'
+      filter_rows: "str({phv00077760}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00077671}) + ":WHI")'
@@ -49,7 +49,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000992
-      filter_rows: '{phv00077870} != None'
+      filter_rows: "str({phv00077870}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00077797}) + ":WHI")'
@@ -73,7 +73,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000993
-      filter_rows: '{phv00078034} != None'
+      filter_rows: "str({phv00078034}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00077907}) + ":WHI")'
@@ -97,7 +97,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000994
-      filter_rows: '{phv00078174} != None'
+      filter_rows: "str({phv00078174}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078109}) + ":WHI")'
@@ -121,7 +121,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000995
-      filter_rows: '{phv00078315} != None'
+      filter_rows: "str({phv00078315}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078233}) + ":WHI")'
@@ -143,7 +143,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000999
-      filter_rows: '{phv00078513} != None'
+      filter_rows: "str({phv00078513}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078506}) + ":WHI")'

@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003094
-      filter_rows: '{phv00177249} != None'
+      filter_rows: "str({phv00177249}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
@@ -24,7 +24,7 @@
 - class_derivations:
     Condition:
       populated_from: pht005140
-      filter_rows: '{phv00254023} != None'
+      filter_rows: "str({phv00254023}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
@@ -47,7 +47,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000016
-      filter_rows: '{phv00002375} != None'
+      filter_rows: "str({phv00002375}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
@@ -71,7 +71,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000020
-      filter_rows: '{phv00003634} != None'
+      filter_rows: "str({phv00003634}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -95,7 +95,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000021
-      filter_rows: '{phv00004044} != None'
+      filter_rows: "str({phv00004044}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
@@ -119,7 +119,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000009
-      filter_rows: '{phv00000487} != None'
+      filter_rows: "str({phv00000487}) in ['0', '8', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -144,7 +144,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000030
-      filter_rows: '{phv00007583} != None'
+      filter_rows: "str({phv00007583}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'
@@ -166,7 +166,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000031
-      filter_rows: '{phv00007926} != None'
+      filter_rows: "str({phv00007926}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -190,7 +190,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000031
-      filter_rows: '{phv00007991} != None'
+      filter_rows: "str({phv00007991}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -210,7 +210,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000032
-      filter_rows: '{phv00008676} != None'
+      filter_rows: "str({phv00008676}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -234,7 +234,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000035
-      filter_rows: '{phv00010093} != None'
+      filter_rows: "str({phv00010093}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
@@ -258,7 +258,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000395
-      filter_rows: '{phv00056590} != None'
+      filter_rows: "str({phv00056590}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'

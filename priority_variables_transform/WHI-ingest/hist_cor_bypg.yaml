@@ -1,7 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht000999
-      filter_rows: '{phv00078535} != None'
+      filter_rows: "str({phv00078535}) in ['1', '0']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078506}) + ":WHI")'
@@ -19,7 +19,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht003407
-      filter_rows: '{phv00193157} != None'
+      filter_rows: "str({phv00193157}) in ['1', '0']"
       joins:
         pht000998:
           source_key: phv00193141
@@ -41,7 +41,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht006223
-      filter_rows: '{phv00283623} != None'
+      filter_rows: "str({phv00283623}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451

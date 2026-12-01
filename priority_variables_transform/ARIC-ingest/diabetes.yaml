@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004031
-      filter_rows: '{phv00203040} != None'
+      filter_rows: "str({phv00203040}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203148}) + ":ARIC")'
@@ -27,7 +27,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004047
-      filter_rows: '{phv00203797} != None'
+      filter_rows: "str({phv00203797}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -51,7 +51,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004053
-      filter_rows: '{phv00203983} != None'
+      filter_rows: "str({phv00203983}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -75,7 +75,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004054
-      filter_rows: '{phv00204313} != None'
+      filter_rows: "str({phv00204313}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204350}) + ":ARIC")'
@@ -99,7 +99,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004063
-      filter_rows: '{phv00204752} != None'
+      filter_rows: "str({phv00204752}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -122,7 +122,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004063
-      filter_rows: '{phv00204753} != None'
+      filter_rows: "str({phv00204753}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -145,7 +145,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004064
-      filter_rows: '{phv00204898} != None'
+      filter_rows: "str({phv00204898}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -168,7 +168,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004064
-      filter_rows: '{phv00204899} != None'
+      filter_rows: "str({phv00204899}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -191,7 +191,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004102
-      filter_rows: '{phv00206810} != None'
+      filter_rows: "str({phv00206810}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -214,7 +214,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004103
-      filter_rows: '{phv00207067} != None'
+      filter_rows: "str({phv00207067}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207155}) + ":ARIC")'
@@ -238,7 +238,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004111
-      filter_rows: '{phv00207315} != None'
+      filter_rows: "str({phv00207315}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207407}) + ":ARIC")'
@@ -262,7 +262,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004145
-      filter_rows: '{phv00208974} != None'
+      filter_rows: "str({phv00208974}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209045}) + ":ARIC")'
@@ -286,7 +286,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004146
-      filter_rows: '{phv00209065} != None'
+      filter_rows: "str({phv00209065}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209097}) + ":ARIC")'
@@ -310,7 +310,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004149
-      filter_rows: '{phv00209125} != None'
+      filter_rows: "str({phv00209125}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209159}) + ":ARIC")'
@@ -333,7 +333,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004150
-      filter_rows: '{phv00209161} != None'
+      filter_rows: "str({phv00209161}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209195}) + ":ARIC")'
@@ -357,7 +357,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006477
-      filter_rows: '{phv00297898} != None'
+      filter_rows: "str({phv00297898}) in ['N', 'Y', 'S', 'D']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00297894}) + ":ARIC")'
@@ -382,7 +382,7 @@
 - class_derivations:
     Condition:
       populated_from: pht009479
-      filter_rows: '{phv00419905} != None'
+      filter_rows: "str({phv00419905}) in ['Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419900}) + ":ARIC")'
@@ -403,7 +403,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012502
-      filter_rows: '{phv00506870} != None'
+      filter_rows: "str({phv00506870}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00506823}) + ":ARIC")'
@@ -425,7 +425,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012504
-      filter_rows: '{phv00507394} != None'
+      filter_rows: "str({phv00507394}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -448,7 +448,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012504
-      filter_rows: '{phv00507395} != None'
+      filter_rows: "str({phv00507395}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -471,7 +471,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012504
-      filter_rows: '{phv00507396} != None'
+      filter_rows: "str({phv00507396}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -494,7 +494,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012504
-      filter_rows: '{phv00507398} != None'
+      filter_rows: "str({phv00507398}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -516,7 +516,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012518
-      filter_rows: '{phv00507813} != None'
+      filter_rows: "str({phv00507813}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507808}) + ":ARIC")'
@@ -536,7 +536,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012811
-      filter_rows: '{phv00511685} != None'
+      filter_rows: "str({phv00511685}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511637}) + ":ARIC")'
@@ -558,7 +558,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012813
-      filter_rows: '{phv00511978} != None'
+      filter_rows: "str({phv00511978}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -581,7 +581,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012813
-      filter_rows: '{phv00511979} != None'
+      filter_rows: "str({phv00511979}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -604,7 +604,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: '{phv00512060} != None'
+      filter_rows: "str({phv00512060}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -627,7 +627,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: '{phv00512061} != None'
+      filter_rows: "str({phv00512061}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -650,7 +650,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: '{phv00512062} != None'
+      filter_rows: "str({phv00512062}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -673,7 +673,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: '{phv00512095} != None'
+      filter_rows: "str({phv00512095}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -696,7 +696,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012815
-      filter_rows: '{phv00512375} != None'
+      filter_rows: "str({phv00512375}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
@@ -719,7 +719,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012815
-      filter_rows: '{phv00512376} != None'
+      filter_rows: "str({phv00512376}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
@@ -742,7 +742,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012815
-      filter_rows: '{phv00512377} != None'
+      filter_rows: "str({phv00512377}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
@@ -765,7 +765,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012815
-      filter_rows: '{phv00512379} != None'
+      filter_rows: "str({phv00512379}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
@@ -787,7 +787,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012839
-      filter_rows: '{phv00516821} != None'
+      filter_rows: "str({phv00516821}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516796}) + ":ARIC")'
@@ -808,7 +808,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012840
-      filter_rows: '{phv00516890} != None'
+      filter_rows: "str({phv00516890}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516885}) + ":ARIC")'
