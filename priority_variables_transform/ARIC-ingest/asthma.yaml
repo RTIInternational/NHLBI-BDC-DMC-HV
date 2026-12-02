@@ -168,7 +168,11 @@
 - class_derivations:
     Condition:
       populated_from: pht009479
-      filter_rows: "str({phv00419909}) in ['Y']"
+      filter_rows: "str({phv00419909}) == 'Y' or (str({phv00419909}) == 'N' and ({pht012853.phv00519795} * 365 + {phv00419937}) != None)"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419900}) + ":ARIC")'
@@ -176,9 +180,14 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419900}) + ":ARIC Medical Conditions Update Form")'
         condition_concept:
           value: MONDO:0004979
+        age_at_condition_start:
+          expr: "case(({phv00419909} == 'N', {pht012853.phv00519795} * 365 + {phv00419937} - 365))"
+        age_at_condition_end:
+          expr: "case(({phv00419909} == 'N', {pht012853.phv00519795} * 365 + {phv00419937}))"
         condition_status:
           populated_from: phv00419909
           value_mappings:
+            'N': ABSENT
             'Y': PRESENT
         condition_provenance:
           value: STUDY_RECORD
