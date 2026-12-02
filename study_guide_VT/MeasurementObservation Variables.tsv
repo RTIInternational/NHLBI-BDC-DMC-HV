@@ -3,11 +3,12 @@ Concept	Variable	CURIE	variable description	VT notes
 A wave velocity		OMOP:21494310	Mitral valve Maximum A-wave velocity by US.doppler	
 Albumin Creatinine ratio in urine	Albumin Creatinine ratio in urine	OBA:2100053	albumin to creatinine ratio in urine | A compound attribute that is the ratio of urine albumin amount to urine creatinine amount. | uACR | A compound attribute that is the ratio of urine albumin amount to urine creatinine amount	Default: use this generic row unless the variable says 24 hour urine.
 Albumin Creatinine ratio in urine	Albumin/Creatinine [Ratio] in 24 hour Urine	OMOP:46235897	LOINC Albumin/Creatinine [Ratio] in 24 hour Urine | uACR	Use only when the variable name or description says 24 hour urine.
-Albumin in blood	Albumin in blood	OBA:2060178	The amount of a albumin when measured in blood.	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
+Albumin in blood	Albumin in blood	OBA:VT0000199	blood albumin amount | The amount of albumin when measured in blood.	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
 Albumin in blood	Albumin in serum	OBA:2050068	The amount of albumin when measured in blood serum.	Use only when the variable name or description says serum.
 Albumin in urine	albumin in urine	OBA:VT0002871	The amount of albumin when measured in urine.	
 Alcohol servings	Alcohol servings per week	OMOP:35609491	SNOMED alcohol_servings | Alcohol units consumed per week	
-Alpha-1 antitrypsin in blood	Alpha-1 antitrypsin in serum	OBA:2050075	Alpha-1 antitrypsin in serum | The amount of alpha-1-antitrypsin when measured in blood serum.	
+Alpha-1 antitrypsin in blood	Alpha-1 antitrypsin in blood	OMOP:4324147	SNOMED 71530002 | Alpha-1-antitrypsin measurement	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
+Alpha-1 antitrypsin in blood	Alpha-1 antitrypsin in serum	OBA:2050075	Alpha-1 antitrypsin in serum | The amount of alpha-1-antitrypsin when measured in blood serum.	Use only when the variable name or description says serum.
 ALT in blood	ALT in blood	OBA:VT0001573	blood alanine transaminase amount | The amount of a alanine aminotransferase when measured in blood. | ALT SGPT	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
 ALT in blood	ALT in serum	OBA:2050062	ALT SGPT | The amount of alanine aminotransferase when measured in blood serum.	Use only when the variable name or description says serum.
 Ankle brachial pressure index	Ankle brachial pressure index	OMOP:40489833	SNOMED | ankle brachial index | Ankle brachial pressure index	
@@ -17,12 +18,12 @@ Ankle brachial pressure index	Systolic blood pressure Posterior tibial artery/Br
 Apnea Hypopnea Index	Apnea Hypopnea Index	OMOP:37396400	SNOMED apnea_hypop_index | Apnea Hypopnea Index | AHI	
 AST in blood	AST in blood	OBA:2100047	aspartate aminotransferase (human) amount in blood | The amount of a aspartate aminotransferase (human) when measured in blood. | AST SGOT	
 Basophil count in blood	Basophil count in blood	OBA:VT0002607	basophils count | The amount of a basophil.	
-Basophil percent in blood	Basophils/100 leukocytes in Blood	OMOP:3022096	basophil percentage | Basophils/100 leukocytes in Blood	
+Basophil percent in blood	Basophil percent in blood	OBA:2045390	basophil percentage | Percentage of WBC that is basophils | basophil ratio	
 Bilirubin conjugated direct in blood	Conjugated bilirubin in blood	OMOP:44805650	SNOMED bilirubin_con | Conjugated bilirubin measurement	
-Bilirubin total in blood	Bilirubin total in blood	OMOP:4230543	SNOMED bilirubin_tot | Bilirubin, total measurement	
-Bilirubin unconjugated indirect in blood	Bilirubin Unconjugated Indirect in blood	OBA:VT0001569	Bilirubin Unconjugated Indirect | The amount of bilirubin IXalpha when measured in blood.	
+Bilirubin total in blood	Bilirubin total in blood	OBA:VT0001569	blood bilirubin amount | The amount of bilirubin IXalpha when measured in blood.	
+Bilirubin unconjugated indirect in blood	Bilirubin Unconjugated Indirect in blood	OMOP:3007359	LOINC 1971-1 | Bilirubin.indirect [Mass/volume] in Serum or Plasma	No ontology code exists for indirect bilirubin.
 Blood deceleration time	Deceleration time	OMOP:37057122	LOINC | Deceleration time | Blood flow deceleration time during diastole	
-Mean arterial pressure		OBA:VT2000000	Mean arterial pressure | The pressure of arterial blood.	
+Mean arterial pressure		CMO:0000009	mean arterial blood pressure | The average blood pressure within an artery over a specified period of time.	
 BMI	BMI	OBA:2045455	BMI | A compound attribute that is the ratio of body mass to body height.	
 BNP in blood	BNP in blood	OBA:2100274	natriuretic peptides B amount in blood | The amount of a natriuretic peptides B when measured in blood. | BNP	
 Body height	Body height	OBA:VT0001253	Height | The height of a multicellular organism.	
@@ -34,8 +35,8 @@ C-reactive protein in blood	C-reactive protein	OMOP:4208414	SNOMED crp | C-react
 CAC score	CAC score	OMOP:42872742	SNOMED cac_score | Coronary artery calcium score	
 CAC volume	CAC volume	OMOP:4166120	SNOMED Calcium volume	
 Carotid IMT	Carotid IMT	OBA:2090004	carotid artery intima-media region thickness | The thickness of a carotid artery intima-media region. | Carotid IMT	
-Carotid stenosis left	Carotid stenosis left	OMOP:43020498	SNOMED Left carotid artery stenosis	
-Carotid stenosis right	Carotid stenosis right	OMOP:43021859	SNOMED Right carotid artery stenosis	
+Carotid stenosis left	Carotid stenosis left	OMOP:43020498	SNOMED Left carotid artery stenosis	Documented exception: this is a disorder code, used for the percent value because no measurement code for carotid percent stenosis exists.
+Carotid stenosis right	Carotid stenosis right	OMOP:43021859	SNOMED Right carotid artery stenosis	Documented exception: this is a disorder code, used for the percent value because no measurement code for carotid percent stenosis exists.
 CD40 in blood	CD40 in blood	OBA:2052305	CD40 in blood | The amount of CD40 ligand (human) when measured in blood.	
 CESD score	CESD-R score	OMOP:36303297	LOINC cesd_score | Center for Epidemiologic Studies Depression Scale-Revised total score [CESD-R]	
 Chloride in blood	Chloride in blood	OBA:VT0003018	Chloride in blood | The amount of chloride when measured in blood.	
@@ -67,11 +68,11 @@ Erythrocyte sedimentation rate	Erythrocyte sedimentation rate	OBA:2045235	Erythr
 Fractional shortening	Fractional shortening	OMOP:37057590	Fractional shortening	
 Factor VII in blood	Factor VII in blood	OBA:2050626	level of coagulation factor VII in blood | The amount of a coagulation factor VII when measured in blood.	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
 Factor VII in blood	Factor VII in serum	OBA:2041535	Factor VII | The amount of coagulation factor VII when measured in blood serum.	Use only when the variable name or description says serum.
-Factor VIII in blood	Factor VIII in serum	OBA:2041536	Factor VIII | The amount of coagulation factor VIII when measured in blood serum.	
-FEF 25%	FEF 25%	OMOP:37060340	Forced Expiratory Flow 25% | FEF 25%	
+Factor VIII in blood	Factor VIII assay	OMOP:4148587	SNOMED 269819008 | Factor VIII assay	Specimen exception: factor VIII is measured as activity in plasma and no ontology code exists, so this code is used for every factor VIII variable.
+FEF 25%	FEF 25%	OMOP:40768508	LOINC 65821-1 | Gas flow FEV 25% | Forced expiratory flow at 25% of FVC exhaled	
 FEF 25%-75%	FEF 25%-75%	OMOP:3011417	LOINC | Forced Expiratory Flow 25%-75% | Gas flow FEV 25%-75%|airflow in L/s for the exhalation between 25% to 75% completed	
-FEF 50%	FEF 50%	OMOP:37043929	Forced Expiratory Flow 50% | FEF 50%	
-FEF 75%	FEF 75%	OMOP:4089939	SNOMED | Forced Expiratory Flow 75% | Maximum expiratory flow rate at 75 percent of vital capacity	
+FEF 50%	FEF 50%	OMOP:40768509	LOINC 65822-9 | Gas flow FEV 50% | Forced expiratory flow at 50% of FVC exhaled	
+FEF 75%	FEF 75%	OMOP:40768510	LOINC 65823-7 | Gas flow FEV 75% | Forced expiratory flow at 75% of FVC exhaled	
 Ferritin in blood	Ferritin in blood	OBA:VT0010513	Ferritin | The amount of ferritin complex when measured in blood.	
 FET	FET	OMOP:40768506	LOINC | Forced Expiratory Time FET	
 FEV0.5	FEV0.5	OMOP:3021930	FEV0.5 | FEV.5	
@@ -121,7 +122,7 @@ Hematocrit	Hematocrit	OBA:2045381	Hematocrit | The volume of an erythrocyte when
 Hemoglobin A1c	Hemoglobin A1c	OBA:2100049	hemoglobin A1c amount in blood | The amount of a hemoglobin A1c when measured in blood. | HbA1c	
 Hemoglobin in blood	Hemoglobin in blood	OBA:2060175	Hemoglobin | The amount of hemoglobin when measured in blood.	
 Hip circumference	Hip circumference	OBA:1000032	Hip circumference | The circumference of a hip.	
-ICAM1 in blood	ICAM1 in blood	OMOP:4284103	SNOMED icam | Lymphocyte antigen CD54	
+ICAM1 in blood	ICAM1 in blood	OBA:2100050	amount of intercellular adhesion molecule 1 in blood | The amount of intercellular adhesion molecule 1 when measured in blood.	
 Insulin in blood	Insulin in blood	OBA:2060174	Insulin in blood | The amount of insulin when measured in blood.	
 Insulin in blood - fasting	Insulin in blood during fasting	OBA:2090001	level of insulin in blood during fasting | The amount of a insulin when measured in blood during fasting.	
 Interleukin 10 in blood	Interleukin 10 in blood	OBA:VT0008590	blood interleukin-10 amount | The amount of a interleukin-10 when measured in blood. | IL10	
@@ -157,7 +158,7 @@ Myeloperoxidase in blood	Myeloperoxidase [Mass/volume] in Serum by Immunoassay	O
 Myeloperoxidase in blood	Myeloperoxidase in blood	OBA:2052389	Myeloperoxidase in blood | The amount of a myeloperoxidase (human) when measured in blood.	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
 Neutrophil count in blood	Neutrophil count in blood	OBA:VT0000222	Neutrophils count | The amount of a neutrophil.	
 Neutrophil percent in blood	Neutrophil percent in blood	OMOP:37208698	SNOMED neutro_pct | Neutrophil percent count in blood	
-NT pro BNP	NT pro BNP in blood	OMOP:4189511	SNOMED N terminal pro-brain natriuretic peptide level	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
+NT pro BNP	NT pro BNP in blood	OBA:2045349	NT pro BNP | The amount of a natriuretic peptides B proteolytic cleavage product.	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
 NT pro BNP	NT pro BNP in plasma	OMOP:44812009	SNOMED Plasma N-terminal pro B-type natriuretic peptide concentration measurement | NT pro BNP	Use only when the variable name or description says plasma.
 NT pro BNP	NT pro BNP in serum	OMOP:44812008	SNOMED Serum N-terminal pro B-type natriuretic peptide concentration measurement | NT pro BNP	Use only when the variable name or description says serum.
 Osteoprotegerin in blood	Osteoprotegerin in blood	OBA:2052008	Osteoprotegerin amount in blood (not yet in BDC-HM)	
@@ -184,7 +185,7 @@ Sleep hours	Sleep hours	OBA:2040171	Sleep hours | The duration of sleep.
 SMWT	SMWT	OMOP:40766814	LOINC | Six minute walk test	
 Sodium in blood	Sodium in blood	OBA:VT0001776	Sodium in blood | The amount of sodium when measured in blood.	
 Sodium intake	Sodium intake	EFO:0020080	dietary sodium intake measurement | Quantification of dietary sodium intake.	
-SpO2	SpO2	OBA:2045443	SpO2 | The concentration of oxygen when measured in blood.	
+SpO2	SpO2	CMO:0001324	oxygen saturation | The amount of oxygen bound to hemoglobin in the blood expressed as a percentage of the maximal binding capacity.	
 Stroke volume	Stroke volume	OMOP:4231869	SNOMED | Stroke volume	
 SVC	SVC	OMOP:4308122	SNOMED | Slow Vital Capacity SVC	
 Systolic blood pressure	Brachial artery Systolic blood pressure	OMOP:3003205	LOINC Brachial artery Systolic blood pressure	Use only when the variable name or description says brachial artery.
@@ -199,7 +200,7 @@ TNFa-R1 in blood	TNFa-R1 in blood	OBA:2051975	TNFa-R1 in blood | The amount of t
 Total cholesterol in blood - fasting	Serum fasting total cholesterol	OMOP:44791053	SNOMED Serum fasting total cholesterol	
 Total cholesterol in blood	Total cholesterol in blood	OBA:VT0000180	Total cholesterol in blood | The amount of cholesterol when measured in blood.	Default: use this generic blood row when the variable says blood or whole blood or names no specimen.
 Total cholesterol in blood	Total cholesterol in plasma	OMOP:4190897	SNOMED Plasma total cholesterol level	Use only when the variable name or description says plasma.
-Total lipids in blood - fasting	Fasting blood lipids	OMOP:4150326	SNOMED fast_lipids | Fasting blood lipids	
+Total lipids in blood - fasting	Fasting blood lipids	OBA:2090011	amount of lipid in blood during fasting | The amount of a lipid when measured in blood during fasting.	
 Total triglycerides in blood - fasting	Plasma fasting triglyceride measurement	OMOP:4041722	SNOMED Plasma fasting triglyceride measurement	
 Total triglycerides in blood - fasting	Serum fasting triglyceride measurement	OMOP:4042590	SNOMED Serum fasting triglyceride measurement	
 Total triglycerides in blood	Total triglycerides in blood	OBA:VT0002644	Triglycerides in blood | The amount of triglycerides when measured in blood.	
