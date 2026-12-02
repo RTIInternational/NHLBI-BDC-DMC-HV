@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001450
-      filter_rows: '{phv00099087} != None'
+      filter_rows: '{phv00099087} == 0 or {phv00099087} == 1 or {phv00099087} == 9'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00098771}) + ":CHS")'
@@ -14,7 +14,7 @@
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: case(({phv00099087} == 0, "ABSENT"), ({phv00099088} == 0, "HISTORICAL"), (True, "PRESENT"))
+          expr: case(({phv00099087} == 0, "ABSENT"), ({phv00099087} == 9, "UNKNOWN"), ({phv00099087} == 1 and {phv00099088} == 0, "HISTORICAL"), ({phv00099087} == 1, "PRESENT"))
         condition_provenance:
           expr: case(({phv00099466} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), (True, "PATIENT_SELF_REPORT"))
         relationship_to_participant:
@@ -410,7 +410,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001490
-      filter_rows: '{phv00106022} != None'
+      filter_rows: '{phv00106022} == 0 or {phv00106022} == 1 or {phv00106022} == 9'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00105099}) + ":CHS")'
@@ -423,7 +423,7 @@
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: case(({phv00106022} == 0, "ABSENT"), ({phv00106023} == 0, "HISTORICAL"), (True, "PRESENT"))
+          expr: case(({phv00106022} == 0, "ABSENT"), ({phv00106022} == 9, "UNKNOWN"), ({phv00106022} == 1 and {phv00106023} == 0, "HISTORICAL"), ({phv00106022} == 1, "PRESENT"))
         condition_provenance:
           expr: case(({phv00106024} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), (True, "PATIENT_SELF_REPORT"))
         relationship_to_participant:
@@ -434,7 +434,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001492
-      filter_rows: '{phv00107849} != None'
+      filter_rows: '{phv00107849} == 0 or {phv00107849} == 1 or {phv00107849} == 9'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00107443}) + ":CHS")'
@@ -445,8 +445,7 @@
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: case(({phv00107849} == 0, "ABSENT"), ({phv00107850} == 0, "HISTORICAL"),
-            (True, "PRESENT"))
+          expr: case(({phv00107849} == 0, "ABSENT"), ({phv00107849} == 9, "UNKNOWN"), ({phv00107849} == 1 and {phv00107850} == 0, "HISTORICAL"), ({phv00107849} == 1, "PRESENT"))
         condition_provenance:
           expr: case(({phv00107851} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), ({phv00108215} ==
             1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), ({phv00108216} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"),
