@@ -17,7 +17,7 @@ associated_participant		The Participant the record belongs to. Required in BDC-H
 route_concept		Route of administration. Optional; fill it only when the concept or the source fixes the route: oral steroids ORAL and inhaled steroids or adrenergics ENDOTRACHEOPULMONARY (production does both in COPDGene and MESA). Leave it empty for class concepts whose source variable gives no route.	
 route_concept	ORAL	By mouth. OMOP:4132161. Used for oral steroids (Corticosteroids for systemic use, plain).	Oral corticosteroids
 route_concept	ENDOTRACHEOPULMONARY	Inhaled into the airway and lungs. OMOP:4186832. Used for inhaled steroids (Glucocorticoids, inhalants) and inhaled adrenergic bronchodilators (tak_adrenergics).	Inhaled corticosteroids|Combination inhaled corticosteroid and beta-agonist
-route_concept	SUBCUTANEOUS	Under the skin. OMOP:4142048. Valid on HM main.	
+route_concept	SUBCUTANEOUS	Under the skin. OMOP:4142048.	
 quantity		Amount dispensed or ordered, from a prescription or dispensing record. Leave empty: these cohort variables are yes/no or recall items with no dispensed amount.	
 days_supply		Days of supply from a prescription or dispensing record. Leave empty for these concepts; never calculate it from other fields (BDC-HM comment).	
 refills		Intended refills at prescription time. Leave empty; no source variable for these concepts carries it.	
