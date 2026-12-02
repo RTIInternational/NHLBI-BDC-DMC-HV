@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: '{phv00400917} == "N" or {phv00400917} == "U" or {phv00400918} == "Y" or {phv00400918} == "N" or {phv00400918} == "U"'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
