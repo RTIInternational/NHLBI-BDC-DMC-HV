@@ -16,27 +16,6 @@
               populated_from: pht000395
               slot_derivations:
                 value_decimal:
-                  populated_from: phv00056501
-                unit:
-                  value: /h
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht000395
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00056635}) + ":" + case(({phv00056607} == ''1'', ''FHS OFFSPRING SHHS EXAM 1''), ({phv00056607} == ''7'', ''FHS OMNI 1 SHHS EXAM 1''), (True, ''FHS UNKNOWN VISIT'')))'
-        age_at_observation:
-          expr: '{phv00056587} * 365'
-        observation_type:
-          value: OMOP:37396400
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht000395
-              slot_derivations:
-                value_decimal:
                   populated_from: phv00055553
                 unit:
                   value: /h
