@@ -61,78 +61,61 @@ BDCHM_URL_TEMPLATE = (
 )
 
 # Valid keys for each linkml-map model level.
-# Derived from linkml_map.datamodel.transformer_model v0.3.9.
 # See HV-Lint-Reference.md Assumption A2 for rationale.
 #
-# Captured from NHLBI-BDC-DMC-HV/.venv (Python 3.12, linkml-map 0.3.9) by
-# reading transformer_model.py directly -- the import path crashes on Python 3.14
-# due to ucumvert/pint initializing at module level (KeyError: 'millimeter_Hg').
-# When the import fails, _derive_valid_keys() returns these frozen constants
-# and prints a warning.  CI (Python 3.12) always uses the live import.
-#
-# HV-specific extensions ('value', 'object_derivations') are added
-# manually -- see Assumption A3.
+# The frozen sets below are the model_fields of linkml-map 0.6.1. They are used
+# whenever linkml_map cannot be imported: on Python 3.14 (ucumvert/pint fails at
+# import) and in the hv-lint CI job, which does not install linkml-map.
+# hv-lint/tests/test_model_keys.py fails if they fall behind the installed model.
+_TS_FROZEN = frozenset({
+    "author", "class_defaults", "class_derivations", "comments", "content_url",
+    "copy_directives", "creator", "description", "documentation",
+    "enum_derivations", "id", "implements", "license", "mapping_method",
+    "mint_ids", "prefixes", "publication_date", "reviewer", "slot_derivations",
+    "source_schema", "source_schema_patches", "target_schema", "title", "version",
+})
+_CD_FROZEN = frozenset({
+    "comments", "copy_directives", "description", "expression_mappings",
+    "expression_to_expression_mappings", "expression_to_value_mappings",
+    "filter_rows", "implements", "is_a", "joins", "mint_ids", "mirror_source",
+    "mixins", "name", "overrides", "pivot_operation", "populated_from",
+    "slot_derivations", "sources", "target_definition", "value_mappings",
+})
+_SD_FROZEN = frozenset({
+    "aggregation_operation", "cast_collection_as", "class_derivations",
+    "comments", "copy_directives", "derived_from", "description",
+    "dictionary_key", "expr", "expression_mappings",
+    "expression_to_expression_mappings", "expression_to_value_mappings", "hide",
+    "implements", "inverse_of", "is_a", "mirror_source", "missing_values",
+    "mixins", "name", "object_derivations", "offset", "overrides",
+    "pivot_operation", "populated_from", "range", "sources", "stringification",
+    "target_definition", "type_designator", "unit_conversion", "value",
+    "value_if_missing", "value_if_unmapped", "value_mappings",
+})
+
+
 def _derive_valid_keys():
     """Derive valid key sets from the installed linkml-map model.
 
-    Tries a live import first (accurate, Python 3.12 / CI).  Falls back to
-    frozen constants captured from linkml-map v0.3.9 when the import fails
-    (e.g., Python 3.14 pint/ucumvert incompatibility -- Assumption A2).
+    Uses the live model when linkml_map imports; otherwise the frozen sets.
     """
-    # --- frozen fallback (linkml-map v0.3.9, extracted 2026-03-15) -----------
-    _TS_FROZEN = frozenset({
-        "class_derivations", "comments", "description", "enum_derivations",
-        "id", "implements", "prefixes", "slot_derivations", "source_schema",
-        "target_schema", "title",
-        # Added in linkml-map 0.6 for id minting (_ids.yaml):
-        "mint_ids", "class_defaults",
-    })
-    _CD_FROZEN = frozenset({
-        "comments", "copy_directives", "description",
-        "expression_to_expression_mappings", "expression_to_value_mappings",
-        "implements", "is_a", "joins", "mirror_source", "mixins", "name",
-        "overrides", "populated_from", "slot_derivations", "sources",
-        "target_definition", "value_mappings",
-        # Added in linkml-map 0.6.1:
-        "filter_rows",
-    })
-    _SD_FROZEN = frozenset({
-        "aggregation_operation", "cast_collection_as", "comments",
-        "copy_directives", "derived_from", "description", "dictionary_key",
-        "expression_to_expression_mappings", "expression_to_value_mappings",
-        "expr", "hide", "implements", "inverse_of", "is_a", "mirror_source",
-        "mixins", "name", "overrides", "populated_from", "range", "sources",
-        "stringification", "target_definition", "type_designator",
-        "unit_conversion", "value_mappings",
-        # Added in linkml-map 0.6:
-        "missing_values",
-        # HV extensions (not in base linkml-map model -- Assumption A3):
-        "value",               # Static value assignment
-        "class_derivations",   # Nested object structure, list-based (e.g., Quantity)
-        "object_derivations",  # Legacy nested object structure (deprecated)
-    })
-    # -------------------------------------------------------------------------
-
     try:
         from linkml_map.datamodel.transformer_model import (
             TransformationSpecification, ClassDerivation, SlotDerivation,
         )
-        ts_keys = frozenset(TransformationSpecification.model_fields.keys())
-        cd_keys = frozenset(ClassDerivation.model_fields.keys())
-        sd_keys = frozenset(SlotDerivation.model_fields.keys()) | {
-            "value",
-            "class_derivations",
-            "object_derivations",
-        }
-        return ts_keys, cd_keys, sd_keys
+        return (
+            frozenset(TransformationSpecification.model_fields.keys()),
+            frozenset(ClassDerivation.model_fields.keys()),
+            frozenset(SlotDerivation.model_fields.keys()),
+        )
     except Exception:
         print(
-            "WARNING: linkml_map import failed (likely Python 3.14 + ucumvert "
-            "incompatibility). Using frozen key sets from linkml-map v0.3.9. "
-            "Check results may be slightly stale if the model has changed.",
+            "WARNING: linkml_map is not importable (not installed, or Python 3.14 + "
+            "ucumvert). Using frozen key sets from linkml-map 0.6.1.",
             file=sys.stderr,
         )
         return _TS_FROZEN, _CD_FROZEN, _SD_FROZEN
+
 
 
 # Populated lazily in main() so --help works without linkml_map installed.

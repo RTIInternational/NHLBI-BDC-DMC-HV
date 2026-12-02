@@ -58,7 +58,7 @@
 
 # Block 2: WHI YEAR 1
 # Source: f48_rel1 (pht001014) -- Year 1 Annual questionnaire
-# CT participants only (OS did not have Year 1 clinic visits)
+# dbGaP describes pht001014 as the Observational Study Year 1 questionnaire
 - class_derivations:
     Visit:
       populated_from: pht001014
@@ -268,7 +268,7 @@
 # Block 11: WHI YEAR 2
 # Source: f80_rel1 (pht001019) -- Physical Measurements
 # No dedicated Year 2 questionnaire form exists; f80 is broadest source.
-# VTYP=3 (Annual), VY=2; non-matching rows produce null id (dropped).
+# filter_rows keeps only VTYP=3, VY=2 rows
 - class_derivations:
     Visit:
       populated_from: pht001019
@@ -296,7 +296,7 @@
 # Block 12: WHI YEAR 10
 # Source: ecg_rel2 (pht002118) -- Electrocardiogram
 # No dedicated Year 10 questionnaire form exists; ECG is only source.
-# VTYP=3 (Annual), VY=10; non-matching rows produce null id (dropped).
+# filter_rows keeps only VTYP=3, VY=10 rows
 - class_derivations:
     Visit:
       populated_from: pht002118
@@ -324,7 +324,7 @@
 # Block 13: WHI YEAR 11
 # Source: ecg_rel2 (pht002118) -- Electrocardiogram
 # No dedicated Year 11 questionnaire form exists; ECG is only source.
-# VTYP=3 (Annual), VY=11; non-matching rows produce null id (dropped).
+# filter_rows keeps only VTYP=3, VY=11 rows
 - class_derivations:
     Visit:
       populated_from: pht002118
@@ -352,7 +352,7 @@
 # Block 14: WHI SEMI-ANNUAL VISIT YEAR 1
 # Source: ecg_rel2 (pht002118) -- Electrocardiogram
 # Unique visit type: only ECG table has semi-annual visits (VTYP=2).
-# 539 rows. Per policy: if we have data, we define the visit.
+# filter_rows keeps at most 77 of the 539 semi-annual rows (VY=1). Per policy: if we have data, we define the visit.
 - class_derivations:
     Visit:
       populated_from: pht002118

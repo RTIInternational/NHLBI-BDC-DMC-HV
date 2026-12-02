@@ -51,11 +51,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      # pyyaml is the only third-party import these tests reach: _cohorts is stdlib-only,
-      # and the phase-1, phase-3 and phase-5 modules they exercise import yaml and nothing
-      # else. The lint job's linkml-runtime is not needed here.
+      # pyyaml covers the _cohorts, phase-1, phase-3 and phase-5 tests. linkml-map is here
+      # only so test_model_keys.py can compare the frozen key lists to the real model.
       - name: Install dependencies
-        run: pip install pytest pyyaml
+        run: pip install pytest pyyaml "linkml-map>=0.6.1,<0.7.0"
 
       - name: Run hv-lint unit tests
         run: python -m pytest -q hv-lint/tests/
