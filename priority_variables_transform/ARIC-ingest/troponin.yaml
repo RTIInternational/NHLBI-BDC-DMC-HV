@@ -171,6 +171,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012853
+      filter_rows: "is_numeric({phv00519842}) or str({phv00519842}) == 'U'"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519789}) + ":ARIC")'
@@ -188,7 +189,8 @@
               populated_from: pht012853
               slot_derivations:
                 value_decimal:
-                  populated_from: phv00519842
-                  missing_values: ['U']
+                  expr: "case(({phv00519842} == 'U', 0.003), (is_numeric({phv00519842}), {phv00519842}))"
+                operator:
+                  expr: "case(({phv00519842} == 'U', 'LESS_THAN'))"
                 unit:
                   value: "ng/mL"
