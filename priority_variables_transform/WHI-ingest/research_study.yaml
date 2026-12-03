@@ -1,7 +1,8 @@
 - class_derivations:
     ResearchStudy:
-      populated_from: pht000998
       slot_derivations:
+        id:
+          value: phs000200
         name:
           value: "Women's Health Initiative (WHI)"
         name_shortened:
@@ -10,6 +11,10 @@
           value: 'Long-term national health study focused on strategies for preventing heart disease, breast and colorectal cancer, and osteoporotic fractures in postmenopausal women. The original WHI enrolled 161,808 postmenopausal women (ages 50-79) between 1993 and 1998 at 40 Clinical Centers nationwide, comprising a partial factorial randomized Clinical Trial (CT) and an Observational Study (OS). The Fred Hutchinson Cancer Research Center serves as the WHI Clinical Coordinating Center.'
         sponsor:
           value: NHLBI
+        program:
+          value: NHLBI
+        principal_investigator:
+          value: ["Garnet Anderson", "Jean Wactawski-Wende", "Rebecca Jackson", "Marcia Stefanick", "Sally Shumaker"]
         accession_number:
           value: phs000200
         accession_authority:
@@ -27,6 +32,6 @@
                   - TimePoint:
                       slot_derivations:
                         date_time:
-                          value: '1993-01-01T00:00:00'
+                          value: '1993-01-01T00:00:00Z'
         research_project_type:
           value: STUDY
