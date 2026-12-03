@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001120
+      filter_rows: "is_numeric({phv00191191})"
       joins:
         pht001119:
           source_key: phv00086726
