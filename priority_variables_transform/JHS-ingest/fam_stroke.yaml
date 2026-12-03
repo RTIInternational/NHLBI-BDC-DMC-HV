@@ -93,7 +93,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008778
-      filter_rows: 'str({phv00403667}) in ["No", "Yes", "Don''t know"]'
+      filter_rows: 'str({phv00403667}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
@@ -107,6 +107,8 @@
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -116,7 +118,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008778
-      filter_rows: 'str({phv00403682}) in ["No", "Yes", "Don''t know"]'
+      filter_rows: 'str({phv00403682}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
@@ -130,6 +132,8 @@
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -139,7 +143,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008778
-      filter_rows: 'str({phv00403702}) in ["No", "Yes", "Don''t know"]'
+      filter_rows: 'str({phv00403702}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
@@ -153,6 +157,8 @@
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -162,7 +168,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008778
-      filter_rows: 'str({phv00403718}) in ["No", "Yes", "Don''t know"]'
+      filter_rows: 'str({phv00403718}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
@@ -176,6 +182,8 @@
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:

@@ -95,10 +95,10 @@
 - class_derivations:
     Condition:
       populated_from: pht001117
-      filter_rows: "{phv00085753} == 1 and ({phv00085752} == 2 or {phv00085752} == 3 or {phv00085752} == 4 or {phv00085752} == 5)"
+      filter_rows: "{phv00085753} == 1 and ({phv00085752} == 2 or {phv00085752} == 3 or {phv00085752} == 4 or {phv00085752} == 5) and str({phv00085762}) in ['0', '1', '9']"
       slot_derivations:
-        # pht001117 has one row per relative and every row is emitted. Spouse (fhxRel2 1), missing (-9) and
-        # rows not confirmed as a blood relative (fhxbrel2 phv00085753 not 1) get UNKNOWN status and no relationship.
+        # Rows are emitted only for blood relatives (fhxbrel2 1) who are mother, father, sibling or child;
+        # spouse, non-blood, unknown and missing rows give no record.
         # No age: age_at_condition_start/end are the participant's age, and these ages are the relative's (#847).
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085751}) + ":MESA")'
@@ -107,7 +107,7 @@
         condition_concept:
           value: MONDO:0005044
         condition_status:
-          expr: case(({phv00085752} == 1, 'UNKNOWN'), ({phv00085752} == -9, 'UNKNOWN'), ({phv00085753} != 1, 'UNKNOWN'), ({phv00085762} == 0, 'ABSENT'), ({phv00085762} == 1, 'HISTORICAL'), (True, 'UNKNOWN'))
+          expr: "case(({phv00085762} == 0, 'ABSENT'), ({phv00085762} == 1, 'HISTORICAL'), ({phv00085762} == 9, 'UNKNOWN'))"
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
