@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001117
+      filter_rows: "{phv00085753} == 1 and ({phv00085752} == 2 or {phv00085752} == 3 or {phv00085752} == 4 or {phv00085752} == 5)"
       slot_derivations:
         # pht001117 has one row per relative and every row is emitted. Spouse (fhxRel2 1), missing (-9) and
         # rows not confirmed as a blood relative (fhxbrel2 phv00085753 not 1) get UNKNOWN status and no relationship.

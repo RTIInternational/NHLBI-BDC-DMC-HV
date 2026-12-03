@@ -99,6 +99,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000010
+      filter_rows: 'str({phv00001184}) in ("1","2") or str({phv00001184}) in ("3","4") or str({phv00001184}) in ("7","8") or str({phv00001184}) == "9"'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001187}) + ":FHS")'
