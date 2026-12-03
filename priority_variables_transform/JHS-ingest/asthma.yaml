@@ -26,6 +26,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001973
+      filter_rows: "str({phv00128344}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128330}) + ":JHS")'
@@ -52,6 +53,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400910}) in ['Y', 'N', 'U', 'K', 'R'] or str({phv00400911}) in ['Y', 'U', 'K', 'R']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -60,8 +62,7 @@
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: case(({phv00400910} == "N", "ABSENT"),({phv00400910} == "U", "UNKNOWN"),({phv00400911}
-            == "Y", "PRESENT"), ({phv00400911} == "U", "UNKNOWN"),(True, "HISTORICAL"))
+          expr: "case(({phv00400911} == 'Y', 'PRESENT'), ({phv00400910} == 'Y', 'HISTORICAL'), ({phv00400910} == 'N', 'ABSENT'), (str({phv00400910}) in ['U', 'K', 'R'], 'UNKNOWN'), (str({phv00400911}) in ['U', 'K', 'R'], 'UNKNOWN'))"
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
         # associated_evidence:
