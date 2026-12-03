@@ -16,7 +16,7 @@ on:
       bdchm_ref:
         description: "BDCHM schema git ref (branch/tag/SHA)"
         required: false
-        default: "main"
+        default: "v1.5.0"
       cohort:
         description: "Cohort to validate (ARIC, CHS, etc.) or 'all'"
         required: false
@@ -73,7 +73,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install pyyaml yamllint linkml-runtime
+        run: pip install pyyaml yamllint linkml-runtime "linkml-map>=0.6.1,<0.7.0"
 
       - name: Detect changed cohort
         id: detect
@@ -118,11 +118,11 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "cohort=${{ github.event.inputs.cohort || 'all' }}" >> "$GITHUB_OUTPUT"
             echo "fail_on=${{ github.event.inputs.fail_on || 'error' }}" >> "$GITHUB_OUTPUT"
-            echo "bdchm_ref=${{ github.event.inputs.bdchm_ref || 'main' }}" >> "$GITHUB_OUTPUT"
+            echo "bdchm_ref=${{ github.event.inputs.bdchm_ref || 'v1.5.0' }}" >> "$GITHUB_OUTPUT"
           else
             echo "cohort=${{ steps.detect.outputs.cohort || 'all' }}" >> "$GITHUB_OUTPUT"
             echo "fail_on=error" >> "$GITHUB_OUTPUT"
-            echo "bdchm_ref=main" >> "$GITHUB_OUTPUT"
+            echo "bdchm_ref=v1.5.0" >> "$GITHUB_OUTPUT"
           fi
 
       # Phases 1/2/5 and the Phase 3 semantic checks are ADVISORY: they run and
@@ -146,6 +146,7 @@ jobs:
             --bdchm-ref "${{ steps.config.outputs.bdchm_ref }}" \
             --cohort "${{ steps.config.outputs.cohort }}" \
             --fail-on "${{ steps.config.outputs.fail_on }}" \
+            --skip-check 2.12 \
             2>&1 | tee phase2-output.txt
           exit 0
 
@@ -193,7 +194,7 @@ jobs:
           python hv-lint/phase-2/validate_model_conformance.py \
             --bdchm-ref "${{ steps.config.outputs.bdchm_ref }}" \
             --cohort "${{ steps.config.outputs.cohort }}" \
-            --check 2.12 --fail-on error \
+            --check 2.12 --check 2.4 --fail-on error \
             2>&1 | tee gate-required-nulls-output.txt
           exit "${PIPESTATUS[0]}"
 

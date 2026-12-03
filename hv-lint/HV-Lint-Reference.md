@@ -367,13 +367,18 @@ Flag Condition blocks where `condition_status.value_mappings` maps PRESENT or HI
 
 ### 2.12 Required Slot That Can Come Out Null
 
-Flag a top-level block where a BDC-HM required slot can be null on a row the block emits. A block emits one record per source row that passes its `filter_rows`, so a required slot derived by `value_mappings`, or by a `case()` with no catch-all, turns a blank or unexpected answer into a record that fails validation.
+Flag a block where a BDC-HM required slot can be null on a row the block emits. A block emits one record per source row that passes its `filter_rows`, so a required slot derived by `value_mappings`, or by a `case()` with no catch-all, turns a blank or unexpected answer into a record that fails validation.
 
-The check evaluates the block's `filter_rows` and the slot over invented source values: every literal the block compares a variable with, a blank, and a stray code. It reports the slot with an example row. Expressions it cannot evaluate (for example `uuid5(...)`) are not judged.
+Nested objects are checked too. linkml-map drops a nested object whose slots are all null, but one with some slot set and a required slot null (a CauseOfDeath with an `order` and no `cause`) is emitted and is invalid.
 
-Fix it with a `filter_rows` that keeps only the rows that give a value, or with `value_if_missing` / `value_if_unmapped` when the row should still be emitted.
+The check evaluates the block's `filter_rows` and derivations with linkml-map's own expression evaluator over invented source values: every literal the block compares a variable with, a blank, and stray values (`"Z"`, `99`). It reports the slot with an example row. A variable used only inside `uuid5(...)` is treated as an id that is always present, and a joined table that supplies such an id is assumed to match; other joined tables are also tried with no matching row.
 
-- **Severity**: ERROR
+An expression that raises on a row is reported as well, because linkml-map reports a row error there: ERROR when it raises on a blank or on a value the spec itself names, WARNING when it raises only on a stray value. A block whose filter no invented row passes is reported as "not evaluated" (INFO).
+
+Fix a null with a `filter_rows` that keeps only the rows that give a value, or with `value_if_missing` / `value_if_unmapped` when the row should still be emitted. For a nested object, derive its slots from the same condition so it is dropped whole.
+
+- **Severity**: ERROR (null, or a raise on a named value); WARNING (a raise on a stray value); INFO (not evaluated)
+- **CI**: enforced, together with a missing required slot (2.4 ERROR)
 
 ---
 
@@ -648,7 +653,7 @@ python hv-lint/phase-5/run_phase5.py \
 | **Auto-fix suggestions** | Suggest YAML corrections for common error patterns |
 | **Config-driven severity** | Per-project or per-cohort severity overrides via config |
 | **Rule 2.9: Schema Version Compatibility** | Validate YAML schema version vs deployed BDCHM |
-| **Rule 2.12: Range Value Validation** | Validate `range` values against LinkML built-in types |
+| **Rule 2.13: Range Value Validation** | Validate `range` values against LinkML built-in types |
 | **Rule 3.6: Variable Name Cross-Check** | Compare dbGaP variable name against YAML usage context |
 | **Rule 3.8: Cross-Cohort Mapping Consistency** | Flag PHVs used differently across cohorts for same concept |
 | **Static type checking** | Validate that `populated_from`/`expr`/`value` types match expected slot types |

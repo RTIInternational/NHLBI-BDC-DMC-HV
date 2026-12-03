@@ -48,7 +48,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _paths import find_transform_dir  # noqa: E402
 from _derivations import classify_derivation_item  # noqa: E402
-from _required_nulls import find_null_required  # noqa: E402
+from _required_nulls import find_issues  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
 
@@ -733,21 +733,47 @@ def validate_class_derivations(
                     ))
 
         # -- Check 2.12: required slot that can come out null on an emitted row --
-        if not path_prefix and class_name in ctx.required_slots:
-            for slot, example in find_null_required(
-                class_def, [s for s in ctx.required_slots[class_name] if s != "id"]
-            ):
+        # Run once per block, from its own class; find_issues walks the nested
+        # derivations itself because it has to evaluate them on the same row.
+        if not path_prefix:
+            for issue in find_issues(class_name, class_def, ctx.required_slots):
                 shown = ", ".join(
                     f"{k}={'blank' if v is None else repr(v)}"
-                    for k, v in sorted(example.items())[:4]
+                    for k, v in sorted(issue.example, key=lambda kv: (kv[1] == "K1", kv[0]))[:4]
                 )
-                findings.append(Finding(
-                    rel_path, block_idx, "2.12", "ERROR",
-                    f"{class_name}.{slot} is required but comes out null for a "
-                    f"row the block emits (e.g. {shown}) -- add a filter_rows "
-                    f"that keeps only rows that give a value, or a "
-                    f"value_if_missing / value_if_unmapped fallback"
-                ))
+                where = f"{issue.path}{issue.class_name}.{issue.slot}"
+                if issue.kind == "null" and not issue.path:
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{where} is required but comes out null for a "
+                        f"row the block emits (e.g. {shown}) -- add a filter_rows "
+                        f"that keeps only rows that give a value, or a "
+                        f"value_if_missing / value_if_unmapped fallback"
+                    ))
+                elif issue.kind == "null":
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{where} is required but comes out null in a nested "
+                        f"object that is still emitted (e.g. {shown}) -- derive "
+                        f"its other slots from the same condition so the object "
+                        f"is dropped whole, or give the slot a fallback"
+                    ))
+                elif issue.kind == "raises":
+                    # raising on a value the spec itself names (or a blank) is a
+                    # definite row error; on an invented stray value it is a risk
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12",
+                        "WARNING" if issue.stray_only else "ERROR",
+                        f"{where} raises on a row"
+                        f"{'' if issue.slot == 'filter_rows' else ' the block emits'} "
+                        f"(e.g. {shown}): {issue.detail}"
+                    ))
+                else:
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "INFO",
+                        f"{class_name} not evaluated: no invented row passed "
+                        f"filter_rows, so its required slots were not checked"
+                    ))
 
         # -- Check 2.4 ext: Advisory age_at_observation on MeasurementObservation --
         # age_at_observation is optional (not required or recommended in
@@ -877,6 +903,11 @@ def check_cross_file_enum_consistency(
 # Main
 # ---------------------------------------------------------------------------
 
+KNOWN_CHECKS = frozenset(
+    ["2.0", "2.1", "2.2", "2.3", "2.4", "2.5", "2.5b", "2.6", "2.7", "2.10", "2.11", "2.12"]
+)
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="HV-Lint Phase 2: BDC-HM model conformance checks"
@@ -908,6 +939,11 @@ def parse_args() -> argparse.Namespace:
              "Lets CI enforce one check while the rest stay advisory."
     )
     p.add_argument(
+        "--skip-check", action="append", default=None, metavar="ID",
+        help="Leave this check out of the report; repeat for several. "
+             "For a run whose findings a separate enforced step already reports."
+    )
+    p.add_argument(
         "--summary-file", default=None,
         help="Write a Markdown summary table to this file"
     )
@@ -915,7 +951,11 @@ def parse_args() -> argparse.Namespace:
         "--summary-limit", type=int, default=50,
         help="Max findings to include in the Markdown summary (default: 50)"
     )
-    return p.parse_args()
+    args = p.parse_args()
+    unknown = sorted(set((args.check or []) + (args.skip_check or [])) - KNOWN_CHECKS)
+    if unknown:
+        p.error(f"unknown check ID(s): {', '.join(unknown)} (known: {', '.join(sorted(KNOWN_CHECKS))})")
+    return args
 
 
 def main() -> int:
@@ -1008,6 +1048,8 @@ def main() -> int:
 
     if args.check:
         all_findings = [f for f in all_findings if f.check in args.check]
+    if args.skip_check:
+        all_findings = [f for f in all_findings if f.check not in args.skip_check]
 
     # -----------------------------------------------------------------------
     # Report

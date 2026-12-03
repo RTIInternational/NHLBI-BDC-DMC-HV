@@ -6,11 +6,16 @@ records failing BDC-HM validation, or the fixed shape that replaced it.
 Run: python -m pytest hv-lint/tests/test_required_nulls.py
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _required_nulls import find_null_required  # noqa: E402
+from _required_nulls import find_issues, find_null_required  # noqa: E402
+
+VALIDATOR = Path(__file__).resolve().parent.parent / "phase-2" / "validate_model_conformance.py"
+REQUIRED = {"Person": [], "CauseOfDeath": ["cause", "order"], "Condition": ["condition_status"],
+            "MeasurementObservation": [], "Quantity": []}
 
 STATUS = {"populated_from": "phv1", "value_mappings": {"0": "ABSENT", "1": "PRESENT"}}
 CASE = "case(({phv1} == 5, 'HISTORICAL'), ({phv2} == 2, 'PRESENT'))"
@@ -107,3 +112,128 @@ def test_constant_and_unmodelled_expressions_are_not_judged():
 def test_example_row_names_the_source_variable():
     (slot, example), = find_null_required(block(condition_status=STATUS), ["condition_status"])
     assert slot == "condition_status" and "phv1" in example
+
+
+# -- linkml-map's evaluator: coercion, null handling, eager case() --------------------
+
+
+def test_text_allow_list_with_a_numeric_comparison_is_clean():
+    # linkml-map compares "0" with 0 as equal, so this filter does cover the case()
+    sd = {"expr": "case(({phv1} == 0, 'ABSENT'), ({phv1} == 1, 'PRESENT'))"}
+    assert slots(block("str({phv1}) in ['0', '1']", condition_status=sd)) == []
+
+
+def test_ordering_comparison_on_a_blank_gives_null_not_a_skipped_row():
+    sd = {"expr": "case(({phv1} >= 1, 'PRESENT'))"}
+    assert slots(block(condition_status=sd)) == ["condition_status"]
+
+
+def test_mapping_key_whose_value_is_null_counts_as_null():
+    sd = {"populated_from": "phv1", "value_mappings": {"0": "ABSENT", "1": None}}
+    assert slots(block("str({phv1}) in ['0', '1']", condition_status=sd)) == ["condition_status"]
+
+
+def issues(class_name, class_def):
+    return [(i.kind, i.path + i.class_name + "." + i.slot, i.stray_only) for i in find_issues(class_name, class_def, REQUIRED)]
+
+
+def test_raise_on_a_value_the_spec_names_is_reported():
+    # CARDIA carotid_plaque before its fix: case() evaluates every arm, so float('M') raises
+    sd = {"expr": "case((str({phv1}) == 'M', 'UNKNOWN'), (float({phv1}) == 0, 'ABSENT'), (True, 'PRESENT'))"}
+    assert ("raises", "Condition.condition_status", False) in issues("Condition", block(condition_status=sd))
+
+
+def test_raise_on_a_stray_value_only_is_marked_stray():
+    sd = {"expr": "case((float({phv1}) == 0, 'ABSENT'), (True, 'PRESENT'))"}
+    found = issues("Condition", block("{phv1} != None", condition_status=sd))
+    assert found == [("raises", "Condition.condition_status", True)]
+
+
+def test_filter_no_invented_row_passes_is_reported_as_not_evaluated():
+    found = issues("Condition", block("{phv1} == 1 and {phv1} == 2", condition_status=STATUS))
+    assert found == [("not_evaluated", "Condition.filter_rows", False)]
+
+
+# -- nested objects ---------------------------------------------------------------------
+
+
+def person(cause_expr, order_expr):
+    nested = {"CauseOfDeath": {"populated_from": "pht1", "slot_derivations": {
+        "cause": {"expr": cause_expr}, "order": {"expr": order_expr}}}}
+    return {"populated_from": "pht1", "joins": {"pht2": {"source_key": "id", "lookup_key": "id"}},
+            "slot_derivations": {"identity": {"expr": "str({phv9})"},
+                                 "cause_of_death": {"class_derivations": [nested]}}}
+
+
+CAUSE = "case(({pht2.phv2} == 1, 'ICD10CM:C50'), ({pht2.phv2} == 2, 'ICD10CM:C56'), (True, None))"
+
+
+def test_nested_object_with_order_but_no_cause_is_flagged():
+    # WHI person.yaml before its fix: a death with an unmapped cause code kept its order
+    found = issues("Person", person(CAUSE, "case(({pht2.phv1} == 1, 1), (True, None))"))
+    assert ("null", "Person.cause_of_death -> CauseOfDeath.cause", False) in found
+
+
+def test_nested_object_dropped_whole_is_clean():
+    dead = "{pht2.phv1} == 1 and ({pht2.phv2} == 1 or {pht2.phv2} == 2)"
+    cause = "case(({pht2.phv1} != 1, None), ({pht2.phv2} == 1, 'ICD10CM:C50'), ({pht2.phv2} == 2, 'ICD10CM:C56'), (True, None))"
+    assert issues("Person", person(cause, f"case(({dead}, 1), (True, None))")) == []
+
+
+def test_nested_filter_rows_drops_the_object():
+    cd = {"populated_from": "pht1", "slot_derivations": {"value_quantity": {"class_derivations": [
+        {"Quantity": {"populated_from": "pht1", "filter_rows": "is_numeric({phv1})",
+                      "slot_derivations": {"value_decimal": {"expr": "{phv1}"}, "unit": {"value": "ng/mL"}}}}]}}}
+    assert issues("MeasurementObservation", cd) == []
+
+
+# -- the command line, as CI runs it ----------------------------------------------------
+
+SCHEMA = """
+id: https://example.org/t
+name: t
+prefixes: {linkml: https://w3id.org/linkml/}
+imports: [linkml:types]
+default_range: string
+classes:
+  Condition:
+    attributes:
+      condition_status: {required: true}
+      condition_concept: {}
+"""
+SPEC = """
+- class_derivations:
+    Condition:
+      populated_from: pht000001
+%s      slot_derivations:
+        condition_status:
+          populated_from: phv00000001
+          value_mappings: {'0': ABSENT, '1': PRESENT}
+"""
+
+
+def run_cli(tmp_path, filter_line, *extra):
+    (tmp_path / "schema.yaml").write_text(SCHEMA)
+    spec = tmp_path / "spec.yaml"
+    spec.write_text(SPEC % filter_line)
+    return subprocess.run(
+        [sys.executable, str(VALIDATOR), "--bdchm-schema", str(tmp_path / "schema.yaml"), "--file", str(spec),
+         "--check", "2.12", "--check", "2.4", "--fail-on", "error", *extra],
+        capture_output=True, text=True,
+    )
+
+
+def test_cli_gate_fails_on_a_required_null(tmp_path):
+    r = run_cli(tmp_path, "")
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "[2.12]" in r.stdout
+
+
+def test_cli_gate_passes_once_filtered(tmp_path):
+    r = run_cli(tmp_path, "      filter_rows: \"str({phv00000001}) in ['0', '1']\"\n")
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_cli_rejects_an_unknown_check_id(tmp_path):
+    r = run_cli(tmp_path, "", "--check", "2.99")
+    assert r.returncode == 2 and "unknown check ID" in r.stderr

@@ -3,37 +3,53 @@
 A block emits one record per source row that passes its ``filter_rows``. If a
 required slot is derived by ``value_mappings`` or by an expression that can give
 nothing, a row with a missing or unexpected answer becomes a record that fails
-BDC-HM validation. The fix is a ``filter_rows`` that keeps only rows that give
-a value, or a ``value_if_missing`` / ``value_if_unmapped`` fallback.
+BDC-HM validation. The same holds for a nested object (a CauseOfDeath, a
+Quantity): linkml-map drops a nested object whose slots are all null, but one
+with some slot set and a required slot null is emitted and is invalid.
 
 The check does not prove anything symbolically. It collects the literals each
-source variable is compared with, adds a blank and a stray value, and evaluates
-the filter and the slot over those combinations with a small evaluator for the
-expression subset the specs use. Anything it cannot evaluate is skipped, so it
-reports only cases it has an example for.
+source variable is compared with, adds a blank and stray values, and evaluates
+the filter and the derivations over those combinations with linkml-map's own
+expression evaluator, so the result follows linkml-map's null handling and
+coercion. An expression that raises on an emitted row is reported too, because
+linkml-map reports a row error there.
 """
 
 from __future__ import annotations
 
 import ast
 import itertools
+import logging
 import random
 import re
+from dataclasses import dataclass
 
-TOKEN = re.compile(r"\{([A-Za-z0-9_.]+)\}")
-MAX_COMBOS = 4000
-_STR_METHODS = {"strip", "lower", "upper", "lstrip", "rstrip"}
+from linkml_map.utils.dynamic_object import DynObj
+from linkml_map.utils.eval_utils import eval_expr_with_mapping
+
+TOKEN = re.compile(r"\{([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)?)\}")
+MAX_COMBOS = 600
+KEY = "K1"  # the value given to a variable that is only ever used to mint an id
+STRAYS = ("Z", 99)  # values no spec mentions: an unexpected code, text in a numeric column
+UNKNOWN = object()  # a derivation this module does not model; never reported
+SKIPPED = object()  # the row does not pass filter_rows
+
+logging.getLogger("linkml_map").setLevel(logging.ERROR)
 
 
-class Unsupported(Exception):
-    """The expression uses something this evaluator does not model."""
+@dataclass(frozen=True)
+class Issue:
+    kind: str  # "null" | "raises" | "not_evaluated"
+    path: str  # "" for the block's own class, else "slot -> NestedClass." chain
+    class_name: str
+    slot: str  # slot name, or "filter_rows"
+    example: tuple  # ((source variable, value), ...)
+    detail: str = ""
+    stray_only: bool = False  # seen only on a value the spec never mentions ("Z", 99)
 
 
-class RowError(Exception):
-    """The expression raises on this row (linkml-map would report a row error)."""
-
-
-def _to_py(expr: str) -> tuple[str, dict[str, str]]:
+def _py(expr: str) -> tuple[ast.AST | None, dict[str, str]]:
+    """Parse expr as Python (only to find literals and uuid5 arguments)."""
     names: dict[str, str] = {}
 
     def sub(m: re.Match) -> str:
@@ -41,240 +57,237 @@ def _to_py(expr: str) -> tuple[str, dict[str, str]]:
         names[name] = m.group(1)
         return name
 
-    return TOKEN.sub(sub, " ".join(str(expr).split())), names
-
-
-def _parse(expr: str) -> tuple[ast.AST, dict[str, str]]:
-    py, names = _to_py(expr)
     try:
-        return ast.parse(py, mode="eval").body, names
-    except SyntaxError as exc:
-        raise Unsupported(str(exc)) from exc
+        return ast.parse(TOKEN.sub(sub, " ".join(str(expr).split())), mode="eval"), names
+    except SyntaxError:
+        return None, {t: t for t in TOKEN.findall(str(expr))}
 
 
-def _num(v):
-    if isinstance(v, bool) or v is None:
-        return None
-    if isinstance(v, (int, float)):
-        return v
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
+class _Vars:
+    """Source variables of a block, the literals each meets, and where it is used."""
 
+    def __init__(self) -> None:
+        self.literals: dict[str, set] = {}
+        self.outside_uuid: set[str] = set()
 
-def _ev(n: ast.AST, b: dict):
-    """Evaluate node n with bindings b, following linkml-map's null handling."""
-    if isinstance(n, ast.Constant):
-        return n.value
-    if isinstance(n, ast.Name):
-        if n.id in b:
-            return b[n.id]
-        if n.id in ("None", "True", "False"):
-            return {"None": None, "True": True, "False": False}[n.id]
-        raise Unsupported(n.id)
-    if isinstance(n, (ast.List, ast.Tuple)):
-        return [_ev(e, b) for e in n.elts]
-    if isinstance(n, ast.BoolOp):
-        is_and = isinstance(n.op, ast.And)
-        v = None
-        for x in n.values:
-            v = _ev(x, b)
-            if bool(v) != is_and:
-                return v
-        return v
-    if isinstance(n, ast.UnaryOp):
-        v = _ev(n.operand, b)
-        if isinstance(n.op, ast.Not):
-            return not v
-        if isinstance(n.op, ast.USub):
-            v = _num(v)
-            return None if v is None else -v
-        raise Unsupported(type(n.op).__name__)
-    if isinstance(n, ast.IfExp):
-        return _ev(n.body, b) if _ev(n.test, b) else _ev(n.orelse, b)
-    if isinstance(n, ast.BinOp):
-        left, right = _num(_ev(n.left, b)), _num(_ev(n.right, b))
-        if left is None or right is None:
-            return None
-        if isinstance(n.op, ast.Add):
-            return left + right
-        if isinstance(n.op, ast.Sub):
-            return left - right
-        if isinstance(n.op, ast.Mult):
-            return left * right
-        if isinstance(n.op, ast.Div):
-            return None if right == 0 else left / right
-        raise Unsupported(type(n.op).__name__)
-    if isinstance(n, ast.Compare):
-        left = _ev(n.left, b)
-        for op, comp in zip(n.ops, n.comparators):
-            right = _ev(comp, b)
-            if isinstance(op, (ast.Eq, ast.Is)):
-                ok = left == right
-            elif isinstance(op, (ast.NotEq, ast.IsNot)):
-                ok = left != right
-            elif isinstance(op, ast.In):
-                ok = left in right
-            elif isinstance(op, ast.NotIn):
-                ok = left not in right
-            else:
-                try:
-                    if isinstance(op, ast.Lt):
-                        ok = left < right
-                    elif isinstance(op, ast.LtE):
-                        ok = left <= right
-                    elif isinstance(op, ast.Gt):
-                        ok = left > right
-                    elif isinstance(op, ast.GtE):
-                        ok = left >= right
-                    else:
-                        raise Unsupported(type(op).__name__)
-                except TypeError as exc:
-                    raise RowError(str(exc)) from exc
-            if not ok:
-                return False
-            left = right
-        return True
-    if isinstance(n, ast.Call):
-        if isinstance(n.func, ast.Name):
-            fn = n.func.id
-            if fn == "case":
-                for arm in n.args:
-                    if not isinstance(arm, ast.Tuple) or len(arm.elts) != 2:
-                        raise Unsupported("case arm")
-                    if _ev(arm.elts[0], b):
-                        return _ev(arm.elts[1], b)
-                return None
-            if fn in ("str", "int", "float") and len(n.args) == 1:
-                v = _ev(n.args[0], b)
-                if v is None:
-                    return None
-                try:
-                    return {"str": str, "int": lambda x: int(float(x)), "float": float}[fn](v)
-                except (TypeError, ValueError) as exc:
-                    raise RowError(str(exc)) from exc
-            raise Unsupported(fn)
-        if isinstance(n.func, ast.Attribute) and n.func.attr in _STR_METHODS:
-            target = _ev(n.func.value, b)
-            if not isinstance(target, str):
-                raise RowError(f".{n.func.attr}() on {type(target).__name__}")
-            return getattr(target, n.func.attr)(*[_ev(a, b) for a in n.args])
-        raise Unsupported("call")
-    raise Unsupported(type(n).__name__)
-
-
-def _literals(node: ast.AST, names: dict[str, str], out: dict[str, set]) -> None:
-    for name in names:
-        out.setdefault(name, set())
-    for n in ast.walk(node):
-        if not isinstance(n, ast.Compare):
-            continue
-        parts = [n.left, *n.comparators]
-        toks = [x.id for p in parts for x in ast.walk(p) if isinstance(x, ast.Name) and x.id in names]
-        vals = []
-        for p in parts:
-            items = p.elts if isinstance(p, (ast.List, ast.Tuple)) else [p]
-            vals += [i.value for i in items if isinstance(i, ast.Constant) and i.value is not None
-                     and not isinstance(i.value, bool)]
-        for t in toks:
-            out[t].update(vals)
-
-
-def _candidates(vals: set) -> list:
-    """Source values to try: every literal as written and as text or number, a blank, and strays."""
-    out = {None, "Z", 99, "99"}
-    for v in vals:
-        out.add(v)
-        out.add(str(v))
-        if isinstance(v, str):
-            try:
-                out.add(int(v))
-            except ValueError:
-                pass
-    return sorted(out, key=lambda v: (type(v).__name__, str(v)))
-
-
-def find_null_required(class_def: dict, required: list[str]) -> list[tuple[str, dict]]:
-    """Return (slot, example row) for each required slot that can come out null.
-
-    Only slots derived by ``expr`` or by ``populated_from`` with ``value_mappings``
-    are judged. The example maps source variable -> value.
-    """
-    slot_derivs = class_def.get("slot_derivations")
-    if not isinstance(slot_derivs, dict):
-        return []
-    lits: dict[str, set] = {}
-    names: dict[str, str] = {}
-
-    def parse(expr):
-        node, nm = _parse(expr)
-        names.update(nm)
-        _literals(node, nm, lits)
-        return node
-
-    try:
-        flt = parse(class_def["filter_rows"]) if class_def.get("filter_rows") else None
-    except Unsupported:
-        return []
-
-    slots = []  # (slot, kind, payload)
-    for slot in required:
-        sd = slot_derivs.get(slot)
-        if not isinstance(sd, dict) or "value" in sd:
-            continue
-        if "expr" in sd:
-            try:
-                slots.append((slot, "expr", parse(sd["expr"])))
-            except Unsupported:
+    def add_expr(self, expr: str) -> None:
+        tree, names = _py(expr)
+        for tok in names.values():
+            self.literals.setdefault(tok, set())
+        if tree is None:
+            self.outside_uuid.update(names.values())
+            return
+        in_uuid: set[int] = set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "uuid5":
+                in_uuid.update(id(x) for a in n.args for x in ast.walk(a))
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Name) and n.id in names and id(n) not in in_uuid:
+                self.outside_uuid.add(names[n.id])
+            if not isinstance(n, ast.Compare):
                 continue
-        elif isinstance(sd.get("value_mappings"), dict) and isinstance(sd.get("populated_from"), str):
-            var = "V_" + sd["populated_from"].replace(".", "__")
-            names[var] = sd["populated_from"]
-            keys = {str(k) for k in sd["value_mappings"]}
-            lits.setdefault(var, set()).update(keys)
-            missing = set(str(m) for m in (sd.get("missing_values") or []))
-            slots.append((slot, "map", (var, keys, missing, sd.get("value_if_missing"), sd.get("value_if_unmapped"))))
-    if not slots:
-        return []
+            parts = [n.left, *n.comparators]
+            toks = [names[x.id] for p in parts for x in ast.walk(p) if isinstance(x, ast.Name) and x.id in names]
+            for p in parts:
+                for i in p.elts if isinstance(p, (ast.List, ast.Tuple)) else [p]:
+                    if isinstance(i, ast.Constant) and i.value is not None and not isinstance(i.value, bool):
+                        for t in toks:
+                            self.literals[t].add(i.value)
 
-    order = sorted(lits)
-    cands = [_candidates(lits[v]) for v in order]
+    def add_source(self, name: str, values=()) -> None:
+        self.literals.setdefault(name, set()).update(values)
+        self.outside_uuid.add(name)
+
+    def candidates(self, tok: str) -> list:
+        if tok not in self.outside_uuid:
+            return [KEY]
+        out = {None, *STRAYS}
+        for v in self.literals[tok]:
+            out.add(v)
+            out.add(str(v))
+            if isinstance(v, str):
+                try:
+                    out.add(int(v))
+                except ValueError:
+                    pass
+        return sorted(out, key=lambda v: (type(v).__name__, str(v)))
+
+
+def _nested_items(sd: dict) -> list[tuple[str, dict]]:
+    """(class name, class derivation) for each nested derivation on a slot."""
+    out = []
+    cds = sd.get("class_derivations")
+    for cd in cds if isinstance(cds, list) else []:
+        if not isinstance(cd, dict):
+            continue
+        if isinstance(cd.get("name"), str):
+            out.append((cd["name"], cd))
+        elif len(cd) == 1:
+            (name, spec), = cd.items()
+            if isinstance(spec, dict):
+                out.append((name, spec))
+    return out
+
+
+def _collect(class_def: dict, slots: list[str] | None, v: _Vars) -> None:
+    """Register the variables of the filter and of the slots that will be evaluated."""
+    if class_def.get("filter_rows"):
+        v.add_expr(class_def["filter_rows"])
+    sds = class_def.get("slot_derivations")
+    for slot, sd in (sds if isinstance(sds, dict) else {}).items():
+        if not isinstance(sd, dict):
+            continue
+        nested = _nested_items(sd)
+        if nested:
+            for _, spec in nested:
+                _collect(spec, None, v)
+        elif slots is None or slot in slots:
+            if "expr" in sd:
+                v.add_expr(sd["expr"])
+            elif isinstance(sd.get("populated_from"), str):
+                keys = [str(k) for k in (sd.get("value_mappings") or {})] if isinstance(sd.get("value_mappings"), dict) else []
+                v.add_source(sd["populated_from"], keys + [str(m) for m in (sd.get("missing_values") or [])])
+
+
+def _bindings(order: list[str], combo: tuple, unmatched: frozenset) -> dict:
+    b: dict = {}
+    tables: dict[str, dict] = {}
+    for tok, val in zip(order, combo):
+        if "." in tok:
+            t, col = tok.split(".", 1)
+            tables.setdefault(t, {})[col] = val
+        else:
+            b[tok] = val
+    for t, cols in tables.items():
+        b[t] = None if t in unmatched else DynObj(**cols)
+    return b
+
+
+def _null(v) -> bool:
+    return v is None or v == ""
+
+
+class _Run:
+    def __init__(self, required: dict[str, list[str]]) -> None:
+        self.required = required
+        self.found: dict[tuple, Issue] = {}
+        self.example: tuple = ()
+        self.stray: bool = False
+
+    def report(self, kind: str, path: str, cls: str, slot: str, detail: str = "") -> None:
+        key = (kind, path, cls, slot)
+        if key not in self.found or (self.found[key].stray_only and not self.stray):
+            self.found[key] = Issue(kind, path, cls, slot, self.example, detail, self.stray)
+
+    def ev(self, expr: str, b: dict, path: str, cls: str, slot: str):
+        try:
+            return eval_expr_with_mapping(str(expr), b)
+        except Exception as exc:  # noqa: BLE001 - whatever linkml-map raises is a row error
+            self.report("raises", path, cls, slot, f"{type(exc).__name__}: {exc}"[:160])
+            return UNKNOWN
+
+    def slot_value(self, cls: str, slot: str, sd, b: dict, path: str):
+        if not isinstance(sd, dict):
+            return UNKNOWN
+        nested = _nested_items(sd)
+        if nested:
+            objs = [self.emit(n, spec, b, f"{path}{cls}.{slot} -> ", None) for n, spec in nested]
+            if any(o is UNKNOWN for o in objs):
+                return UNKNOWN
+            return True if any(o is not None and o is not SKIPPED for o in objs) else None
+        if "value" in sd:
+            return None if _null(sd["value"]) else sd["value"]
+        if "expr" in sd:
+            return self.ev(sd["expr"], b, path, cls, slot)
+        src = sd.get("populated_from")
+        if isinstance(src, str):
+            v = b.get(src)
+            if _null(v) or str(v) in {str(m) for m in (sd.get("missing_values") or [])}:
+                return sd.get("value_if_missing")
+            vm = sd.get("value_mappings")
+            if isinstance(vm, dict):
+                mapped = {str(k): val for k, val in vm.items()}
+                if str(v) in mapped:
+                    return None if _null(mapped[str(v)]) else mapped[str(v)]
+                return sd.get("value_if_unmapped")
+            return v
+        return UNKNOWN
+
+    def emit(self, cls: str, class_def: dict, b: dict, path: str, slots: list[str] | None):
+        """Evaluate one class derivation on one row.
+
+        Returns SKIPPED, None (a nested object with every slot null is dropped),
+        UNKNOWN, or True. ``slots`` limits the evaluation to those slots (the
+        block's own class only needs its required ones); None means all.
+        """
+        flt = class_def.get("filter_rows")
+        if flt:
+            keep = self.ev(flt, b, path, cls, "filter_rows")
+            if keep is UNKNOWN or not keep:
+                return SKIPPED
+        sds = class_def.get("slot_derivations")
+        if not isinstance(sds, dict):
+            return UNKNOWN
+        nested = slots is None
+        values = {}
+        for slot, sd in sds.items():
+            if nested or slot in slots or (isinstance(sd, dict) and _nested_items(sd)):
+                values[slot] = self.slot_value(cls, slot, sd, b, path)
+        if nested:
+            if any(v is UNKNOWN for v in values.values()):
+                return UNKNOWN
+            if all(_null(v) for v in values.values()):
+                return None
+        for slot in sorted(self.required.get(cls, [])):
+            if slot != "id" and slot in values and values[slot] is not UNKNOWN and _null(values[slot]):
+                self.report("null", path, cls, slot)
+        return True
+
+
+def find_issues(class_name: str, class_def: dict, required: dict[str, list[str]]) -> list[Issue]:
+    """Issues for one top-level class derivation; ``required`` maps class -> required slots."""
+    if not isinstance(class_def.get("slot_derivations"), dict):
+        return []
+    top = sorted(s for s in required.get(class_name, []) if s != "id")
+    v = _Vars()
+    _collect(class_def, top, v)
+    order = sorted(v.literals)
+    cands = [v.candidates(t) for t in order]
+    # a joined table that supplies an id is taken to match; the others may have no row
+    keyed = {t.split(".", 1)[0] for t in order if "." in t and t not in v.outside_uuid}
+    tables = sorted({t.split(".", 1)[0] for t in order if "." in t} - keyed)
+    literal = {t: {x for lit in v.literals[t] for x in (lit, str(lit))} for t in order}
     total = 1
     for c in cands:
         total *= len(c)
-    if total > MAX_COMBOS:
-        # too many to try all: a fixed pseudo-random sample, so the result is repeatable
-        rng = random.Random(0)
-        combos = [tuple(rng.choice(c) for c in cands) for _ in range(MAX_COMBOS)]
+    if total <= MAX_COMBOS:
+        combos = list(itertools.product(*cands))
     else:
-        combos = itertools.product(*cands)
+        # too many to try all: each variable varied alone around two base rows, then a
+        # fixed pseudo-random sample, so the result is repeatable
+        rng = random.Random(0)
+        bases = [tuple(c[-1] for c in cands), tuple(c[0] for c in cands)]
+        combos = list(bases)
+        for base in bases:
+            for i, c in enumerate(cands):
+                combos += [base[:i] + (val,) + base[i + 1:] for val in c]
+        combos += [tuple(rng.choice(c) for c in cands) for _ in range(MAX_COMBOS)]
 
-    found: dict[str, dict] = {}
+    run = _Run(required)
+    emitted = False
     for combo in combos:
-        b = dict(zip(order, combo))
-        try:
-            if flt is not None and not _ev(flt, b):
-                continue
-        except (Unsupported, RowError):
-            continue
-        for slot, kind, payload in slots:
-            if slot in found:
-                continue
-            try:
-                if kind == "expr":
-                    value = _ev(payload, b)
-                else:
-                    var, keys, missing, if_missing, if_unmapped = payload
-                    v = b.get(var)
-                    if v is None or str(v) in missing:
-                        value = if_missing
-                    else:
-                        value = True if str(v) in keys else if_unmapped
-            except (Unsupported, RowError):
-                continue
-            if value is None:
-                found[slot] = {names[k]: v for k, v in b.items()}
-        if len(found) == len(slots):
-            break
-    return sorted(found.items())
+        for unmatched in [frozenset()] + [frozenset([t]) for t in tables]:
+            run.example = tuple(zip(order, combo)) + tuple((f"{t} row", "none") for t in sorted(unmatched))
+            run.stray = any(val in STRAYS and val not in literal[t] for t, val in zip(order, combo))
+            if run.emit(class_name, class_def, _bindings(order, combo, unmatched), "", top) is not SKIPPED:
+                emitted = True
+    issues = sorted(run.found.values(), key=lambda i: (i.kind, i.path, i.class_name, i.slot))
+    if not emitted and not any(i.slot == "filter_rows" for i in issues):
+        issues.append(Issue("not_evaluated", "", class_name, "filter_rows", ()))
+    return issues
+
+
+def find_null_required(class_def: dict, required: list[str], class_name: str = "_") -> list[tuple[str, dict]]:
+    """(slot, example row) for each required slot of the block's own class that can come out null."""
+    return [(i.slot, dict(i.example)) for i in find_issues(class_name, class_def, {class_name: required})
+            if i.kind == "null" and not i.path]
