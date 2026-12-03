@@ -1172,7 +1172,7 @@ BDC_MEASUREMENT_MAP: dict[str, dict] = {
         "plausible_lo": 0.0,
         "plausible_hi": 500.0,
     },
-    "OMOP:4284103": {
+    "OBA:2100050": {
         "topmed_var": "icam1_1",
         "bdc_label": "ICAM1",
         "var_type": "continuous",
