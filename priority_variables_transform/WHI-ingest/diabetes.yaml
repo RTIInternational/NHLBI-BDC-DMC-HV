@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000998
+      filter_rows: "str({phv00078464}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078435}) + ":WHI")'
@@ -9,7 +10,7 @@
         condition_concept:
           value: MONDO:0005015
         condition_status:
-          expr: 'case(({phv00078464} == 0, "ABSENT"), ({phv00078471} == 0, "HISTORICAL"), (True, "PRESENT"))'
+          expr: 'case(({phv00078464} == 0, "ABSENT"), ({phv00078464} == 1 and {phv00078471} == 1, "PRESENT"), ({phv00078464} == 1, "HISTORICAL"))'
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
