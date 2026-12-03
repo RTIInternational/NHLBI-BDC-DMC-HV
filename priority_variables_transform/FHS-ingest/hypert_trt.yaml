@@ -1050,7 +1050,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000020
-      filter_rows: "(str({phv00003348}) in ['0', '1', '2', '3', '.']) and ({phv00003349} != None and (str({phv00003349}).upper().strip(\" _.\") == \"LOZOL\" or str({phv00003349}).upper().strip(\" _.\") == \"CAPDOPEN\" or str({phv00003349}).upper().strip(\" _.\") == \"TRANDATE\" or str({phv00003349}).upper().strip(\" _.\") == \"VISKEN\" or str({phv00003349}).upper().strip(\" _.\") == \"ESIDRIX\"))"
+      filter_rows: "(str({phv00003348}) in ['0', '1', '2', '3', '.']) and ({phv00003349} != None and (str({phv00003349}).upper().strip(\" _.\") == \"LOZOL\" or str({phv00003349}).upper().strip(\" _.\") == \"CAPDOPEN\" or str({phv00003349}).upper().strip(\" _.\") == \"CAPTROPI\" or str({phv00003349}).upper().strip(\" _.\") == \"TRANDATE\" or str({phv00003349}).upper().strip(\" _.\") == \"VISKEN\" or str({phv00003349}).upper().strip(\" _.\") == \"ESIDRIX\"))"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -1058,7 +1058,7 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
         drug_concept:
           # FK101 is free text (drug name); the five mapped names keep their codes. The ATC:C02 record comes from the FK100 (phv00003348) block, so NONE, U, blank and other names name no drug here.
-          expr: 'None if {phv00003349} is None else case((str({phv00003349}).upper().strip(" _.") == "LOZOL", "RxCUI:5764"), (str({phv00003349}).upper().strip(" _.") == "CAPDOPEN", "RxCUI:1998"), (str({phv00003349}).upper().strip(" _.") == "TRANDATE", "RxCUI:152440"), (str({phv00003349}).upper().strip(" _.") == "VISKEN", "RxCUI:8332"), (str({phv00003349}).upper().strip(" _.") == "ESIDRIX", "RxCUI:5487"))'
+          expr: 'None if {phv00003349} is None else case((str({phv00003349}).upper().strip(" _.") == "LOZOL", "RxCUI:5764"), (str({phv00003349}).upper().strip(" _.") == "CAPDOPEN", "RxCUI:1998"), (str({phv00003349}).upper().strip(" _.") == "CAPTROPI", "RxCUI:1998"), (str({phv00003349}).upper().strip(" _.") == "TRANDATE", "RxCUI:152440"), (str({phv00003349}).upper().strip(" _.") == "VISKEN", "RxCUI:8332"), (str({phv00003349}).upper().strip(" _.") == "ESIDRIX", "RxCUI:5487"))'
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
