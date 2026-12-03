@@ -16,6 +16,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:4176265
                 body_position:
@@ -43,6 +48,7 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528858
+                          missing_values: ['Missing']
                         unit:
                           value: L
           - MeasurementObservation:
@@ -50,6 +56,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:4241837
                 body_position:
@@ -77,6 +88,7 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528856
+                          missing_values: ['Missing']
                         unit:
                           value: L
           - MeasurementObservation:
@@ -84,6 +96,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:3011505
                 body_position:
@@ -113,6 +130,7 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528854
+                          missing_values: ['Missing']
                         unit:
                           value: '{ratio}'
           - MeasurementObservation:
@@ -120,6 +138,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:3002094
                 body_position:
@@ -135,6 +158,7 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528867
+                          missing_values: ['Missing']
                         unit:
                           value: L
           - MeasurementObservation:
@@ -142,6 +166,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:3022891
                 body_position:
@@ -157,6 +186,7 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528863
+                          missing_values: ['Missing']
                         unit:
                           value: L
           - MeasurementObservation:
@@ -164,6 +194,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:3024594
                 body_position:
@@ -186,6 +221,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:3005600
                 body_position:
@@ -213,6 +253,7 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528825
+                          missing_values: ['Missing']
                         unit:
                           value: '%'
           - MeasurementObservation:
@@ -220,6 +261,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:3011708
                 body_position:
@@ -247,6 +293,7 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528821
+                          missing_values: ['Missing']
                         unit:
                           value: '%'
           - MeasurementObservation:
@@ -254,6 +301,11 @@
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00528692}) + ":SPIROMICS")'
+                associated_visit:
+                  expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
+                    == ''VISIT_1'', ''SPIROMICS Visit 1''), ({phv00528696} == ''VISIT_2'', ''SPIROMICS
+                    Visit 2''), ({phv00528696} == ''VISIT_3'', ''SPIROMICS Visit 3''), ({phv00528696}
+                    == ''VISIT_4'', ''SPIROMICS Visit 4'')))'
                 observation_type:
                   value: OMOP:4196583
                 body_position:
@@ -281,5 +333,6 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00528822
+                          missing_values: ['Missing']
                         unit:
                           value: '%'
