@@ -903,6 +903,11 @@ def parse_args() -> argparse.Namespace:
         help="Minimum severity to cause non-zero exit (default: error)"
     )
     p.add_argument(
+        "--check", action="append", default=None, metavar="ID",
+        help="Report only this check (e.g. 2.12); repeat for several. "
+             "Lets CI enforce one check while the rest stay advisory."
+    )
+    p.add_argument(
         "--summary-file", default=None,
         help="Write a Markdown summary table to this file"
     )
@@ -1000,6 +1005,9 @@ def main() -> int:
 
     # Cross-file consistency checks (2.7 extension)
     all_findings.extend(check_cross_file_enum_consistency(enum_value_tracker))
+
+    if args.check:
+        all_findings = [f for f in all_findings if f.check in args.check]
 
     # -----------------------------------------------------------------------
     # Report
