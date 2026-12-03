@@ -1179,6 +1179,8 @@ BDC_MEASUREMENT_MAP: dict[str, dict] = {
         "unit": "ng/mL",
         "plausible_lo": 0.0,
         "plausible_hi": 2000.0,
+        # Extracts made before the BDC-HM OBA switch carry OMOP:4284103.
+        "aliases": ["OMOP:4284103"],
     },
     # ── Sleep ─────────────────────────────────────────────────────────────────
     "OBA:2040171": {
