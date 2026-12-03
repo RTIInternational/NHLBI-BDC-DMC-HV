@@ -73,7 +73,7 @@ Indexes are committed to this repo (4.66 MB as committed: 0.51 MB basic, 4.15 MB
 | `hv-lint/phase-1/check_cross_block_consistency.py` | 1 | Cross-block slot consistency (1.6) |
 | `hv-lint/phase-1/check_cross_file_pht_consistency.py` | 1 | Cross-file PHT visit label consistency (1.8) |
 | `hv-lint/phase-2/run_phase2.py` | 2 | Phase 2 manager -- orchestrates model conformance and PHV dedup |
-| `hv-lint/phase-2/validate_model_conformance.py` | 2 | BDC-HM model conformance checks (2.1-2.7, 2.5b, 2.10-2.11) |
+| `hv-lint/phase-2/validate_model_conformance.py` | 2 | BDC-HM model conformance checks (2.1-2.7, 2.5b, 2.10-2.12) |
 | `hv-lint/phase-2/check_phv_dedup.py` | 2 | PHV deduplication check (2.8) |
 | `hv-lint/phase-3/run_phase3.py` | 3 | Phase 3 manager -- orchestrates all dbGaP cross-reference and semantic checks |
 | `hv-lint/phase-3/validate_dbgap_crossref.py` | 3 | dbGaP cross-reference checks (3.1-3.5) |
@@ -269,7 +269,7 @@ Detect a slot derivation (at any nesting depth) that sets both `expr` and `value
 
 ## Phase 2: BDC-HM Model Conformance
 
-**Scripts**: `hv-lint/phase-2/validate_model_conformance.py` (checks 2.1-2.7, 2.5b, 2.10-2.11), `hv-lint/phase-2/check_phv_dedup.py` (2.8)
+**Scripts**: `hv-lint/phase-2/validate_model_conformance.py` (checks 2.1-2.7, 2.5b, 2.10-2.12), `hv-lint/phase-2/check_phv_dedup.py` (2.8)
 **Dependencies**: PyYAML, linkml-runtime (for `SchemaView`)
 **Data required**: YAML files + BDCHM LinkML schema (fetched at runtime or local) + linkml-map model constants
 
@@ -364,6 +364,16 @@ Flag Condition blocks where `age_at_condition_start` is populated unconditionall
 Flag Condition blocks where `condition_status.value_mappings` maps PRESENT or HISTORICAL but has no ABSENT mapping. Negative responses may be silently dropped.
 
 - **Severity**: WARNING
+
+### 2.12 Required Slot That Can Come Out Null
+
+Flag a top-level block where a BDC-HM required slot can be null on a row the block emits. A block emits one record per source row that passes its `filter_rows`, so a required slot derived by `value_mappings`, or by a `case()` with no catch-all, turns a blank or unexpected answer into a record that fails validation.
+
+The check evaluates the block's `filter_rows` and the slot over invented source values: every literal the block compares a variable with, a blank, and a stray code. It reports the slot with an example row. Expressions it cannot evaluate (for example `uuid5(...)`) are not judged.
+
+Fix it with a `filter_rows` that keeps only the rows that give a value, or with `value_if_missing` / `value_if_unmapped` when the row should still be emitted.
+
+- **Severity**: ERROR
 
 ---
 

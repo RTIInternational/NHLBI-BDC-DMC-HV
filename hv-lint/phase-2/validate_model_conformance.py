@@ -18,6 +18,7 @@ Checks:
          ext: Cross-file enum consistency (e.g., SELF vs ONESELF)
     2.10 Unconditional age_at_condition_start on binary Condition blocks
     2.11 Condition missing ABSENT in condition_status value_mappings
+    2.12 Required slot that can come out null on a row the block emits
 
 Usage:
     python hv-lint/phase-2/validate_model_conformance.py
@@ -47,6 +48,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _paths import find_transform_dir  # noqa: E402
 from _derivations import classify_derivation_item  # noqa: E402
+from _required_nulls import find_null_required  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
 
@@ -729,6 +731,23 @@ def validate_class_derivations(
                         f"{path_prefix}{class_name} missing recommended slot "
                         f"'{rec_slot}'"
                     ))
+
+        # -- Check 2.12: required slot that can come out null on an emitted row --
+        if not path_prefix and class_name in ctx.required_slots:
+            for slot, example in find_null_required(
+                class_def, [s for s in ctx.required_slots[class_name] if s != "id"]
+            ):
+                shown = ", ".join(
+                    f"{k}={'blank' if v is None else repr(v)}"
+                    for k, v in sorted(example.items())[:4]
+                )
+                findings.append(Finding(
+                    rel_path, block_idx, "2.12", "ERROR",
+                    f"{class_name}.{slot} is required but comes out null for a "
+                    f"row the block emits (e.g. {shown}) -- add a filter_rows "
+                    f"that keeps only rows that give a value, or a "
+                    f"value_if_missing / value_if_unmapped fallback"
+                ))
 
         # -- Check 2.4 ext: Advisory age_at_observation on MeasurementObservation --
         # age_at_observation is optional (not required or recommended in
