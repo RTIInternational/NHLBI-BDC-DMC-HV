@@ -37,7 +37,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006018
-      filter_rows: "is_numeric({phv00276804})"
+      filter_rows: "is_numeric({phv00276869})"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
@@ -51,6 +51,16 @@
           class_derivations:
           - Quantity:
               populated_from: pht006018
+              slot_derivations:
+                value_decimal:
+                  expr: '{phv00276869}'
+                unit:
+                  value: ng/mL
+        range_high:
+          class_derivations:
+          - Quantity:
+              populated_from: pht006018
+              filter_rows: "is_numeric({phv00276804})"
               slot_derivations:
                 value_decimal:
                   expr: '{phv00276804}'
