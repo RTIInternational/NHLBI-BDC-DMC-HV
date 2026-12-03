@@ -1424,6 +1424,8 @@
             (True, 'PRESENT'))
         condition_provenance:
           populated_from: phv00021294
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             '0': PATIENT_SELF_REPORT
             '1': PATIENT_SELF_REPORT_DR_CONFIRMED
@@ -1472,6 +1474,8 @@
             '8': UNKNOWN
         condition_provenance:
           populated_from: phv00055304
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             '0': PATIENT_SELF_REPORT
             '1': PATIENT_SELF_REPORT_DR_CONFIRMED
@@ -1565,6 +1569,8 @@
             (True, 'PRESENT'))
         condition_provenance:
           populated_from: phv00072490
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             '0': PATIENT_SELF_REPORT
             '1': PATIENT_SELF_REPORT_DR_CONFIRMED
@@ -1918,6 +1924,8 @@
             ({phv00274120} == 1, 'PRESENT'))
         condition_provenance:
           populated_from: phv00274121
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             '0': PATIENT_SELF_REPORT
             '1': PATIENT_SELF_REPORT_DR_CONFIRMED
@@ -1966,6 +1974,8 @@
             ({phv00566281} == 1, 'PRESENT'), ({phv00566280} == 1, 'PRESENT'), (True, None))
         condition_provenance:
           populated_from: phv00566282
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             '0': PATIENT_SELF_REPORT
             '1': PATIENT_SELF_REPORT_DR_CONFIRMED
