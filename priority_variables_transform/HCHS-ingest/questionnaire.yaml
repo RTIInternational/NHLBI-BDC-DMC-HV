@@ -4,6 +4,8 @@
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00226250}) + "CESD10" + ":HCHS EXAM")'
+        has_questionnaire:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", "CESD10")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00226250}) + ":HCHS EXAM")'
         age_at_response:
@@ -13,8 +15,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q1" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
                 response_value:
@@ -22,8 +22,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q1" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527418
                           value_if_missing: "Missing"
@@ -37,8 +35,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q2" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
                 response_value:
@@ -46,8 +42,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q2" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527419
                           value_if_missing: "Missing"
@@ -61,8 +55,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q3" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
                 response_value:
@@ -70,8 +62,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q3" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527420
                           value_if_missing: "Missing"
@@ -85,8 +75,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q4" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
                 response_value:
@@ -94,8 +82,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q4" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527421
                           value_if_missing: "Missing"
@@ -109,8 +95,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q5" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
                 response_value:
@@ -118,8 +102,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q5" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527422
                           value_if_missing: "Missing"
@@ -133,8 +115,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q6" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
                 response_value:
@@ -142,8 +122,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q6" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527423
                           value_if_missing: "Missing"
@@ -157,8 +135,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q7" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
                 response_value:
@@ -166,8 +142,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q7" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527424
                           value_if_missing: "Missing"
@@ -181,8 +155,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q8" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
                 response_value:
@@ -190,8 +162,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q8" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527425
                           value_if_missing: "Missing"
@@ -205,8 +175,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q9" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
                 response_value:
@@ -214,8 +182,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q9" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527426
                           value_if_missing: "Missing"
@@ -229,8 +195,6 @@
           - QuestionnaireResponseItem:
               populated_from: pht004715
               slot_derivations:
-                id: 
-                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseItem", str({phv00226250}) + "CESD10Q10" + ":HCHS EXAM")'               
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
                 response_value:
@@ -238,8 +202,6 @@
                   - QuestionnaireResponseValue:
                       populated_from: pht004715
                       slot_derivations:
-                        id: 
-                          expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireResponseValue", str({phv00226250}) + "CESD10Q10" + ":HCHS EXAM")'
                         value:
                           populated_from: phv00527427
                           value_if_missing: "Missing"
