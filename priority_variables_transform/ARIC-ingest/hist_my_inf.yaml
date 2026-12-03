@@ -187,11 +187,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004061
-      filter_rows: "str({phv00204461}) == 'Y' or (str({phv00204461}) == 'N' and ({pht012853.phv00519795} * 365 + {phv00204590}) != None)"
-      joins:
-        pht012853:
-          source_key: dbGaP_Subject_ID
-          lookup_key: dbGaP_Subject_ID
+      filter_rows: "str({phv00204461}) == 'Y'"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
@@ -199,14 +195,9 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
         condition_concept:
           value: MONDO:0005068
-        age_at_condition_start:
-          expr: "case(({phv00204461} == 'N', {pht012853.phv00519795} * 365 + {phv00204590} - 28))"
-        age_at_condition_end:
-          expr: "case(({phv00204461} == 'N', {pht012853.phv00519795} * 365 + {phv00204590}))"
         condition_status:
           populated_from: phv00204461
           value_mappings:
-            N: ABSENT
             Y: PRESENT
         condition_provenance:
           value: HEALTH_RECORD
