@@ -127,7 +127,7 @@
         age_at_condition_start:
           expr: case(({phv00209714} == 'Y', {phv00209716} * 365))
         age_at_condition_end:
-          expr: case(({phv00209717} == 'N', {phv00209718} * 365))
+          expr: case(({phv00209714} == 'Y' and {phv00209717} == 'N', {phv00209718} * 365))
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209758}) + ":ARIC EXAM 1")'
         condition_concept:
@@ -135,7 +135,7 @@
         condition_status:
           expr: case(({phv00209714} == 'N', 'ABSENT'), ({phv00209717} == 'N', 'HISTORICAL'), (True, 'PRESENT'))
         condition_provenance:
-          expr: case(({phv00209715} == 'N', 'PATIENT_SELF_REPORT'), (True, 'PATIENT_SELF_REPORT_DR_CONFIRMED'))
+          expr: case(({phv00209715} == 'Y', 'PATIENT_SELF_REPORT_DR_CONFIRMED'), (True, 'PATIENT_SELF_REPORT'))
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
@@ -159,7 +159,7 @@
         condition_status:
           expr: case(({phv00298007} == 'N', 'ABSENT'), ({phv00298010} == 'N', 'HISTORICAL'), (True, 'PRESENT'))
         condition_provenance:
-          expr: case(({phv00298008} == 'N', 'PATIENT_SELF_REPORT'), (True, 'PATIENT_SELF_REPORT_DR_CONFIRMED'))
+          expr: case(({phv00298008} == 'Y', 'PATIENT_SELF_REPORT_DR_CONFIRMED'), (True, 'PATIENT_SELF_REPORT'))
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
