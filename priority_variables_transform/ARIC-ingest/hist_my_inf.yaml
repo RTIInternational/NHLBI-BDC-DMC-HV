@@ -187,7 +187,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004061
-      filter_rows: "str({phv00204461}) in ['Y']"
+      filter_rows: "str({phv00204461}) == 'Y'"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
