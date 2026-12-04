@@ -127,6 +127,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000020
+      filter_rows: '({phv00003343} != None and str({phv00003343}).strip() != "") and (str({phv00003343}).lower().strip() == "none" or str({phv00003343}).lower().strip() == "catapres" or str({phv00003343}).lower().strip() == "ctapres." or str({phv00003343}).lower().strip() == "0.1mg dd" or str({phv00003343}).lower().strip() == "hydrazal")'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'

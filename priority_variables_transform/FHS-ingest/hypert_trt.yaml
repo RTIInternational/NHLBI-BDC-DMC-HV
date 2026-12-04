@@ -758,6 +758,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht009761
+      filter_rows: "({phv00423869} == 1 and {phv00423953} == 1) or ({phv00423869} == 1 and {phv00423953} == 0)"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'

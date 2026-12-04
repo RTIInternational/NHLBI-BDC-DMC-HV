@@ -5,6 +5,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001571
+      filter_rows: "({phv00113154} == 'HBP' and {phv00113155} == 1) or ({phv00113154} == 'HBP' and {phv00113155} == 2) or ({phv00113154} == 'HBP' and {phv00113155} == 'M')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113153}) + ":CARDIA")'
