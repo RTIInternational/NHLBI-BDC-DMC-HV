@@ -64,7 +64,7 @@
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: "case(({phv00400911} == 'Y', 'PRESENT'), ({phv00400910} == 'Y', 'HISTORICAL'), ({phv00400910} == 'N', 'ABSENT'), (str({phv00400910}) in ['U', 'K', 'R'], 'UNKNOWN'), (str({phv00400911}) in ['U', 'K', 'R'], 'UNKNOWN'))"
+          expr: "case(({phv00400911} == 'Y', 'PRESENT'), ({phv00400910} == 'Y', 'PRESENT'), ({phv00400910} == 'N', 'ABSENT'), (str({phv00400910}) in ['U', 'K', 'R'], 'UNKNOWN'), (str({phv00400911}) in ['U', 'K', 'R'], 'UNKNOWN'))"
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
         # associated_evidence:
