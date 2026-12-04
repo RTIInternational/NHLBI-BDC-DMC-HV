@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000035
+      filter_rows: "str({phv00010084}) in ['.', '0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
@@ -25,6 +26,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000035
+      filter_rows: "str({phv00010091}) in ['.', '0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'

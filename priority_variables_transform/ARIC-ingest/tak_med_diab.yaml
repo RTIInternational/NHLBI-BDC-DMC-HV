@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht004096
+      filter_rows: "str({phv00206628}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00206634}) + ":ARIC")'
@@ -18,6 +19,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht004097
+      filter_rows: "str({phv00206636}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00206643}) + ":ARIC")'

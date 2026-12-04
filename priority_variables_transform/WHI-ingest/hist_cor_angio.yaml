@@ -1,6 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht000999
+      filter_rows: "str({phv00078536}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078506}) + ":WHI")'
@@ -18,6 +19,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht003407
+      filter_rows: "str({phv00193199}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193141

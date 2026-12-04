@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400957}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -23,6 +24,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400958}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -45,6 +47,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400959}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -67,6 +70,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400960}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -89,6 +93,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008755
+      filter_rows: "str({phv00402847}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402839}) + ":JHS")'
@@ -110,6 +115,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008768
+      filter_rows: "str({phv00403324}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403315}) + ":JHS")'
@@ -132,6 +138,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008769
+      filter_rows: "str({phv00403378}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403369}) + ":JHS")'

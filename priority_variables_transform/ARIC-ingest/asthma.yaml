@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004102
+      filter_rows: "str({phv00206783}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -23,6 +24,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004103
+      filter_rows: "str({phv00207069}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207155}) + ":ARIC")'
@@ -46,6 +48,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004111
+      filter_rows: "str({phv00207318}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207407}) + ":ARIC")'
@@ -69,6 +72,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004145
+      filter_rows: "str({phv00208976}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209045}) + ":ARIC")'
@@ -92,6 +96,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004146
+      filter_rows: "str({phv00209067}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209097}) + ":ARIC")'
@@ -115,21 +120,22 @@
 - class_derivations:
     Condition:
       populated_from: pht004161
+      filter_rows: "str({phv00209714}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209758}) + ":ARIC")'
         age_at_condition_start:
-          expr: case(({phv00209714} == 1, {phv00209716} * 365))
+          expr: case(({phv00209714} == 'Y', {phv00209716} * 365))
         age_at_condition_end:
-          expr: case(({phv00209717} == 0, {phv00209716} * 365))
+          expr: case(({phv00209714} == 'Y' and {phv00209717} == 'N', {phv00209718} * 365))
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209758}) + ":ARIC EXAM 1")'
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: case(({phv00209714} == 0, 'ABSENT'), ({phv00209717} == 0, 'HISTORICAL'), (True, 'PRESENT'))
+          expr: case(({phv00209714} == 'N', 'ABSENT'), ({phv00209717} == 'N', 'HISTORICAL'), (True, 'PRESENT'))
         condition_provenance:
-          expr: case(({phv00209715} == 0, 'PATIENT_SELF_REPORT'), (True, 'PATIENT_SELF_REPORT_DR_CONFIRMED'))
+          expr: case(({phv00209715} == 'Y', 'PATIENT_SELF_REPORT_DR_CONFIRMED'), (True, 'PATIENT_SELF_REPORT'))
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
@@ -138,21 +144,22 @@
 - class_derivations:
     Condition:
       populated_from: pht006479
+      filter_rows: "str({phv00298007}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00297979}) + ":ARIC")'
         age_at_condition_start:
-          expr: case(({phv00298007} == 1, {phv00298009} * 365))
+          expr: case(({phv00298007} == 'Y', {phv00298009} * 365))
         age_at_condition_end:
-          expr: case(({phv00298010} == 0, {phv00298011} * 365))          
+          expr: case(({phv00298010} == 'N', {phv00298011} * 365))
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00297979}) + ":ARIC EXAM 5")'
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: case(({phv00298007} == 0, 'ABSENT'), ({phv00298010} == 0, 'HISTORICAL'), (True, 'PRESENT'))
+          expr: case(({phv00298007} == 'N', 'ABSENT'), ({phv00298010} == 'N', 'HISTORICAL'), (True, 'PRESENT'))
         condition_provenance:
-          expr: case(({phv00298008} == 0, 'PATIENT_SELF_REPORT'), (True, 'PATIENT_SELF_REPORT_DR_CONFIRMED'))
+          expr: case(({phv00298008} == 'Y', 'PATIENT_SELF_REPORT_DR_CONFIRMED'), (True, 'PATIENT_SELF_REPORT'))
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
@@ -161,6 +168,7 @@
 - class_derivations:
     Condition:
       populated_from: pht009479
+      filter_rows: "str({phv00419909}) in ['Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419900}) + ":ARIC")'
@@ -181,6 +189,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012518
+      filter_rows: "str({phv00507815}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507808}) + ":ARIC")'
@@ -200,6 +209,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012839
+      filter_rows: "str({phv00516823}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516796}) + ":ARIC")'
@@ -220,6 +230,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012840
+      filter_rows: "str({phv00516892}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516885}) + ":ARIC")'

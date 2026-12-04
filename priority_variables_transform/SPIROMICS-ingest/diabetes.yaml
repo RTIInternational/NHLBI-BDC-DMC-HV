@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht013308
+      filter_rows: "str({phv00528738}) in ['0', '1', 'Missing']"
       slot_derivations:
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00528692}) + ":" + case(({phv00528696}
