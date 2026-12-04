@@ -93,7 +93,7 @@
 - class_derivations:
     Condition:
       populated_from: pht009479
-      filter_rows: "str({phv00419913}) == 'Y' or (str({phv00419913}) == 'N' and ({pht012853.phv00519795} * 365 + {phv00419937}) != None)"
+      filter_rows: "str({phv00419913}) == 'Y' or (str({phv00419913}) == 'N' and str({phv00419914}) != 'Y' and ({pht012853.phv00519795} * 365 + {phv00419937}) != None)"
       joins:
         pht012853:
           source_key: dbGaP_Subject_ID
