@@ -8,9 +8,9 @@ How to run HV-Lint locally against your branch before submitting a PR.
 
 | Requirement | Details |
 |---|---|
-| Python 3.12 or 3.13 | 3.14 works but Phase 2 uses frozen fallback (see Warnings below) |
+| Python 3.12 or 3.13 | On 3.14 Phase 2 uses frozen fallback and check 2.12 cannot run (see Warnings below) |
 | PyYAML + yamllint | `pip install pyyaml yamllint` |
-| linkml-runtime | `pip install linkml-runtime` (Phase 2 schema validation) |
+| linkml-runtime, linkml-map | `pip install linkml-runtime "linkml-map>=0.6.1,<0.7.0"` (Phase 2 schema validation; linkml-map for check 2.12) |
 | dbGaP indexes present | `hv-lint/dbgap-cache/*.json.gz` (committed -- no action needed unless updating) |
 
 > **Tip**: Use the HV repo's existing venv if one exists: `.venv/Scripts/Activate.ps1` (Windows) or `source .venv/bin/activate` (Linux/Mac).
@@ -20,7 +20,7 @@ How to run HV-Lint locally against your branch before submitting a PR.
 ## One-time setup: create venv and install deps
     python -m venv .venv
     .venv\Scripts\Activate.ps1
-    pip install pyyaml yamllint linkml-runtime
+    pip install pyyaml yamllint linkml-runtime "linkml-map>=0.6.1,<0.7.0"
 
 ---
 
@@ -136,10 +136,10 @@ See [MAINTENANCE.md](MAINTENANCE.md) for full documentation on version bumps, ne
 
 ### Phase 2: Frozen key-set warning
 
-On Python 3.14, `linkml_map` fails to import due to a `pint`/`ucumvert` incompatibility. Phase 2 falls back to frozen key constants from v0.3.9. Results are still reliable:
+On Python 3.14, `linkml_map` fails to import due to a `pint`/`ucumvert` incompatibility. Phase 2 falls back to frozen key constants from linkml-map 0.6.1. The key checks are still reliable, but check 2.12 needs linkml-map and reports one ERROR ("check 2.12 did not run"):
 
 ```
-WARNING: linkml_map import failed ... Using frozen key sets from linkml-map v0.3.9.
+WARNING: linkml_map import failed ... Using frozen key sets from linkml-map 0.6.1.
 ```
 
 ### Phase 2: Schema fetch failure
