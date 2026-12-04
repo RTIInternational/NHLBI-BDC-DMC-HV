@@ -1,6 +1,7 @@
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001676
+      filter_rows: "str({phv00115980}) in ['1', '2', '3', '4'] or str({phv00115981}) in ['1', '2', '3', '4'] or str({phv00115982}) in ['1', '2', '3', '4'] or str({phv00115983}) in ['1', '2', '3', '4'] or str({phv00115984}) in ['1', '2', '3', '4'] or str({phv00115985}) in ['1', '2', '3', '4'] or str({phv00115986}) in ['1', '2', '3', '4'] or str({phv00115987}) in ['1', '2', '3', '4'] or str({phv00115988}) in ['1', '2', '3', '4'] or str({phv00115989}) in ['1', '2', '3', '4'] or str({phv00115990}) in ['1', '2', '3', '4'] or str({phv00115991}) in ['1', '2', '3', '4'] or str({phv00115992}) in ['1', '2', '3', '4'] or str({phv00115993}) in ['1', '2', '3', '4'] or str({phv00115994}) in ['1', '2', '3', '4'] or str({phv00115995}) in ['1', '2', '3', '4'] or str({phv00115996}) in ['1', '2', '3', '4'] or str({phv00115997}) in ['1', '2', '3', '4'] or str({phv00115998}) in ['1', '2', '3', '4'] or str({phv00115999}) in ['1', '2', '3', '4']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00115979}) + "CESD" + ":CARDIA EXAM 5")'
@@ -14,6 +15,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115980}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ1")'
@@ -24,7 +26,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115980
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -33,6 +34,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115981}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ2")'
@@ -43,7 +45,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115981
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -52,6 +53,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115982}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ3")'
@@ -62,7 +64,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115982
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -71,6 +72,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115983}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ4")'
@@ -81,7 +83,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115983
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -90,6 +91,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115984}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ5")'
@@ -100,7 +102,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115984
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -109,6 +110,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115985}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ6")'
@@ -119,7 +121,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115985
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -128,6 +129,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115986}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
@@ -138,7 +140,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115986
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -147,6 +148,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115987}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ8")'
@@ -157,7 +159,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115987
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -166,6 +167,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115988}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ9")'
@@ -176,7 +178,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115988
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -185,6 +186,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115989}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ10")'
@@ -195,7 +197,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115989
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -204,6 +205,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115990}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ11")'
@@ -214,7 +216,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115990
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -223,6 +224,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115991}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ12")'
@@ -233,7 +235,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115991
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -242,6 +243,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115992}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ13")'
@@ -252,7 +254,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115992
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -261,6 +262,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115993}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ14")'
@@ -271,7 +273,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115993
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -280,6 +281,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115994}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ15")'
@@ -290,7 +292,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115994
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -299,6 +300,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115995}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ16")'
@@ -309,7 +311,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115995
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -318,6 +319,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115996}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ17")'
@@ -328,7 +330,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115996
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -337,6 +338,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115997}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ18")'
@@ -347,7 +349,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115997
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -356,6 +357,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115998}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ19")'
@@ -366,7 +368,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115998
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -375,6 +376,7 @@
                             "4": "Most of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001676
+              filter_rows: "str({phv00115999}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
@@ -385,7 +387,6 @@
                       slot_derivations:
                         value:
                           populated_from: phv00115999
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
@@ -395,6 +396,7 @@
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001788
+      filter_rows: "str({phv00119211}) in ['1', '2', '3', '4'] or str({phv00119212}) in ['1', '2', '3', '4'] or str({phv00119213}) in ['1', '2', '3', '4'] or str({phv00119214}) in ['1', '2', '3', '4'] or str({phv00119215}) in ['1', '2', '3', '4'] or str({phv00119216}) in ['1', '2', '3', '4'] or str({phv00119217}) in ['1', '2', '3', '4'] or str({phv00119218}) in ['1', '2', '3', '4'] or str({phv00119219}) in ['1', '2', '3', '4'] or str({phv00119220}) in ['1', '2', '3', '4'] or str({phv00119221}) in ['1', '2', '3', '4'] or str({phv00119222}) in ['1', '2', '3', '4'] or str({phv00119223}) in ['1', '2', '3', '4'] or str({phv00119224}) in ['1', '2', '3', '4'] or str({phv00119225}) in ['1', '2', '3', '4'] or str({phv00119226}) in ['1', '2', '3', '4'] or str({phv00119227}) in ['1', '2', '3', '4'] or str({phv00119228}) in ['1', '2', '3', '4'] or str({phv00119229}) in ['1', '2', '3', '4'] or str({phv00119230}) in ['1', '2', '3', '4']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00119209}) + "CESD" + ":CARDIA EXAM 10")'
@@ -408,6 +410,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119211}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ1")'
@@ -418,15 +421,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119211
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119212}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ2")'
@@ -437,15 +440,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119212
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119213}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ3")'
@@ -456,15 +459,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119213
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119214}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ4")'
@@ -475,15 +478,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119214
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119215}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ5")'
@@ -494,15 +497,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119215
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119216}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ6")'
@@ -513,15 +516,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119216
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119217}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
@@ -532,15 +535,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119217
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119218}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ8")'
@@ -551,15 +554,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119218
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119219}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ9")'
@@ -570,15 +573,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119219
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119220}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ10")'
@@ -589,15 +592,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119220
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119221}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ11")'
@@ -608,15 +611,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119221
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119222}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ12")'
@@ -627,15 +630,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119222
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119223}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ13")'
@@ -646,15 +649,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119223
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119224}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ14")'
@@ -665,15 +668,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119224
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119225}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ15")'
@@ -684,15 +687,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119225
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119226}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ16")'
@@ -703,15 +706,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119226
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119227}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ17")'
@@ -722,15 +725,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119227
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119228}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ18")'
@@ -741,15 +744,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119228
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119229}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ19")'
@@ -760,15 +763,15 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119229
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"
           - QuestionnaireResponseItem:
               populated_from: pht001788
+              filter_rows: "str({phv00119230}) in ['1', '2', '3', '4']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
@@ -779,10 +782,9 @@
                       slot_derivations:
                         value:
                           populated_from: phv00119230
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
                             "1": "Rarely or none of the time"
                             "2": "Some of the time"
                             "3": "Much of the time"
-                            "4": "Most of the time"
+                            "4": "Most or all of the time"

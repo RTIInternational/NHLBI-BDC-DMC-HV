@@ -1,6 +1,7 @@
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht004715
+      filter_rows: "str({phv00527418}) in ['0', '1', '2', '3', 'Q'] or str({phv00527419}) in ['0', '1', '2', '3', 'Q'] or str({phv00527420}) in ['0', '1', '2', '3', 'Q'] or str({phv00527421}) in ['0', '1', '2', '3', 'Q'] or str({phv00527422}) in ['0', '1', '2', '3', 'Q'] or str({phv00527423}) in ['0', '1', '2', '3', 'Q'] or str({phv00527424}) in ['0', '1', '2', '3', 'Q'] or str({phv00527425}) in ['0', '1', '2', '3', 'Q'] or str({phv00527426}) in ['0', '1', '2', '3', 'Q'] or str({phv00527427}) in ['0', '1', '2', '3', 'Q']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00226250}) + "CESD10" + ":HCHS EXAM")'
@@ -14,6 +15,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527418}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -24,16 +26,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527418
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527419}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -44,16 +46,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527419
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527420}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -64,16 +66,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527420
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527421}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -84,16 +86,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527421
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527422}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -104,16 +106,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527422
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527423}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -124,16 +126,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527423
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527424}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -144,16 +146,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527424
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527425}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -164,16 +166,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527425
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527426}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -184,16 +186,16 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527426
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht004715
+              filter_rows: "str({phv00527427}) in ['0', '1', '2', '3', 'Q']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -204,11 +206,10 @@
                       slot_derivations:
                         value:
                           populated_from: phv00527427
-                          value_if_missing: "Missing"
                           value_if_unmapped: "Unknown"
                           value_mappings:
-                            "1": "Rarely or none of the time (< 1 day)"
-                            "2": "Some or a little of the time (1-2 days)"
-                            "3": "Occasionally or a moderate amount of time (3-4 days)"
-                            "4": "All of the time (5-7 days)"
-                            "Q": "UNKNOWN" 
+                            "0": "Rarely or none of the time (< 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or a moderate amount of time (3-4 days)"
+                            "3": "All of the time (5-7 days)"
+                            "Q": "Unknown"
