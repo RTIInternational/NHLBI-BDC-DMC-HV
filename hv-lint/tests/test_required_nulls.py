@@ -154,6 +154,32 @@ def test_filter_no_invented_row_passes_is_reported_as_not_evaluated():
     assert found == [("not_evaluated", "Condition.filter_rows", False)]
 
 
+def test_threshold_filter_gets_a_row_that_passes():
+    # 150 passes "{phv1} > 100"; without a value past the literal the block went unchecked
+    sd = {"expr": "case(({phv1} == 101, 'PRESENT'))"}
+    found = issues("Condition", block("{phv1} > 100", condition_status=sd))
+    assert ("null", "Condition.condition_status", False) in found
+    assert not any(kind == "not_evaluated" for kind, _, _ in found)
+
+
+def test_raise_in_an_optional_top_level_slot_is_reported():
+    age = {"expr": "case((str({phv1}) == 'M', None), (True, float({phv1}) * 365))"}
+    found = issues("Condition", block("str({phv1}) in ['0', '1', 'M']", condition_status=STATUS, age_at_condition_start=age))
+    assert ("raises", "Condition.age_at_condition_start", False) in found
+
+
+def test_null_in_an_optional_top_level_slot_is_not_reported():
+    age = {"expr": "case(({phv1} == 1, 3650))"}
+    assert issues("Condition", block("str({phv1}) in ['0', '1']", condition_status=STATUS, age_at_condition_start=age)) == []
+
+
+def test_joined_column_in_populated_from_is_read():
+    sd = {"populated_from": "pht2.phv2", "value_mappings": {"0": "ABSENT", "1": "PRESENT"}}
+    cd = {"populated_from": "pht1", "filter_rows": "str({pht2.phv2}) in ['0', '1']",
+          "slot_derivations": {"condition_status": sd}}
+    assert issues("Condition", cd) == []
+
+
 # -- nested objects ---------------------------------------------------------------------
 
 

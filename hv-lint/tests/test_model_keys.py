@@ -1,7 +1,7 @@
 """The frozen linkml-map key lists must cover the installed model.
 
-The hv-lint CI job runs without linkml-map, so validate_model_conformance.py checks spec
-keys against its frozen lists there. A key the installed model accepts but a frozen list
+Where linkml-map cannot be imported (Python 3.14), validate_model_conformance.py checks spec
+keys against its frozen lists. A key the installed model accepts but a frozen list
 lacks would be reported as a false CRITICAL.
 
 Run: python -m pytest hv-lint/tests/test_model_keys.py

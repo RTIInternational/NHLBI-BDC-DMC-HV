@@ -10,9 +10,13 @@ with some slot set and a required slot null is emitted and is invalid.
 The check does not prove anything symbolically. It collects the literals each
 source variable is compared with, adds a blank and stray values, and evaluates
 the filter and the derivations over those combinations with linkml-map's own
-expression evaluator, so the result follows linkml-map's null handling and
-coercion. An expression that raises on an emitted row is reported too, because
-linkml-map reports a row error there.
+expression evaluator, so the result follows linkml-map's null handling inside
+expressions. An expression that raises on an emitted row is reported too,
+because linkml-map reports a row error there.
+
+It stops at the derived value. linkml-map goes on to coerce that value to the
+target slot's datatype and to apply ``unit_conversion``, and either can raise on
+a stray value (text in a decimal slot); those row errors are not modelled here.
 """
 
 from __future__ import annotations
@@ -110,6 +114,9 @@ class _Vars:
                     out.add(int(v))
                 except ValueError:
                     pass
+            elif isinstance(v, (int, float)):
+                # either side of a number, so a threshold filter ("{x} > 100") has a row that passes
+                out.update((v - 1, v + 1))
         return sorted(out, key=lambda v: (type(v).__name__, str(v)))
 
 
@@ -201,7 +208,11 @@ class _Run:
             return self.ev(sd["expr"], b, path, cls, slot)
         src = sd.get("populated_from")
         if isinstance(src, str):
-            v = b.get(src)
+            if "." in src:  # a joined table's column
+                t, col = src.split(".", 1)
+                v = getattr(b.get(t), col, None)
+            else:
+                v = b.get(src)
             if _null(v) or str(v) in {str(m) for m in (sd.get("missing_values") or [])}:
                 return sd.get("value_if_missing")
             vm = sd.get("value_mappings")
@@ -217,8 +228,9 @@ class _Run:
         """Evaluate one class derivation on one row.
 
         Returns SKIPPED, None (a nested object with every slot null is dropped),
-        UNKNOWN, or True. ``slots`` limits the evaluation to those slots (the
-        block's own class only needs its required ones); None means all.
+        UNKNOWN, or True. ``slots`` names the slots to evaluate for the block's
+        own class; None marks a nested class, where all are evaluated and an
+        object with every slot null is dropped.
         """
         flt = class_def.get("filter_rows")
         if flt:
@@ -248,7 +260,9 @@ def find_issues(class_name: str, class_def: dict, required: dict[str, list[str]]
     """Issues for one top-level class derivation; ``required`` maps class -> required slots."""
     if not isinstance(class_def.get("slot_derivations"), dict):
         return []
-    top = sorted(s for s in required.get(class_name, []) if s != "id")
+    # every slot of the block's own class is evaluated, so a raise in an optional slot is
+    # seen too; emit() reports a null only for the required ones
+    top = sorted(class_def["slot_derivations"])
     v = _Vars()
     _collect(class_def, top, v)
     order = sorted(v.literals)

@@ -22,7 +22,7 @@ Checks:
 
 Usage:
     python hv-lint/phase-2/validate_model_conformance.py
-    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref v1.2.0 --cohort ARIC
+    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref v1.5.0 --cohort ARIC
     python hv-lint/phase-2/validate_model_conformance.py --bdchm-schema path/to/bdchm.yaml
 
 Extracted from hv-lint/validate_yaml_quality.py (HV branch feature/392-hv-lint).
@@ -48,7 +48,23 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _paths import find_transform_dir  # noqa: E402
 from _derivations import classify_derivation_item  # noqa: E402
-from _required_nulls import find_issues  # noqa: E402
+
+# Check 2.12 evaluates expressions with linkml-map, which cannot be imported
+# everywhere (Python 3.14). It is loaded on first use so --help and the other
+# checks still run; main() reports 2.12 as an ERROR when it could not run.
+find_issues = None
+_FIND_ISSUES_ERROR: str | None = None
+
+
+def _load_find_issues():
+    global find_issues, _FIND_ISSUES_ERROR
+    if find_issues is None and _FIND_ISSUES_ERROR is None:
+        try:
+            from _required_nulls import find_issues as _find_issues
+            find_issues = _find_issues
+        except Exception as exc:  # noqa: BLE001 - linkml-map's import raises KeyError on 3.14
+            _FIND_ISSUES_ERROR = f"{type(exc).__name__}: {exc}"
+    return find_issues
 
 TRANSFORM_DIR = find_transform_dir()
 
@@ -735,7 +751,7 @@ def validate_class_derivations(
         # -- Check 2.12: required slot that can come out null on an emitted row --
         # Run once per block, from its own class; find_issues walks the nested
         # derivations itself because it has to evaluate them on the same row.
-        if not path_prefix:
+        if not path_prefix and _load_find_issues() is not None:
             for issue in find_issues(class_name, class_def, ctx.required_slots):
                 shown = ", ".join(
                     f"{k}={'blank' if v is None else repr(v)}"
@@ -769,8 +785,9 @@ def validate_class_derivations(
                         f"(e.g. {shown}): {issue.detail}"
                     ))
                 else:
+                    # an unchecked block must not pass the gate unnoticed
                     findings.append(Finding(
-                        rel_path, block_idx, "2.12", "INFO",
+                        rel_path, block_idx, "2.12", "ERROR",
                         f"{class_name} not evaluated: no invented row passed "
                         f"filter_rows, so its required slots were not checked"
                     ))
@@ -1045,6 +1062,12 @@ def main() -> int:
 
     # Cross-file consistency checks (2.7 extension)
     all_findings.extend(check_cross_file_enum_consistency(enum_value_tracker))
+
+    if _load_find_issues() is None:
+        all_findings.append(Finding(
+            "hv-lint", 0, "2.12", "ERROR",
+            f"check 2.12 did not run: linkml-map could not be imported ({_FIND_ISSUES_ERROR})"
+        ))
 
     if args.check:
         all_findings = [f for f in all_findings if f.check in args.check]

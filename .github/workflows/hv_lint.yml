@@ -51,8 +51,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      # pyyaml covers the _cohorts, phase-1, phase-3 and phase-5 tests. linkml-map is here
-      # only so test_model_keys.py can compare the frozen key lists to the real model.
+      # pyyaml covers the _cohorts, phase-1, phase-3 and phase-5 tests. linkml-map is here for
+      # test_model_keys.py (frozen key lists against the real model) and for the check 2.12
+      # tests, which evaluate expressions with it.
       - name: Install dependencies
         run: pip install pytest pyyaml "linkml-map>=0.6.1,<0.7.0"
 
@@ -194,7 +195,7 @@ jobs:
           python hv-lint/phase-2/validate_model_conformance.py \
             --bdchm-ref "${{ steps.config.outputs.bdchm_ref }}" \
             --cohort "${{ steps.config.outputs.cohort }}" \
-            --check 2.12 --check 2.4 --fail-on error \
+            --check 2.0 --check 2.12 --check 2.4 --fail-on error \
             2>&1 | tee gate-required-nulls-output.txt
           exit "${PIPESTATUS[0]}"
 
@@ -261,4 +262,5 @@ jobs:
             phase2-output.txt
             phase3-output.txt
             phase5-output.txt
+            gate-required-nulls-output.txt
           if-no-files-found: ignore
