@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001656
+      filter_rows: "str({phv00115477}) in ['1', '2', '8', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115423}) + ":CARDIA")'
@@ -20,6 +21,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001659
+      filter_rows: "({phv00115510} != None and str({phv00115510}).strip() != 'M') and (str({phv00115510}).lower().strip() == \"mevacor\" or str({phv00115510}).lower().strip() == \"niacin\" or str({phv00115510}).lower().strip() == \"fred meyers fish oil\" or str({phv00115510}).lower().strip() in (\"questian\", \"qestian\", \"questran\") or str({phv00115510}).lower().strip() == \"lopid\" or str({phv00115510}).lower().strip() == \"mevacoh\" or str({phv00115510}).lower().strip() == \"lorelco\")"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115507}) + ":CARDIA")'
@@ -34,6 +36,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001728
+      filter_rows: "({phv00117471} != None and str({phv00117471}).strip() != 'M') and (str({phv00117471}).lower().strip() == \"mevacor\" or str({phv00117471}).lower().strip() in (\"hydrochlorothiazide\", \"hydrochlorothiazide 50mg\") or str({phv00117471}).lower().strip() == \"proventil\" or str({phv00117471}).lower().strip() == \"lopid\" or str({phv00117471}).lower().strip() == \"questran\" or str({phv00117471}).lower().strip() == \"mavacor 20mg\" or str({phv00117471}).lower().strip() == \"don't know\")"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117468}) + ":CARDIA")'
@@ -48,6 +51,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001768
+      filter_rows: "({phv00118672} != None and str({phv00118672}).strip() != 'M') and (str({phv00118672}).lower().strip() == \"mevacor\" or str({phv00118672}).lower().strip() == \"zocor\" or str({phv00118672}).lower().strip() in (\"gemfibrozil\", \"lopid\", \"gemfibrozil / lopid\") or str({phv00118672}).lower().strip() == \"cholestid\" or str({phv00118672}).lower().strip() == \"niacin 500mg tablets\" or str({phv00118672}).lower().strip() == \"niacin\" or str({phv00118672}).lower().strip() == \"pravachol\" or str({phv00118672}).lower().strip() == \"metoprolol\")"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118664}) + ":CARDIA")'

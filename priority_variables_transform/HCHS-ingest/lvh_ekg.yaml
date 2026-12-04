@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004715
+      filter_rows: "str({phv00526416}) in ['0', '6.0', '6', '6.1.0', '6.1.1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00226250}) + ":HCHS")'

@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
+      filter_rows: "str({phv00113380}) in ['1', '2', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -26,6 +27,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
+      filter_rows: "str({phv00113381}) in ['1', '2', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -51,6 +53,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
+      filter_rows: "str({phv00113382}) in ['1', '2', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -76,6 +79,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001715
+      filter_rows: "str({phv00117054}) in ['1', '2', '8', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
@@ -100,6 +104,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001761
+      filter_rows: "str({phv00118534}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118426}) + ":CARDIA")'
@@ -123,6 +128,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001811
+      filter_rows: "str({phv00119914}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119801}) + ":CARDIA")'
@@ -148,6 +154,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001811
+      filter_rows: "str({phv00119923}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119801}) + ":CARDIA")'

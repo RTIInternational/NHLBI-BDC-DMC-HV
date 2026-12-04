@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087873}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -27,6 +28,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087852}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848

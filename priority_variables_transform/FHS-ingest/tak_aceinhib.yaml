@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht006018
+      filter_rows: "str({phv00276805}) in ['0', '1', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
@@ -19,6 +20,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht004814
+      filter_rows: "str({phv00250746}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
@@ -39,6 +41,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000021
+      filter_rows: "str({phv00003780}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
@@ -59,6 +62,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000022
+      filter_rows: "str({phv00004215}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
@@ -79,6 +83,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000023
+      filter_rows: "str({phv00004608}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
@@ -99,6 +104,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000024
+      filter_rows: "str({phv00004964}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
@@ -119,6 +125,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000025
+      filter_rows: "str({phv00005584}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
@@ -139,6 +146,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000026
+      filter_rows: "str({phv00006136}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006325}) + ":FHS")'
@@ -159,6 +167,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000027
+      filter_rows: "str({phv00006476}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006663}) + ":FHS")'
@@ -179,6 +188,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000028
+      filter_rows: "str({phv00006866}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007095}) + ":FHS")'
@@ -199,6 +209,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000029
+      filter_rows: "str({phv00007303}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007534}) + ":FHS")'
@@ -219,6 +230,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000032
+      filter_rows: "str({phv00008400}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -239,6 +251,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000033
+      filter_rows: "str({phv00008796}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
@@ -259,6 +272,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000035
+      filter_rows: "str({phv00009692}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
@@ -279,6 +293,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000036
+      filter_rows: "str({phv00010172}) in ['0', '1', '2', '3', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
@@ -299,6 +314,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000395
+      filter_rows: "str({phv00055377}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
@@ -316,6 +332,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000395
+      filter_rows: "str({phv00055378}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
@@ -333,6 +350,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000397
+      filter_rows: "str({phv00056926}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00057982}) + ":FHS")'
@@ -350,6 +368,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000397
+      filter_rows: "str({phv00056927}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00057982}) + ":FHS")'

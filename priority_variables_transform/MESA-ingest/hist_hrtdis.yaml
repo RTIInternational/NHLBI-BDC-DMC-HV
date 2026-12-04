@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001111
+      filter_rows: "str({phv00082985}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -24,6 +25,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001116
+      filter_rows: "str({phv00085221}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -47,9 +49,10 @@
 - class_derivations:
     Condition:
       populated_from: pht001117
+      filter_rows: "{phv00085753} == 1 and ({phv00085752} == 2 or {phv00085752} == 3 or {phv00085752} == 4 or {phv00085752} == 5) and str({phv00085768}) in ['0', '1', '9']"
       slot_derivations:
-        # pht001117 has one row per relative and every row is emitted. Spouse (fhxRel2 1), missing (-9) and
-        # rows not confirmed as a blood relative (fhxbrel2 phv00085753 not 1) get UNKNOWN status and no relationship.
+        # Rows are emitted only for blood relatives (fhxbrel2 1) who are mother, father, sibling or child;
+        # spouse, non-blood, unknown and missing rows give no record.
         # No age: age_at_condition_start/end are the participant's age, and these ages are the relative's (#847).
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085751}) + ":MESA")'
@@ -58,7 +61,7 @@
         condition_concept:
           value: MONDO:0005267
         condition_status:
-          expr: case(({phv00085752} == 1, 'UNKNOWN'), ({phv00085752} == -9, 'UNKNOWN'), ({phv00085753} != 1, 'UNKNOWN'), ({phv00085768} == 0, 'ABSENT'), ({phv00085768} == 1, 'PRESENT'), (True, 'UNKNOWN'))
+          expr: "case(({phv00085768} == 0, 'ABSENT'), ({phv00085768} == 1, 'PRESENT'), ({phv00085768} == 9, 'UNKNOWN'))"
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
@@ -69,6 +72,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001118
+      filter_rows: "str({phv00085938}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085772}) + ":MESA")'
@@ -92,6 +96,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001119
+      filter_rows: "str({phv00086420}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086258}) + ":MESA")'
@@ -115,6 +120,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001121
+      filter_rows: "str({phv00087129}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'

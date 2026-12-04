@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400917}) in ['Y', 'N', 'U', 'K', 'R'] or str({phv00400918}) in ['Y', 'U', 'K', 'R']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -9,8 +10,7 @@
         condition_concept:
           value: HP:0001681
         condition_status:
-          expr: case(({phv00400917} == "N", "ABSENT"),({phv00400917} == "U", "UNKNOWN"),({phv00400918}
-            == "Y", "PRESENT"),({phv00400918} == "N", "HISTORICAL"),({phv00400918} == "U", "HISTORICAL"))
+          expr: "case(({phv00400918} == 'Y', 'PRESENT'), ({phv00400917} == 'Y', 'HISTORICAL'), ({phv00400917} == 'N', 'ABSENT'), (str({phv00400917}) in ['U', 'K', 'R'], 'UNKNOWN'), (str({phv00400918}) in ['U', 'K', 'R'], 'UNKNOWN'))"
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
         # associated_evidence:
@@ -20,6 +20,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008768
+      filter_rows: "str({phv00403322}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403315}) + ":JHS")'
@@ -42,6 +43,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008769
+      filter_rows: "str({phv00403376}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403369}) + ":JHS")'

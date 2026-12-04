@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087890}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -27,6 +28,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087892}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -53,6 +55,7 @@
 - class_derivations:
     Condition:
       populated_from: pht002515
+      filter_rows: "str({phv00165065}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00165061}) + ":MESA")'
