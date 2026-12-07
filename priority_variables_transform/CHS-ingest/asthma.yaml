@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001450
+      filter_rows: '{phv00099087} == 0 or {phv00099087} == 1 or {phv00099087} == 9'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00098771}) + ":CHS")'
@@ -12,20 +13,19 @@
           expr: case(({phv00099087} == 1, case(({phv00099088} == 0, {phv00099091} * 365))))
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
-          expr: case(({phv00099087} == 0, ABSENT), ({phv00099088} == 0, HISTORICAL), (True, PRESENT))
+          expr: case(({phv00099087} == 0, "ABSENT"), ({phv00099087} == 9, "UNKNOWN"), ({phv00099087} == 1 and {phv00099088} == 0, "HISTORICAL"), ({phv00099087} == 1, "PRESENT"))
         condition_provenance:
           expr: case(({phv00099466} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), (True, "PATIENT_SELF_REPORT"))
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001452
+      filter_rows: "str({phv00100442}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -33,7 +33,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00100285}) + ":CHS BASELINE BOTH")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00100442
           value_mappings:
@@ -41,16 +40,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "self-report questionnaire"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001474
+      filter_rows: "str({phv00101661}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00101324}) + ":CHS")'
@@ -58,7 +55,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00101324}) + ":CHS YEAR 10")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00101661
           value_mappings:
@@ -67,16 +63,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001475
+      filter_rows: "str({phv00102854}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00102174}) + ":CHS")'
@@ -84,7 +79,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00102174}) + ":CHS YEAR 11")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00102854
           value_mappings:
@@ -93,16 +87,15 @@
             '2': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001476
+      filter_rows: "str({phv00103164}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103155}) + ":CHS")'
@@ -110,7 +103,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103155}) + ":CHS YEAR 12")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103164
           value_mappings:
@@ -119,16 +111,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001477
+      filter_rows: "str({phv00103217}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103207}) + ":CHS")'
@@ -136,7 +127,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103207}) + ":CHS YEAR 12")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103217
           value_mappings:
@@ -145,16 +135,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001478
+      filter_rows: "str({phv00103269}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103260}) + ":CHS")'
@@ -162,7 +151,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103260}) + ":CHS YEAR 13")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103269
           value_mappings:
@@ -171,16 +159,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001479
+      filter_rows: "str({phv00103322}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103312}) + ":CHS")'
@@ -188,7 +175,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103312}) + ":CHS YEAR 13")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103322
           value_mappings:
@@ -197,16 +183,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001480
+      filter_rows: "str({phv00103374}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103365}) + ":CHS")'
@@ -214,7 +199,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103365}) + ":CHS YEAR 14")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103374
           value_mappings:
@@ -223,16 +207,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001481
+      filter_rows: "str({phv00103427}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103417}) + ":CHS")'
@@ -240,7 +223,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103417}) + ":CHS YEAR 14")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103427
           value_mappings:
@@ -249,16 +231,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001482
+      filter_rows: "str({phv00103479}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103470}) + ":CHS")'
@@ -266,7 +247,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103470}) + ":CHS YEAR 15")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103479
           value_mappings:
@@ -275,16 +255,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001483
+      filter_rows: "str({phv00103532}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103522}) + ":CHS")'
@@ -292,7 +271,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103522}) + ":CHS YEAR 15")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103532
           value_mappings:
@@ -301,16 +279,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001484
+      filter_rows: "str({phv00103584}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103575}) + ":CHS")'
@@ -318,7 +295,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103575}) + ":CHS YEAR 16")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103584
           value_mappings:
@@ -327,16 +303,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001485
+      filter_rows: "str({phv00103637}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103627}) + ":CHS")'
@@ -344,7 +319,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103627}) + ":CHS YEAR 16")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103637
           value_mappings:
@@ -353,16 +327,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001486
+      filter_rows: "str({phv00103689}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103680}) + ":CHS")'
@@ -370,7 +343,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103680}) + ":CHS YEAR 17")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103689
           value_mappings:
@@ -379,16 +351,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001487
+      filter_rows: "str({phv00103740}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103730}) + ":CHS")'
@@ -396,7 +367,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103730}) + ":CHS YEAR 17")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00103740
           value_mappings:
@@ -405,10 +375,8 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
@@ -418,6 +386,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001490
+      filter_rows: "str({phv00106022}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00105099}) + ":CHS")'
@@ -425,7 +394,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00105099}) + ":CHS YEAR 5 NEW")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00106022
           value_mappings:
@@ -436,13 +404,13 @@
             1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), (True, "PATIENT_SELF_REPORT"))
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001490
+      filter_rows: '{phv00106022} == 0 or {phv00106022} == 1 or {phv00106022} == 9'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00105099}) + ":CHS")'
@@ -454,20 +422,19 @@
           expr: case(({phv00106022} == 1, case(({phv00106023} == 0, {phv00106026} * 365))))
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
-          expr: case(({phv00106022} == 0, ABSENT), ({phv00106023} == 0, HISTORICAL), (True, PRESENT))
+          expr: case(({phv00106022} == 0, "ABSENT"), ({phv00106022} == 9, "UNKNOWN"), ({phv00106022} == 1 and {phv00106023} == 0, "HISTORICAL"), ({phv00106022} == 1, "PRESENT"))
         condition_provenance:
           expr: case(({phv00106024} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), (True, "PATIENT_SELF_REPORT"))
         relationship_to_participant:
           value: ONESELF
-          range: string          
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001492
+      filter_rows: '{phv00107849} == 0 or {phv00107849} == 1 or {phv00107849} == 9'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00107443}) + ":CHS")'
@@ -477,23 +444,21 @@
           expr: case(({phv00107849} == 1, case(({phv00107850} == 0, {phv00107853} * 365))))
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
-          expr: case(({phv00107849} == 0, "ABSENT"), ({phv00107850} == 0, "HISTORICAL"),
-            (True, "PRESENT"))
+          expr: case(({phv00107849} == 0, "ABSENT"), ({phv00107849} == 9, "UNKNOWN"), ({phv00107849} == 1 and {phv00107850} == 0, "HISTORICAL"), ({phv00107849} == 1, "PRESENT"))
         condition_provenance:
           expr: case(({phv00107851} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), ({phv00108215} ==
             1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), ({phv00108216} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"),
             (True, "PATIENT_SELF_REPORT"))
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001495
+      filter_rows: "str({phv00110173}) in ['1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
@@ -501,7 +466,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109768}) + ":CHS YEAR 9")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00110173
           value_mappings:
@@ -510,16 +474,15 @@
             '3': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht003699
+      filter_rows: "str({phv00197464}) in ['0', '1', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00197394}) + ":CHS")'
@@ -527,7 +490,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           populated_from: phv00197464
           value_mappings:
@@ -538,7 +500,6 @@
           expr: case(({phv00197463} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), (True, "PATIENT_SELF_REPORT"))
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
@@ -552,16 +513,13 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00198805}) + ":CHS PSG 2")'
         condition_concept:
           value: MONDO:0004979
-          range: string
         condition_status:
           expr: case(({phv00198892} == 0, "ABSENT"),({phv00198892} == 1,case(({phv00198893}
             == 0, "HISTORICAL"),(True, "PRESENT"))),(True, "UNKNOWN"))
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string

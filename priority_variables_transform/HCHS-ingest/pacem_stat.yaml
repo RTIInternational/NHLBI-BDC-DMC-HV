@@ -1,6 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004715
+      filter_rows: "{phv00226273} == 'Pacemaker' or {phv00526254} != None"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00226250}) + ":HCHS")'
@@ -12,6 +13,5 @@
           value: OMOP:45772840
         procedure_provenance:
           value: CASE_REPORT_FORM
-          range: string
         procedure_status:
           expr: case(({phv00226273} == 'Pacemaker', 'PRESENT'), ({phv00526254} is not None, 'ABSENT'))

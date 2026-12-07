@@ -70,6 +70,10 @@ def parse_args() -> argparse.Namespace:
         help="Local path to bdchm.yaml (overrides --bdchm-ref)"
     )
     p.add_argument(
+        "--skip-check", action="append", default=[], metavar="ID",
+        help="Passed to the conformance component: leave this check out of the report"
+    )
+    p.add_argument(
         "--hv-root",
         help="Path to an HV repo clone (overrides auto-detection)"
     )
@@ -77,7 +81,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def run_component(name: str, cohort: str, fail_on: str,
-                  bdchm_ref: str | None, bdchm_schema: str | None) -> int:
+                  bdchm_ref: str | None, bdchm_schema: str | None,
+                  skip_checks: tuple[str, ...] = ()) -> int:
     """Run a single Phase 2 component and return its exit code."""
     comp = COMPONENTS[name]
     script = comp["script"]
@@ -103,6 +108,9 @@ def run_component(name: str, cohort: str, fail_on: str,
             cmd.extend(["--bdchm-ref", bdchm_ref])
 
     cmd.extend(comp["extra_args"])
+    if name == "conformance":
+        for check in skip_checks:
+            cmd.extend(["--skip-check", check])
 
     print(f"\n{'='*70}")
     print(f"Phase 2 -- {comp['label']}")
@@ -126,7 +134,8 @@ def main() -> int:
             print(f"\nSkipping: {COMPONENTS[name]['label']}")
             continue
         rc = run_component(name, args.cohort, args.fail_on,
-                           args.bdchm_ref, args.bdchm_schema)
+                           args.bdchm_ref, args.bdchm_schema,
+                           tuple(args.skip_check))
         results[name] = rc
 
     # Summary

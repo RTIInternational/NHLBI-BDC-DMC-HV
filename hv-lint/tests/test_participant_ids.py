@@ -2,7 +2,7 @@
 copied from main 731984f5) and on synthetic dbGaP detail indexes: the study's participant ID is
 derived from the cache, and every identity seed must read it from the block's own table.
 
-The other #885 part 3 rules (2.12, 2.7, 3.10, 3.16, 1.13) are in test_slot_value_rules.py.
+The other #885 part 3 rules (2.14, 2.7, 3.10, 3.16, 1.13) are in test_slot_value_rules.py.
 
 Run: python -m pytest hv-lint/tests/test_participant_ids.py
 """

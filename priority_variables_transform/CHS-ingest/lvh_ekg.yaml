@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001452
+      filter_rows: "str({phv00100455}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -8,7 +9,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00100285}) + ":CHS BASELINE BOTH")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00100455
           value_mappings:
@@ -16,16 +16,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001474
+      filter_rows: "str({phv00101981}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00101324}) + ":CHS")'
@@ -33,7 +31,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00101324}) + ":CHS YEAR 10")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00101981
           value_mappings:
@@ -41,16 +38,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001475
+      filter_rows: "str({phv00102606}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00102174}) + ":CHS")'
@@ -58,7 +53,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00102174}) + ":CHS YEAR 11")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00102606
           value_mappings:
@@ -66,16 +60,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001488
+      filter_rows: "str({phv00104338}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103781}) + ":CHS")'
@@ -83,7 +75,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103781}) + ":CHS YEAR 3")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00104338
           value_mappings:
@@ -91,16 +82,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001489
+      filter_rows: "str({phv00104992}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00104468}) + ":CHS")'
@@ -108,7 +97,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00104468}) + ":CHS YEAR 4")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00104992
           value_mappings:
@@ -116,16 +104,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001491
+      filter_rows: "str({phv00107298}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00106520}) + ":CHS")'
@@ -133,7 +119,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00106520}) + ":CHS YEAR 5 OLD")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00107298
           value_mappings:
@@ -141,16 +126,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001492
+      filter_rows: "str({phv00108174}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00107443}) + ":CHS")'
@@ -158,7 +141,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00107443}) + ":CHS YEAR 6")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00108174
           value_mappings:
@@ -166,16 +148,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001493
+      filter_rows: "str({phv00108796}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00108303}) + ":CHS")'
@@ -183,7 +163,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00108303}) + ":CHS YEAR 7")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00108796
           value_mappings:
@@ -191,16 +170,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001494
+      filter_rows: "str({phv00109326}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109056}) + ":CHS")'
@@ -208,7 +185,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109056}) + ":CHS YEAR 8")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00109326
           value_mappings:
@@ -216,16 +192,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001495
+      filter_rows: "str({phv00109874}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
@@ -233,7 +207,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109768}) + ":CHS YEAR 9")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00109874
           value_mappings:
@@ -241,13 +214,10 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 # DISABLED: pht003697 (SHHS1_ecg) is absent from consent groups that don't include
 # SHHS ancillary data (e.g. c3 DS-CVD-MDS). linkml-map 0.5.3rc3 crashes on missing
 # source tables instead of producing empty output (regression from 0.4.0 behavior).

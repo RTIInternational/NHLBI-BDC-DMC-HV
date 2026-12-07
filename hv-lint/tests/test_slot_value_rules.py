@@ -1,5 +1,5 @@
 """Slot-value rules new in #885 part 3, each pinned on a known case (fixtures copied from main
-731984f5): 2.12 (a bare None), 2.7 (None not reported twice), 3.10 (a source type the target
+731984f5): 2.14 (a bare None; numbered 2.12 before #977 took that id), 2.7 (None not reported twice), 3.10 (a source type the target
 slot cannot hold), 3.16 (a measured value with no unit, at any depth) and 1.13 (populated_from
 beside expr). Rule 5.11 from the same part is in test_participant_ids.py.
 
@@ -27,21 +27,21 @@ def case(name: str) -> dict:
     return yaml.safe_load((FIX / f"{name}.yaml").read_text(encoding="utf-8"))
 
 
-# -- 2.12 bare None ------------------------------------------------------------------------------
+# -- 2.14 bare None ------------------------------------------------------------------------------
 
-def _212(block):
+def _214(block):
     f = vmc.validate_class_derivations(block["class_derivations"], 0, "x.yaml",
                                        vmc.ValidationContext())
-    return [x for x in f if x.check == "2.12"]
+    return [x for x in f if x.check == "2.14"]
 
 
-def test_212_bare_none_top_level():
-    f = _212(case("fhs_cig_smok_b0"))
+def test_214_bare_none_top_level():
+    f = _214(case("fhs_cig_smok_b0"))
     assert f and all(x.severity == "ERROR" for x in f)
 
 
-def test_212_bare_none_nested_value_concept():
-    f = _212(case("whi_fam_income_b0"))
+def test_214_bare_none_nested_value_concept():
+    f = _214(case("whi_fam_income_b0"))
     assert f and "Quantity" in f[0].message
 
 

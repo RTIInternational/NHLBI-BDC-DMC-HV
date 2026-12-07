@@ -1,17 +1,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001964
+      filter_rows: "str({phv00127944}) in ['D', 'N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127753}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00127753}) + ":JHS Exam 1")'
-          range: string
         drug_concept:
           value: RxCUI:1191
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00127944
           value_mappings:
@@ -21,17 +20,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht008725
+      filter_rows: "str({phv00400887}) in ['A', 'K', 'M', 'N', 'R', 'U', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
-          range: string
         drug_concept:
           value: RxCUI:1191
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00400887
           value_mappings:
@@ -45,17 +43,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht008768
+      filter_rows: "str({phv00403340}) in ['1', '2', '7', '8', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403315}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403315}) + ":JHS Exam 2")'
-          range: string
         drug_concept:
           value: RxCUI:1191
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00403340
           value_mappings:
@@ -67,17 +64,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht008769
+      filter_rows: "str({phv00403394}) in ['1', '2', '7', '8', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403369}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403369}) + ":JHS Exam 3")'
-          range: string
         drug_concept:
           value: RxCUI:1191
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00403394
           value_mappings:

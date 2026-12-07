@@ -1,17 +1,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000999
+      filter_rows: "str({phv00078559}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078506}) + ":WHI")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00078506}) + ":WHI SCREENING")'
-          range: string
         drug_concept:
           value: ATC:C02
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00078559
           value_mappings:
@@ -20,6 +19,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht002769
+      filter_rows: "str({phv00170607}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00170566
@@ -33,7 +33,6 @@
           value: ATC:C02
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00170607
           value_mappings:
@@ -42,17 +41,20 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht002770
+      filter_rows: "str({phv00170689}) in ['0', '1']"
+      joins:
+        pht000998:
+          source_key: phv00170648
+          lookup_key: phv00078435
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00170648}) + ":WHI")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00170648}) + ":WHI SCREENING")'
-          range: string
+        age_at_exposure_start:
+          expr: 'case(({phv00170689} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00170690}))'
         drug_concept:
           value: ATC:C02
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00170689
           value_mappings:
@@ -61,6 +63,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht003413
+      filter_rows: "str({phv00193667}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193628
@@ -74,7 +77,6 @@
           value: ATC:C02
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00193667
           value_mappings:
@@ -83,6 +85,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht003414
+      filter_rows: "str({phv00193779}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -96,7 +99,6 @@
           value: ATC:C02
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00193779
           value_mappings:

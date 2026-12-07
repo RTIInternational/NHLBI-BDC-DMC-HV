@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004047
+      filter_rows: "str({phv00203796}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -24,6 +25,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004053
+      filter_rows: "str({phv00203982}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -47,6 +49,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004063
+      filter_rows: "str({phv00204727}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -63,12 +66,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "Hypertension, definition 4"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004063
+      filter_rows: "str({phv00204728}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -85,12 +88,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "Hypertension, definition 5"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004063
+      filter_rows: "str({phv00204729}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -107,12 +110,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "Hypertension, definition 6"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004064
+      filter_rows: "str({phv00204855}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -129,12 +132,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "hypertension, definition 4"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004064
+      filter_rows: "str({phv00204856}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -151,12 +154,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "hypertension, definition 5"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004064
+      filter_rows: "str({phv00204857}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -173,12 +176,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "hypertension, definition 6"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004102
+      filter_rows: "str({phv00206804}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -201,6 +204,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004102
+      filter_rows: "str({phv00206806}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -223,6 +227,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004103
+      filter_rows: "str({phv00207064}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207155}) + ":ARIC")'
@@ -246,6 +251,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004111
+      filter_rows: "str({phv00207311}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207407}) + ":ARIC")'
@@ -269,6 +275,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004145
+      filter_rows: "str({phv00208966}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209045}) + ":ARIC")'
@@ -292,6 +299,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006437
+      filter_rows: "str({phv00296245}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00296190}) + ":ARIC")'
@@ -308,12 +316,16 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "echocardiogram"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht009479
+      filter_rows: "str({phv00419903}) == 'Y' or (str({phv00419903}) == 'N' and {phv00419902} == 1 and ({pht012853.phv00519795} * 365 + {phv00419937}) != None)"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419900}) + ":ARIC")'
@@ -321,20 +333,25 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419900}) + ":ARIC Medical Conditions Update Form")'
         condition_concept:
           value: MONDO:0005044
+        age_at_condition_start:
+          expr: "case(({phv00419903} == 'N', {pht012853.phv00519795} * 365 + {phv00419937} - 365))"
+        age_at_condition_end:
+          expr: "case(({phv00419903} == 'N', {pht012853.phv00519795} * 365 + {phv00419937}))"
         condition_status:
           populated_from: phv00419903
           value_mappings:
+            'N': ABSENT
             'Y': PRESENT
         condition_provenance:
           value: STUDY_RECORD
         associated_evidence:
           value: "self-report questionnaire"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht012518
+      filter_rows: "str({phv00507812}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507808}) + ":ARIC")'
@@ -354,6 +371,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012813
+      filter_rows: "str({phv00511966}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -370,12 +388,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "Hypertension, Definition 4"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht012813
+      filter_rows: "str({phv00511967}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -392,12 +410,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "Hypertension, Definition 5"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht012813
+      filter_rows: "str({phv00511968}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -414,12 +432,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "Hypertension, Definition 6"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht012835
+      filter_rows: "str({phv00516637}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516587}) + ":ARIC")'
@@ -437,12 +455,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "self-report questionnaire"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht012839
+      filter_rows: "str({phv00516820}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516796}) + ":ARIC")'
@@ -463,6 +481,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012840
+      filter_rows: "str({phv00516889}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516885}) + ":ARIC")'

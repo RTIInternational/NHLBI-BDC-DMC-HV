@@ -1,15 +1,14 @@
 - class_derivations:
     Condition:
       populated_from: pht000998
+      filter_rows: "str({phv00078478}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078435}) + ":WHI")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00078435}) + ":WHI SCREENING")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00078478
           value_mappings:
@@ -17,24 +16,21 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000998
+      filter_rows: "str({phv00078480}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078435}) + ":WHI")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00078435}) + ":WHI SCREENING")'
-          range: string
         condition_concept:
           value: MONDO:0005264
-          range: string
         condition_status:
           populated_from: phv00078480
           value_mappings:
@@ -42,15 +38,14 @@
             '1': HISTORICAL
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003402
+      filter_rows: "str({phv00192504}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00192476
@@ -62,7 +57,6 @@
           expr: 'case(({phv00192504} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00192505}))'
         condition_concept:
           value: HP:0001342
-          range: string
         condition_status:
           populated_from: phv00192504
           value_mappings:
@@ -70,15 +64,14 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003402
+      filter_rows: "str({phv00192522}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00192476
@@ -90,7 +83,6 @@
           expr: 'case(({phv00192522} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00192523}))'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00192522
           value_mappings:
@@ -98,15 +90,14 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003402
+      filter_rows: "str({phv00192525}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00192476
@@ -118,7 +109,6 @@
           expr: 'case(({phv00192525} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00192526}))'
         condition_concept:
           value: MONDO:0005264
-          range: string
         condition_status:
           populated_from: phv00192525
           value_mappings:
@@ -126,15 +116,14 @@
             '1': HISTORICAL
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003402
+      filter_rows: "str({phv00192507}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00192476
@@ -146,7 +135,6 @@
           expr: 'case(({phv00192507} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00192508}))'
         condition_concept:
           value: MONDO:1060198
-          range: string
         condition_status:
           populated_from: phv00192507
           value_mappings:
@@ -154,22 +142,20 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003406
+      filter_rows: "str({phv00193140}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193046}) + ":WHI")'
         # excluded: age_at_condition_start -- pht003406 (WHI Form 121/126/132 outcome table) has no day variable; timing of the form is not documented (#799)
         condition_concept:
           value: MONDO:0006809
-          range: string
         condition_status:
           populated_from: phv00193140
           value_mappings:
@@ -178,15 +164,14 @@
             '9': UNKNOWN
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "hospital record abstraction"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003407
+      filter_rows: "str({phv00193205}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193141
@@ -198,7 +183,6 @@
           expr: 'case(({phv00193205} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193206}))'
         condition_concept:
           value: MONDO:0005264
-          range: string
         condition_status:
           populated_from: phv00193205
           value_mappings:
@@ -206,15 +190,14 @@
             '1': HISTORICAL
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "adjudicated event"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003407
+      filter_rows: "str({phv00193184}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193141
@@ -226,7 +209,6 @@
           expr: 'case(({phv00193184} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193185}))'
         condition_concept:
           value: HP:0001342
-          range: string
         condition_status:
           populated_from: phv00193184
           value_mappings:
@@ -234,15 +216,14 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "adjudicated event"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003407
+      filter_rows: "str({phv00193187}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193141
@@ -254,7 +235,6 @@
           expr: 'case(({phv00193187} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193188}))'
         condition_concept:
           value: MONDO:1060198
-          range: string
         condition_status:
           populated_from: phv00193187
           value_mappings:
@@ -262,15 +242,14 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "adjudicated event"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003407
+      filter_rows: "str({phv00193202}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193141
@@ -282,7 +261,6 @@
           expr: 'case(({phv00193202} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193203}))'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00193202
           value_mappings:
@@ -290,15 +268,14 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "adjudicated event"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003414
+      filter_rows: "str({phv00193735}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -310,7 +287,6 @@
           expr: 'case(({phv00193735} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193736}))'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00193735
           value_mappings:
@@ -318,15 +294,14 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003414
+      filter_rows: "str({phv00193737}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193686
@@ -338,7 +313,6 @@
           expr: 'case(({phv00193737} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193738}))'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00193737
           value_mappings:
@@ -346,22 +320,20 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003415
+      filter_rows: "str({phv00193801}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193798}) + ":WHI")'
         # excluded: age_at_condition_start -- pht003415 (WHI Form 121/126/132 outcome table) has no day variable; timing of the form is not documented (#799)
         condition_concept:
           value: HP:0001342
-          range: string
         condition_status:
           populated_from: phv00193801
           value_mappings:
@@ -369,20 +341,18 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003415
+      filter_rows: "str({phv00193802}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193798}) + ":WHI")'
         # excluded: age_at_condition_start -- pht003415 (WHI Form 121/126/132 outcome table) has no day variable; timing of the form is not documented (#799)
         condition_concept:
           value: MONDO:1060198
-          range: string
         condition_status:
           populated_from: phv00193802
           value_mappings:
@@ -390,20 +360,18 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003415
+      filter_rows: "str({phv00193803}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193798}) + ":WHI")'
         # excluded: age_at_condition_start -- pht003415 (WHI Form 121/126/132 outcome table) has no day variable; timing of the form is not documented (#799)
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00193803
           value_mappings:
@@ -411,13 +379,12 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003415
+      filter_rows: "str({phv00193804}) in ['1', '2', '3', '4', '5', '6']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193798}) + ":WHI")'
@@ -442,20 +409,18 @@
             '6': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003416
+      filter_rows: "str({phv00193822}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193819}) + ":WHI")'
         # excluded: age_at_condition_start -- pht003416 (WHI Form 121/126/132 outcome table) has no day variable; timing of the form is not documented (#799)
         condition_concept:
           value: HP:0001342
-          range: string
         condition_status:
           populated_from: phv00193822
           value_mappings:
@@ -463,20 +428,18 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003416
+      filter_rows: "str({phv00193823}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193819}) + ":WHI")'
         # excluded: age_at_condition_start -- pht003416 (WHI Form 121/126/132 outcome table) has no day variable; timing of the form is not documented (#799)
         condition_concept:
           value: MONDO:1060198
-          range: string
         condition_status:
           populated_from: phv00193823
           value_mappings:
@@ -484,20 +447,18 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003416
+      filter_rows: "str({phv00193824}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193819}) + ":WHI")'
         # excluded: age_at_condition_start -- pht003416 (WHI Form 121/126/132 outcome table) has no day variable; timing of the form is not documented (#799)
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00193824
           value_mappings:
@@ -505,13 +466,12 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003416
+      filter_rows: "str({phv00193825}) in ['1', '2', '3', '4', '5', '6']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193819}) + ":WHI")'
@@ -536,13 +496,12 @@
             '6': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006223
+      filter_rows: "str({phv00283533}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451
@@ -554,25 +513,22 @@
           expr: 'case(({phv00283533} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00283533
           value_mappings:
             '1': PRESENT
         condition_provenance:
           value: HEALTH_RECORD
-          range: string
         # associated_evidence:
         #   value: "hospital record abstraction"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006223
+      filter_rows: "str({phv00283705}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451
@@ -584,19 +540,15 @@
           expr: 'case(({phv00283705} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00283705
           value_mappings:
             '1': PRESENT
         condition_provenance:
           value: HEALTH_RECORD
-          range: string
         # associated_evidence:
         #   value: "hospital record abstraction"
         relationship_to_participant:
           value: ONESELF
-          range: string

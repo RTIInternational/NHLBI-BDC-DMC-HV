@@ -10,6 +10,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht000023
+      filter_rows: "str({phv00004774}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
@@ -17,7 +18,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004939}) + ":FHS ORIGINAL EXAM 21")'
         procedure_concept:
           value: OMOP:4336464
-          range: string
         procedure_status:
           populated_from: phv00004774
           value_mappings:
@@ -26,10 +26,10 @@
             '2': UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht000034
+      filter_rows: "str({phv00009390}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
@@ -37,7 +37,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009579}) + ":FHS OFFSPRING EXAM 5")'
         procedure_concept:
           value: OMOP:4336464
-          range: string
         procedure_status:
           populated_from: phv00009390
           value_mappings:
@@ -46,10 +45,10 @@
             '2': UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht000074
+      filter_rows: "str({phv00021084}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
@@ -57,7 +56,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
         procedure_concept:
           value: OMOP:4336464
-          range: string
         procedure_status:
           populated_from: phv00021084
           value_mappings:
@@ -66,4 +64,3 @@
             '2': UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string

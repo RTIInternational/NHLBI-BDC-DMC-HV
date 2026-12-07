@@ -1,9 +1,10 @@
 - class_derivations:
     Condition:
       populated_from: pht001117
+      filter_rows: "{phv00085753} == 1 and ({phv00085752} == 2 or {phv00085752} == 3 or {phv00085752} == 4 or {phv00085752} == 5) and str({phv00085760}) in ['0', '1', '9']"
       slot_derivations:
-        # pht001117 has one row per relative and every row is emitted. Spouse (fhxRel2 1), missing (-9) and
-        # rows not confirmed as a blood relative (fhxbrel2 phv00085753 not 1) get UNKNOWN status and no relationship.
+        # Rows are emitted only for blood relatives (fhxbrel2 1) who are mother, father, sibling or child;
+        # spouse, non-blood, unknown and missing rows give no record.
         # No age: age_at_condition_start/end are the participant's age, and these ages are the relative's (#847).
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085751}) + ":MESA")'
@@ -11,12 +12,10 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00085751}) + ":MESA CLASSIC EXAM 2")'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
-          expr: case(({phv00085752} == 1, 'UNKNOWN'), ({phv00085752} == -9, 'UNKNOWN'), ({phv00085753} != 1, 'UNKNOWN'), ({phv00085760} == 0, 'ABSENT'), ({phv00085760} == 1, 'PRESENT'), (True, 'UNKNOWN'))
+          expr: "case(({phv00085760} == 0, 'ABSENT'), ({phv00085760} == 1, 'PRESENT'), ({phv00085760} == 9, 'UNKNOWN'))"
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           expr: case(({phv00085753} != 1, None), ({phv00085752} == 2, 'NATURAL_MOTHER'), ({phv00085752} == 3, 'NATURAL_FATHER'), ({phv00085752} == 4, 'NATURAL_SIBLING'), ({phv00085752} == 5, 'NATURAL_CHILD'))
         # associated_evidence:
@@ -25,6 +24,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001121
+      filter_rows: "str({phv00087144}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -32,7 +32,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087070}) + ":MESA FAMILY")'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00087144
           value_mappings:
@@ -41,16 +40,15 @@
             '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001121
+      filter_rows: "str({phv00087145}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -58,7 +56,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087070}) + ":MESA FAMILY")'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00087145
           value_mappings:
@@ -67,16 +64,15 @@
             '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087876}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -88,7 +84,6 @@
           expr: 'case(({phv00087876} == 1, ({pht001116.phv00084442} * 365) + {phv00087878}))'
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00087876
           value_mappings:
@@ -96,16 +91,15 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "hospital record abstraction"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087876}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -117,6 +111,8 @@
           expr: 'case(({phv00087876} == 1, ({pht001116.phv00084442} * 365) + {phv00087878}))'
         condition_concept:
           populated_from: phv00087877
+          value_if_missing: MONDO:0005098
+          value_if_unmapped: MONDO:0005098
           value_mappings:
             '1': MONDO:0005099
             '2': MONDO:0013792
@@ -131,16 +127,15 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "hospital record abstraction"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087879}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -152,7 +147,6 @@
           expr: 'case(({phv00087879} == 1, ({pht001116.phv00084442} * 365) + {phv00087881}))'
         condition_concept:
           value: MONDO:0005264
-          range: string
         condition_status:
           populated_from: phv00087879
           value_mappings:
@@ -160,10 +154,8 @@
             '1': HISTORICAL
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "hospital record abstraction"
         #   range: string

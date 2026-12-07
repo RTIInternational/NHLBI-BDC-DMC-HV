@@ -8,7 +8,7 @@
 
 - **Run lint**: See [LOCAL-RUN-GUIDE.md](LOCAL-RUN-GUIDE.md) for step-by-step CLI instructions
 - **Update dbGaP indexes**: See [MAINTENANCE.md](MAINTENANCE.md) for data refresh procedures
-- **Dependencies**: PyYAML, yamllint (core); linkml-runtime (Phase 2 schema validation); requests-cache (optional, data fetch only)
+- **Dependencies**: PyYAML, yamllint (core); linkml-runtime (Phase 2 schema validation); linkml-map (Phase 2 check 2.12); requests-cache (optional, data fetch only)
 
 ---
 
@@ -81,7 +81,7 @@ Indexes are committed to this repo (4.66 MB as committed: 0.51 MB basic, 4.15 MB
 | `hv-lint/phase-1/check_cross_file_pht_consistency.py` | 1 | Cross-file PHT visit label consistency (1.8); visit label vs dbGaP exam (1.14) |
 | `hv-lint/phase-1/check_cross_file_duplicates.py` | 1 | Cross-file identical blocks (1.12) |
 | `hv-lint/phase-2/run_phase2.py` | 2 | Phase 2 manager -- orchestrates model conformance and PHV dedup |
-| `hv-lint/phase-2/validate_model_conformance.py` | 2 | BDC-HM model conformance checks (2.1-2.7, 2.5b, 2.10, 2.12) |
+| `hv-lint/phase-2/validate_model_conformance.py` | 2 | BDC-HM model conformance checks (2.1-2.7, 2.5b, 2.10, 2.12, 2.14) |
 | `hv-lint/phase-2/check_phv_dedup.py` | 2 | PHV deduplication check (2.8) |
 | `hv-lint/phase-3/run_phase3.py` | 3 | Phase 3 manager -- orchestrates all dbGaP cross-reference and semantic checks |
 | `hv-lint/phase-3/validate_dbgap_crossref.py` | 3 | dbGaP cross-reference checks (3.1-3.5) |
@@ -335,8 +335,8 @@ A `value_mappings` key whose parsed YAML type is not `str` -- bare `0:` (int), `
 
 ## Phase 2: BDC-HM Model Conformance
 
-**Scripts**: `hv-lint/phase-2/validate_model_conformance.py` (checks 2.1-2.7, 2.5b, 2.10-2.11), `hv-lint/phase-2/check_phv_dedup.py` (2.8)
-**Dependencies**: PyYAML, linkml-runtime (for `SchemaView`)
+**Scripts**: `hv-lint/phase-2/validate_model_conformance.py` (checks 2.1-2.7, 2.5b, 2.10, 2.12, 2.14), `hv-lint/phase-2/check_phv_dedup.py` (2.8)
+**Dependencies**: PyYAML, linkml-runtime (for `SchemaView`), linkml-map (check 2.12 only, imported on first use)
 **Data required**: YAML files + BDCHM LinkML schema (fetched at runtime or local) + linkml-map model constants
 
 ### 2.1 LinkML-Map Key Validation
@@ -426,12 +426,6 @@ Flag any PHV accession that is mapped as a measured value in more than one harmo
 - **Coverage**: raw measured values (Quantity `value_*` with a bare `populated_from`, top level or inside a MeasurementObservationSet). A Condition counts only when `condition_status` has `populated_from` and no `value_mappings`, so in practice Conditions are not covered.
 - **DrugExposure is not covered** (here or in the root `check_phv_dedup.py`): a medication PHV mapped to two different concepts is often deliberate (spironolactone as diuretic and aldosterone blocker; a class block beside a drug-name block -- 45 such PHVs on main, 2026-10-07), and the real medication defect, the same block in two files with the same concept, is invisible to a distinct-concept check. Rule 1.12 covers it.
 
-### 2.12 Bare None as a value_mappings Target
-
-`'0': None` in a `value_mappings`, in any slot at any depth. YAML reads `None` as the string "None", and linkml-map writes that string into the record (`"value_enum": "None"`, `"condition_severity": "None"`). Map the code to the value it means; delete the entry only when the code means missing, since an unmapped code emits null (#736, #883 item 9). Deleting a code that carries meaning is a real loss, and 3.9 then reports it; on a severity slot, a none / normal / present answer carries no grade and is not reported (WHI lvh_ekg b1 TTELVH `'4'` "None", `'5'` "Present"). Rule 2.7 skips these targets so one defect is reported once.
-
-- **Severity**: ERROR
-
 ### 2.10 Unconditional age_at_condition_start on Binary Conditions
 
 Flag Condition blocks where `age_at_condition_start` is populated unconditionally but `condition_status` maps both PRESENT and ABSENT rows. ABSENT rows would incorrectly receive an age value. An age written `None if <test on the block's own status variable> else ...` is guarded.
@@ -441,6 +435,32 @@ Flag Condition blocks where `age_at_condition_start` is populated unconditionall
 ### 2.11 Condition Missing ABSENT in condition_status (not checked)
 
 Removed. As written it recommended mapping a follow-up question's "No" to ABSENT, the defect 3.18 rejects, and every one of its 127 findings on main was a false positive. An observed code a block drops is rule 3.9's, which weighs it by rows and skips follow-up questions.
+
+### 2.12 Required Slot That Can Come Out Null
+
+Flag a block where a BDC-HM required slot can be null on a row the block emits. A block emits one record per source row that passes its `filter_rows`, so a required slot derived by `value_mappings`, or by a `case()` with no catch-all, turns a blank or unexpected answer into a record that fails validation.
+
+Nested objects are checked too. linkml-map drops a nested object whose slots are all null, but one with some slot set and a required slot null (a CauseOfDeath with an `order` and no `cause`) is emitted and is invalid.
+
+The check evaluates the block's `filter_rows` and derivations with linkml-map's own expression evaluator over invented source values: every literal the block compares a variable with, the numbers either side of a numeric literal, a blank, and stray values (`"Z"`, `99`). A block with more than 600 combinations is checked on a fixed sample, not exhaustively. It reports the slot with an example row. A variable used only inside `uuid5(...)` is treated as an id that is always present, and a joined table that supplies such an id is assumed to match; other joined tables are also tried with no matching row.
+
+An expression that raises on a row is reported as well, because linkml-map reports a row error there: ERROR when it raises on a blank or on a value the spec itself names, WARNING when it raises only on a stray value. This covers every slot of the block's own class, required or not, since one raise fails the row. A block whose filter no invented row passes is reported as "not evaluated" (ERROR), so an unchecked block cannot pass the gate.
+
+The check stops at the derived value. linkml-map then coerces it to the slot's datatype and applies `unit_conversion`, and either can raise on a stray value (text in a decimal slot). Those row errors are not modelled, so the WARNING count understates them.
+
+Fix a null with a `filter_rows` that keeps only the rows that give a value, or with `value_if_missing` / `value_if_unmapped` when the row should still be emitted. For a nested object, derive its slots from the same condition so it is dropped whole.
+
+- **Severity**: ERROR (null, a raise on a named value, or not evaluated); WARNING (a raise on a stray value). A WARNING is ratcheted (A7).
+- **Requires linkml-map**: when it cannot be imported, 2.12 does not run and reports one ERROR saying so.
+- **Numbering**: 2.12 is this check (#977). The bare-None check that #885 first numbered 2.12 is 2.14; 2.13 is reserved for range value validation (Backlog).
+
+### 2.14 Bare None as a value_mappings Target
+
+`'0': None` in a `value_mappings`, in any slot at any depth. YAML reads `None` as the string "None", and linkml-map writes that string into the record (`"value_enum": "None"`, `"condition_severity": "None"`). Map the code to the value it means; delete the entry only when the code means missing, since an unmapped code emits null (#736, #883 item 9). Deleting a code that carries meaning is a real loss, and 3.9 then reports it; on a severity slot, a none / normal / present answer carries no grade and is not reported (WHI lvh_ekg b1 TTELVH `'4'` "None", `'5'` "Present"). Rule 2.7 skips these targets so one defect is reported once.
+
+- **Severity**: ERROR
+
+---
 
 ## Phase 3: dbGaP Structure & Cross-Reference
 
@@ -800,7 +820,7 @@ python hv-lint/phase-5/run_phase5.py \
 | **Auto-fix suggestions** | Suggest YAML corrections for common error patterns |
 | **Config-driven severity** | Per-project or per-cohort severity overrides via config |
 | **Rule 2.9: Schema Version Compatibility** | Validate YAML schema version vs deployed BDCHM |
-| **Rule 2.12: Range Value Validation** | Validate `range` values against LinkML built-in types |
+| **Rule 2.13: Range Value Validation** | Validate `range` values against LinkML built-in types |
 | **Rule 3.6: Variable Name Cross-Check** | Compare dbGaP variable name against YAML usage context |
 | **Rule 3.8: Cross-Cohort Mapping Consistency** | Flag PHVs used differently across cohorts for same concept |
 | **Static type checking** | Validate that `populated_from`/`expr`/`value` types match expected slot types |

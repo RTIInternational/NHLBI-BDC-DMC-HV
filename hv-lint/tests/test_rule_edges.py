@@ -121,7 +121,7 @@ def test_27_every_assignment_form_reports_at_error():
 
 def test_39_presence_answer_on_a_severity_slot_is_not_a_lost_grade():
     """WHI TTELVH (lvh_ekg b1): '5' "Present" has no grade; #883a deleting its bare None
-    raised a 3.9 WARNING that 2.12's own advice caused (review round 1 B 9a)."""
+    raised a 3.9 WARNING that 2.14's own advice caused (review round 1 B 9a)."""
     block = {"class_derivations": {"Condition": {"populated_from": PHT, "slot_derivations": {
         "condition_severity": {"populated_from": PHV, "value_mappings": {
             "1": "OMOP:4116992", "2": "OMOP:3272197", "3": "OMOP:4087703"}}}}}}

@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001450
+      filter_rows: "str({phv00099346}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00098771}) + ":CHS")'
@@ -10,7 +11,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00099346
           value_mappings:
@@ -19,6 +19,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
+      filter_rows: "str({phv00100380}) in ['0', '1', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -28,7 +29,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00100380
           value_mappings:
@@ -38,6 +38,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
+      filter_rows: "str({phv00100551}) in ['0', '1', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -47,7 +48,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00100551
           value_mappings:
@@ -57,6 +57,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001474
+      filter_rows: "str({phv00102129}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00101324}) + ":CHS")'
@@ -66,7 +67,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00102129
           value_mappings:
@@ -75,6 +75,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001475
+      filter_rows: "str({phv00103102}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00102174}) + ":CHS")'
@@ -84,7 +85,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00103102
           value_mappings:
@@ -93,6 +93,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001488
+      filter_rows: "str({phv00104420}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103781}) + ":CHS")'
@@ -102,7 +103,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00104420
           value_mappings:
@@ -111,6 +111,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001489
+      filter_rows: "str({phv00105050}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00104468}) + ":CHS")'
@@ -120,7 +121,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00105050
           value_mappings:
@@ -129,6 +129,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001491
+      filter_rows: "str({phv00107396}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00106520}) + ":CHS")'
@@ -138,7 +139,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00107396
           value_mappings:
@@ -147,6 +147,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001492
+      filter_rows: "str({phv00108257}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00107443}) + ":CHS")'
@@ -156,7 +157,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00108257
           value_mappings:
@@ -165,6 +165,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001493
+      filter_rows: "str({phv00109011}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00108303}) + ":CHS")'
@@ -174,7 +175,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00109011
           value_mappings:
@@ -183,6 +183,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001494
+      filter_rows: "str({phv00109722}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109056}) + ":CHS")'
@@ -192,7 +193,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00109722
           value_mappings:
@@ -201,6 +201,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001495
+      filter_rows: "str({phv00110664}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
@@ -210,7 +211,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00110664
           value_mappings:
@@ -219,6 +219,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht003699
+      filter_rows: "str({phv00197520}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00197394}) + ":CHS")'
@@ -228,7 +229,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00197520
           value_mappings:
@@ -237,6 +237,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht003700
+      filter_rows: "str({phv00199067}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00198805}) + ":CHS")'
@@ -246,7 +247,6 @@
           value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00199067
           value_mappings:

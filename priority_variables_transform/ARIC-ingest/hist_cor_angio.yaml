@@ -1,12 +1,12 @@
 - class_derivations:
     Procedure:
       populated_from: pht004047
+      filter_rows: "str({phv00203793}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
-          range: string
         procedure_concept:
           value: OMOP:4184832
         procedure_status:
@@ -17,16 +17,15 @@
             U: UNKNOWN
         procedure_provenance:
           value: DEATH_RECORD
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht004053
+      filter_rows: "str({phv00203945}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
-          range: string
         procedure_concept:
           value: OMOP:4184832
         procedure_status:
@@ -36,16 +35,15 @@
             N: ABSENT
         procedure_provenance:
           value: HEALTH_RECORD
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht004053
+      filter_rows: "str({phv00203981}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
-          range: string
         procedure_concept:
           value: OMOP:4184832
         procedure_status:
@@ -55,16 +53,15 @@
             N: ABSENT
         procedure_provenance:
           value: HEALTH_RECORD
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht004104
+      filter_rows: "str({phv00207175}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207191}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207191}) + ":ARIC EXAM 3")'
-          range: string
         procedure_concept:
           value: OMOP:4184832
         procedure_status:
@@ -74,16 +71,15 @@
             N: ABSENT
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht004106
+      filter_rows: "str({phv00207215}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207252}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207252}) + ":ARIC EXAM 4")'
-          range: string
         procedure_concept:
           value: OMOP:4184832
         procedure_status:
@@ -94,16 +90,15 @@
             U: UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht004143
+      filter_rows: "str({phv00208853}) in ['Y', 'N', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208902}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00208902}) + ":ARIC EXAM 1")'
-          range: string
         procedure_concept:
           value: OMOP:4044550
         procedure_status:
@@ -114,16 +109,15 @@
             T: UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht004143
+      filter_rows: "str({phv00208854}) in ['Y', 'N', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208902}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00208902}) + ":ARIC EXAM 1")'
-          range: string
         procedure_concept:
           value: OMOP:4184832
         procedure_status:
@@ -134,4 +128,3 @@
             T: UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string

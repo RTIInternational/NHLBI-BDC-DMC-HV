@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004715
+      filter_rows: "str({phv00226260}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00226250}) + ":HCHS")'
@@ -8,7 +9,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00226250}) + ":HCHS EXAM")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00226260
           value_mappings:
@@ -16,16 +16,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004715
+      filter_rows: "str({phv00258042}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00226250}) + ":HCHS")'
@@ -33,7 +32,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00226250}) + ":HCHS EXAM")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00258042
           value_mappings:
@@ -41,16 +39,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "spirometry"
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004715
+      filter_rows: "str({phv00526886}) in ['0', '1', '9', 'Q']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00226250}) + ":HCHS")'
@@ -60,7 +57,6 @@
           expr: case(({phv00526886} == 1, {phv00526887} * 365))
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00526886
           value_mappings:
@@ -70,10 +66,8 @@
             'Q': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string

@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000009
+      filter_rows: "str({phv00000517}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -8,7 +9,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 1")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00000517
           value_mappings:
@@ -17,16 +17,14 @@
             '2': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000019
+      filter_rows: "str({phv00003199}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
@@ -40,12 +38,16 @@
             # emitted the literal string "UNKNOWN" as the concept, producing
             # 141 harmonized rows with condition_concept="UNKNOWN" (invalid
             # CURIE, tallied by hv-dataqc as condition_UNKNOWN sentinel).
-            # Source var_report codes present: 0,1,2,3,4,7,8 (no 5 or 6).
+            # Multi-territory codes 4 (A+I), 5 (A+TP), 6 (I+TP) and 7 (ALL3)
+            # take the generic MI CURIE until MONDO has location codes (#943);
+            # 5 and 6 are declared in the data dictionary but unobserved.
             '0': MONDO:0005068
-            '1': MONDO:0005068
+            '1': MONDO:0006652
             '2': MONDO:0006803
-            '3': MONDO:0005068
+            '3': MONDO:0003672
             '4': MONDO:0005068
+            '5': MONDO:0005068
+            '6': MONDO:0005068
             '7': MONDO:0005068
             '8': MONDO:0005068
         condition_status:
@@ -56,20 +58,20 @@
             '2': PRESENT
             '3': PRESENT
             '4': PRESENT
+            '5': PRESENT
+            '6': PRESENT
             '7': PRESENT
             '8': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000020
+      filter_rows: "str({phv00003614}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -81,12 +83,16 @@
             # Same fix as pht000019 block above -- code 8 ("MAYBE") maps to
             # the generic MI CURIE with condition_status=UNKNOWN (rather than
             # emitting the literal string "UNKNOWN" as the concept).
-            # Source var_report codes present: 0,1,2,3,4,7,8 (no 5 or 6).
+            # Multi-territory codes 4 (A+I), 5 (A+TP), 6 (I+TP) and 7 (ALL3)
+            # take the generic MI CURIE until MONDO has location codes (#943);
+            # 5 and 6 are declared in the data dictionary but unobserved.
             '0': MONDO:0005068
-            '1': MONDO:0005068
+            '1': MONDO:0006652
             '2': MONDO:0006803
-            '3': MONDO:0005068
+            '3': MONDO:0003672
             '4': MONDO:0005068
+            '5': MONDO:0005068
+            '6': MONDO:0005068
             '7': MONDO:0005068
             '8': MONDO:0005068
         condition_status:
@@ -97,20 +103,20 @@
             '2': PRESENT
             '3': PRESENT
             '4': PRESENT
+            '5': PRESENT
+            '6': PRESENT
             '7': PRESENT
             '8': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000009
+      filter_rows: "str({phv00000571}) in ['0', '1', '2', '9997', '9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -118,7 +124,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 2")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00000571
           value_mappings:
@@ -129,16 +134,14 @@
             '9999': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000009
+      filter_rows: "str({phv00000649}) in ['0', '1', '2', '9997']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -146,7 +149,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 3")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00000649
           value_mappings:
@@ -156,16 +158,14 @@
             '9997': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000009
+      filter_rows: "str({phv00000734}) in ['0', '1', '2', '3', '4', '9997', '9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -173,7 +173,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 4")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00000734
           value_mappings:
@@ -186,16 +185,14 @@
             '9999': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000009
+      filter_rows: "str({phv00000817}) in ['0', '1', '2', '3', '4', '9997', '9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -203,7 +200,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 5")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00000817
           value_mappings:
@@ -216,16 +212,14 @@
             '9999': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000009
+      filter_rows: "str({phv00000883}) in ['0', '1', '2', '3', '4', '5', '6', '7', '9997']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -233,7 +227,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 6")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00000883
           value_mappings:
@@ -248,16 +241,14 @@
             '9997': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000009
+      filter_rows: "str({phv00001007}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9997', '9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -265,7 +256,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 7")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00001007
           value_mappings:
@@ -282,16 +272,14 @@
             '9999': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000010
+      filter_rows: "str({phv00001170}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001187}) + ":FHS")'
@@ -299,7 +287,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001187}) + ":FHS ORIGINAL EXAM 8")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00001170
           value_mappings:
@@ -315,16 +302,14 @@
             '9999': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000011
+      filter_rows: "str({phv00001332}) in ['0', '1', '2', '9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001363}) + ":FHS")'
@@ -332,7 +317,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001363}) + ":FHS ORIGINAL EXAM 9")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00001332
           value_mappings:
@@ -342,16 +326,14 @@
             '9999': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000012
+      filter_rows: "str({phv00001527}) in ['0', '1', '2', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001559}) + ":FHS")'
@@ -359,7 +341,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001559}) + ":FHS ORIGINAL EXAM 10")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00001527
           value_mappings:
@@ -369,16 +350,14 @@
             '9': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram and Oscillograph
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000013
+      filter_rows: "str({phv00001718}) in ['0', '1', '2', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
@@ -386,7 +365,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001803}) + ":FHS ORIGINAL EXAM 11")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00001718
           value_mappings:
@@ -396,16 +374,14 @@
             '9': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000014
+      filter_rows: "str({phv00001995}) in ['0', '1', '2', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002020}) + ":FHS")'
@@ -413,7 +389,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002020}) + ":FHS ORIGINAL EXAM 12")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00001995
           value_mappings:
@@ -423,16 +398,14 @@
             '9': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000015
+      filter_rows: "str({phv00002175}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
@@ -440,7 +413,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002204}) + ":FHS ORIGINAL EXAM 13")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00002175
           value_mappings:
@@ -450,16 +422,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000016
+      filter_rows: "str({phv00002370}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
@@ -467,7 +437,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002425}) + ":FHS ORIGINAL EXAM 14")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00002370
           value_mappings:
@@ -477,16 +446,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000017
+      filter_rows: "str({phv00002610}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
@@ -494,7 +461,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002668}) + ":FHS ORIGINAL EXAM 15")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00002610
           value_mappings:
@@ -504,16 +470,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000018
+      filter_rows: "str({phv00002816}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
@@ -521,7 +485,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002946}) + ":FHS ORIGINAL EXAM 16")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00002816
           value_mappings:
@@ -531,84 +494,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
-- class_derivations:
-    Condition:
-      populated_from: pht000019
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003261}) + ":FHS ORIGINAL EXAM 17")'
-        condition_concept:
-          value: MONDO:0005068
-          range: string
-        condition_status:
-          populated_from: phv00003199
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': PRESENT
-            '3': PRESENT
-            '4': PRESENT
-            '7': PRESENT
-            '8': UNKNOWN
-        condition_provenance:
-          value: STUDY_RECORD
-          range: string
-        associated_evidence:
-          value: Electrocardiogram
-          range: string
-        relationship_to_participant:
-          value: ONESELF
-          range: string
-- class_derivations:
-    Condition:
-      populated_from: pht000020
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
-        condition_concept:
-          value: MONDO:0005068
-          range: string
-        condition_status:
-          populated_from: phv00003614
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': PRESENT
-            '3': PRESENT
-            '4': PRESENT
-            '7': PRESENT
-            '8': UNKNOWN
-        condition_provenance:
-          value: STUDY_RECORD
-          range: string
-        associated_evidence:
-          value: Electrocardiogram
-          range: string
-        relationship_to_participant:
-          value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000021
+      filter_rows: "str({phv00004021}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00004021
           value_mappings:
@@ -618,16 +518,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000021
+      filter_rows: "str({phv00004022}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
@@ -635,7 +533,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00004022
           value_mappings:
@@ -645,24 +542,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000021
+      filter_rows: "str({phv00004023}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00004023
           value_mappings:
@@ -672,24 +566,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000022
+      filter_rows: "str({phv00004445}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004525}) + ":FHS ORIGINAL EXAM 20")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00004445
           value_mappings:
@@ -699,16 +590,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000022
+      filter_rows: "str({phv00004446}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
@@ -716,7 +605,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004525}) + ":FHS ORIGINAL EXAM 20")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00004446
           value_mappings:
@@ -726,24 +614,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000022
+      filter_rows: "str({phv00004447}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004525}) + ":FHS ORIGINAL EXAM 20")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00004447
           value_mappings:
@@ -753,24 +638,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000023
+      filter_rows: "str({phv00004886}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004939}) + ":FHS ORIGINAL EXAM 21")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00004886
           value_mappings:
@@ -780,16 +662,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000023
+      filter_rows: "str({phv00004887}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
@@ -797,7 +677,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004939}) + ":FHS ORIGINAL EXAM 21")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00004887
           value_mappings:
@@ -807,24 +686,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000023
+      filter_rows: "str({phv00004888}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004939}) + ":FHS ORIGINAL EXAM 21")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00004888
           value_mappings:
@@ -834,24 +710,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000024
+      filter_rows: "str({phv00005246}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00005246
           value_mappings:
@@ -861,16 +734,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000024
+      filter_rows: "str({phv00005247}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
@@ -878,7 +749,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00005247
           value_mappings:
@@ -888,24 +758,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000024
+      filter_rows: "str({phv00005248}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00005248
           value_mappings:
@@ -915,24 +782,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000025
+      filter_rows: "str({phv00005873}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006030}) + ":FHS ORIGINAL EXAM 23")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00005873
           value_mappings:
@@ -942,16 +806,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000025
+      filter_rows: "str({phv00005874}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
@@ -959,7 +821,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006030}) + ":FHS ORIGINAL EXAM 23")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00005874
           value_mappings:
@@ -969,24 +830,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000025
+      filter_rows: "str({phv00005875}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006030}) + ":FHS ORIGINAL EXAM 23")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00005875
           value_mappings:
@@ -996,24 +854,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000028
+      filter_rows: "str({phv00007059}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007095}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007095}) + ":FHS ORIGINAL EXAM 26")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00007059
           value_mappings:
@@ -1023,16 +878,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000028
+      filter_rows: "str({phv00007060}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007095}) + ":FHS")'
@@ -1040,7 +893,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007095}) + ":FHS ORIGINAL EXAM 26")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00007060
           value_mappings:
@@ -1050,24 +902,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000028
+      filter_rows: "str({phv00007061}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007095}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007095}) + ":FHS ORIGINAL EXAM 26")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00007061
           value_mappings:
@@ -1077,24 +926,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000029
+      filter_rows: "str({phv00007494}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007534}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007534}) + ":FHS ORIGINAL EXAM 27")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00007494
           value_mappings:
@@ -1104,16 +950,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000029
+      filter_rows: "str({phv00007495}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007534}) + ":FHS")'
@@ -1121,7 +965,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007534}) + ":FHS ORIGINAL EXAM 27")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00007495
           value_mappings:
@@ -1131,24 +974,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000029
+      filter_rows: "str({phv00007496}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007534}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007534}) + ":FHS ORIGINAL EXAM 27")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00007496
           value_mappings:
@@ -1158,16 +998,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000030
+      filter_rows: "str({phv00007665}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'
@@ -1175,7 +1013,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007675}) + ":FHS OFFSPRING EXAM 1")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00007665
           value_mappings:
@@ -1185,16 +1022,15 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: Electrocardiogram
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000031
+      filter_rows: "str({phv00007906}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -1202,7 +1038,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00007906
           value_mappings:
@@ -1212,24 +1047,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000032
+      filter_rows: "str({phv00008653}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008743}) + ":FHS OFFSPRING EXAM 3")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00008653
           value_mappings:
@@ -1239,16 +1071,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000032
+      filter_rows: "str({phv00008654}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -1256,7 +1086,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008743}) + ":FHS OFFSPRING EXAM 3")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00008654
           value_mappings:
@@ -1266,24 +1095,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000032
+      filter_rows: "str({phv00008655}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008743}) + ":FHS OFFSPRING EXAM 3")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00008655
           value_mappings:
@@ -1293,24 +1119,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000033
+      filter_rows: "str({phv00009049}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009127}) + ":FHS OFFSPRING EXAM 4")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00009049
           value_mappings:
@@ -1320,16 +1143,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000033
+      filter_rows: "str({phv00009050}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
@@ -1337,7 +1158,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009127}) + ":FHS OFFSPRING EXAM 4")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00009050
           value_mappings:
@@ -1347,24 +1167,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000033
+      filter_rows: "str({phv00009051}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009127}) + ":FHS OFFSPRING EXAM 4")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00009051
           value_mappings:
@@ -1374,24 +1191,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000034
+      filter_rows: "str({phv00009504}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009579}) + ":FHS OFFSPRING EXAM 5")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00009504
           value_mappings:
@@ -1401,16 +1215,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000034
+      filter_rows: "str({phv00009505}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
@@ -1418,7 +1230,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009579}) + ":FHS OFFSPRING EXAM 5")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00009505
           value_mappings:
@@ -1428,24 +1239,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000034
+      filter_rows: "str({phv00009506}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009579}) + ":FHS OFFSPRING EXAM 5")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00009506
           value_mappings:
@@ -1455,24 +1263,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000035
+      filter_rows: "str({phv00010018}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010138}) + ":FHS OFFSPRING EXAM 6")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00010018
           value_mappings:
@@ -1482,16 +1287,15 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: Electrocardiogram
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000035
+      filter_rows: "str({phv00010019}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
@@ -1499,7 +1303,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010138}) + ":FHS OFFSPRING EXAM 6")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00010019
           value_mappings:
@@ -1509,24 +1312,22 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: Electrocardiogram
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000035
+      filter_rows: "str({phv00010020}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010138}) + ":FHS OFFSPRING EXAM 6")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00010020
           value_mappings:
@@ -1536,24 +1337,22 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: Electrocardiogram
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000036
+      filter_rows: "str({phv00010451}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010694}) + ":FHS OFFSPRING EXAM 7")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00010451
           value_mappings:
@@ -1563,16 +1362,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000036
+      filter_rows: "str({phv00010452}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
@@ -1580,7 +1377,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010694}) + ":FHS OFFSPRING EXAM 7")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00010452
           value_mappings:
@@ -1590,24 +1386,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000036
+      filter_rows: "str({phv00010453}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010694}) + ":FHS OFFSPRING EXAM 7")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00010453
           value_mappings:
@@ -1617,16 +1410,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000074
+      filter_rows: "str({phv00021036}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
@@ -1634,7 +1425,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00021036
           value_mappings:
@@ -1644,24 +1434,22 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000074
+      filter_rows: "str({phv00021167}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00021167
           value_mappings:
@@ -1671,6 +1459,8 @@
             .: UNKNOWN
         condition_provenance:
           populated_from: phv00021036
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             .: PATIENT_SELF_REPORT
             '0': PATIENT_SELF_REPORT
@@ -1681,10 +1471,10 @@
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000074
+      filter_rows: "str({phv00021168}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
@@ -1692,7 +1482,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00021168
           value_mappings:
@@ -1702,6 +1491,8 @@
             .: UNKNOWN
         condition_provenance:
           populated_from: phv00021036
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             .: PATIENT_SELF_REPORT
             '0': PATIENT_SELF_REPORT
@@ -1712,18 +1503,17 @@
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000074
+      filter_rows: "str({phv00021169}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00021169
           value_mappings:
@@ -1733,6 +1523,8 @@
             .: UNKNOWN
         condition_provenance:
           populated_from: phv00021036
+          value_if_missing: PATIENT_SELF_REPORT
+          value_if_unmapped: PATIENT_SELF_REPORT
           value_mappings:
             .: PATIENT_SELF_REPORT
             '0': PATIENT_SELF_REPORT
@@ -1743,18 +1535,17 @@
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000692
+      filter_rows: "str({phv00070520}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00070736}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00070736}) + ":FHS ORIGINAL EXAM 28")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00070520
           value_mappings:
@@ -1764,16 +1555,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000692
+      filter_rows: "str({phv00070521}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00070736}) + ":FHS")'
@@ -1781,7 +1570,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00070736}) + ":FHS ORIGINAL EXAM 28")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00070521
           value_mappings:
@@ -1791,24 +1579,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000692
+      filter_rows: "str({phv00070522}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00070736}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00070736}) + ":FHS ORIGINAL EXAM 28")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00070522
           value_mappings:
@@ -1818,16 +1603,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000747
+      filter_rows: "str({phv00072156}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
@@ -1835,7 +1618,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00072580}) + ":FHS OFFSPRING EXAM 8")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00072156
           value_mappings:
@@ -1845,24 +1627,22 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000747
+      filter_rows: "str({phv00072276}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00072580}) + ":FHS OFFSPRING EXAM 8")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00072276
           value_mappings:
@@ -1872,16 +1652,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000747
+      filter_rows: "str({phv00072277}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
@@ -1889,7 +1667,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00072580}) + ":FHS OFFSPRING EXAM 8")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00072277
           value_mappings:
@@ -1899,24 +1676,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht000747
+      filter_rows: "str({phv00072278}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00072580}) + ":FHS OFFSPRING EXAM 8")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00072278
           value_mappings:
@@ -1926,24 +1700,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003094
+      filter_rows: "str({phv00177477}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177237}) + ":" + case(({phv00177238} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00177238} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00177238} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00177477
           value_mappings:
@@ -1953,16 +1724,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003094
+      filter_rows: "str({phv00177478}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
@@ -1970,7 +1739,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177237}) + ":" + case(({phv00177238} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00177238} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00177238} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00177478
           value_mappings:
@@ -1980,24 +1748,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003094
+      filter_rows: "str({phv00177479}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177237}) + ":" + case(({phv00177238} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00177238} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00177238} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00177479
           value_mappings:
@@ -2007,24 +1772,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004814
+      filter_rows: "str({phv00251012}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250718}) + ":FHS OMNI 1 EXAM 2")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00251012
           value_mappings:
@@ -2034,16 +1796,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004814
+      filter_rows: "str({phv00251013}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
@@ -2051,7 +1811,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250718}) + ":FHS OMNI 1 EXAM 2")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00251013
           value_mappings:
@@ -2061,24 +1820,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004814
+      filter_rows: "str({phv00251014}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250718}) + ":FHS OMNI 1 EXAM 2")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00251014
           value_mappings:
@@ -2088,24 +1844,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004815
+      filter_rows: "str({phv00251472}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00251262}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00251262}) + ":FHS OMNI 1 EXAM 3")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00251472
           value_mappings:
@@ -2115,16 +1868,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004815
+      filter_rows: "str({phv00251473}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00251262}) + ":FHS")'
@@ -2132,7 +1883,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00251262}) + ":FHS OMNI 1 EXAM 3")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00251473
           value_mappings:
@@ -2142,24 +1892,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004815
+      filter_rows: "str({phv00251474}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00251262}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00251262}) + ":FHS OMNI 1 EXAM 3")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00251474
           value_mappings:
@@ -2169,24 +1916,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005140
+      filter_rows: "str({phv00254221}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254010}) + ":" + case(({phv00254011} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00254011} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00254221
           value_mappings:
@@ -2196,16 +1940,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005140
+      filter_rows: "str({phv00254222}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
@@ -2213,7 +1955,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254010}) + ":" + case(({phv00254011} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00254011} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00254222
           value_mappings:
@@ -2223,24 +1964,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005140
+      filter_rows: "str({phv00254223}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254010}) + ":" + case(({phv00254011} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00254011} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00254223
           value_mappings:
@@ -2250,24 +1988,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005141
+      filter_rows: "str({phv00254729}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254596}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254596}) + ":FHS ORIGINAL EXAM 29")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00254729
           value_mappings:
@@ -2277,16 +2012,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005141
+      filter_rows: "str({phv00254730}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254596}) + ":FHS")'
@@ -2294,7 +2027,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254596}) + ":FHS ORIGINAL EXAM 29")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00254730
           value_mappings:
@@ -2304,24 +2036,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005141
+      filter_rows: "str({phv00254731}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254596}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254596}) + ":FHS ORIGINAL EXAM 29")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00254731
           value_mappings:
@@ -2331,24 +2060,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005142
+      filter_rows: "str({phv00255120}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254989}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254989}) + ":FHS ORIGINAL EXAM 30")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00255120
           value_mappings:
@@ -2358,16 +2084,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005142
+      filter_rows: "str({phv00255121}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254989}) + ":FHS")'
@@ -2375,7 +2099,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254989}) + ":FHS ORIGINAL EXAM 30")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00255121
           value_mappings:
@@ -2385,24 +2108,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005142
+      filter_rows: "str({phv00255122}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254989}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254989}) + ":FHS ORIGINAL EXAM 30")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00255122
           value_mappings:
@@ -2412,16 +2132,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht005142
+      filter_rows: "str({phv00255312}) in ['0', '1', '.', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254989}) + ":FHS")'
@@ -2429,7 +2147,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254989}) + ":FHS ORIGINAL EXAM 30")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00255312
           value_mappings:
@@ -2439,16 +2156,15 @@
             '8': UNKNOWN
         condition_provenance:
           value: HEALTH_RECORD
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006005
+      filter_rows: "str({phv00273870}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
@@ -2456,7 +2172,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00273700}) + ":FHS NEW OFFSPRING SPOUSE EXAM 1")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00273870
           value_mappings:
@@ -2466,24 +2181,22 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006005
+      filter_rows: "str({phv00273989}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00273700}) + ":FHS NEW OFFSPRING SPOUSE EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00273989
           value_mappings:
@@ -2493,16 +2206,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006005
+      filter_rows: "str({phv00273990}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
@@ -2510,7 +2221,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00273700}) + ":FHS NEW OFFSPRING SPOUSE EXAM 1")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00273990
           value_mappings:
@@ -2520,24 +2230,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006005
+      filter_rows: "str({phv00273991}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00273700}) + ":FHS NEW OFFSPRING SPOUSE EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00273991
           value_mappings:
@@ -2547,24 +2254,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006007
+      filter_rows: "str({phv00274845}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274708}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274708}) + ":FHS ORIGINAL EXAM 31")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00274845
           value_mappings:
@@ -2574,16 +2278,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006007
+      filter_rows: "str({phv00274846}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274708}) + ":FHS")'
@@ -2591,7 +2293,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274708}) + ":FHS ORIGINAL EXAM 31")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00274846
           value_mappings:
@@ -2601,24 +2302,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006007
+      filter_rows: "str({phv00274847}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274708}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274708}) + ":FHS ORIGINAL EXAM 31")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00274847
           value_mappings:
@@ -2628,16 +2326,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006007
+      filter_rows: "str({phv00275037}) in ['0', '1', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274708}) + ":FHS")'
@@ -2645,7 +2341,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274708}) + ":FHS ORIGINAL EXAM 31")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00275037
           value_mappings:
@@ -2654,16 +2349,15 @@
             .: UNKNOWN
         condition_provenance:
           value: HEALTH_RECORD
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006008
+      filter_rows: "str({phv00275130}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275063}) + ":FHS")'
@@ -2671,7 +2365,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275063}) + ":FHS ORIGINAL EXAM 32")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00275130
           value_mappings:
@@ -2681,24 +2374,22 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006008
+      filter_rows: "str({phv00275203}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275063}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275063}) + ":FHS ORIGINAL EXAM 32")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00275203
           value_mappings:
@@ -2708,16 +2399,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006008
+      filter_rows: "str({phv00275204}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275063}) + ":FHS")'
@@ -2725,7 +2414,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275063}) + ":FHS ORIGINAL EXAM 32")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00275204
           value_mappings:
@@ -2735,24 +2423,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006008
+      filter_rows: "str({phv00275205}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275063}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275063}) + ":FHS ORIGINAL EXAM 32")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00275205
           value_mappings:
@@ -2762,16 +2447,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006008
+      filter_rows: "str({phv00275371}) in ['0', '1', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275063}) + ":FHS")'
@@ -2779,7 +2462,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275063}) + ":FHS ORIGINAL EXAM 32")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00275371
           value_mappings:
@@ -2788,22 +2470,20 @@
             .: UNKNOWN
         condition_provenance:
           value: HEALTH_RECORD
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006025
+      filter_rows: "str({phv00276988}) in ['0', '1', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276975}) + ":FHS")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00276988
           value_mappings:
@@ -2812,18 +2492,17 @@
             .: UNKNOWN
         condition_provenance:
           value: HEALTH_RECORD
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00276988} == '1', ({pht003099.phv00177930} * 365) + {phv00277010}))"
 - class_derivations:
     Condition:
       populated_from: pht006006
+      filter_rows: "str({phv00566033}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274193}) + ":FHS")'
@@ -2831,7 +2510,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274193}) + ":FHS OMNI 2 EXAM 1")'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00566033
           value_mappings:
@@ -2841,24 +2519,22 @@
             .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: Medical History
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006006
+      filter_rows: "str({phv00566152}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274193}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274193}) + ":FHS OMNI 2 EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00566152
           value_mappings:
@@ -2868,16 +2544,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006006
+      filter_rows: "str({phv00566153}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274193}) + ":FHS")'
@@ -2885,7 +2559,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274193}) + ":FHS OMNI 2 EXAM 1")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00566153
           value_mappings:
@@ -2895,24 +2568,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006006
+      filter_rows: "str({phv00566154}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274193}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274193}) + ":FHS OMNI 2 EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00566154
           value_mappings:
@@ -2922,24 +2592,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004813
+      filter_rows: "str({phv00565817}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250282}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250282}) + ":FHS OMNI 1 EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0006652
         condition_status:
           populated_from: phv00565817
           value_mappings:
@@ -2949,16 +2616,14 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004813
+      filter_rows: "str({phv00565818}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250282}) + ":FHS")'
@@ -2966,7 +2631,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250282}) + ":FHS OMNI 1 EXAM 1")'
         condition_concept:
           value: MONDO:0006803
-          range: string
         condition_status:
           populated_from: phv00565818
           value_mappings:
@@ -2976,24 +2640,21 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht004813
+      filter_rows: "str({phv00565819}) in ['0', '1', '2', '.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250282}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250282}) + ":FHS OMNI 1 EXAM 1")'
         condition_concept:
-          value: MONDO:0005068
-          range: string
+          value: MONDO:0003672
         condition_status:
           populated_from: phv00565819
           value_mappings:
@@ -3003,10 +2664,7 @@
             .: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: Electrocardiogram
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string

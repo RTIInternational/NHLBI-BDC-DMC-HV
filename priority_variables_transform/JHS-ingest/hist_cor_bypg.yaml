@@ -1,12 +1,12 @@
 - class_derivations:
     Procedure:
       populated_from: pht008725
+      filter_rows: "str({phv00400930}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
-          range: string
         procedure_concept:
           value: OMOP:4336464
         procedure_status:
@@ -16,16 +16,15 @@
             N: ABSENT
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht001948
+      filter_rows: "str({phv00401900}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00126001}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00126001}) + ":JHS Exam 2")'
-          range: string
         procedure_concept:
           value: OMOP:4336464
         procedure_status:
@@ -35,16 +34,15 @@
             N: ABSENT
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht008764
+      filter_rows: 'str({phv00403115}) in ["Yes", "No", "Don''t Know"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403058}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403058}) + ":JHS Exam 2")'
-          range: string
         procedure_concept:
           value: OMOP:4336464
         procedure_status:
@@ -55,16 +53,15 @@
             "Don't Know": UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht008765
+      filter_rows: 'str({phv00403190}) in ["Yes", "No", "Don''t Know"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403140}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403140}) + ":JHS Exam 3")'
-          range: string
         procedure_concept:
           value: OMOP:4336464
         procedure_status:
@@ -75,4 +72,3 @@
             "Don't Know": UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string

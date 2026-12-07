@@ -1,15 +1,14 @@
 - class_derivations:
     Condition:
       populated_from: pht001967
+      filter_rows: "str({phv00128118}) in ['No', 'Yes', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00128084}) + ":JHS Exam 1")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00128118
           value_mappings:
@@ -18,24 +17,21 @@
             Dont know: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4277283
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001967
+      filter_rows: "str({phv00128131}) in ['No', 'Yes', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00128084}) + ":JHS Exam 1")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00128131
           value_mappings:
@@ -44,24 +40,21 @@
             Dont know: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4321888
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001967
+      filter_rows: "str({phv00128148}) in ['No', 'Yes', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00128084}) + ":JHS Exam 1")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00128148
           value_mappings:
@@ -70,24 +63,21 @@
             Dont know: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4218412
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001967
+      filter_rows: "str({phv00128165}) in ['No', 'Yes', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00128084}) + ":JHS Exam 1")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00128165
           value_mappings:
@@ -96,113 +86,107 @@
             Dont know: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4326600
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008778
+      filter_rows: 'str({phv00403667}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403624}) + ":JHS Exam 3")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00403667
           value_mappings:
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4277283
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008778
+      filter_rows: 'str({phv00403682}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403624}) + ":JHS Exam 3")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00403682
           value_mappings:
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4277283
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008778
+      filter_rows: 'str({phv00403702}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403624}) + ":JHS Exam 3")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00403702
           value_mappings:
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4218412
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008778
+      filter_rows: 'str({phv00403718}) in ["No", "Yes", "Don''t know", "Don''t Know", "Refused"]'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403624}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403624}) + ":JHS Exam 3")'
-          range: string
         condition_concept:
           value: MONDO:0005098
-          range: string
         condition_status:
           populated_from: phv00403718
           value_mappings:
             'No': ABSENT
             'Yes': PRESENT
             Don't know: UNKNOWN
+            Don't Know: UNKNOWN
+            Refused: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: OMOP:4326600
-          range: string

@@ -10,10 +10,20 @@
           expr: '{pht003099.phv00177980} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Post-repeated chair stand 30 second heart rate
-          range: string
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -23,7 +33,6 @@
                   expr: '{phv00006839} * 2'
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000029
@@ -36,10 +45,20 @@
           expr: '{pht003099.phv00177982} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Post-repeated chair stand 30 second heart rate
-          range: string
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -49,7 +68,6 @@
                   expr: '{phv00007263} * 2'
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -62,10 +80,8 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: resting, sit
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -73,9 +89,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008162
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -88,10 +104,8 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: resting, p-hyvent
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -99,9 +113,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008174
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -114,9 +128,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill stage 0 (1.7 mph, 0% grade)'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: CONCURRENT_WITH
         value_quantity:
           class_derivations:
           - Quantity:
@@ -124,9 +149,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008186
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -139,35 +164,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: resting, sit
-          range: string
-        value_quantity:
+          value: 'treadmill stage 1 (1.7 mph, 10% grade)'
+        context:
           class_derivations:
-          - Quantity:
-              populated_from: pht000031
+          - Context:
               slot_derivations:
-                value_decimal:
-                  populated_from: phv00008198
-                unit:
-                  value: '{beats}/min'
-                  range: string
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht000031
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
-        age_at_observation:
-          expr: '{pht003099.phv00177932} * 365'
-        observation_type:
-          value: OBA:1001087
-          range: string
-        method_type:
-          value: 'Electrocardiogram'
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: CONCURRENT_WITH
         value_quantity:
           class_derivations:
           - Quantity:
@@ -175,9 +185,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008210
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -190,9 +200,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill stage 2 (2.5 mph, 12% grade)'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: CONCURRENT_WITH
         value_quantity:
           class_derivations:
           - Quantity:
@@ -200,9 +221,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008222
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -215,9 +236,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill stage 3 (3.4 mph, 14% grade)'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: CONCURRENT_WITH
         value_quantity:
           class_derivations:
           - Quantity:
@@ -225,9 +257,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008234
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -240,9 +272,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill stage 4 (4.2 mph, 16% grade)'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: CONCURRENT_WITH
         value_quantity:
           class_derivations:
           - Quantity:
@@ -250,9 +293,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008246
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -265,9 +308,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill stage 5 (5.0 mph, 18% grade)'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: CONCURRENT_WITH
         value_quantity:
           class_derivations:
           - Quantity:
@@ -275,9 +329,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008258
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -290,9 +344,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill recovery, immediate'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -300,9 +365,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008271
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -315,9 +380,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill recovery, 1 min'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -325,9 +401,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008283
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -340,9 +416,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill recovery, 2 min'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -350,9 +437,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008295
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -365,9 +452,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill recovery, 3 min'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -375,9 +473,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008307
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
@@ -390,9 +488,20 @@
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: 'Electrocardiogram'
+          value: 'treadmill recovery, 4 min'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -400,34 +509,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00008319
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht000031
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
-        age_at_observation:
-          expr: '{pht003099.phv00177932} * 365'
-        observation_type:
-          value: OBA:1001087
-          range: string
-        method_type:
-          value: 'Electrocardiogram'
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht000031
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00008331
-                unit:
-                  value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000194
@@ -440,7 +524,6 @@
           expr: '{pht003099.phv00177930} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Brachial Vascular Reactivity Test'
         value_quantity:
@@ -450,9 +533,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024408
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000194
@@ -465,10 +548,20 @@
           expr: '{pht003099.phv00177930} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: deflation
-          range: string
+          value: 'Brachial Vascular Reactivity Test'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: MEDICAL_PROCEDURE
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -476,9 +569,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024409
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000194
@@ -491,7 +584,6 @@
           expr: '{pht003099.phv00177930} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Brachial Vascular Reactivity Test'
         value_quantity:
@@ -501,9 +593,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024410
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000194
@@ -516,7 +608,6 @@
           expr: '{pht003099.phv00177930} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Brachial Vascular Reactivity Test'
         value_quantity:
@@ -526,9 +617,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024411
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000195
@@ -541,10 +632,8 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: from machine
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -552,9 +641,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024477
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000195
@@ -567,10 +656,8 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: from machine
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -578,9 +665,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024478
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000195
@@ -593,7 +680,6 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Brachial Vascular Reactivity Test'
         value_quantity:
@@ -603,9 +689,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024486
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000195
@@ -618,10 +704,20 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: deflation
-          range: string
+          value: 'Brachial Vascular Reactivity Test'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: MEDICAL_PROCEDURE
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -629,9 +725,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024494
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000196
@@ -642,7 +738,6 @@
           expr: '({pht003099.phv00177930} * 365) + {phv00024535}'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Cardiac Magnetic Resonance Imaging'
         value_quantity:
@@ -652,9 +747,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024534
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000197
@@ -667,10 +762,8 @@
           expr: case(({phv00024556} == 18, {pht003099.phv00177964} * 365), ({phv00024556} == 3, {pht003099.phv00177934} * 365))
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: HRV spectral mean
-          range: string
         qualifier:
           value: AVERAGE
         value_quantity:
@@ -680,9 +773,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024549
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000209
@@ -695,10 +788,8 @@
           expr: case(({phv00024759} == 1, {pht003099.phv00177942} * 365), ({phv00024759} == 7, {pht003099.phv00177932} * 365))            
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Average Heart rate during brachial, radial and femoral tonometry
-          range: string
         qualifier:
           value: AVERAGE
         value_quantity:
@@ -708,9 +799,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024764
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000209
@@ -723,10 +814,8 @@
           expr: case(({phv00024759} == 1, {pht003099.phv00177942} * 365), ({phv00024759} == 7, {pht003099.phv00177932} * 365))            
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Heart rate during carotid tonometry
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -734,9 +823,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024765
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000209
@@ -749,7 +838,6 @@
           expr: case(({phv00024759} == 1, {pht003099.phv00177942} * 365), ({phv00024759} == 7, {pht003099.phv00177932} * 365))            
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Arterial Tonometry'
         value_quantity:
@@ -759,9 +847,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024796
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000209
@@ -774,10 +862,20 @@
           expr: case(({phv00024759} == 1, {pht003099.phv00177942} * 365), ({phv00024759} == 7, {pht003099.phv00177932} * 365))            
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: deflation 
-          range: string
+          value: 'Brachial Vascular Reactivity Test'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: MEDICAL_PROCEDURE
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -785,9 +883,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024797
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000210
@@ -800,7 +898,6 @@
           expr: '{pht003099.phv00177930} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Arterial Tonometry'
         value_quantity:
@@ -810,9 +907,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024804
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000210
@@ -825,10 +922,20 @@
           expr: '{pht003099.phv00177930} * 365'  
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
-          value: deflation
-          range: string
+          value: 'Brachial Vascular Reactivity Test'
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: MEDICAL_PROCEDURE
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -836,9 +943,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024805
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000210
@@ -851,10 +958,8 @@
           expr: '{pht003099.phv00177930} * 365'  
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Average Heart rate during brachial, radial and femoral tonometry
-          range: string
         qualifier:
           value: AVERAGE
         value_quantity:
@@ -864,9 +969,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024810
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000210
@@ -879,10 +984,8 @@
           expr: '{pht003099.phv00177930} * 365'  
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Heart rate during carotid tonometry
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -890,9 +993,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024811
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000211
@@ -905,10 +1008,8 @@
           expr: '{pht003099.phv00177980} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Average heart rate during brachial, radial and femoral tonometry
-          range: string
         qualifier:
           value: AVERAGE
         value_quantity:
@@ -918,9 +1019,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00024852
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000394
@@ -933,10 +1034,8 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: supine
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -944,9 +1043,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00055184
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000394
@@ -959,10 +1058,8 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: standing
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -970,9 +1067,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00055191
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000394
@@ -985,10 +1082,8 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: stage 1
-          range: string
         context:
           class_derivations:
           - Context:
@@ -1008,9 +1103,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00055203
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000394
@@ -1023,10 +1118,8 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: stage 2 - peak exercise
-          range: string
         context:
           class_derivations:
           - Context:
@@ -1046,9 +1139,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00055210
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000394
@@ -1061,10 +1154,20 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: recovery immediate
-          range: string
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -1072,9 +1175,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00055222
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000394
@@ -1087,10 +1190,20 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: recovery 3 min
-          range: string
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -1098,9 +1211,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00055229
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000394
@@ -1113,10 +1226,20 @@
           expr: '{pht003099.phv00177942} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: recovery 5 min
-          range: string
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -1124,9 +1247,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00055236
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000673
@@ -1139,7 +1262,6 @@
           expr: 'case(({phv00066749} == ''0'', {pht003099.phv00177984} * 365), (True, {pht003099.phv00177930} * 365))'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Peripheral Arterial Tone'
         value_quantity:
@@ -1149,9 +1271,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00066705
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000692
@@ -1161,13 +1283,23 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00070736}) + ":FHS ORIGINAL EXAM 28")'
         age_at_observation:
-          expr: '{pht003099.phv00177942} * 365'
+          expr: '{pht003099.phv00177984} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Post-repeated chair stand 30 second heart rate
-          range: string
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -1177,7 +1309,6 @@
                   expr: '{phv00070718} * 2'
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000748
@@ -1190,7 +1321,6 @@
           expr: case(({phv00072619} == 1, {pht003099.phv00177944} * 365), ({phv00072619} == 7, {pht003099.phv00177934} * 365))             
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: 'Peripheral Arterial Tone'
         value_quantity:
@@ -1202,7 +1332,6 @@
                   populated_from: phv00072652
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000830
@@ -1215,10 +1344,8 @@
           expr: '{pht003099.phv00177968} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: mitral doppler
-          range: string
         qualifier:
           value: AVERAGE
         value_quantity:
@@ -1228,9 +1355,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00073814
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002572
@@ -1243,10 +1370,8 @@
           expr: case(({phv00167000} == 1, {pht003099.phv00177944} * 365), ({phv00167000} == 7, {pht003099.phv00177934} * 365), ({phv00167000} == 2, {pht003099.phv00177930} * 365), ({phv00167000} == 72, {pht003099.phv00177930} * 365))             
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: average (Mmode_LVandRV_HR_avg)
-          range: string
         qualifier:
           value: AVERAGE
         value_quantity:
@@ -1256,9 +1381,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00167051
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002573
@@ -1271,10 +1396,8 @@
           expr: '{pht003099.phv00177930} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: average (Mmode_LVandRV_HR_avg)
-          range: string
         qualifier:
           value: AVERAGE
         value_quantity:
@@ -1284,9 +1407,9 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00167182
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht005141
@@ -1299,10 +1422,20 @@
           expr: '{pht003099.phv00226999} * 365'
         observation_type:
           value: OBA:1001087
-          range: string
         method_type:
           value: Post-repeated chair stand 30 second heart rate
-          range: string
+        context:
+          class_derivations:
+          - Context:
+              slot_derivations:
+                activity:
+                  class_derivations:
+                  - Activity:
+                      slot_derivations:
+                        activity_type:
+                          value: PHYSICAL_ACTIVITY
+                relative_timing:
+                  value: AFTER
         value_quantity:
           class_derivations:
           - Quantity:
@@ -1312,7 +1445,6 @@
                   expr: '{phv00254794} * 2'
                 unit:
                   value: '{beats}/min'
-                  range: string
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006018
@@ -1323,7 +1455,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00276803}) + ":" + case(({phv00276845} == ''0'', ''FHS ORIGINAL CHF''), ({phv00276845} == ''1'', ''FHS OFFSPRING CHF''), ({phv00276845} == ''2'', ''FHS NEW OFFSPRING SPOUSE CHF''), ({phv00276845} == ''3'', ''FHS GENERATION 3 CHF''), ({phv00276845} == ''7'', ''FHS OMNI 1 CHF''), ({phv00276845} == ''72'', ''FHS OMNI 2 CHF''), (True, ''FHS UNKNOWN VISIT'')))'
         observation_type:
           value: OBA:1001087
-          range: string
         value_quantity:
           class_derivations:
           - Quantity:
@@ -1331,6 +1462,6 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00276850
+                  missing_values: ['.']
                 unit:
                   value: '{beats}/min'
-                  range: string

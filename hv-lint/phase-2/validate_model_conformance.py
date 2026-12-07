@@ -18,14 +18,16 @@ Checks:
          case() arm results, read from the parse tree -- all ERROR)
     2.10 Unconditional age_at_condition_start on binary Condition blocks (an age written
          ``None if <own status test> else ...`` is guarded)
-    2.12 Bare ``None`` as a value_mappings target, in any slot at any depth (linkml-map
+    2.12 Required slot that can come out null on a row the block emits
+    2.14 Bare ``None`` as a value_mappings target, in any slot at any depth (linkml-map
          writes the string "None")
 
-    2.11 is not checked: an observed code a block drops is rule 3.9's.
+    2.11 is not checked: an observed code a block drops is rule 3.9's. 2.13 is reserved for
+    range value validation (HV-Lint-Reference.md, planned rules).
 
 Usage:
     python hv-lint/phase-2/validate_model_conformance.py
-    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref v1.2.0 --cohort ARIC
+    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref v1.5.0 --cohort ARIC
     python hv-lint/phase-2/validate_model_conformance.py --bdchm-schema path/to/bdchm.yaml
 
 Extracted from hv-lint/validate_yaml_quality.py (HV branch feature/392-hv-lint).
@@ -54,6 +56,23 @@ import _known_issues  # noqa: E402
 from _derivations import classify_derivation_item  # noqa: E402
 import _expr  # noqa: E402
 
+# Check 2.12 evaluates expressions with linkml-map, which cannot be imported
+# everywhere (Python 3.14). It is loaded on first use so --help and the other
+# checks still run; main() reports 2.12 as an ERROR when it could not run.
+find_issues = None
+_FIND_ISSUES_ERROR: str | None = None
+
+
+def _load_find_issues():
+    global find_issues, _FIND_ISSUES_ERROR
+    if find_issues is None and _FIND_ISSUES_ERROR is None:
+        try:
+            from _required_nulls import find_issues as _find_issues
+            find_issues = _find_issues
+        except Exception as exc:  # noqa: BLE001 - linkml-map's import raises KeyError on 3.14
+            _FIND_ISSUES_ERROR = f"{type(exc).__name__}: {exc}"
+    return find_issues
+
 TRANSFORM_DIR = find_transform_dir()
 
 
@@ -75,55 +94,50 @@ BDCHM_URL_TEMPLATE = (
 )
 
 # Valid keys for each linkml-map model level.
-# Derived from linkml_map.datamodel.transformer_model v0.3.9.
 # See HV-Lint-Reference.md Assumption A2 for rationale.
 #
-# Captured from NHLBI-BDC-DMC-HV/.venv (Python 3.12, linkml-map 0.3.9) by
-# reading transformer_model.py directly. When the import fails (linkml-map not
-# installed, or an import-time crash such as ucumvert/pint's KeyError:
-# 'millimeter_Hg' on Python 3.14), _derive_valid_keys() returns these frozen
-# constants and the reason. The frozen sets are a strict subset of 0.5.3's, so
-# they reject valid keys (missing_values, offset, ...): under GITHUB_ACTIONS the
-# fallback is an ERROR, and the lint job installs linkml-map==0.5.3 from
-# hv-lint/requirements-lint.txt (Assumption A2).
+# The frozen sets below are the model_fields of linkml-map 0.6.1, the version dm-bip pins and
+# hv-lint/requirements-lint.txt locks. _derive_valid_keys() returns them, with the reason, when
+# linkml_map cannot be imported (not installed, or an import-time crash such as ucumvert/pint's
+# KeyError: 'millimeter_Hg' on Python 3.14). Under GITHUB_ACTIONS that fallback is an ERROR
+# (Assumption A2). hv-lint/tests/test_model_keys.py fails if they fall behind the installed model.
 #
-# HV-specific extensions ('value', 'object_derivations') are added
-# manually -- see Assumption A3.
+# HV-specific extensions ('value', 'object_derivations') are added to the live
+# sets manually -- see Assumption A3.
+_TS_FROZEN = frozenset({
+    "author", "class_defaults", "class_derivations", "comments", "content_url",
+    "copy_directives", "creator", "description", "documentation",
+    "enum_derivations", "id", "implements", "license", "mapping_method",
+    "mint_ids", "prefixes", "publication_date", "reviewer", "slot_derivations",
+    "source_schema", "source_schema_patches", "target_schema", "title", "version",
+})
+_CD_FROZEN = frozenset({
+    "comments", "copy_directives", "description", "expression_mappings",
+    "expression_to_expression_mappings", "expression_to_value_mappings",
+    "filter_rows", "implements", "is_a", "joins", "mint_ids", "mirror_source",
+    "mixins", "name", "overrides", "pivot_operation", "populated_from",
+    "slot_derivations", "sources", "target_definition", "value_mappings",
+})
+_SD_FROZEN = frozenset({
+    "aggregation_operation", "cast_collection_as", "class_derivations",
+    "comments", "copy_directives", "derived_from", "description",
+    "dictionary_key", "expr", "expression_mappings",
+    "expression_to_expression_mappings", "expression_to_value_mappings", "hide",
+    "implements", "inverse_of", "is_a", "mirror_source", "missing_values",
+    "mixins", "name", "object_derivations", "offset", "overrides",
+    "pivot_operation", "populated_from", "range", "sources", "stringification",
+    "target_definition", "type_designator", "unit_conversion", "value",
+    "value_if_missing", "value_if_unmapped", "value_mappings",
+})
+
+
 def _derive_valid_keys():
     """Derive valid key sets from the installed linkml-map model.
 
     Returns ``(ts_keys, cd_keys, sd_keys, fallback_reason)``. Tries a live import
-    first; when it fails, returns the frozen linkml-map v0.3.9 constants and the
-    real exception as ``fallback_reason`` (None on a live import -- Assumption A2).
+    first; when it fails, returns the frozen linkml-map 0.6.1 sets and the real
+    exception as ``fallback_reason`` (None on a live import -- Assumption A2).
     """
-    # --- frozen fallback (linkml-map v0.3.9, extracted 2026-03-15) -----------
-    _TS_FROZEN = frozenset({
-        "class_derivations", "comments", "description", "enum_derivations",
-        "id", "implements", "prefixes", "slot_derivations", "source_schema",
-        "target_schema", "title",
-    })
-    _CD_FROZEN = frozenset({
-        "comments", "copy_directives", "description",
-        "expression_to_expression_mappings", "expression_to_value_mappings",
-        "implements", "is_a", "joins", "mirror_source", "mixins", "name",
-        "overrides", "populated_from", "slot_derivations", "sources",
-        "target_definition", "value_mappings",
-    })
-    _SD_FROZEN = frozenset({
-        "aggregation_operation", "cast_collection_as", "comments",
-        "copy_directives", "derived_from", "description", "dictionary_key",
-        "expression_to_expression_mappings", "expression_to_value_mappings",
-        "expr", "hide", "implements", "inverse_of", "is_a", "mirror_source",
-        "mixins", "name", "overrides", "populated_from", "range", "sources",
-        "stringification", "target_definition", "type_designator",
-        "unit_conversion", "value_mappings",
-        # HV extensions (not in base linkml-map model -- Assumption A3):
-        "value",               # Static value assignment
-        "class_derivations",   # Nested object structure, list-based (e.g., Quantity)
-        "object_derivations",  # Legacy nested object structure (deprecated)
-    })
-    # -------------------------------------------------------------------------
-
     try:
         from linkml_map.datamodel.transformer_model import (
             TransformationSpecification, ClassDerivation, SlotDerivation,
@@ -139,11 +153,11 @@ def _derive_valid_keys():
     except Exception as exc:  # noqa: BLE001 - any import failure means the fallback
         reason = f"linkml_map import failed: {type(exc).__name__}: {exc}"
         print(
-            f"WARNING: {reason}. Using frozen key sets from linkml-map v0.3.9, which "
-            f"reject keys valid in 0.5.3 (missing_values, offset, expression_mappings, ...).",
+            f"WARNING: {reason}. Using frozen key sets from linkml-map 0.6.1.",
             file=sys.stderr,
         )
         return _TS_FROZEN, _CD_FROZEN, _SD_FROZEN, reason
+
 
 
 # Populated lazily in main() so --help works without linkml_map installed.
@@ -536,7 +550,7 @@ def check_enum_membership(
     vm = slot_def.get("value_mappings")
     if isinstance(vm, dict):
         for source_key, target_val in vm.items():
-            # A bare None is rule 2.12's, which sees every slot; reporting it here too would
+            # A bare None is rule 2.14's, which sees every slot; reporting it here too would
             # count one defect twice.
             if not isinstance(target_val, str) or target_val == "None":
                 continue
@@ -674,13 +688,13 @@ def validate_class_derivations(
                             findings.extend(check_curie_value(
                                 target, class_name, slot_name, block_idx, rel_path, prefixes))
 
-            # -- Check 2.12: bare None as a value_mappings target --
+            # -- Check 2.14: bare None as a value_mappings target --
             vm = slot_def.get("value_mappings")
             if isinstance(vm, dict):
                 for src_key, target in vm.items():
                     if target == "None":
                         findings.append(Finding(
-                            rel_path, block_idx, "2.12", "ERROR",
+                            rel_path, block_idx, "2.14", "ERROR",
                             f"value_mappings '{src_key}' -> None on "
                             f"{path_prefix}{class_name}.{slot_name}: linkml-map writes the "
                             f"string 'None'; map the code to the value it means, or delete the "
@@ -812,9 +826,9 @@ def validate_class_derivations(
         # -- Check 2.4: Required/recommended slots --
         if class_name in ctx.required_slots:
             for req_slot in ctx.required_slots[class_name]:
-                # `id` is not checked per block. linkml-map 0.5.3 does NOT generate it: only
-                # Person, Participant and Visit derive one. main() prints one note per run; the
-                # decision (who mints ids) is with the HM / dm-bip owners (#873).
+                # `id` is not checked per block: Person, Participant and Visit derive one, and
+                # every other class gets a minted id from its cohort's _ids.yaml (`mint_ids`,
+                # linkml-map 0.6.1). main() prints one note per run (#873).
                 if req_slot == "id":
                     continue
                 if req_slot not in present_slots:
@@ -850,6 +864,50 @@ def validate_class_derivations(
                         rel_path, block_idx, "2.4", "INFO",
                         f"{path_prefix}{class_name} missing recommended slot "
                         f"'{rec_slot}'"
+                    ))
+
+        # -- Check 2.12: required slot that can come out null on an emitted row --
+        # Run once per block, from its own class; find_issues walks the nested
+        # derivations itself because it has to evaluate them on the same row.
+        if not path_prefix and _load_find_issues() is not None:
+            for issue in find_issues(class_name, class_def, ctx.required_slots):
+                shown = ", ".join(
+                    f"{k}={'blank' if v is None else repr(v)}"
+                    for k, v in sorted(issue.example, key=lambda kv: (kv[1] == "K1", kv[0]))[:4]
+                )
+                where = f"{issue.path}{issue.class_name}.{issue.slot}"
+                if issue.kind == "null" and not issue.path:
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{where} is required but comes out null for a "
+                        f"row the block emits (e.g. {shown}) -- add a filter_rows "
+                        f"that keeps only rows that give a value, or a "
+                        f"value_if_missing / value_if_unmapped fallback"
+                    ))
+                elif issue.kind == "null":
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{where} is required but comes out null in a nested "
+                        f"object that is still emitted (e.g. {shown}) -- derive "
+                        f"its other slots from the same condition so the object "
+                        f"is dropped whole, or give the slot a fallback"
+                    ))
+                elif issue.kind == "raises":
+                    # raising on a value the spec itself names (or a blank) is a
+                    # definite row error; on an invented stray value it is a risk
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12",
+                        "WARNING" if issue.stray_only else "ERROR",
+                        f"{where} raises on a row"
+                        f"{'' if issue.slot == 'filter_rows' else ' the block emits'} "
+                        f"(e.g. {shown}): {issue.detail}"
+                    ))
+                else:
+                    # an unchecked block must not pass the gate unnoticed
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{class_name} not evaluated: no invented row passed "
+                        f"filter_rows, so its required slots were not checked"
                     ))
 
         # -- Check 2.10: Unconditional age_at_condition_start on binary Condition --
@@ -895,6 +953,11 @@ def validate_class_derivations(
 # Main
 # ---------------------------------------------------------------------------
 
+KNOWN_CHECKS = frozenset(
+    ["2.0", "2.1", "2.2", "2.3", "2.4", "2.5", "2.5b", "2.6", "2.7", "2.10", "2.12", "2.14"]
+)
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="HV-Lint Phase 2: BDC-HM model conformance checks"
@@ -921,6 +984,16 @@ def parse_args() -> argparse.Namespace:
         help="Minimum severity to cause non-zero exit (default: error)"
     )
     p.add_argument(
+        "--check", action="append", default=None, metavar="ID",
+        help="Report only this check (e.g. 2.12); repeat for several. "
+             "Lets CI enforce one check while the rest stay advisory."
+    )
+    p.add_argument(
+        "--skip-check", action="append", default=None, metavar="ID",
+        help="Leave this check out of the report; repeat for several. "
+             "For a run whose findings a separate enforced step already reports."
+    )
+    p.add_argument(
         "--summary-file", default=None,
         help="Write a Markdown summary table to this file"
     )
@@ -928,7 +1001,11 @@ def parse_args() -> argparse.Namespace:
         "--summary-limit", type=int, default=50,
         help="Max findings to include in the Markdown summary (default: 50)"
     )
-    return p.parse_args()
+    args = p.parse_args()
+    unknown = sorted(set((args.check or []) + (args.skip_check or [])) - KNOWN_CHECKS)
+    if unknown:
+        p.error(f"unknown check ID(s): {', '.join(unknown)} (known: {', '.join(sorted(KNOWN_CHECKS))})")
+    return args
 
 
 def main() -> int:
@@ -1021,14 +1098,29 @@ def main() -> int:
                 ))
 
     print("NOTE [2.4]: 'id' is required on every BDC-HM class but is not checked per block; "
-          "linkml-map 0.5.3 does not generate it (#873).")
+          "ids are minted by each cohort's _ids.yaml (mint_ids, linkml-map 0.6.1; #873).")
+
+    if _load_find_issues() is None:
+        all_findings.append(Finding(
+            "hv-lint", 0, "2.12", "ERROR",
+            f"check 2.12 did not run: linkml-map could not be imported ({_FIND_ISSUES_ERROR})"
+        ))
+
+    # A known issue is stale only if its check was reported this run: `--check 2.12` must not
+    # call every other check's entries stale.
+    checks_reported = set(args.check) if args.check else set(KNOWN_CHECKS)
+    checks_reported -= set(args.skip_check or [])
+    if args.check:
+        all_findings = [f for f in all_findings if f.check in args.check]
+    if args.skip_check:
+        all_findings = [f for f in all_findings if f.check not in args.skip_check]
 
     # -----------------------------------------------------------------------
     # Report
     # -----------------------------------------------------------------------
     # Known issues, stale entries and the WARNING ratchet (hv-lint/_known_issues.py).
     all_findings.extend(_known_issues.finalize(
-        all_findings, checks={"2.0", "2.1", "2.2", "2.3", "2.4", "2.5", "2.5b", "2.6", "2.7", "2.10", "2.12"}, scanned_files=yaml_files, make_finding=Finding,
+        all_findings, checks=checks_reported, scanned_files=yaml_files, make_finding=Finding,
         partial=bool(args.file)))
 
     fail_rank = SEVERITY_RANK[args.fail_on.upper()]

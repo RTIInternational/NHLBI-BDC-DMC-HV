@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001967
+      filter_rows: "str({phv00128087}) in ['Yes', 'No', 'Dont know']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128084}) + ":JHS")'
@@ -8,10 +9,8 @@
           expr: case(({phv00128087} == 'Yes', {phv00128088} * 365))
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00128084}) + ":JHS Exam 1")'
-          range: string
         condition_concept:
           value: MONDO:0005044
-          range: string
         condition_status:
           populated_from: phv00128087
           value_mappings:
@@ -20,15 +19,14 @@
             'Dont know': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: "Personal and Family History Questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008729
+      filter_rows: "str({phv00401121}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -50,6 +48,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008730
+      filter_rows: "str({phv00401311}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
@@ -71,6 +70,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008731
+      filter_rows: "str({phv00401412}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'

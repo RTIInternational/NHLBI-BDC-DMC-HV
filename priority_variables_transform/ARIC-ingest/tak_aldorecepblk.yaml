@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht012504
+      filter_rows: "str({phv00507371}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -19,6 +20,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht012814
+      filter_rows: "str({phv00512215}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -37,24 +39,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht012815
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00512222}) + ":ARIC EXAM 6")'
-        drug_concept:
-          value: NDFRT:N0000175557
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00512279
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            T: UNKNOWN
-- class_derivations:
-    DrugExposure:
-      populated_from: pht012815
+      filter_rows: "str({phv00512280}) in ['0', '1', 'T']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'

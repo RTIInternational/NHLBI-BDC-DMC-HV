@@ -583,7 +583,7 @@ def test_prune_refuses_an_unparseable_spec(tmp_path, how):
     `HVLINT_PRUNE=1 run_all.py --cohort FHS --skip phase1 phase2 phase3` pruned its 7 entries.
     `every-phase` runs Phase 5 for real with Phases 1-3 stubbed as passing, so Phase 5's own
     5.0 is what refuses it. The broken file is one that still has known-issue entries
-    (hist_hrtdis.yaml): cig_smok.yaml has none since #892 fixed its 2.12 findings."""
+    (hist_hrtdis.yaml): cig_smok.yaml has none since #892 fixed its bare-None (2.14) findings."""
     t = _real_subset(tmp_path, "FHS", ["visit.yaml", "hist_hrtdis.yaml"])
     if how == "skip":
         args = _run_all(t, "phase1", "phase2", "phase3")

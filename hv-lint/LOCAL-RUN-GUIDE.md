@@ -156,10 +156,10 @@ every phase.
 
 ### Phase 2: Frozen key-set warning
 
-On Python 3.14, `linkml_map` fails to import due to a `pint`/`ucumvert` incompatibility. Phase 2 falls back to frozen key constants from v0.3.9. Results are still reliable:
+On Python 3.14, `linkml_map` fails to import due to a `pint`/`ucumvert` incompatibility. Phase 2 falls back to frozen key constants from linkml-map 0.6.1. The key checks are still reliable, but check 2.12 needs linkml-map and reports one ERROR ("check 2.12 did not run"):
 
 ```
-WARNING: linkml_map import failed ... Using frozen key sets from linkml-map v0.3.9.
+WARNING: linkml_map import failed ... Using frozen key sets from linkml-map 0.6.1.
 ```
 
 ### Phase 2: Schema fetch failure
