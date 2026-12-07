@@ -125,11 +125,47 @@ Metadata files:
 
 This applies to every class.
 
-- A missing code (a period, `M` or `Missing`) writes no row. For Person and Demography, a
-  missing code leaves the slot empty; it does not remove the record.
+- A blank or a period is a missing code and writes no row, even when the codebook labels it
+  'UNKNOWN' (FHS), unless the codebook gives it a substantive meaning (ARIC `OCCUPN01` '.' =
+  Never worked).
+- Any other code is judged by its label in that variable's codebook, never by its character:
+  a code whose label or value says missing writes no row (ARIC 'T' and 'A' labelled Missing;
+  SPIROMICS code 'Missing', even when its label reads '... use unknown'); a code labelled
+  don't know, refused or unknown is `UNKNOWN` (JHS PDSA28A 'M' = Refused, HCHS 'Q' =
+  DK/Refuse). The same character means different things across cohorts
+  (ARIC sex 'M' = Male; CHS '9' = MISSING in Years 3-4 and DON'T KNOW elsewhere).
 - Refused, don't know, and asked-but-not-answered write `UNKNOWN`
   (`UNKNOWN_IF_EVER_SMOKED` for smoking), so a researcher can see the question was asked.
 - If the slot has no `UNKNOWN` value, leave it empty.
+- In a numeric variable, a number the codebook labels missing, not valid or not calculated
+  (for example -9, -99, 999, -999, 9999) is not a value and writes no row.
+- A missing code or sentinel in a variable that fills only a secondary slot (an age, date,
+  unit or other detail of a record), and any missing code for Person or Demography, leaves
+  that slot empty; it does not remove the record.
+- Read each variable's codebook for the code that means yes: CARDIA exam variables code
+  1 = No and 2 = Yes (only the `ESP_` flags use 0/1).
+- An example label matches a source variable only when the description matches too; short
+  labels such as EVENT, DIAB, INSULIN, Income or SBPA12 recur in other cohorts with other
+  meanings.
+
+## Visits
+
+Cohort visit rules, for every class:
+
+- JHS: VISIT or [Visit N] is a contact occasion; 1, 6, 9 = Exam 1, 2, 3 (trust VISIT over
+  the label); any other VISIT value goes to review.
+- CARDIA: an exam table, whose name is a letter A-G followed by a digit (A4F09, B2F09HBP,
+  F1F10), takes its visit from that letter (A = Year 0, B = Year 2, C = Year 5, D = Year 7,
+  E = Year 10, F = Year 15, G = Year 20); '[Exam N]' in a description is the exam's order
+  number (Exam 3 = Year 5). Every other table takes no exam visit from its name: Y and Z
+  event and death forms, MORBID06, LTSMK, PACKYEARSY0, the follow-up and hospitalisation
+  tables (AFLWUP1 to EFLWUP1, AFLWUPT1 to DFLWUPT1), DEATH06, CARE_, CENTER, GENEVA_,
+  HeartGO_, PAGE_ and CARDIA_Cohort_ tables.
+- MESA: when a label names an exam that belongs to another collection (Air and Family
+  tables reuse Classic 'EXAM 1' labels), the source table sets the visit.
+- WHI: the visit comes from `*VTYP` and `*VY` (1 = screening; 3 with VY = n = Year n), never
+  the form number; any other `*VTYP` value (2 = Semi-Annual visit, 4 = Non-Routine visit)
+  goes to review.
 
 ## Specimen
 
