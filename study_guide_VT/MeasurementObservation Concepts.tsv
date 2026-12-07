@@ -54,12 +54,12 @@ Eosinophil percent in blood	Percentage of WBC that is eosinophils	%		eosinophil_
 Erythrocyte sedimentation rate	Rate at which red blood cells sink to the bottom of a test tube	mm/h		eryth_sed_rate			
 Factor VII in blood	Concentration of Factor VII in blood, typically measured in plasma. Also known as FVII and proconvertin	%{normal}		factor_7			
 Factor VIII in blood	Measure of the amount of FVIII activity in a volume of plasma	[IU]/mL		factor_8			
-FEF 25%	airflow in L/s when the exhalation is 25% complete	L/s	L/min /60	fef_25	spirometry		
-FEF 25%-75%	airflow in L/s for the exhalation between 25% to 75% completed - Maximum Mid Expiratory Flow Rate - average speed of air leaving your lungs during the middle half of a forced breath	L/s	L/min /60	fef_25_75	spirometry		
-FEF 50%	airflow in L/s when the exhalation is 50% complete	L/s	L/min /60	fef_50	spirometry		
-FEF 75%	airflow in L/s when the exhalation is 75% complete	L/s	L/min /60	fef_75	spirometry		
+FEF 25%	airflow in L/s when the exhalation is 25% complete	L/s	L/min /60	spirometry	spirometry		
+FEF 25%-75%	airflow in L/s for the exhalation between 25% to 75% completed - Maximum Mid Expiratory Flow Rate - average speed of air leaving your lungs during the middle half of a forced breath	L/s	L/min /60	spirometry	spirometry		
+FEF 50%	airflow in L/s when the exhalation is 50% complete	L/s	L/min /60	spirometry	spirometry		
+FEF 75%	airflow in L/s when the exhalation is 75% complete	L/s	L/min /60	spirometry	spirometry		
 Ferritin in blood	Concentration of ferritin in blood, typically measured in serum or plasma	ng/mL		ferritin			
-FET	Time to fully exhale a breath. Also known as Forced Expiratory Time.	s		fet	spirometry		
+FET	Time to fully exhale a breath. Also known as Forced Expiratory Time.	s		spirometry	spirometry		
 FEV0.5	Volume of air a person can exhale forcefully in the first 0.5 seconds	L		spirometry	spirometry		
 FEV0.75	Volume of air a person can exhale forcefully in the first 0.75 seconds	L		spirometry	spirometry		
 FEV1	Volume of air a person can exhale forcefully in one second, measured before or after the administration of bronchodilator medication, and its predicted value. Codes (one per Variables row): measured, before bronchodilator or status not stated, OMOP:4241837; measured after bronchodilator, OMOP:4294874; predicted, OMOP:3022891. Percent predicted and percent change post bronchodilator are separate concepts (FEV1 Percent Predicted, FEV1 percent change post bronchodilator). All spirometry concepts write to the spirometry file and are built as one observation set. Spirometry rules (apply to every spirometry concept): (1) BD status not stated -> pre-bronchodilator: write the PLAIN code with no BEFORE context. (2) Apply this default only in population cohorts where variable name, description and table are all silent; COPD-enrolled cohorts (COPDGene, SPIROMICS, LTRC and any new one) must state it or go to review. (3) Never default percent-change or 'post' variables. (4) Post-BD values use the concept's post-BD code and Context BRONCHODILATOR_MEDICATION_USE with relative_timing AFTER (the measurement is after the bronchodilator); predicted and percent predicted values measured after bronchodilator keep their plain code plus Context AFTER. (5) The reference equation (GLI, NHANES III) goes in method_type or instrument, not in the code.	L		spirometry	spirometry	PRE_FEV1|FEV1_pre|PRE_FEV1_DERV|PFTA26	Pre-bronchodilator Forced expiratory volume in one second (FEV1)|FEV1 pre-bronchodilator|PRE_FEV1_DERV|FEV(1) (liters) [Pulmonary Function Test, PFTA. Visit 1]
@@ -89,8 +89,8 @@ HDL in blood - fasting	Concentration of high-density lipoprotein (HDL) in blood 
 HDL2 in blood	high density lipoprotein 2 cholesterol in blood	mg/dL	mmol/L x38.67	hdl2			
 HDL3 in blood	high density lipoprotein 3 cholesterol in blood	mg/dL	mmol/L x38.67	hdl3			
 Heart rate - maximum	Your maximum heart rate is the highest number of times your heart can beat in one minute during intense physical activity	{beats}/min		hrt_rt_maximum			
-Heart rate	Number of times a heart beats per minute - also known as pulse rate	{beats}/min		hrtrt			
-Heart rate - resting	Heart rate while resting	{beats}/min		hrt_rt_resting			
+Heart rate	Number of times a heart beats per minute - also known as pulse rate. Use for heart rate not stated as resting or maximum, including heart rate from an ECG or taken with a blood pressure reading.	{beats}/min		hrtrt			
+Heart rate - resting	Heart rate while resting. Use only when the variable name or description says resting; otherwise use Heart rate.	{beats}/min		hrt_rt_resting			
 Heart wall thickness	Thickness of the heart muscle wall, measured by imaging such as echocardiography	mm		hrt_wall_thick			
 Hematocrit	The percentage of whole blood volume that consists of red blood cells - also known as packed cell volume (PCV)	%		hemat			
 Hemoglobin A1c	Percentage of hemoglobin in your red blood cells that has glucose attached to it. Also known as HbA1c	%	mmol/mol: % = mmol/mol x0.0915 + 2.15 (IFCC to NGSP)	hemo_a1c			
@@ -131,7 +131,7 @@ Neutrophil percent in blood	Percent of total leukocytes that are neutrophils	%{W
 NT pro BNP	Concentration of NT-proBNP in blood, typically measured in serum or plasma. Also known as N-terminal prohormone of brain natriuretic peptide. Use when: 'ProBNP' or 'pro-BNP' in a label means NT pro BNP (OBA:2045349; serum OMOP:44812008, plasma OMOP:44812009), never BNP (OBA:2100274); the two never share a code. Not for: upper-limit-of-normal or reference-range variables (not loaded; see the range_high rule in Metadata). Qualifiers: first, last and highest values use FIRST_MEASUREMENT, LAST_MEASUREMENT and MAXIMUM.	pg/mL		nt_bnp		LIP43|Value_proBNP|bnp|ntprbnp1	NT proBNP [Central Lab Data]|Natriuretic Peptide Tests Value (pg/mL, Plasma)|N-terminal prohormone of brain natriuretic peptide (sample type: plasma)|EXAM 1 NT-proBNP
 Osteoprotegerin in blood	Concentration of Osteoprotegerin (OPG) in blood, typically measured in serum or plasma	ng/mL		opg			
 P-selectin in blood	Concentration of P-selectin in blood, typically measured in plasma	ng/mL		pselectin			
-Peak Expiratory Flow Rate	Peak expiratory flow rate (PEFR), also called peak flow, is the maximum speed at which you can forcefully breathe air out of your lungs. It is measured in liters per minute (L/min) using a small, handheld device called a peak flow meter.	L/min	L/s x60 (V2 uses L/s)	peak_expiratory_flow_rate	spirometry		
+Peak Expiratory Flow Rate	Peak expiratory flow rate (PEFR), also called peak flow, is the maximum speed at which you can forcefully breathe air out of your lungs. It is measured in liters per minute (L/min) using a small, handheld device called a peak flow meter.	L/min	L/s x60 (V2 uses L/s)	spirometry	spirometry		
 pH of blood	Acidity of blood (pH), measured in arterial or venous blood	[pH]		blood_ph			
 Platelet count in blood	Concentration of platelets in whole blood	10*3/uL		platelet_ct			
 Potassium in blood	Concentration of potassium in blood, typically measured in whole blood or serum. Not for dietary potassium intake (mg) from nutrient tables; the guide has only Sodium intake as a diet concept.	mmol/L		potassium_bld			
