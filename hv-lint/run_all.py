@@ -116,8 +116,7 @@ def run_phase(phase_name: str, args: argparse.Namespace, cache_dir: str) -> tupl
     phase = PHASES[phase_name]
     script = phase["script"]
     if not script.exists():
-        # See the managers: a phase whose script is absent did not run, and returning 0 made
-        # that indistinguishable from a phase that passed.
+        # A phase whose script is absent did not run: a failure, never a pass.
         msg = f"  ERROR: {script} not found -- this phase DID NOT RUN\n"
         print(msg, end="", file=sys.stderr)
         return 1, msg
@@ -128,9 +127,8 @@ def run_phase(phase_name: str, args: argparse.Namespace, cache_dir: str) -> tupl
 
     if phase["needs_cache"]:
         cmd.extend(["--cache-dir", cache_dir])
-        # Only Phase 3 accepts the study pin today; forwarding it blindly to a phase that does
-        # not would turn a version check into an argparse failure -- which is exactly the class
-        # of defect this branch removes.
+        # Only Phase 3 accepts the study pin; forwarding it to a phase that does not would turn
+        # a version check into an argparse failure.
         if args.expect_study and phase_name == "phase3":
             cmd.extend(["--expect-study", args.expect_study])
 
@@ -184,13 +182,9 @@ def main() -> int:
     if args.hv_root:
         os.environ["HV_ROOT"] = str(Path(args.hv_root).resolve())
 
-    # Canonicalise the cohort to the casing its ingest directory actually uses, BEFORE any phase
-    # runs. This replaced `args.cohort.upper()`, whose comment claimed "Phase 1 scripts use
-    # uppercase choices" -- one of those choices was `COPDGene`, so upper-casing produced
-    # `COPDGENE`, argparse rejected it, and COPDGene's yamllint / quoting-rules checks have never
-    # run through this entry point. Upper-casing is independently wrong now that the choices are
-    # gone: `get_ingest_dir` joins the token onto a path, and `COPDGENE-ingest` resolves on a
-    # case-insensitive filesystem but not on the ubuntu-latest runner CI uses.
+    # Canonicalise the cohort to the casing its ingest directory uses, BEFORE any phase runs.
+    # Never upper-case it: `get_ingest_dir` joins the token onto a path, and `COPDGENE-ingest`
+    # resolves on a case-insensitive filesystem but not on the ubuntu-latest runner CI uses.
     # `all` in any case is forwarded as lowercase `all`: run_yamllint and check_quoting_rules
     # compare with exactly "all", and would otherwise look for an `ALL-ingest` directory.
     args.cohort = _cohorts.cohort_arg(args.cohort)
@@ -249,7 +243,10 @@ def main() -> int:
             refusals.append(f"{len(skipped)} phase(s) skipped ({', '.join(skipped)})")
         removed = _known_issues.staged_removed(stage)
         if not refusals:
-            n_entries, n_rows, refusals = _known_issues.apply_staged_prune(stage)
+            try:
+                n_entries, n_rows, refusals = _known_issues.apply_staged_prune(stage)
+            except ValueError as exc:   # a staged entry the prune cannot delete
+                refusals = [str(exc)]
         stage.unlink(missing_ok=True)
         # Every entry or row pruned because its file or block is gone is named in the log: a
         # removal must read as a removal in the PR, never as a fix.

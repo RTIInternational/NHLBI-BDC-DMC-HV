@@ -12,14 +12,19 @@ and a ``(True, ...)`` fallback arm (``FHS UNKNOWN VISIT``) is dropped.
 
 Checks:
     1.8  Cross-file PHT visit label consistency
-         - ERROR: a block with exactly one label disagrees with the exam its FHS table encodes
-           in its dbGaP short name (``ex<cohort>_<exam>s``, ``..._ex<NN>_<cohort>[b]_...``).
+         - ERROR: a block with exactly one label disagrees with the exam its table encodes in
+           its dbGaP short name (``ex<cohort>_<exam>s``, ``..._ex<NN>_<cohort>[b]_...``), for a
+           cohort in TABLE_NAME_COHORTS only.
            This is the check that found #782's 11 real wrong labels.
          - ERROR: on any table, a block with exactly one label disagrees with a label carried by
            at least MAJORITY_MIN_BLOCKS of the table's other single-label blocks, making up at
            least MAJORITY_MIN_SHARE of them (a copy-paste label on a single-exam table).
          - WARNING: two blocks of one table carry label sets that overlap while neither contains
-           the other.
+           the other, unless both are justified by dbGaP: every value variable of the block has
+           a "Collected in:" interval c, and the block's label phases ph satisfy
+           c <= ph <= c plus the cohort's sub-phases of c (_visit_ids.SUB_PHASES_BY_COHORT).
+           Two blocks that each label exactly the phases their variables were collected at
+           overlap by design.
     1.14 Visit label vs dbGaP exam (ERROR): a block with exactly one label names a different exam
          than its own dbGaP metadata does (VISIT_EVIDENCE): an ARIC value variable whose
          description's bracketed source says "Visit N" under a label other than ARIC EXAM N; a
@@ -42,6 +47,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import re
 import sys
@@ -53,7 +59,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "phase-3"))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
+from _derivations import iter_class_derivations  # noqa: E402
 import _known_issues  # noqa: E402
 import _cohorts  # noqa: E402
 import _visit_ids  # noqa: E402
@@ -173,11 +180,10 @@ VISIT_EVIDENCE: dict[str, tuple[str, re.Pattern, re.Pattern]] = {
 }
 
 
+@functools.lru_cache(maxsize=None)
 def _cohort_of(rel_path: str) -> str:
-    for part in rel_path.split("/"):
-        if part.endswith("-ingest"):
-            return part[: -len("-ingest")]
-    return ""
+    """The cohort of a spec path (``_paths.cohort_of_path``), or "" outside any ingest dir."""
+    return cohort_of_path(rel_path) or ""
 
 
 def not_applicable_114(cohort: str) -> Finding:
@@ -236,15 +242,9 @@ def check_visit_vs_dbgap(
 
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads for ``cohort`` (``_paths.spec_files``); settings-only
+    files are left out."""
+    return spec_files(base_dir, cohort, specs_only=True)
 
 
 def _extract_visit_refs(
@@ -255,11 +255,8 @@ def _extract_visit_refs(
     Visit blocks (visit.yaml) define visits rather than reference them and are skipped.
     """
     refs: list[PhtVisitRef] = []
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return refs
-    for cls_name, cls_def in class_derivs.items():
-        if not isinstance(cls_def, dict) or cls_name == "Visit":
+    for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
+        if cls_name == "Visit":
             continue
         pht = cls_def.get("populated_from")
         if not isinstance(pht, str) or not PHT_RE.fullmatch(pht):
@@ -317,18 +314,63 @@ def _majority_label(pht: str, candidates: list[PhtVisitRef],
     return out
 
 
+def _justified(ref: PhtVisitRef, coll_intervals: dict[str, str]) -> bool:
+    """Whether dbGaP's collection intervals account for every visit label of ``ref``.
+
+    Each value variable needs a parseable "Collected in:" interval ``c``, and the block's label
+    phases ``ph`` must satisfy ``c <= ph <= expand(c)``: every collected phase is labelled, and
+    every labelled phase is collected (directly or as a declared sub-phase). A missing or
+    unparseable interval, a label with no phase token, or no value variable is not justified.
+    """
+    if not ref.value_phvs:
+        return False
+    ph = {_visit_ids.visit_phase_token(label) for label in ref.labels}
+    if None in ph:
+        return False
+    sub = _visit_ids.sub_phases(_cohort_of(ref.file))
+    for phv in ref.value_phvs:
+        c = _visit_ids.parse_coll_interval_phases(coll_intervals.get(phv))
+        if c is None or not c <= ph <= _visit_ids.expand_ci_phases(c, sub):
+            return False
+    return True
+
+
+def _overlaps(a_set: frozenset, b_set: frozenset) -> bool:
+    return bool(a_set & b_set) and not (a_set <= b_set or b_set <= a_set)
+
+
+def overlap_cohorts(all_refs: list[PhtVisitRef]) -> set[str]:
+    """The cohorts with a table whose blocks carry partially overlapping label sets: the only
+    ones whose collection intervals 1.8's overlap arm reads."""
+    by_pht: dict[str, set[frozenset]] = defaultdict(set)
+    for ref in all_refs:
+        by_pht[ref.pht].add(ref.labels)
+    out: set[str] = set()
+    hot = {pht for pht, sets in by_pht.items()
+           if any(_overlaps(a, b) for a in sets for b in sets)}
+    for ref in all_refs:
+        if ref.pht in hot:
+            out.add(_cohort_of(ref.file))
+    return out
+
+
 def check_cross_file_pht_consistency(
     all_refs: list[PhtVisitRef],
     table_names: dict[str, dict[str, str]] | None = None,
+    coll_intervals: dict[str, str] | None = None,
 ) -> list[Finding]:
     """Check 1.8 over every data block of one run.
 
     ``table_names`` maps a PHT to its dbGaP short name (FHS's ``_tables`` index); without it the
     ERROR sub-check has nothing to compare against and only the overlap WARNING runs, which is
-    why ``main()`` refuses to run a TABLE_NAME_COHORTS cohort whose index is absent.
+    why ``main()`` refuses to run a TABLE_NAME_COHORTS cohort whose index is absent. The
+    table-name arm judges only blocks of a TABLE_NAME_COHORTS cohort: another study's table
+    named ``exN_M`` encodes nothing about its visits. ``coll_intervals`` maps a PHV to its dbGaP
+    ``coll_interval``; an overlap is suppressed only when both blocks are :func:`_justified`.
     """
     findings: list[Finding] = []
     table_names = table_names or {}
+    coll_intervals = coll_intervals or {}
 
     by_pht: dict[str, list[PhtVisitRef]] = defaultdict(list)
     for ref in all_refs:
@@ -341,7 +383,8 @@ def check_cross_file_pht_consistency(
         flagged: set[int] = set()
         if expected:
             for ref in refs:
-                if len(ref.labels) == 1 and not ref.labels <= expected:
+                if (len(ref.labels) == 1 and _cohort_of(ref.file) in TABLE_NAME_COHORTS
+                        and not ref.labels <= expected):
                     flagged.add(id(ref))
                     findings.append(Finding(
                         ref.file, ref.block_index, "1.8", "ERROR",
@@ -364,10 +407,13 @@ def check_cross_file_pht_consistency(
                 first_block[ref.labels] = ref
         for i, a_set in enumerate(sets):
             for b_set in sets[i + 1:]:
-                if a_set & b_set and not (a_set <= b_set or b_set <= a_set):
+                if _overlaps(a_set, b_set):
                     other = first_block[a_set]
+                    a_ok = all(_justified(r, coll_intervals) for r in refs if r.labels == a_set)
                     for ref in refs:
                         if ref.labels == b_set:
+                            if a_ok and _justified(ref, coll_intervals):
+                                continue
                             findings.append(Finding(
                                 ref.file, ref.block_index, "1.8", "WARNING",
                                 f"{pht}: this block has visit labels {_fmt(b_set)}, which overlap "
@@ -479,7 +525,24 @@ def main() -> int:
                 return 1
         else:
             findings_na.append(not_applicable_114(name))
-    findings = check_cross_file_pht_consistency(all_refs, table_names)
+    # 1.8's overlap arm reads collection intervals only for a cohort with an overlap to judge.
+    # A cohort whose detail index is absent keeps every overlap WARNING (nothing is justified).
+    coll_intervals: dict[str, str] = {}
+    wanted = overlap_cohorts(all_refs)
+    for name, key in _cohorts.cohorts_to_load(args.cohort, cache_dir, base_dir):
+        if name not in wanted:
+            continue
+        try:
+            raw = _cohorts.load_cache_artifact(cache_dir, key, "_detail")
+        except FileNotFoundError:
+            continue
+        except _cohorts.CacheIntegrityError as exc:
+            print(f"ERROR: cache integrity check for '{name}': {exc} -- 1.8 DID NOT RUN for "
+                  f"it.", file=sys.stderr)
+            return 1
+        coll_intervals.update({phv: rec["coll_interval"] for phv, rec in raw.items()
+                               if isinstance(rec, dict) and rec.get("coll_interval")})
+    findings = check_cross_file_pht_consistency(all_refs, table_names, coll_intervals)
     findings.extend(check_visit_vs_dbgap(all_refs, table_names, details))
     findings.extend(findings_na)
 

@@ -199,7 +199,7 @@ def test_12_drug_blocks_reading_different_variables_do_not_collide():
 def test_12_same_records_twice_is_an_error():
     b = case("fhs_afib_b24")
     f = vys.check_duplicates([b, b], "FHS-ingest/afib.yaml")
-    assert checks(f) == [("1.2", "ERROR")] and "byte-identical" in f[0].message
+    assert checks(f) == [("1.2", "ERROR")] and "is identical to block 0" in f[0].message
 
 
 # -- 3.9 / 3.15 ----------------------------------------------------------------------------------
@@ -273,15 +273,6 @@ def test_210_reversed_guard_is_not_guarded():
     assert _expr.guarded_by(expr, "phv00000001", absent_codes=["1"], present_codes=["0"])
     both = "None if {phv00000001} in (0, 1) else float({phv00000002}) * 365"
     assert not _expr.guarded_by(both, "phv00000001", absent_codes=["0"], present_codes=["1"])
-
-
-def test_24_case_without_default():
-    assert _expr.outer_case_gap("case(({phv00000001} == 1, 'OMOP:1'))") == "no-default"
-    assert _expr.outer_case_gap("case(({phv00000001} == 1, 'X'), (True, 'Y'))") is None
-    assert _expr.outer_case_gap("case(({phv00000001} == 1, 'X'), (True, None))") == "null-default"
-    # the first (True, ...) arm is the catch-all; a later one is unreachable
-    assert _expr.outer_case_gap("case((True, 'Y'), (True, None))") is None
-    assert _expr.outer_case_gap("{phv00000001}") is None
 
 
 # -- Phase 5 -------------------------------------------------------------------------------------
@@ -367,7 +358,10 @@ def test_52_reached_fallback_with_no_visit_block_is_a_warning(tmp_path):
     f = _p5(tmp_path, [b], {"FHS OFFSPRING EXAM 5", "FHS OMNI 1 EXAM 5"})
     assert checks(f) == [("5.2", "WARNING")]
     assert "'2' (101 rows), '3' (4,036 rows), '72' (404 rows)" in f[0].message
-    assert _p5(tmp_path / "b", [b], {"FHS OFFSPRING EXAM 5", "FHS UNKNOWN VISIT"}) == []
+    # A cohort-wide label of the same text does not define the fallback: only a Visit block of the
+    # block's own table does (#894 D3).
+    assert checks(_p5(tmp_path / "b", [b], {"FHS OFFSPRING EXAM 5", "FHS UNKNOWN VISIT"})) == [
+        ("5.2", "WARNING")]
 
 
 def test_52_binary_else_label_is_not_silently_dropped(tmp_path):

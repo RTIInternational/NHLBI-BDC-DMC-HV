@@ -28,8 +28,9 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
+from _derivations import iter_class_derivations  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
 
@@ -71,40 +72,23 @@ class Finding:
 
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads for ``cohort`` (``_paths.spec_files``); settings-only
+    files are left out."""
+    return spec_files(base_dir, cohort, specs_only=True)
 
 
-def _extract_class_slots(block: dict) -> dict[str, dict[str, set[str]]]:
-    """Extract class name -> {block_pht -> set of slot names} from one block.
-
-    Returns a dict keyed by BDCHM class name, with values being a dict
-    mapping populated_from PHT to the set of slot names defined.
-    """
-    result: dict[str, dict[str, set[str]]] = {}
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return result
-
-    for cls_name, cls_def in class_derivs.items():
-        if not isinstance(cls_def, dict):
-            continue
+def _extract_class_slots(block: dict) -> list[tuple[str, str, set[str]]]:
+    """``[(class name, populated_from PHT, slot names)]`` for each class of one block, in the
+    mapping or either list form of ``class_derivations``."""
+    result: list[tuple[str, str, set[str]]] = []
+    for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
         pht = cls_def.get("populated_from", "")
         if not isinstance(pht, str):
             pht = str(pht)
         slot_derivs = cls_def.get("slot_derivations")
         if not isinstance(slot_derivs, dict):
             continue
-        slots = set(slot_derivs.keys()) - EXCLUDED_SLOTS
-        result[cls_name] = {pht: slots}
-
+        result.append((cls_name, pht, set(slot_derivs.keys()) - EXCLUDED_SLOTS))
     return result
 
 
@@ -126,9 +110,8 @@ def check_cross_block_consistency(
     for idx, block in enumerate(blocks):
         if not isinstance(block, dict):
             continue
-        for cls_name, pht_slots in _extract_class_slots(block).items():
-            for pht, slots in pht_slots.items():
-                class_blocks.setdefault(cls_name, []).append((idx, pht, slots))
+        for cls_name, pht, slots in _extract_class_slots(block):
+            class_blocks.setdefault(cls_name, []).append((idx, pht, slots))
 
     for cls_name, block_list in class_blocks.items():
         if len(block_list) < 2:

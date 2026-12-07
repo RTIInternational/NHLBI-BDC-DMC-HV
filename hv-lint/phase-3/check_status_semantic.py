@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """HV-Lint Phase 3: status-slot value_mappings semantic checks (Rules 3.17, 3.18).
 
-A status slot (condition_status, exposure_status, procedure_status, or any
-other ``*_status`` slot) maps source codes to PRESENT / HISTORICAL / ABSENT.
+A status slot (``_value_keys.STATUS_SLOTS``: condition_status, exposure_status,
+procedure_status -- the slots whose range is the status enum; vital_status is not
+one) maps source codes to PRESENT / HISTORICAL / ABSENT.
 These checks read what each mapped code means in dbGaP and flag mappings
 that say the opposite.
 
@@ -15,9 +16,12 @@ Requires:
 
 Checks:
     3.17  Status polarity
-          a) a code whose dbGaP label clearly means no / never / none /
-             not taking maps to PRESENT or HISTORICAL, or a clearly
-             affirmative label ("yes", "yes, now", "taking") maps to ABSENT
+          a) a key whose meaning (``_value_keys.resolve_key``: its code's
+             label, a label it spells, or its own text) clearly means no /
+             never / none / not taking maps to PRESENT or HISTORICAL, a
+             clearly affirmative one ("yes", "yes, now", "taking") maps to
+             ABSENT, or a don't-know / missing one maps to PRESENT or
+             HISTORICAL
           b) an unlabelled flag observed only as 1/2 is mapped with 0/1 keys:
              '0' -> ABSENT never fires and '1' (the "No" of a 1=No/2=Yes flag)
              is emitted PRESENT
@@ -44,12 +48,16 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _cohorts  # noqa: E402
+import _expr  # noqa: E402
 import _known_issues  # noqa: E402
+import _labels  # noqa: E402
+from _derivations import iter_nested_class_derivs, walk_slot_derivations  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_value_semantic as _cvs  # noqa: E402
+import _value_keys  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -61,85 +69,72 @@ PHV_RE = re.compile(r"phv\d{8}")
 POSITIVE_STATUS = {"PRESENT", "HISTORICAL"}
 NEGATIVE_STATUS = {"ABSENT"}
 
+# A follow-up question about a drug or procedure ("taking meds for diabetes?", "type of
+# procedure: angioplasty?") asks about the exposure itself, so its "No" is a true ABSENT for that
+# slot. On every other status slot a follow-up's "No" answers the follow-up, not the condition.
+FOLLOWUP_NO_IS_ABSENT_SLOTS = {"exposure_status", "procedure_status"}
+
+
+def followup_no_is_not_absent(slot_name: str) -> bool:
+    """True for a status slot (``_value_keys.is_status_slot``) on which a conditional
+    follow-up's "No" is not ABSENT."""
+    return _value_keys.is_status_slot(slot_name) and slot_name not in FOLLOWUP_NO_IS_ABSENT_SLOTS
+
 # --- Label classification (3.17a, 3.18) ------------------------------------
-#
-# Deliberately conservative: a label is classified only when its meaning is
-# not in doubt. Anything hedged, partial or missing-like returns None.
-
-# Hedged, missing-like or partial labels. Checked first: "not sure" and
-# "no answer" start like a negative but are not one; "yes, doubtful" and
-# "yes, not now" start like an affirmative but are not one.
-_AMBIGUOUS_LABEL_RE = re.compile(
-    r"don'?t know|do not know|not sure|unsure|uncertain|doubtful|questionable|"
-    r"possibl|probabl|maybe|borderline|suspect|unknown|refus|missing|"
-    r"not applicable|\bn/?a\b|not asked|not done|not ascertained|not recorded|"
-    r"not assessed|not available|not collected|not obtained|not answered|"
-    r"not coded|not interviewed|not examined|not measured|not reported|"
-    r"not determined|not verified|not confirmed|"
-    r"\bno (?:answer|response|data|info|information|record|form|visit|exam|"
-    r"interview|value|reading|result|test|measurement|sample|contact)\b|"
-    r"\bbut\b|\bnot now\b|\bunless\b",
-    re.IGNORECASE,
-)
-
-_NEGATIVE_LABEL_RE = re.compile(
-    r"^(?:no|none|never|negative|absent|denie[sd]|not"
-    r"|(?:did|does|do|has|have|had|was|is|were) not"
-    r"|didn'?t|doesn'?t|don'?t|hasn'?t|haven'?t|wasn'?t|isn'?t)\b",
-    re.IGNORECASE,
-)
-
-_MIXED_NEGATIVE_RE = re.compile(
-    r"\byes\b|\bnow\b|\bcurrently\b|\bat present\b|\bat this time\b|"
-    r"\bformerly\b|\bformer\b|\bpreviously\b|\bpast\b|\bused to\b|\bany more\b|"
-    r"\banymore\b|\bno longer\b|\bnot since\b",
-    re.IGNORECASE,
-)
-
-_AFFIRMATIVE_LABEL_RE = re.compile(
-    r"^(?:yes(?:\W+(?:now|currently|current|definite|definitely|confirmed|"
-    r"taking|present))?|(?:currently )?taking|present|positive)\W*$",
-    re.IGNORECASE,
-)
-
-
-def _strip_code_prefix(label: str, code: str) -> str:
-    """Drop a leading "<code> =" / "<code>:" echo such as "1 = Yes"."""
-    return re.sub(rf"^\s*{re.escape(code)}\s*[=:)]\s*", "", label).strip()
 
 
 def classify_label(label: str, code: str = "") -> str | None:
-    """Return "negative", "affirmative" or None (not clear enough to judge)."""
-    text = _strip_code_prefix(label or "", code) if code else (label or "").strip()
-    text = re.sub(r"\s+", " ", text)
-    if not text or _AMBIGUOUS_LABEL_RE.search(text):
-        return None
-    if _NEGATIVE_LABEL_RE.match(text):
-        # "No/Yes", "never ... yes": both polarities in one label -> no call.
-        # "Not present now, formerly definite": a time-limited negative is a
-        # history answer, which HISTORICAL may correctly carry.
-        if _MIXED_NEGATIVE_RE.search(text):
-            return None
-        return "negative"
-    if _AFFIRMATIVE_LABEL_RE.match(text):
-        return "affirmative"
-    return None
+    """Return "negative", "affirmative" or None (not clear enough to judge).
+
+    Delegates to the shared classifier (``_labels.classify``): an unknown, missing or hedged
+    label is not clear enough to judge, so it returns None.
+    """
+    kind = _labels.classify(label or "", code)
+    return kind if kind in ("negative", "affirmative") else None
 
 
-def negative_answer(code: str, codes: dict | None) -> bool:
+# (negative, affirmative): an unlabelled negative reads as "No" only when its affirmative
+# counterpart is observed beside it (``negative_answer``).
+_UNLABELLED_PAIRS = (("N", "Y"), ("0", "1"))
+
+
+def negative_answer(code: str, codes: dict | None,
+                    observed: dict[str, int] | None = None) -> bool:
     """A "No" answer: ``code``'s label in the variable's ``codes`` is negative, or the variable has
-    no code labels at all and the code is 'N' or '0'.
+    no code labels at all and its own observed codes show ``code`` as the negative half of a
+    binary pair.
 
-    A variable dbGaP publishes without code labels (ARIC IFIA06A, observed N / Y / U) still
-    answers "No" with 'N'. An unlabelled code of a LABELLED variable means nothing yet: its
-    meaning is a curator question (CARDIA A12CB* observed '0', #873 Q19), not a "No".
+    For an unlabelled variable ``observed`` (``{value: rows}`` from the var_report) decides: 'N'
+    reads as "No" only when 'Y' is observed too, '0' only when '1' is. Every other observed code
+    must be a non-answer by its own text ("Unknown", "Refused") or rarer than both members of the
+    pair. A residual code rarer than either answer leaves the pair readable (ARIC IFIA06A,
+    observed N 291 / Y 52 / U 12, no labels); a third code as common as an answer (an unlabelled
+    0 / 1 / 2) may be the variable's real "No", so the pair is not read. No observed codes, or
+    any other shape: False -- the direction that reports the code rather than excusing it.
+
+    An unlabelled code of a LABELLED variable means nothing yet: its meaning is a curator
+    question (CARDIA A12CB* observed '0', #873 Q19), not a "No".
     """
     label = (codes or {}).get(code)
     if label:
         return classify_label(label, code) == "negative"
-    if codes:
+    if codes or not observed:
         return False
-    return str(code).strip().upper() in {"N", "0"}
+    norm = str(code).strip().upper()
+    counts: dict[str, int] = {}
+    for value, rows in observed.items():
+        key = str(value).strip().upper()
+        counts[key] = counts.get(key, 0) + int(rows)
+    counts = {k: n for k, n in counts.items() if n > 0}
+    for negative, affirmative in _UNLABELLED_PAIRS:
+        if norm != negative or negative not in counts or affirmative not in counts:
+            continue
+        floor = min(counts[negative], counts[affirmative])
+        return all(
+            _labels.is_non_answer(value) or counts[value] < floor
+            for value in counts.keys() - {negative, affirmative}
+        )
+    return False
 
 
 # --- Follow-up detection (3.18) --------------------------------------------
@@ -400,22 +395,13 @@ def _read_stats(cache_dir: Path, cache_key: str) -> dict | None:
 
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads (``_paths.spec_files``)."""
+    return spec_files(base_dir, cohort)
 
 
-def detect_cohort(file_path: Path) -> str:
-    for part in file_path.parts:
-        if part.endswith("-ingest"):
-            return part.replace("-ingest", "")
-    return "UNKNOWN"
+def detect_cohort(file_path: Path, base_dir: Path | None = None) -> str:
+    """The cohort whose ingest directory holds ``file_path`` (``_paths.cohort_of_path``)."""
+    return cohort_of_path(file_path, base_dir) or "UNKNOWN"
 
 
 # ---------------------------------------------------------------------------
@@ -423,45 +409,87 @@ def detect_cohort(file_path: Path) -> str:
 # ---------------------------------------------------------------------------
 
 
-def iter_status_mappings(block: dict):
-    """Yield (class_name, slot_name, phv, value_mappings) for each status slot.
+def enclosing_filters(block: dict) -> dict[int, list[str]]:
+    """``{id(slot_def): [filter_rows, ...]}`` for every slot of ``block``, at every depth.
 
-    A status slot is any slot named ``*_status`` that reads one PHV through
-    ``populated_from`` and maps its codes with ``value_mappings``.
+    A slot's record is emitted only when the ``filter_rows`` of every class derivation that
+    encloses it lets the row through: the top-level class's filter drops the whole record, a
+    nested class's filter drops that nested object. Each class's subtree is read with the shared
+    walker, so a slot is matched to its enclosing classes by identity, not by path text.
     """
-    class_derivs = block.get("class_derivations")
+    classes: list[tuple[str, dict]] = []
+    class_derivs = block.get("class_derivations") if isinstance(block, dict) else None
     if not isinstance(class_derivs, dict):
-        return
-    for cls_name, cls_def in class_derivs.items():
-        if not isinstance(cls_def, dict):
+        return {}
+    classes.extend((n, d) for n, d in class_derivs.items() if isinstance(d, dict))
+    for site in walk_slot_derivations(block):
+        classes.extend((n, d) for n, d in iter_nested_class_derivs(site.slot_def)
+                       if isinstance(d, dict))
+    out: dict[int, list[str]] = {}
+    for name, cls_def in classes:
+        filt = cls_def.get("filter_rows")
+        if not isinstance(filt, str) or not filt.strip():
             continue
-        slots = cls_def.get("slot_derivations")
-        if not isinstance(slots, dict):
+        for site in walk_slot_derivations({"class_derivations": {name: cls_def}}):
+            out.setdefault(id(site.slot_def), []).append(filt)
+    return out
+
+
+def filters_admit(filters, phv: str, code) -> bool | None:
+    """Whether every filter in ``filters`` lets a row whose ``phv`` holds ``code`` through.
+
+    False when any filter certainly rejects it, True when all certainly admit it, None when that
+    cannot be told (callers treat None as "may admit").
+    """
+    answers = [_expr.filter_admits(f, {phv: str(code)}) for f in filters or ()]
+    if False in answers:
+        return False
+    return True if all(a is True for a in answers) else None
+
+
+def iter_status_sites(block: dict):
+    """Yield (site, phv, value_mappings, filters) for each status slot, at every depth.
+
+    A status slot (``_value_keys.is_status_slot``) is read when it reads one PHV through
+    ``populated_from`` and maps its codes with ``value_mappings``. ``filters`` are the ``filter_rows`` of the class
+    derivations that enclose it (``enclosing_filters``).
+    """
+    filters = None
+    for site in walk_slot_derivations(block):
+        slot_def = site.slot_def
+        if not _value_keys.is_status_slot(site.slot_name):
             continue
-        for slot_name, slot_def in slots.items():
-            if not slot_name.endswith("_status") or not isinstance(slot_def, dict):
-                continue
-            vm = slot_def.get("value_mappings")
-            pf = slot_def.get("populated_from")
-            if not isinstance(vm, dict) or not vm:
-                continue
-            if not isinstance(pf, str) or not PHV_RE.fullmatch(pf):
-                continue
-            yield cls_name, slot_name, pf, {str(k): v for k, v in vm.items()}
+        vm = slot_def.get("value_mappings")
+        pf = slot_def.get("populated_from")
+        if not isinstance(vm, dict) or not vm:
+            continue
+        if not isinstance(pf, str) or not PHV_RE.fullmatch(pf):
+            continue
+        if filters is None:
+            filters = enclosing_filters(block)
+        yield site, pf, {str(k): v for k, v in vm.items()}, filters.get(id(slot_def), [])
+
+
+def iter_status_mappings(block: dict):
+    """Yield (class_name, slot_name, phv, value_mappings) for each status slot, at every depth."""
+    for site, pf, vm, _filters in iter_status_sites(block):
+        yield site.class_name, site.slot_name, pf, vm
 
 
 def _yes_count(detail, stats: PhvStats) -> int:
     """Count of a screening variable's affirmative answers.
 
-    Every coded answer that is neither negative nor missing-like counts, so
-    "TOLD DURING PAST YEAR" and "YES, EMERGENCY ROOM" are both "yes".
+    Every documented answer that is neither negative nor missing-like counts, so
+    "TOLD DURING PAST YEAR" and "YES, EMERGENCY ROOM" are both "yes". An observed value is read
+    with ``_value_keys.resolve_key``, so a var_report that records the label ('Yes') counts like
+    one that records the code.
     """
     total = 0
     for code, count in stats.counts.items():
-        label = (detail.codes or {}).get(code, "")
-        if not label:
+        res = _value_keys.resolve_key(code, detail.codes)
+        if res is None or not res.documented:
             continue
-        if _AMBIGUOUS_LABEL_RE.search(label) or _NEGATIVE_LABEL_RE.match(label.strip()):
+        if res.kind in ("unknown", "missing", "hedged", "negative"):
             continue
         total += count
     return total
@@ -602,30 +630,52 @@ def _observed_codes(st: PhvStats) -> set[str]:
     return {c for c, n in st.counts.items() if n > 0}
 
 
+def _observed(stats: dict[str, PhvStats] | None, phv: str) -> dict[str, int] | None:
+    """``{value: rows}`` observed for ``phv``, or None when the index has no counts for it."""
+    st = (stats or {}).get(phv)
+    return {str(c): int(n) for c, n in st.counts.items() if int(n) > 0} if st else None
+
+
 def check_status_polarity(
     block: dict, block_idx: int, rel_path: str,
     detail_idx: DetailIndex, stats: dict[str, PhvStats] | None,
 ) -> list[Finding]:
+    """Check 3.17: a status mapping whose source label says the opposite of its target.
+
+    A key means what ``_value_keys.resolve_key`` reads it as, so a key spelled as its label
+    ('No', '1. Yes') is judged like its code. A key the enclosing ``filter_rows`` certainly
+    rejects emits no record, so it has no polarity to judge and is skipped; a filter that cannot
+    be read keeps the key in. A key mapped to ABSENT whose meaning is don't-know or missing is
+    not judged here.
+    """
     findings: list[Finding] = []
-    for cls_name, slot_name, phv, vm in iter_status_mappings(block):
+    for site, phv, vm, filters in iter_status_sites(block):
+        cls_name, slot_name = site.class_name, site.slot_name
         detail = detail_idx.records.get(phv)
         if detail is None:
             continue
         codes = detail.codes or {}
         where = f"{cls_name}.{slot_name} {phv} ({detail.name})"
 
-        # 3.17a: label says the opposite of the target.
+        def emitted(code: str) -> bool:
+            return filters_admit(filters, phv, code) is not False
+
+        # 3.17a: the key's meaning says the opposite of the target.
         followup: FollowUp | None = None
         followup_checked = False
+        observed = _observed(stats, phv)
         for code, target in vm.items():
-            if not isinstance(target, str) or code not in codes:
+            if not isinstance(target, str) or not emitted(code):
                 continue
-            label = codes[code]
-            polarity = classify_label(label, code)
+            res = _value_keys.resolve_key(code, codes, observed)
+            if res is None:
+                continue
+            label = res.label
+            polarity = res.kind
             if polarity == "negative" and target in POSITIVE_STATUS:
                 # On a conditional follow-up, "No" answers the follow-up
                 # ("not hospitalized"), not the condition; the person had it.
-                if not followup_checked:
+                if not followup_checked and followup_no_is_not_absent(slot_name):
                     followup = detect_followup(phv, detail_idx, stats)
                     followup_checked = True
                 if followup is not None:
@@ -641,12 +691,18 @@ def check_status_polarity(
                     f"Status polarity: {where} code '{code}' (\"{label}\") -> "
                     f"{target}; an affirmative answer must not emit ABSENT",
                 ))
+            elif polarity in ("unknown", "missing") and target in POSITIVE_STATUS:
+                findings.append(Finding(
+                    rel_path, block_idx, "3.17", "ERROR",
+                    f"Status polarity: {where} code '{code}' (\"{label}\") -> "
+                    f"{target}; a don't-know or missing answer must not emit {target}",
+                ))
 
         # 3.17b: unlabelled 1/2 flag read with 0/1 keys.
         if codes or not stats or phv not in stats:
             continue
         observed = _observed_codes(stats[phv])
-        if ({"1", "2"} <= observed and "0" not in observed
+        if ({"1", "2"} <= observed and "0" not in observed and emitted("1")
                 and vm.get("0") in NEGATIVE_STATUS
                 and vm.get("1") in POSITIVE_STATUS):
             findings.append(Finding(
@@ -665,25 +721,40 @@ def check_status_polarity(
 # ---------------------------------------------------------------------------
 
 
+def _reads_negative(key: str, codes: dict, observed: dict[str, int] | None) -> bool:
+    res = _value_keys.resolve_key(key, codes, observed)
+    return res is not None and res.kind == "negative"
+
+
 def check_followup_absent(
     block: dict, block_idx: int, rel_path: str,
     detail_idx: DetailIndex, stats: dict[str, PhvStats] | None,
 ) -> list[Finding]:
+    """Check 3.18: a conditional follow-up question whose "No" is mapped to ABSENT.
+
+    A key counts when it reads as negative (``_value_keys.resolve_key``: its code's label, a
+    label it spells such as 'No', or its own text), or when the variable publishes no code labels
+    at all: nothing then says what the key means except the ABSENT it is mapped to, and an ABSENT
+    emitted for a follow-up's respondents is the defect whatever the key is (fail safe). A key
+    the enclosing ``filter_rows`` certainly rejects emits no record, so it is not counted as
+    mapped to ABSENT. Exposure and procedure status are not checked
+    (FOLLOWUP_NO_IS_ABSENT_SLOTS).
+    """
     findings: list[Finding] = []
-    for cls_name, slot_name, phv, vm in iter_status_mappings(block):
-        # Only condition status: a drug or procedure follow-up ("taking meds
-        # for diabetes?", "type of procedure: angioplasty?") asks about the
-        # exposure itself, so its "No" is a true ABSENT for that exposure.
-        if slot_name != "condition_status":
+    for site, phv, vm, filters in iter_status_sites(block):
+        cls_name, slot_name = site.class_name, site.slot_name
+        if not followup_no_is_not_absent(slot_name):
             continue
         detail = detail_idx.records.get(phv)
         if detail is None:
             continue
         codes = detail.codes or {}
+        observed = _observed(stats, phv)
         absent_codes = [
             c for c, t in vm.items()
             if t in NEGATIVE_STATUS
-            and (c == "0" or negative_answer(c, codes))
+            and (c == "0" or not codes or _reads_negative(c, codes, observed))
+            and filters_admit(filters, phv, c) is not False
         ]
         if not absent_codes:
             continue
@@ -822,7 +893,7 @@ def main() -> int:
 
     for file_path in yaml_files:
         rel_path = file_path.relative_to(hv_root).as_posix()
-        cohort = detect_cohort(file_path)
+        cohort = detect_cohort(file_path, base_dir)
         if cohort not in indexes:
             continue
         try:

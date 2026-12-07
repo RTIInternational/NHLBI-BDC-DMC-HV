@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """HV-Lint Phase 5: Visit Structure Validation.
 
-Cross-file validation of visit.yaml against all measurement and condition
+Cross-file validation of a cohort's Visit blocks against all measurement and condition
 transform files within each cohort. Builds a per-cohort visit registry
-from visit.yaml and validates referential integrity, uniqueness, age
+from the Visit blocks of every spec file (visit.yaml by convention, but any
+file, name or subdirectory counts) and validates referential integrity, uniqueness, age
 formula structure, multi-visit coverage, and orphan detection.
 
 Checks:
@@ -12,14 +13,17 @@ Checks:
   5.3  Visit <-> PHT Consistency -- visit block PHTs exist in the dbGaP PHV index
   5.4  Age Formula Structural Check -- age expressions reference valid PHVs
   5.6  Orphan Visit References -- visit IDs defined but never referenced
-  5.8  Collection Interval Mismatch -- data PHV coll_interval vs visit case
+  5.8  Collection Interval Mismatch -- data PHV coll_interval vs the visit case arms the block's
+       filter_rows can reach, for every associated_visit at any depth
   5.9  Visit uuid5 Format Compliance -- visit IDs must use uuid5 expressions
-  5.10 Visit uuid5 Namespace -- uuid5 must use canonical bdchm namespace URL
+  5.10 Visit uuid5 Namespace -- every uuid5 namespace must equal the canonical bdchm namespace
+       URL, for Visit ids and every associated_visit at any depth
   5.11 Participant / visit seed -- the variable that seeds a participant or visit id must be
        the table's participant ID, the same one for both, and in the block's own table
   5.12 Id expression coverage -- an id / associated_visit / associated_participant expression
        the shared enumerator cannot parse was not checked by 1.8, 5.1, 5.2 or 5.11: WARNING.
-       (5.2 also reports a fallback label with no Visit block that observed codes reach.)
+       (5.2 also reports a fallback id that observed codes reach and that no Visit block of the
+       same table, reading the same rows, defines.)
 
 Checks 5.5 (Multi-Visit Table Coverage) and 5.7 (Visit PHT/Label Alignment) were REMOVED on
 2026-09-10. Both rested entirely on a visit cache produced by regex-matching dbGaP variable
@@ -48,6 +52,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 import re
 import sys
@@ -55,11 +60,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _cohorts  # noqa: E402
 import _known_issues  # noqa: E402
 import _visit_ids  # noqa: E402
-from _derivations import iter_nested_class_derivs  # noqa: E402
+import _expr  # noqa: E402
+from _derivations import (  # noqa: E402
+    iter_class_derivations, iter_nested_class_derivs, walk_slot_derivations,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "phase-3"))
 import check_status_semantic as _css  # noqa: E402  (the one reader of the value-count index)
@@ -125,7 +133,7 @@ class Finding:
 
 @dataclass
 class VisitBlock:
-    """A single Visit class_derivation block from visit.yaml."""
+    """A single Visit class_derivation block, from any spec file of the cohort."""
     block_index: int
     visit_id: str | None          # from value:, or None if dynamic
     visit_labels: set[str]        # human-readable labels
@@ -138,13 +146,17 @@ class VisitBlock:
     all_phvs: set[str]            # PHVs referenced in ANY expression in this block
     has_participant: bool
     identity: str = ""            # known-issue block identity (_known_issues.file_identities)
+    filter_rows: str | None = None
+    # Every value the id expression emits, fallback arms included; None when it does not parse.
+    id_values: tuple | None = None
+    file: str = ""                # the spec file (relative path) that holds this block
 
 
 @dataclass
 class VisitRegistry:
-    """All Visit blocks from a cohort's visit.yaml."""
+    """All Visit blocks of a cohort, from every spec file that holds one."""
     cohort: str
-    file_path: str                # relative path
+    file_path: str                # the relative path(s) of those files, comma-separated
     blocks: list[VisitBlock]
     static_ids: set[str]          # All value-based visit IDs
     all_labels: set[str]          # Union of all labels across all blocks
@@ -199,29 +211,18 @@ def extract_phvs_from_expr(expr: str) -> set[str]:
 # -- YAML parsing -------------------------------------------------------------
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    """Find all transform YAML files, optionally filtered by cohort."""
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        target_dir = f"{cohort}-ingest".lower()
-        # Use exact directory name match, not substring, to avoid
-        # "CHS-ingest" matching "HCHS-ingest".
-        files = [
-            f for f in files
-            if any(part.lower() == target_dir for part in f.parts)
-        ]
-    return files
+    """The spec files linkml-map reads for ``cohort`` (or every cohort with ``"all"``).
+
+    A cohort's settings-only file (``_ids.yaml``) holds no class derivations, so no Phase 5 rule
+    reads it (``_paths.spec_files``).
+    """
+    return spec_files(base_dir, cohort)
 
 
 def detect_cohort(file_path: Path) -> str:
-    """Extract cohort name from directory path."""
-    for part in file_path.parts:
-        if part.endswith("-ingest"):
-            return part.replace("-ingest", "")
-    return "UNKNOWN"
+    """The cohort whose ingest directory holds ``file_path`` (:func:`_paths.cohort_of_path`), or
+    ``UNKNOWN`` outside every ingest directory."""
+    return cohort_of_path(file_path) or "UNKNOWN"
 
 
 def yaml_parse_error(file_path: Path) -> str | None:
@@ -248,49 +249,91 @@ def parse_yaml_safe(file_path: Path) -> list[dict] | None:
 
 # -- Visit registry construction ----------------------------------------------
 
-def build_visit_registry(visit_file: Path, hv_root: Path) -> VisitRegistry | None:
-    """Parse a visit.yaml and build a VisitRegistry."""
-    cohort = detect_cohort(visit_file)
-    rel_path = visit_file.relative_to(hv_root).as_posix()
-
-    blocks_data = parse_yaml_safe(visit_file)
-    if not blocks_data:
+def visit_derivation(block) -> dict | None:
+    """The ``Visit`` class derivation of a top-level block, or None when it has none."""
+    if not isinstance(block, dict):
         return None
+    for name, spec in iter_class_derivations(block.get("class_derivations")):
+        if name == "Visit" and isinstance(spec, dict):
+            return spec
+    return None
 
+
+def visit_files(yaml_files: list[Path]) -> list[Path]:
+    """The spec files that define Visits: every file holding a Visit block, whatever its name or
+    directory. linkml-map merges a cohort's spec files, so a Visit is defined wherever its block
+    is."""
+    return [f for f in yaml_files
+            if any(visit_derivation(b) is not None for b in parse_yaml_safe(f) or [])]
+
+
+def build_visit_registry(visit_file: Path | list[Path], hv_root: Path) -> VisitRegistry | None:
+    """The VisitRegistry of the Visit blocks in ``visit_file`` (one spec file, or several), or
+    None when they hold no Visit block."""
+    paths = [visit_file] if isinstance(visit_file, Path) else list(visit_file)
     visit_blocks: list[VisitBlock] = []
     static_ids: set[str] = set()
     all_labels: set[str] = set()
     uses_dynamic = False
+    rel_paths: list[str] = []
+    for path in paths:
+        before = len(visit_blocks)
+        uses_dynamic |= _registry_blocks(path, hv_root, visit_blocks, static_ids, all_labels)
+        if len(visit_blocks) > before:
+            rel_paths.append(path.relative_to(hv_root).as_posix())
+
+    if not visit_blocks:
+        return None
+
+    return VisitRegistry(
+        cohort=detect_cohort(paths[0]),
+        file_path=", ".join(rel_paths),
+        blocks=visit_blocks,
+        static_ids=static_ids,
+        all_labels=all_labels,
+        uses_dynamic_ids=uses_dynamic,
+    )
+
+
+def _registry_blocks(visit_file: Path, hv_root: Path, visit_blocks: list[VisitBlock],
+                     static_ids: set[str], all_labels: set[str]) -> bool:
+    """Append the Visit blocks of one spec file; True when one has a uuid5 id."""
+    rel_path = visit_file.relative_to(hv_root).as_posix()
+    blocks_data = parse_yaml_safe(visit_file)
+    if not blocks_data:
+        return False
+
+    uses_dynamic = False
     identities = _known_issues.file_identities(blocks_data)
 
     for idx, block in enumerate(blocks_data):
-        if not isinstance(block, dict):
-            continue
-        class_derivs = block.get("class_derivations", {})
-        if "Visit" not in class_derivs:
-            continue
-
-        visit_cd = class_derivs["Visit"]
-        if not isinstance(visit_cd, dict):
+        visit_cd = visit_derivation(block)
+        if visit_cd is None:
             continue
         pht = visit_cd.get("populated_from")
         slot_derivs = visit_cd.get("slot_derivations", {})
 
-        # -- Extract visit ID --
+    # -- Extract visit ID --
         id_slot = slot_derivs.get("id", {})
         visit_id = None
         visit_labels_set: set[str] = set()
         id_is_dynamic = False
         id_expr: str | None = None
+        id_values = None
 
         if isinstance(id_slot, dict):
-            if "value" in id_slot:
+            source = _visit_ids.winning_source(id_slot)
+            if source == "value":
                 visit_id = str(id_slot["value"])
                 visit_labels_set = {visit_id}
                 static_ids.add(visit_id)
-            elif "expr" in id_slot:
+            elif source == "expr":
                 id_expr = str(id_slot["expr"])
                 labels, is_dyn = extract_visit_labels_from_expr(id_expr)
+                try:
+                    id_values = tuple(_visit_ids.enumerate_ids(id_expr))
+                except _visit_ids.Unparsed:
+                    id_values = None
                 visit_labels_set = labels
                 id_is_dynamic = is_dyn
                 if is_dyn:
@@ -351,19 +394,12 @@ def build_visit_registry(visit_file: Path, hv_root: Path) -> VisitRegistry | Non
             all_phvs=all_block_phvs,
             has_participant=has_participant,
             identity=identities[idx],
+            filter_rows=visit_cd.get("filter_rows") or None,
+            id_values=id_values,
+            file=rel_path,
         ))
 
-    if not visit_blocks:
-        return None
-
-    return VisitRegistry(
-        cohort=cohort,
-        file_path=rel_path,
-        blocks=visit_blocks,
-        static_ids=static_ids,
-        all_labels=all_labels,
-        uses_dynamic_ids=uses_dynamic,
-    )
+    return uses_dynamic
 
 
 # -- Transform file scanning -------------------------------------------------
@@ -398,17 +434,16 @@ def scan_transform_file(
             slot_derivs = class_def.get("slot_derivations", {})
             visit_slot = slot_derivs.get("associated_visit", {})
 
-            if isinstance(visit_slot, dict) and (
-                "value" in visit_slot or "expr" in visit_slot
-            ):
+            source = _visit_ids.winning_source(visit_slot)
+            if source in ("value", "expr"):
                 visit_id = None
                 visit_labels_set: set[str] = set()
                 is_dynamic = False
 
-                if "value" in visit_slot:
+                if source == "value":
                     visit_id = str(visit_slot["value"])
                     visit_labels_set = {visit_id}
-                elif "expr" in visit_slot:
+                else:
                     expr_str = str(visit_slot["expr"])
                     labels, is_dyn = extract_visit_labels_from_expr(expr_str)
                     visit_labels_set = labels
@@ -455,16 +490,15 @@ def _scan_nested_visit_refs(
                 continue
             nested_slots = nested_def.get("slot_derivations", {})
             visit_slot = nested_slots.get("associated_visit", {})
-            if not isinstance(visit_slot, dict):
-                continue
-            if "value" in visit_slot or "expr" in visit_slot:
+            source = _visit_ids.winning_source(visit_slot)
+            if source in ("value", "expr"):
                 visit_id = None
                 visit_labels_set: set[str] = set()
                 is_dynamic = False
-                if "value" in visit_slot:
+                if source == "value":
                     visit_id = str(visit_slot["value"])
                     visit_labels_set = {visit_id}
-                elif "expr" in visit_slot:
+                else:
                     labels, is_dyn = extract_visit_labels_from_expr(
                         str(visit_slot["expr"])
                     )
@@ -497,19 +531,81 @@ def repr_age(expr: str) -> str:
         return f"'{expr}'"
     return '"' + expr.replace('"', "'") + '"'
 
-def check_5_1_uniqueness(registry: VisitRegistry) -> list[Finding]:
+
+_QUALIFIED_REF_RE = re.compile(r"\{pht\d{6}\.(phv\d{8})\}")
+
+
+def unqualified_form(expr: str | None) -> str | None:
+    """``expr`` with every ``{phtX.phvY}`` written ``{phvY}``.
+
+    A dbGaP PHV belongs to one table, so the qualifier names no other column: ``{phvY}`` on
+    the block's own table, ``{phtX.phvY}`` on that same table, and ``{phtX.phvY}`` read through
+    a join from another table's block all read the same variable, and must not make two ages
+    differ (5.1).
+    """
+    return expr if expr is None else _QUALIFIED_REF_RE.sub(r"{\g<1>}", expr)
+
+
+def _age_of(vb: VisitBlock) -> tuple[str | None, str | None]:
+    """The (start, end) age expressions of a Visit block, in unqualified form: the 5.1 key."""
+    return unqualified_form(vb.age_start_expr), unqualified_form(vb.age_end_expr)
+
+
+def _show_age(vb: VisitBlock) -> str:
+    """A Visit block's age as written: the start, and the end when it differs."""
+    start, end = vb.age_start_expr, vb.age_end_expr
+    shown = repr_age(start or "no age")
+    if end is not None and unqualified_form(end) != unqualified_form(start):
+        shown += f" to {repr_age(end)}"
+    return shown
+
+
+def _block_key(vb: VisitBlock) -> tuple[str, int]:
+    return vb.file, vb.block_index
+
+
+def _block_ref(anchor: VisitBlock, at: VisitBlock) -> str:
+    """How a finding on ``at`` names ``anchor``: ``block N``, with the file when it is another."""
+    if anchor.file == at.file:
+        return f"block {anchor.block_index}"
+    return f"block {anchor.block_index} of {anchor.file}"
+
+
+def _multi_table_message(label: str, tables: list[VisitBlock]) -> str:
+    """5.1's message for one Visit id emitted by blocks of several tables.
+
+    Same age on every table: the tables emit duplicate rows of one Visit. Different ages: the
+    rows disagree on when the visit happened, and the message names each table's age.
+    """
+    where = (f"Visit id '{label}' emitted by {len(tables)} tables "
+             f"({', '.join(str(x.pht) for x in tables)}); first in block "
+             f"{tables[0].block_index}")
+    if len({_age_of(vb) for vb in tables}) == 1:
+        return (f"duplicate Visit rows: same id and same age from {len(tables)} tables -- "
+                f"{where}; age expression: {_show_age(tables[0])}")
+    return (f"conflicting Visit rows: same id with different ages -- {where}; age "
+            f"expressions: {'; '.join(f'{x.pht} {_show_age(x)}' for x in tables)}")
+
+
+def check_5_1_uniqueness(registry: VisitRegistry, counts_for=None) -> list[Finding]:
     """5.1: one Visit id per (participant, label).
 
     Two blocks of one table emitting the same label is an ERROR: the table yields two Visit
     records with one id. Blocks of DIFFERENT tables emitting one label is a multi-table visit by
-    design (ARIC's exam tables, CHS annual and phone contacts), reported as a WARNING that names
-    the tables and their age expressions, because the duplicate Visit rows can disagree on age.
-    Fallback labels are not compared: a (True, ...) arm is not a visit the table holds. Where
-    observed codes do reach one that no Visit block defines, 5.2 reports it (check_5_12_id_coverage).
+    design (ARIC's exam tables, CHS annual and phone contacts), reported as a WARNING of one of
+    two kinds: duplicate Visit rows when every table gives the same age (compared with table
+    qualifiers dropped, so ``{pht.phv}`` equals ``{phv}``), and conflicting Visit rows, naming
+    each table's age as written, when they differ.
+    A (True, ...) fallback arm is compared by the rows that reach it (:func:`_fallback_duplicates`):
+    two blocks of one table that may both emit its id on one observed code of the switch
+    variable (``counts_for(phv)`` gives ``{code: rows}``) are the same-table ERROR. When the
+    reach cannot be evaluated (no counts, conditions on several variables) the shared id is
+    reported, since that cannot be told apart from a duplicate.
     """
     findings: list[Finding] = []
 
     if registry.uses_dynamic_ids:
+        findings.extend(_fallback_duplicates(registry, counts_for))
         by_label: dict[str, list[VisitBlock]] = {}
         for vb in registry.blocks:
             for label in sorted(vb.visit_labels):
@@ -533,61 +629,179 @@ def check_5_1_uniqueness(registry: VisitRegistry) -> list[Finding]:
                     if vb is anchor:
                         continue
                     findings.append(Finding(
-                        file=registry.file_path, block=vb.block_index, check="5.1",
+                        file=vb.file, block=vb.block_index, check="5.1",
                         severity="ERROR",
-                        message=(f"Duplicate visit label '{label}' -- also in block "
-                                 f"{anchor.block_index}, from the same table {pht}"),
+                        message=(f"Duplicate visit label '{label}' -- also in "
+                                 f"{_block_ref(anchor, vb)}, from the same table {pht}"),
                     ))
             # Sorted by table, not file order: reordering Visit blocks must not move the WARNING
             # to another block or reorder the message, which would re-key its baseline row.
             tables = sorted(first_of.values(), key=lambda v: str(v.pht))
             if len(tables) > 1:
-                ages = sorted({vb2.age_start_expr or "no age" for vb2 in tables})
+                message = _multi_table_message(label, tables)
                 for vb in tables[1:]:
                     findings.append(Finding(
-                        file=registry.file_path, block=vb.block_index, check="5.1",
-                        severity="WARNING",
-                        message=(f"Visit id '{label}' emitted by {len(tables)} tables "
-                                 f"({', '.join(str(x.pht) for x in tables)}); first in block "
-                                 f"{tables[0].block_index}; age expressions: "
-                                 f"{'; '.join(repr_age(a) for a in ages)}"),
+                        file=vb.file, block=vb.block_index, check="5.1",
+                        severity="WARNING", message=message,
                     ))
     else:
         # Static IDs -- check exact ID uniqueness
-        seen_ids: dict[str, int] = {}
+        seen_ids: dict[str, VisitBlock] = {}
         for vb in registry.blocks:
             vid = vb.visit_id
             if vid is None:
                 continue
             if vid in seen_ids:
                 findings.append(Finding(
-                    file=registry.file_path,
+                    file=vb.file,
                     block=vb.block_index,
                     check="5.1",
                     severity="ERROR",
                     message=(
                         f"Duplicate visit ID '{vid}' -- "
-                        f"also in block {seen_ids[vid]}"
+                        f"also in {_block_ref(seen_ids[vid], vb)}"
                     ),
                 ))
             else:
-                seen_ids[vid] = vb.block_index
+                seen_ids[vid] = vb
 
     return findings
+
+
+def _visit_admits(vb: VisitBlock):
+    """``vb``'s ``filter_rows`` verdict on a row ``{phv: code}``, or None with no filter."""
+    if not vb.filter_rows:
+        return None
+    return lambda row: _expr.filter_admits(vb.filter_rows, row)
+
+
+def _fallback_reach(vb: VisitBlock, counts_for):
+    """``(switch phv, {code: (rows, {IdValue})})`` for the fallback arms of ``vb``'s id, the codes
+    its own filter certainly rejects dropped (:func:`_visit_ids.fallback_ids`). Raises
+    :class:`_visit_ids.Unparsed` when the reach cannot be evaluated, including with no counts."""
+    if counts_for is None:
+        raise _visit_ids.Unparsed("no value counts")
+    return _visit_ids.fallback_ids(vb.id_expr, counts_for, _visit_admits(vb))
+
+
+def _fallback_duplicates(registry: VisitRegistry, counts_for) -> list[Finding]:
+    """5.1 for ids a (True, ...) fallback arm emits: the same-table ERROR when another Visit block
+    of the table may emit the same id on a row that reaches the fallback.
+
+    For each observed code that reaches a fallback of block A, block B duplicates it when B's
+    filter may admit the code and B's id may take the same ``(namespace, parts)`` there. A label
+    that both blocks emit through non-fallback arms is the label comparison's, not reported
+    twice.
+    """
+    by_pht: dict = {}
+    for vb in registry.blocks:
+        if vb.id_expr and vb.id_values:
+            by_pht.setdefault(vb.pht, []).append(vb)
+    hits: dict[tuple, dict] = {}     # (pht, label) -> {"blocks": set, "codes": set, "why": str}
+    for pht, members in by_pht.items():
+        if len(members) < 2:
+            continue
+        for a in members:
+            fallbacks = [iv for iv in a.id_values if iv.fallback and iv.label]
+            if not fallbacks:
+                continue
+            try:
+                phv, per_code = _fallback_reach(a, counts_for)
+                why = None
+            except _visit_ids.Unparsed as exc:
+                phv, per_code, why = None, None, str(exc)
+            for b in members:
+                if b is a:
+                    continue
+                for f in fallbacks:
+                    if f.label in a.visit_labels and f.label in b.visit_labels:
+                        continue
+                    key = _untabled(f)
+                    if per_code is None:
+                        if not any(_untabled(iv) == key for iv in b.id_values):
+                            continue
+                        codes = set()
+                    else:
+                        codes = {code for code, (_, ids) in per_code.items()
+                                 if any(_untabled(iv) == key for iv in ids)
+                                 and _expr.filter_admits(b.filter_rows, {phv: code}) is not False
+                                 and _may_emit(b, phv, code, key)}
+                        if not codes:
+                            continue
+                    hit = hits.setdefault((pht, f.label), {"blocks": set(), "codes": set(),
+                                                           "why": None, "phv": phv})
+                    hit["blocks"] |= {_block_key(a), _block_key(b)}
+                    hit["codes"] |= codes
+                    hit["why"] = hit["why"] or why
+    findings: list[Finding] = []
+    by_index = {_block_key(vb): vb for vb in registry.blocks}
+    for (pht, label), hit in sorted(hits.items(), key=lambda kv: (str(kv[0][0]), kv[0][1])):
+        blocks = [by_index[i] for i in hit["blocks"]]
+        anchor = min(blocks, key=lambda v: v.identity)
+        if hit["codes"]:
+            reach = (f"observed codes reach it: {hit['phv']} "
+                     + ", ".join(f"'{c}'" for c in sorted(hit["codes"])))
+        else:
+            reach = f"whether observed codes reach it cannot be evaluated ({hit['why']})"
+        for vb in blocks:
+            if vb is not anchor:
+                message = _known_issues.with_example(
+                    f"Duplicate visit label '{label}' -- also in {_block_ref(anchor, vb)}, from "
+                    f"the same table {pht}, through a (True, ...) fallback arm", reach)
+                findings.append(Finding(file=vb.file, block=vb.block_index, check="5.1",
+                                        severity="ERROR", message=message))
+    return findings
+
+
+def _may_emit(vb: VisitBlock, phv: str, code: str, key) -> bool:
+    """Whether Visit block ``vb`` may emit the id ``key`` (an :func:`_untabled` id) on a row whose
+    ``phv`` holds ``code``. An id that cannot be evaluated may."""
+    try:
+        values = _visit_ids.values_at(vb.id_expr, phv, code)
+    except _visit_ids.Unparsed:
+        return True
+    return any(v is not None and _untabled(v) == key for v in values)
+
+
+def reachable_fallback_labels(registry: VisitRegistry, counts_for) -> set[str]:
+    """The fallback labels of Visit blocks that observed codes reach, past each block's own
+    ``filter_rows``: those Visits are emitted, so 5.2 counts them as defined. A block whose
+    reach cannot be evaluated adds nothing."""
+    out: set[str] = set()
+    if counts_for is None:
+        return out
+    for vb in registry.blocks:
+        if not vb.id_expr or not any(iv.fallback for iv in vb.id_values or ()):
+            continue
+        try:
+            _, per_code = _fallback_reach(vb, counts_for)
+        except _visit_ids.Unparsed:
+            continue
+        for _, ids in per_code.values():
+            out |= {iv.label for iv in ids}
+    return out
 
 
 def check_5_2_referential_integrity(
     registry: VisitRegistry,
     all_refs: list[VisitReference],
+    counts_for=None,
 ) -> list[Finding]:
-    """5.2: Every associated_visit reference resolves to a visit.yaml entry."""
+    """5.2: Every associated_visit reference resolves to a Visit block of the cohort.
+
+    A label is defined when a Visit block emits it through a non-fallback arm, or through a
+    fallback arm that observed codes reach (:func:`reachable_fallback_labels`, with
+    ``counts_for``). Every other label an entity's non-fallback arm emits is a WARNING, whatever
+    its wording. Entity fallback labels are judged in :func:`check_5_12_id_coverage`.
+    """
     findings: list[Finding] = []
+    defined = registry.all_labels | reachable_fallback_labels(registry, counts_for)
 
     for ref in all_refs:
         if ref.visit_id and not ref.is_dynamic:
             # Static reference -- must match a static ID or known label
             if (ref.visit_id not in registry.static_ids
-                    and ref.visit_id not in registry.all_labels):
+                    and ref.visit_id not in defined):
                 findings.append(Finding(
                     file=ref.file,
                     block=ref.block_index,
@@ -599,22 +813,16 @@ def check_5_2_referential_integrity(
                     ),
                 ))
         elif ref.visit_labels:
-            # Dynamic or case-based reference -- check labels
             for label in sorted(ref.visit_labels):
-                if label not in registry.all_labels:
-                    is_fallback = any(
-                        kw in label.upper()
-                        for kw in ["UNKNOWN", "DEFAULT", "OTHER"]
-                    )
+                if label not in defined:
                     findings.append(Finding(
                         file=ref.file,
                         block=ref.block_index,
                         check="5.2",
-                        severity="INFO" if is_fallback else "WARNING",
+                        severity="WARNING",
                         message=(
                             f"{ref.class_name}.associated_visit label "
                             f"'{label}' not found in {registry.file_path}"
-                            + (" (fallback/catch-all)" if is_fallback else "")
                         ),
                     ))
 
@@ -624,31 +832,118 @@ def check_5_2_referential_integrity(
 _ID_SLOTS = ("id", "associated_visit", "associated_participant")
 
 
-def _id_exprs(block: dict):
-    """``(class name, slot, expr)`` for every id-like slot at any depth of a block."""
-    def walk(cls_name, cls_def):
+@dataclass
+class IdSite:
+    """One id-like slot (``id``, ``associated_visit``, ``associated_participant``) at any depth.
+
+    ``tables`` and ``filters`` are the ``populated_from`` and ``filter_rows`` of the slot's class
+    and of every class enclosing it, outermost first: a nested derivation reads the rows its
+    enclosing classes admit.
+    """
+    class_name: str
+    slot: str
+    expr: str
+    class_def: dict
+    tables: tuple
+    filters: tuple
+    depth: int
+
+    @property
+    def table(self) -> str | None:
+        return self.tables[-1] if self.tables else None
+
+    def admits(self, row: dict) -> bool | None:
+        """The block's filters on a row ``{phv: code}``: False when one certainly rejects it."""
+        verdicts = [_expr.filter_admits(f, row) for f in self.filters]
+        if False in verdicts:
+            return False
+        return True if all(v is True for v in verdicts) else None
+
+
+def _id_sites(block: dict):
+    """An :class:`IdSite` for every id-like slot at any depth of a block whose ``expr`` is the
+    source linkml-map evaluates (a set ``value`` outranks it)."""
+    def walk(cls_name, cls_def, tables, filters, depth):
+        pf = cls_def.get("populated_from")
+        if isinstance(pf, str) and pf:
+            tables = tables + (pf,)
+        flt = cls_def.get("filter_rows")
+        if isinstance(flt, str) and flt.strip():
+            filters = filters + (flt,)
         slots = cls_def.get("slot_derivations")
         if not isinstance(slots, dict):
             return
         for slot in _ID_SLOTS:
             sd = slots.get(slot)
-            if isinstance(sd, dict) and sd.get("expr") not in (None, ""):
-                yield cls_name, slot, str(sd["expr"])
+            if _visit_ids.winning_source(sd) == "expr":
+                yield IdSite(cls_name, slot, str(sd["expr"]), cls_def, tables, filters, depth)
         for sd in slots.values():
             if isinstance(sd, dict):
                 for ncls, ndef in iter_nested_class_derivs(sd):
                     if isinstance(ndef, dict):
-                        yield from walk(ncls, ndef)
+                        yield from walk(ncls, ndef, tables, filters, depth + 1)
 
     cds = block.get("class_derivations") if isinstance(block, dict) else None
     if isinstance(cds, dict):
         for cls_name, cls_def in cds.items():
             if isinstance(cls_def, dict):
-                yield from walk(cls_name, cls_def)
+                yield from walk(cls_name, cls_def, (), (), 0)
+
+
+def _id_exprs(block: dict):
+    """``(class name, slot, expr)`` for every id-like slot at any depth of a block."""
+    for site in _id_sites(block):
+        yield site.class_name, site.slot, site.expr
 
 
 def _fmt_codes(phv: str, codes: dict[str, int]) -> str:
     return f"{phv} " + ", ".join(f"'{c}' ({n:,} rows)" for c, n in sorted(codes.items()))
+
+
+def _same_tree(a: str, b: str, parse) -> bool:
+    """Whether two expressions parse to the same tree: whitespace and quote style do not count."""
+    ta, tb = parse(a), parse(b)
+    return ta is not None and tb is not None and ast.dump(ta) == ast.dump(tb)
+
+
+def _parse_id(expr: str):
+    try:
+        return _visit_ids._parsed(expr)[0]
+    except _visit_ids.Unparsed:
+        return None
+
+
+def _untabled(iv):
+    """``iv`` with each seed's table qualifier dropped: ``{pht.phv}`` and ``{phv}`` on the
+    block's own table are one column."""
+    return (iv.namespace, tuple(_visit_ids.Seed(p.phv) if isinstance(p, _visit_ids.Seed) else p
+                                for p in iv.parts))
+
+
+def _peer_visit_blocks(registry: VisitRegistry, site: IdSite) -> list[VisitBlock]:
+    """The Visit blocks that read the entity block's table and every row it reads: the same
+    ``populated_from``, and no ``filter_rows`` or one identical to a filter of the entity block."""
+    if not site.table:
+        return []
+    out = []
+    for vb in registry.blocks:
+        if vb.pht != site.table or not vb.id_expr:
+            continue
+        if vb.filter_rows and not any(_same_tree(vb.filter_rows, f, _expr.parse)
+                                      for f in site.filters):
+            continue
+        out.append(vb)
+    return out
+
+
+def _emits(vb: VisitBlock, phv: str, code: str, iv) -> bool:
+    """Whether Visit block ``vb`` certainly emits ``iv`` on a row whose ``phv`` holds ``code``."""
+    try:
+        values = _visit_ids.values_at(vb.id_expr, phv, code)
+    except _visit_ids.Unparsed:
+        return False
+    return len(values) == 1 and None not in values and _untabled(next(iter(values))) == \
+        _untabled(iv)
 
 
 def check_5_12_id_coverage(
@@ -659,15 +954,24 @@ def check_5_12_id_coverage(
     * 5.12 WARNING: an id-like expression the enumerator cannot parse yields no labels and no
       seeds, so 1.8, 5.1, 5.2 and 5.11 skip it; a skip is reported, not silent.
     * 5.2 WARNING: an ``associated_visit`` fallback arm (``(True, 'FHS UNKNOWN VISIT')``) whose
-      label no Visit block defines, when the table's observed codes reach it -- those rows link
-      to a Visit that does not exist -- or when the reach cannot be evaluated. A fallback that
-      no observed code reaches is not reported. ``counts_for(phv)`` gives ``{code: rows}``.
+      id no Visit block of its own table defines, when the table's observed codes reach it --
+      those rows link to a Visit that does not exist -- or when the reach cannot be evaluated.
+      ``counts_for(phv)`` gives ``{code: rows}``.
+
+    A fallback id is defined only by a Visit block on the SAME table that reads every row the
+    entity block reads (no ``filter_rows``, or an identical one) and emits it: the same id
+    expression, or certainly the same ``(namespace, parts)`` on every observed code that reaches
+    the fallback (a peer arm that also tests another variable is not certain). Every fallback
+    label is judged this way: a label of another table, filtered or not, never defines it
+    (#894 D3), and neither does the cohort-wide label set. Codes the entity block's own
+    ``filter_rows`` certainly rejects do not reach it; a code the filter may admit does.
     """
     findings: list[Finding] = []
     for yf in yaml_files:
         rel = yf.relative_to(hv_root).as_posix()
         for idx, block in enumerate(parse_yaml_safe(yf) or []):
-            for cls_name, slot, expr in _id_exprs(block):
+            for site in _id_sites(block):
+                cls_name, slot, expr = site.class_name, site.slot, site.expr
                 try:
                     values = _visit_ids.enumerate_ids(expr)
                 except _visit_ids.Unparsed as exc:
@@ -678,12 +982,14 @@ def check_5_12_id_coverage(
                     continue
                 if slot != "associated_visit" or cls_name == "Visit":
                     continue
-                missing = {v.label for v in values
-                           if v.fallback and v.label and v.label not in registry.all_labels}
+                missing = {v.label for v in values if v.fallback and v.label}
                 if not missing:
                     continue
+                peers = _peer_visit_blocks(registry, site)
+                if any(_same_tree(vb.id_expr, expr, _parse_id) for vb in peers):
+                    continue
                 try:
-                    phv, reach = _visit_ids.fallback_reach(expr, counts_for)
+                    phv, per_code = _visit_ids.fallback_ids(expr, counts_for, site.admits)
                 except _visit_ids.Unparsed as exc:
                     for label in sorted(missing):
                         findings.append(Finding(
@@ -692,12 +998,18 @@ def check_5_12_id_coverage(
                                      f"no Visit block, and whether observed codes reach it "
                                      f"cannot be evaluated ({exc})")))
                     continue
-                for label in sorted(missing & set(reach)):
+                undefined: dict[str, dict[str, int]] = {}
+                for code, (n, ids) in per_code.items():
+                    for iv in ids:
+                        if iv.label in missing and not any(
+                                _emits(vb, phv, code, iv) for vb in peers):
+                            undefined.setdefault(iv.label, {})[code] = n
+                for label in sorted(undefined):
                     findings.append(Finding(
                         file=rel, block=idx, check="5.2", severity="WARNING",
                         message=(f"{cls_name}.associated_visit fallback label '{label}' has no "
                                  f"Visit block, and observed codes reach it: "
-                                 f"{_fmt_codes(phv, reach[label])} -- those rows link to a "
+                                 f"{_fmt_codes(phv, undefined[label])} -- those rows link to a "
                                  f"Visit that does not exist")))
     return findings
 
@@ -719,7 +1031,7 @@ def check_5_3_visit_pht_consistency(
     for vb in registry.blocks:
         if not vb.pht:
             findings.append(Finding(
-                file=registry.file_path,
+                file=vb.file,
                 block=vb.block_index,
                 check="5.3",
                 severity="ERROR",
@@ -729,7 +1041,7 @@ def check_5_3_visit_pht_consistency(
 
         if not PHT_RE.match(str(vb.pht)):
             findings.append(Finding(
-                file=registry.file_path,
+                file=vb.file,
                 block=vb.block_index,
                 check="5.3",
                 severity="ERROR",
@@ -740,7 +1052,7 @@ def check_5_3_visit_pht_consistency(
         if vb.pht not in known_phts:
             label = vb.visit_id or min(vb.visit_labels, default=f"block {vb.block_index}")
             findings.append(Finding(
-                file=registry.file_path,
+                file=vb.file,
                 block=vb.block_index,
                 check="5.3",
                 severity="ERROR",
@@ -767,7 +1079,7 @@ def check_5_4_age_formula(
         # Check that age slots exist
         if not vb.age_start_expr and not vb.age_end_expr:
             findings.append(Finding(
-                file=registry.file_path,
+                file=vb.file,
                 block=vb.block_index,
                 check="5.4",
                 severity="INFO",
@@ -781,7 +1093,7 @@ def check_5_4_age_formula(
             for phv in sorted(vb.age_phvs):
                 if phv not in phv_index:
                     findings.append(Finding(
-                        file=registry.file_path,
+                        file=vb.file,
                         block=vb.block_index,
                         check="5.4",
                         severity="ERROR",
@@ -798,7 +1110,7 @@ def check_5_4_age_formula(
         ]:
             if expr_val and "* 365" not in expr_val and "*365" not in expr_val:
                 findings.append(Finding(
-                    file=registry.file_path,
+                    file=vb.file,
                     block=vb.block_index,
                     check="5.4",
                     severity="INFO",
@@ -830,7 +1142,7 @@ def check_5_6_orphan_visits(
             # Static ID -- check if referenced
             if vb.visit_id not in referenced:
                 findings.append(Finding(
-                    file=registry.file_path,
+                    file=vb.file,
                     block=vb.block_index,
                     check="5.6",
                     severity="INFO",
@@ -845,7 +1157,7 @@ def check_5_6_orphan_visits(
             if unreferenced and len(unreferenced) == len(vb.visit_labels):
                 label_preview = sorted(vb.visit_labels)[0]
                 findings.append(Finding(
-                    file=registry.file_path,
+                    file=vb.file,
                     block=vb.block_index,
                     check="5.6",
                     severity="INFO",
@@ -860,22 +1172,14 @@ def check_5_6_orphan_visits(
 
 # -- Collection interval parsing ----------------------------------------------
 
-# One parse of dbGaP's "Collected in: P1 P2" interval, shared with 3.13 (_visit_ids).
+# One parse of dbGaP's "Collected in: P1 P2" interval, shared with 1.8 (_visit_ids).
 parse_coll_interval_phases = _visit_ids.parse_coll_interval_phases
 expand_ci_phases = _visit_ids.expand_ci_phases
 
-
-def extract_visit_phase_token(visit_label: str) -> str | None:
-    """Extract a phase token from a visit label like 'COPDGene P2' -> 'P2'.
-
-    Heuristic: the last whitespace-separated token that looks like a
-    phase identifier (starts with uppercase letter or digit). Returns
-    None if no phase token is found.
-    """
-    parts = visit_label.strip().split()
-    if len(parts) >= 2:
-        return parts[-1]
-    return None
+# Administrative slots whose PHVs are not "data" -- they are structural
+_ADMIN_SLOTS = frozenset({
+    "associated_visit", "associated_participant", "id", "associated_person", "associated_study",
+})
 
 
 def _extract_data_phvs_from_block(
@@ -891,12 +1195,6 @@ def _extract_data_phvs_from_block(
     data_phvs: set[str] = set()
     case_visit_phvs: set[str] = set()
 
-    # Administrative slots whose PHVs are not "data" -- they are structural
-    admin_slots = {
-        "associated_visit", "associated_participant", "id",
-        "associated_person", "associated_study",
-    }
-
     for slot_name, slot_def in slot_derivs.items():
         if not isinstance(slot_def, dict):
             continue
@@ -907,7 +1205,7 @@ def _extract_data_phvs_from_block(
             if isinstance(raw, str):
                 phvs_in_slot.update(PHV_RE.findall(raw))
 
-        if slot_name in admin_slots:
+        if slot_name in _ADMIN_SLOTS:
             if slot_name == "associated_visit":
                 case_visit_phvs.update(phvs_in_slot)
         else:
@@ -916,8 +1214,122 @@ def _extract_data_phvs_from_block(
     return data_phvs, case_visit_phvs
 
 
-# Condition-class names that may produce false ABSENT on null
+def _class_data_phvs(class_name: str, class_def: dict) -> set[str]:
+    """The data PHVs a class's rows carry: its own non-administrative slots and those of its
+    nested class derivations (a ``Quantity``'s ``value_decimal``), except a nested class with an
+    ``associated_visit`` of its own, whose rows belong to that visit and are judged there."""
+    sites = list(walk_slot_derivations({"class_derivations": {class_name: class_def}}))
+    own_visit = [s.path[: -len("associated_visit")] for s in sites
+                 if s.depth > 0 and s.slot_name == "associated_visit"]
+    out: set[str] = set()
+    for s in sites:
+        if s.slot_name in _ADMIN_SLOTS or any(s.path.startswith(p) for p in own_visit):
+            continue
+        for key in ("expr", "populated_from"):
+            raw = s.slot_def.get(key)
+            if isinstance(raw, str):
+                out.update(PHV_RE.findall(raw))
+    return out
+
+
+# Condition-class names whose status a null source value leaves empty, or fills
 _CONDITION_CLASSES = {"Condition"}
+
+
+def _null_at(ref: str, uncovered: set[str], detail_index: dict[str, dict], sub) -> bool:
+    """True when ``ref`` is a bare PHV collected at none of the ``uncovered`` phases."""
+    if not re.fullmatch(r"phv\d{8}", ref):
+        return False
+    phases = parse_coll_interval_phases((detail_index.get(ref) or {}).get("coll_interval", ""))
+    return phases is not None and not (uncovered & expand_ci_phases(phases, sub))
+
+
+def _expr_names(expr: str) -> set[str] | None:
+    """Every variable ``expr`` reads, as linkml-map resolves it: each ``{ref}`` and each bare
+    name that is not a called function or ``NULL``. A table-qualified ``{pht.phv}`` is read as
+    its table name, which no rule binds. None when the expression does not parse."""
+    try:
+        tree = ast.parse(str(expr).strip(), mode="eval")
+    except SyntaxError:
+        return None
+    called = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    return {n.id for n in ast.walk(tree)
+            if isinstance(n, ast.Name) and id(n) not in called and n.id != "NULL"}
+
+
+def _expr_at_null(expr: str, nulls: set[str]):
+    """What linkml-map 0.6.1 computes for ``expr`` when every variable in ``nulls`` is null.
+
+    Evaluated as dm-bip runs linkml-map: ``strict=True``, with ``NULL`` bound to None. Only the
+    names in ``nulls`` are bound, so an expression that reads any other variable, braced or
+    bare, raises an unbound-name error. Returns ``("null", None)``, ``("value", v)``, or None
+    when the outcome cannot be told: an evaluation error, an unbound name, an empty-string
+    result, or linkml-map not importable.
+    """
+    try:
+        from linkml_map.utils.eval_utils import eval_expr_with_mapping
+    except ImportError:
+        return None
+    try:
+        v = eval_expr_with_mapping(expr, {**{r: None for r in nulls}, "NULL": None},
+                                   strict=True)
+    except Exception:  # noqa: BLE001 - an error or an unbound name is not a known outcome
+        return None
+    if v == "":
+        return None
+    return ("null", None) if v is None else ("value", v)
+
+
+def _null_status_impact(class_def: dict, phv: str, uncovered: set[str],
+                        detail_index: dict[str, dict], sub) -> tuple[str, str]:
+    """(severity, impact) of a Condition row whose data PHV ``phv`` is null at ``uncovered``.
+
+    In linkml-map 0.6.1 a null ``populated_from`` value skips ``value_mappings``; the slot then
+    takes ``value_if_missing`` when one is set, and is null otherwise. ``value_if_missing`` does
+    not apply to an ``expr`` slot, which is evaluated with the null.
+
+    CRITICAL when the status is written with a value the source did not give: a
+    ``value_if_missing`` fill, or an ``expr`` that computes a value from the null. WARNING when
+    the status comes out null (a null required slot is rule 2.12's), or when the status does not
+    read ``phv``. An ``expr`` whose result cannot be told stays CRITICAL.
+    """
+    u = ", ".join(sorted(uncovered))
+    status = (class_def.get("slot_derivations") or {}).get("condition_status")
+    status = status if isinstance(status, dict) else {}
+    fill = status.get("value_if_missing")
+    source = status.get("populated_from")
+    expr = status.get("expr")
+    if expr not in (None, ""):
+        expr = str(expr)
+        if phv not in PHV_RE.findall(expr):
+            return "WARNING", _status_not_from(phv, u)
+        names = _expr_names(expr)
+        outcome = None if names is None else _expr_at_null(
+            expr, {r for r in names if r == phv or _null_at(r, uncovered, detail_index, sub)})
+        if outcome is None:
+            return "CRITICAL", (f"condition_status is computed from a null source at [{u}] -> "
+                                f"rows whose status does not come from a collected answer")
+        kind, value = outcome
+        if kind == "null":
+            return "WARNING", (f"condition_status is computed from a null source at [{u}] and "
+                               f"comes out null -> Condition rows with no status")
+        return "CRITICAL", (f"condition_status is computed from a null source at [{u}] and "
+                            f"comes out '{value}' -> rows asserting '{value}' where the variable "
+                            f"was not collected")
+    if source and phv in PHV_RE.findall(str(source)):
+        if fill not in (None, ""):
+            return "CRITICAL", (f"a null source at [{u}] skips value_mappings and is filled "
+                                f"with value_if_missing '{fill}' -> rows asserting '{fill}' "
+                                f"where the variable was not collected")
+        return "WARNING", (f"a null source at [{u}] skips value_mappings and no "
+                           f"value_if_missing is set, so condition_status is emitted null -> "
+                           f"Condition rows with no status")
+    return "WARNING", _status_not_from(phv, u)
+
+
+def _status_not_from(phv: str, u: str) -> str:
+    return (f"condition_status does not read {phv}, so the slots it feeds are null at [{u}] "
+            f"-> Condition rows with those slots empty")
 
 
 def check_5_8_collection_interval(
@@ -927,72 +1339,69 @@ def check_5_8_collection_interval(
 ) -> list[Finding]:
     """5.8: PHV collection interval vs visit case label mismatch.
 
-    For each transform file using a case() visit expression, extracts the
-    visit phase tokens and compares them against each data PHV's
-    ``coll_interval`` field from the detail index.
+    For every ``associated_visit`` that is a case() expression, at any depth, extracts the visit
+    phase tokens its arms can emit and compares them against each data PHV's ``coll_interval``
+    in the detail index. An arm no row the class's ``filter_rows`` admits can take is skipped:
+    a filter that certainly rejects every code the arm tests for means the phase emits no rows.
+    A filter that cannot be evaluated keeps the arm.
 
-    If a data PHV is NOT collected at a phase that the case expression
-    routes to, the pipeline will process rows for that phase with null
-    data values -- producing NaN measurements or (worse) false ABSENT
-    conditions.
+    If a data PHV is NOT collected at a phase that the case expression routes to, the pipeline
+    processes rows for that phase with null data values.
+
+    A label names a phase only through the cohort's own interval vocabulary: the tokens of every
+    "Collected in:" interval in ``detail_index`` plus its declared sub-phases
+    (:func:`_visit_ids.label_phase`). A label with no word, or several words, from it is not
+    judged; each cohort with such labels gets one INFO saying 5.8 does not apply to them.
 
     Severity:
-        CRITICAL -- Condition class mismatch (null -> false ABSENT)
+        CRITICAL -- Condition class mismatch whose status is written with a value the source did
+                    not give: a value_if_missing fill, or an expr computing a value from the null
+                    (or an expr whose result cannot be told)
         ERROR    -- Measurement/Observation class mismatch (null -> NaN)
+        WARNING  -- Condition class mismatch whose status is emitted null, or does not read the
+                    PHV
     """
     findings: list[Finding] = []
+    intervals = [(v or {}).get("coll_interval") for v in detail_index.values()]
+    vocabularies: dict[str, set[str]] = {}
+    unjudged: dict[str, set[str]] = {}       # cohort -> labels that name no phase
 
     for yaml_file in yaml_files:
-        if yaml_file.name == "visit.yaml":
-            continue
-
         blocks_data = parse_yaml_safe(yaml_file)
         if not blocks_data:
             continue
 
         rel_path = yaml_file.relative_to(hv_root).as_posix()
+        cohort = detect_cohort(yaml_file)
+        sub = _visit_ids.sub_phases(cohort)
+        if cohort not in vocabularies:
+            vocabularies[cohort] = _visit_ids.interval_vocabulary(intervals, sub)
+        vocab = vocabularies[cohort]
 
         for idx, block in enumerate(blocks_data):
             if not isinstance(block, dict):
                 continue
-            class_derivs = block.get("class_derivations", {})
-
-            for class_name, class_def in class_derivs.items():
-                if class_name == "Visit" or not isinstance(class_def, dict):
+            for site in _id_sites(block):
+                if site.slot != "associated_visit" or site.class_name == "Visit":
+                    continue
+                visit_expr = site.expr
+                if not CASE_USAGE_RE.search(visit_expr):
+                    continue
+                try:
+                    visit_labels = _visit_ids.reachable_labels(visit_expr, site.admits)
+                except _visit_ids.Unparsed:
                     continue
 
-                slot_derivs = class_def.get("slot_derivations", {})
-                visit_slot = slot_derivs.get("associated_visit", {})
-                if not isinstance(visit_slot, dict):
+                # The phase each label names, through the cohort's interval vocabulary
+                phase_of = {label: _visit_ids.label_phase(label, vocab) for label in visit_labels}
+                unjudged.setdefault(cohort, set()).update(
+                    label for label, p in phase_of.items() if p is None)
+                case_phases = {p for p in phase_of.values() if p}
+                if not case_phases:
                     continue
 
-                # Only check case()-based visit expressions
-                visit_expr = visit_slot.get("expr")
-                if not visit_expr or not CASE_USAGE_RE.search(str(visit_expr)):
-                    continue
-
-                # Extract visit labels from case expression
-                visit_labels, _ = extract_visit_labels_from_expr(str(visit_expr))
-                if not visit_labels:
-                    continue
-
-                # Extract phase tokens from labels (e.g., "COPDGene P2" -> "P2")
-                label_to_phase: dict[str, str] = {}
-                for label in visit_labels:
-                    phase = extract_visit_phase_token(label)
-                    if phase:
-                        label_to_phase[label] = phase
-                if not label_to_phase:
-                    continue
-
-                case_phases = set(label_to_phase.values())
-
-                # Ignore the (True, None) fallback -- it suppresses, not routes
-                # filter out None labels that came from extract
-                visit_labels.discard("None")
-
-                # Get data PHVs for this block
-                data_phvs, _ = _extract_data_phvs_from_block(class_def)
+                class_name, class_def = site.class_name, site.class_def
+                data_phvs = _class_data_phvs(class_name, class_def)
                 if not data_phvs:
                     continue
 
@@ -1009,12 +1418,7 @@ def check_5_8_collection_interval(
                         # Unstructured or missing coll_interval -> skip
                         continue
 
-                    # Expand ci_phases with known sub-phase aliases
-                    # (e.g., P3 covers P3B in COPDGene)
-                    ci_expanded = expand_ci_phases(ci_phases)
-
-                    # Find phases in the case expression NOT covered
-                    uncovered = case_phases - ci_expanded
+                    uncovered = case_phases - expand_ci_phases(ci_phases, sub)
                     if not uncovered:
                         continue
 
@@ -1023,11 +1427,8 @@ def check_5_8_collection_interval(
                     uncovered_str = ", ".join(sorted(uncovered))
 
                     if is_condition:
-                        severity = "CRITICAL"
-                        impact = (
-                            f"null condition_status at [{uncovered_str}] "
-                            f"may default to ABSENT -> false negatives"
-                        )
+                        severity, impact = _null_status_impact(
+                            class_def, phv, uncovered, detail_index, sub)
                     else:
                         severity = "ERROR"
                         impact = (
@@ -1048,7 +1449,22 @@ def check_5_8_collection_interval(
                         ),
                     ))
 
+    for cohort, labels in sorted(unjudged.items()):
+        if labels:
+            findings.append(Finding(
+                f"priority_variables_transform/{cohort}-ingest", 0, "5.8", "INFO",
+                _labels_not_applicable_message(cohort, labels, vocabularies[cohort])))
     return findings
+
+
+def _labels_not_applicable_message(cohort: str, labels: set[str], vocab: set[str]) -> str:
+    """The INFO 5.8 emits for visit labels that name no phase of the cohort's intervals."""
+    shown = ", ".join(f"'{x}'" for x in sorted(labels)[:5])
+    return _known_issues.with_example(
+        f"5.8 not applicable to {len(labels)} visit label(s) of cohort {cohort}: no single word "
+        f"of the label is a phase of its collection intervals "
+        f"({' '.join(sorted(vocab)) or 'none'}), so collection-interval mismatches are not "
+        f"checked for them", shown)
 
 
 # -- Check 5.9: Visit uuid5 Format Compliance ---------------------------------
@@ -1064,16 +1480,16 @@ def check_5_9_uuid5_format(
     """5.9: Visit IDs should use uuid5 expressions, not plain value: strings.
 
     Checks:
-      a) visit.yaml: every Visit block id: should use expr: with uuid5
+      a) Visit blocks: every Visit block id: should use expr: with uuid5
       b) Entity files: every associated_visit should use expr: with uuid5
     """
     findings: list[Finding] = []
 
-    # 5.9a: visit.yaml blocks
+    # 5.9a: Visit blocks
     for vb in registry.blocks:
         if not vb.id_is_dynamic and vb.visit_id is not None:
             findings.append(Finding(
-                file=registry.file_path,
+                file=vb.file,
                 block=vb.block_index,
                 check="5.9",
                 severity="ERROR",
@@ -1105,6 +1521,18 @@ def check_5_9_uuid5_format(
 # -- Check 5.10: Visit uuid5 Namespace Consistency ----------------------------
 
 
+def _non_canonical_ns(expr: str) -> bool:
+    """Whether a uuid5 id expression can emit an id under a namespace other than the canonical
+    one. The namespace of every value the shared enumerator reads must EQUAL ``_CANONICAL_NS``
+    (``.../VisitX`` and ``.../Visit/`` are other namespaces). An expression the enumerator cannot
+    read falls back to a substring test, so an unreadable form is never passed silently."""
+    try:
+        values = _visit_ids.enumerate_ids(expr)
+    except _visit_ids.Unparsed:
+        return _CANONICAL_NS not in expr
+    return any(v.namespace is not None and v.namespace != _CANONICAL_NS for v in values)
+
+
 def check_5_10_uuid5_namespace(
     registry: VisitRegistry,
     visit_refs: list[VisitReference],
@@ -1115,60 +1543,43 @@ def check_5_10_uuid5_namespace(
 
     The standard namespace is 'https://w3id.org/bdchm/Visit'.
     Any uuid5 call using a different namespace will produce incompatible
-    UUIDs that break visit-entity joins.
+    UUIDs that break visit-entity joins. Every ``associated_visit`` is read, at any depth.
     """
     findings: list[Finding] = []
 
-    # Check visit.yaml blocks
+    # Visit blocks
     for vb in registry.blocks:
-        if vb.id_expr and "uuid5" in vb.id_expr:
-            if _CANONICAL_NS not in vb.id_expr:
-                findings.append(Finding(
-                    file=registry.file_path,
-                    block=vb.block_index,
-                    check="5.10",
-                    severity="CRITICAL",
-                    message=(
-                        f"Visit.id uuid5 uses non-canonical namespace -- "
-                        f"must use '{_CANONICAL_NS}'. Mismatched namespaces "
-                        f"produce incompatible UUIDs"
-                    ),
-                ))
+        if vb.id_expr and "uuid5" in vb.id_expr and _non_canonical_ns(vb.id_expr):
+            findings.append(Finding(
+                file=vb.file,
+                block=vb.block_index,
+                check="5.10",
+                severity="CRITICAL",
+                message=(
+                    f"Visit.id uuid5 uses non-canonical namespace -- "
+                    f"must use '{_CANONICAL_NS}'. Mismatched namespaces "
+                    f"produce incompatible UUIDs"
+                ),
+            ))
 
-    # Check entity files -- need to re-read for raw expr access
     for yf in yaml_files:
-        if yf.name == "visit.yaml":
-            continue
         rel_path = yf.relative_to(hv_root).as_posix()
-        blocks_data = parse_yaml_safe(yf)
-        if not blocks_data:
-            continue
-
-        for idx, block in enumerate(blocks_data):
-            if not isinstance(block, dict):
-                continue
-            class_derivs = block.get("class_derivations", {})
-            for cls_name, cls_def in class_derivs.items():
-                if cls_name == "Visit" or not isinstance(cls_def, dict):
+        for idx, block in enumerate(parse_yaml_safe(yf) or []):
+            for site in _id_sites(block):
+                if site.slot != "associated_visit" or site.class_name == "Visit":
                     continue
-                slot_derivs = cls_def.get("slot_derivations", {})
-                visit_slot = slot_derivs.get("associated_visit", {})
-                if not isinstance(visit_slot, dict):
-                    continue
-                expr = visit_slot.get("expr")
-                if isinstance(expr, str) and "uuid5" in expr:
-                    if _CANONICAL_NS not in expr:
-                        findings.append(Finding(
-                            file=rel_path,
-                            block=idx,
-                            check="5.10",
-                            severity="CRITICAL",
-                            message=(
-                                f"{cls_name}.associated_visit uuid5 uses "
-                                f"non-canonical namespace -- must use "
-                                f"'{_CANONICAL_NS}'"
-                            ),
-                        ))
+                if "uuid5" in site.expr and _non_canonical_ns(site.expr):
+                    findings.append(Finding(
+                        file=rel_path,
+                        block=idx,
+                        check="5.10",
+                        severity="CRITICAL",
+                        message=(
+                            f"{site.class_name}.associated_visit uuid5 uses "
+                            f"non-canonical namespace -- must use "
+                            f"'{_CANONICAL_NS}'"
+                        ),
+                    ))
 
     return findings
 
@@ -1427,9 +1838,9 @@ def main() -> int:
     # Determine which cohorts to process
     if args.cohort.lower() == "all":
         cohort_dirs = sorted(set(
-            detect_cohort(f)
+            f.name[: -len("-ingest")]
             for f in base_dir.iterdir()
-            if f.is_dir() and f.name.endswith("-ingest")
+            if f.is_dir() and f.name.endswith("-ingest") and f.name != "-ingest"
         ))
     else:
         # Canonicalised through the same `_cohorts` resolver the Phase 3 validators use, because
@@ -1449,15 +1860,21 @@ def main() -> int:
     cohorts_skipped: list[str] = []
     scanned_files: list[Path] = []
 
+    def unrun(finding: Finding) -> None:
+        """Record a check that did not run: it fails the run at any --fail-on, and no
+        known-issue entry or baseline rewrite may treat it as a finding that ran."""
+        nonlocal unrun_check
+        all_findings.append(_known_issues.mark_unrun(finding))
+        unrun_check = True
+
     for cohort in cohort_dirs:
         ingest_dir = base_dir / f"{cohort}-ingest"
-        visit_file = ingest_dir / "visit.yaml"
 
         # A cohort NAMED on the command line with no ingest directory was never checked, so it
         # fails the run like any other unrun check; a WARNING skip here exits PASSED having read
         # nothing. `all` is derived from the directories, so it cannot reach this branch.
         if named and not ingest_dir.is_dir():
-            all_findings.append(Finding(
+            unrun(Finding(
                 file=f"priority_variables_transform/{cohort}-ingest/",
                 block=-1,
                 check="5.0",
@@ -1467,59 +1884,46 @@ def main() -> int:
                          f"RUN for it"),
             ))
             cohorts_skipped.append(cohort)
-            unrun_check = True
             continue
 
-        # An ingest directory without visit.yaml means none of 5.1-5.12 ran for that cohort, so
-        # it is an unrun check whether the cohort was named or found under `all`: CI lints
-        # `--cohort all`, and a deleted visit.yaml must fail it at any `--fail-on`.
-        if not visit_file.exists():
-            all_findings.append(Finding(
-                file=f"priority_variables_transform/{cohort}-ingest/",
-                block=-1,
-                check="5.0",
-                severity="ERROR",
-                message=(f"No visit.yaml found for cohort {cohort}, so Phase 5 DID NOT "
-                         f"RUN for it"),
-            ))
-            unrun_check = True
-            cohorts_skipped.append(cohort)
-            continue
-
-        # Build visit registry
-        registry = build_visit_registry(visit_file, hv_root)
-        if registry is None:
-            # None of 5.1-5.10 can run without a registry, so this is an unrun check at any
-            # `--fail-on`, under `all` as well as for a named cohort.
-            all_findings.append(Finding(
-                file=visit_file.relative_to(hv_root).as_posix(),
-                block=-1,
-                check="5.0",
-                severity="ERROR",
-                message=(f"Could not parse visit.yaml or no Visit blocks for {cohort}, so "
-                         f"Phase 5 DID NOT RUN for it"),
-            ))
-            cohorts_skipped.append(cohort)
-            unrun_check = True
-            continue
-
-        # Scan all non-visit YAML files
         yaml_files = find_yaml_files(base_dir, cohort)
-        scanned_files.extend(yaml_files)
-        non_visit_files = [f for f in yaml_files if f.name != "visit.yaml"]
 
         # A spec Phase 5 cannot parse reads as empty to every check below, so its findings
         # vanish and a prune would remove their entries: it is an unrun check, at any --fail-on.
-        for yf in non_visit_files:
+        unparsed = 0
+        for yf in yaml_files:
             error = yaml_parse_error(yf)
             if error:
-                all_findings.append(Finding(
+                unparsed += 1
+                unrun(Finding(
                     file=yf.relative_to(hv_root).as_posix(), block=-1, check="5.0",
                     severity="ERROR",
                     message=(f"Could not parse {yf.name} ({error}), so Phase 5 DID NOT RUN on "
                              f"it"),
                 ))
-                unrun_check = True
+
+        # Visits are defined by Visit blocks in any spec file of the cohort (linkml-map merges
+        # them all), not by a file name. With none, 5.1-5.12 cannot run: an unrun check whether
+        # the cohort was named or found under `all`, at any --fail-on.
+        registry = build_visit_registry(visit_files(yaml_files), hv_root)
+        if registry is None:
+            why = (f"; {unparsed} spec file(s) could not be parsed (see above)" if unparsed
+                   else "")
+            unrun(Finding(
+                file=f"priority_variables_transform/{cohort}-ingest/",
+                block=-1,
+                check="5.0",
+                severity="ERROR",
+                message=(f"No Visit block found in any spec file for cohort {cohort}{why}, so "
+                         f"Phase 5 DID NOT RUN for it"),
+            ))
+            cohorts_skipped.append(cohort)
+            continue
+
+        scanned_files.extend(yaml_files)
+        # Every spec is scanned for associated_visit references; Visit classes are skipped
+        # inside, so a file holding Visit blocks and entity blocks is read for both.
+        non_visit_files = yaml_files
 
         cohort_refs: list[VisitReference] = []
         cohort_blocks: list[TransformBlock] = []
@@ -1540,39 +1944,40 @@ def main() -> int:
 
         # -- Run checks --
 
-        # 5.1: Visit ID uniqueness
-        all_findings.extend(check_5_1_uniqueness(registry))
-
-        # 5.2: Referential integrity
-        all_findings.extend(check_5_2_referential_integrity(registry, cohort_refs))
-
         cache_key = _cohorts.cache_key_for(cohort, args.cache_dir or "")
 
-        # 5.12 (and 5.2 for fallback labels): id expressions the label rules could not check.
-        # A missing value-count index is an unrun check, not an empty one: with stats = {} 5.12
-        # still runs but skips its observed-code half, so a clean exit would read as a pass.
+        # The value-count index feeds the fallback halves of 5.1 and 5.2, and 5.12. A missing
+        # index is an unrun check, not an empty one: with stats = {} those rules still run but
+        # skip their observed-code halves, so a clean exit would read as a pass.
         try:
             stats = (_css.load_stats_index(Path(args.cache_dir), cache_key)
                      if args.cache_dir else None)
         except _cohorts.CacheIntegrityError as exc:
             stats = {}
-            all_findings.append(Finding(
+            unrun(Finding(
                 f"priority_variables_transform/{cohort}-ingest", 0, "5.12", "ERROR",
-                f"{exc} -- so the observed-code half of check 5.12 DID NOT RUN"))
-            unrun_check = True
+                f"{exc} -- so the fallback-reachability halves of checks 5.1 and 5.2 and the "
+                f"observed-code half of check 5.12 DID NOT RUN"))
         if stats is None:
             stats = {}
             where = (f"looked for '{cache_key}_stats.json.gz' in {args.cache_dir}"
                      if args.cache_dir else "no --cache-dir supplied")
-            all_findings.append(Finding(
+            unrun(Finding(
                 f"priority_variables_transform/{cohort}-ingest", 0, "5.12", "ERROR",
-                f"no value-count index for {cohort} ({where}), so the observed-code half of "
-                f"check 5.12 and the fallback-reachability half of 5.2 DID NOT RUN -- rebuild "
-                f"with: {_cohorts.stats_rebuild_command(cache_key)}"))
-            unrun_check = True
-        all_findings.extend(check_5_12_id_coverage(
-            yaml_files, hv_root, registry,
-            lambda phv: stats[phv].counts if phv in stats else None))
+                f"no value-count index for {cohort} ({where}), so the fallback-reachability "
+                f"halves of checks 5.1 and 5.2 and the observed-code half of check 5.12 DID NOT "
+                f"RUN -- rebuild with: {_cohorts.stats_rebuild_command(cache_key)}"))
+        def counts_for(phv, stats=stats):
+            return stats[phv].counts if phv in stats else None
+
+        # 5.1: Visit ID uniqueness
+        all_findings.extend(check_5_1_uniqueness(registry, counts_for))
+
+        # 5.2: Referential integrity
+        all_findings.extend(check_5_2_referential_integrity(registry, cohort_refs, counts_for))
+
+        # 5.12 (and 5.2 for fallback labels): id expressions the label rules could not check.
+        all_findings.extend(check_5_12_id_coverage(yaml_files, hv_root, registry, counts_for))
 
         phv_index = None
         mismatch = None
@@ -1582,11 +1987,10 @@ def main() -> int:
         # an unrun check that exits clean is indistinguishable from a passing one. Both the
         # "no directory was supplied" and "the file is not there" cases count.
         if not args.cache_dir:
-            all_findings.append(Finding(
+            unrun(Finding(
                 f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4", "ERROR",
                 f"no --cache-dir supplied, so check 5.3 and the PHV-index half of 5.4 DID NOT "
                 f"RUN for {cohort} (5.4's structural checks still ran)"))
-            unrun_check = True
         else:
             # The release is checked here for the reason Phase 3 checks it: `cache_key_for`
             # falls back to a legacy cohort-named key when the declared release file is absent,
@@ -1595,19 +1999,19 @@ def main() -> int:
             # Finding, not an exit code, because Phase 5 reports per cohort.
             declared = _cohorts.declared_study(cohort, cache_dir=args.cache_dir)
             if not declared:
-                all_findings.append(Finding(
+                unrun(Finding(
                     f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4/5.8", "ERROR",
                     f"{cohort} declares no dbGaP release, so the cache cannot be checked -- add "
                     f"{_cohorts.declaration_file(cohort)}"))
             else:
                 mismatch = _cohorts.study_mismatch(args.cache_dir, cache_key, declared)
                 if mismatch:
-                    all_findings.append(Finding(
+                    unrun(Finding(
                         f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4/5.8",
                         "ERROR", f"declared release {declared}: {mismatch}"))
 
-            # The release check is MANDATORY, so it cannot rest on a finding alone: findings
-            # are weighed against `--fail-on`, and `--fail-on critical` would reduce a
+            # The release check is MANDATORY, so its finding is an unrun one: findings are
+            # weighed against `--fail-on`, and `--fail-on critical` would reduce a
             # cache/version mismatch to advisory. It also must not go on to CHECK against the
             # mismatched index -- that reports PHVs absent from the wrong release as mapping
             # errors, the exact confusion the check exists to remove. So the index is not
@@ -1617,8 +2021,6 @@ def main() -> int:
             # Deliberately NOT `continue`: 5.6, 5.9 and 5.10 read no cache, and a cohort with a
             # stale cache should still have its visit structure reported.
             release_ok = bool(declared) and not mismatch
-            if not release_ok:
-                unrun_check = True
 
         integrity_error = None
         if args.cache_dir and release_ok:
@@ -1626,17 +2028,15 @@ def main() -> int:
                 phv_index = load_phv_index(Path(args.cache_dir), cache_key)
             except _cohorts.CacheIntegrityError as exc:
                 phv_index, integrity_error = None, exc
-                all_findings.append(Finding(
+                unrun(Finding(
                     f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4", "ERROR",
                     f"{exc} -- so check 5.3 and the PHV-index half of 5.4 DID NOT RUN"))
-                unrun_check = True
             if not phv_index and integrity_error is None:
-                all_findings.append(Finding(
+                unrun(Finding(
                     f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4", "ERROR",
                     f"no PHV index for {cohort} (looked for '{cache_key}.json.gz' in "
                     f"{args.cache_dir}), so check 5.3 and the PHV-index half of 5.4 DID NOT "
                     f"RUN (5.4's structural checks still ran)"))
-                unrun_check = True
 
         # 5.3: Visit <-> PHT consistency, against the authoritative PHV index
         if phv_index:
@@ -1659,19 +2059,17 @@ def main() -> int:
         if not release_ok:
             pass  # the release check above already reported it and failed the run
         elif not args.cache_dir:
-            all_findings.append(Finding(
+            unrun(Finding(
                 f"priority_variables_transform/{cohort}-ingest", 0, "5.8", "ERROR",
                 f"no --cache-dir supplied, so check 5.8 DID NOT RUN for {cohort}"))
-            unrun_check = True
         else:
             try:
                 detail_idx = load_detail_index(Path(args.cache_dir), cache_key)
             except _cohorts.CacheIntegrityError as exc:
                 detail_idx, integrity_error = None, exc
-                all_findings.append(Finding(
+                unrun(Finding(
                     f"priority_variables_transform/{cohort}-ingest", 0, "5.8", "ERROR",
                     f"{exc} -- so check 5.8 DID NOT RUN"))
-                unrun_check = True
             # An ABSENT detail index is an ERROR, by the same rule stated above the PHV index
             # guard: a missing file made 5.8 exit clean, which reads as a pass. Only a detail
             # index that is PRESENT and holds no intervals is a legitimate skip -- that is a
@@ -1679,11 +2077,10 @@ def main() -> int:
             if integrity_error is not None and detail_idx is None:
                 pass  # reported above; the run already fails
             elif detail_idx is None:
-                all_findings.append(Finding(
+                unrun(Finding(
                     f"priority_variables_transform/{cohort}-ingest", 0, "5.8/5.11", "ERROR",
                     f"no detail index for {cohort} (looked for '{cache_key}_detail.json.gz' "
                     f"in {args.cache_dir}), so checks 5.8 and 5.11 DID NOT RUN"))
-                unrun_check = True
             else:
                 # 5.11: participant / visit seeds, against the study subject ID the detail
                 # index names
@@ -1765,17 +2162,16 @@ def main() -> int:
     if blocking:
         print(f"\nFAILED: {len(blocking)} findings at or above "
               f"'{args.fail_on}' severity")
-        return 1
-    elif unrun_check:
-        # Checked BEFORE the pass branch and independent of `--fail-on`: a threshold that can
-        # downgrade the mandatory release check to advisory is not a mandatory check.
-        # `--fail-on critical` did exactly that, and the run then reported PASSED having
-        # skipped 5.3/5.4/5.8 for the cohort whose cache was the wrong release.
+    if unrun_check:
+        # Independent of `--fail-on`: a threshold that can downgrade the mandatory release
+        # check to advisory is not a mandatory check. Stated beside a blocking failure too, so
+        # the run always says that a check did not run.
         print("\nFAILED: at least one check DID NOT RUN -- a named cohort has no ingest "
-              "directory, a cohort has no visit.yaml, a visit.yaml could not be parsed or has "
-              "no Visit blocks, another spec could not be parsed, the mandatory dbGaP release check did not pass, or a required cache "
+              "directory, a cohort has no Visit block in any spec file, a spec could not be "
+              "parsed, the mandatory dbGaP release check did not pass, or a required cache "
               "input was missing (see the ERROR findings above). This is not weighed against "
               "--fail-on.")
+    if blocking or unrun_check:
         return 1
     else:
         if all_findings:

@@ -9,7 +9,9 @@ shows -- so the reviewer reads "this PR silences N findings" at a glance.
     python hv-lint/silencing_summary.py --base origin/main >> "$GITHUB_STEP_SUMMARY"
     python hv-lint/silencing_summary.py --base-dir <dir holding the base versions>
 
-An entry whose issue, status or note changed counts as added: it is a new decision.
+An entry whose issue, status, severity or note changed counts as added: it is a new decision.
+An entry with no ``severity`` reads as the ERROR it accepts, so writing that default out is no
+change.
 """
 
 from __future__ import annotations
@@ -23,20 +25,29 @@ from pathlib import Path
 import yaml
 
 HVLINT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(HVLINT_DIR))
+from _known_issues import DEFAULT_ENTRY_SEVERITY  # noqa: E402
+
 BASELINES_DIR = HVLINT_DIR / "baselines"
 REPO_SUBDIR = "hv-lint/baselines"
 FILES = ("known_issues.yaml", "warning_baseline.json", "removed.yaml")
 LIMIT = 200
 
 
-def _yaml_items(text: str | None) -> list[str]:
-    """Each list item of a known_issues.yaml / removed.yaml text, as a canonical JSON string."""
+def _yaml_items(text: str | None, entries: bool = False) -> list[str]:
+    """Each list item of a known_issues.yaml / removed.yaml text, as a canonical JSON string.
+    With ``entries`` (known_issues.yaml), a missing severity is written as its default."""
     data = yaml.safe_load(text or "") or []
-    return [json.dumps(x, sort_keys=True, default=str) for x in data if isinstance(x, dict)]
+    items = [dict(x) for x in data if isinstance(x, dict)] if isinstance(data, list) else []
+    if entries:
+        for x in items:
+            if x.get("severity") in (None, ""):
+                x["severity"] = DEFAULT_ENTRY_SEVERITY
+    return [json.dumps(x, sort_keys=True, default=str) for x in items]
 
 
 def _rows(text: str | None) -> set[tuple[str, str, str]]:
-    warnings = (json.loads(text).get("warnings", {}) if text and text.strip() else {})
+    warnings = ((json.loads(text) or {}).get("warnings") or {}) if text and text.strip() else {}
     return {(r, c, t) for r, by_c in warnings.items() for c, ts in by_c.items() for t in ts}
 
 
@@ -44,8 +55,9 @@ def added(base: dict[str, str | None], head: dict[str, str | None]) -> dict[str,
     """What ``head`` adds over ``base``, per file name (texts keyed by FILES; None = absent)."""
     out: dict[str, list] = {}
     for name in ("known_issues.yaml", "removed.yaml"):
-        old = set(_yaml_items(base.get(name)))
-        out[name] = [json.loads(x) for x in _yaml_items(head.get(name)) if x not in old]
+        entries = name == "known_issues.yaml"
+        old = set(_yaml_items(base.get(name), entries))
+        out[name] = [json.loads(x) for x in _yaml_items(head.get(name), entries) if x not in old]
     old_rows = _rows(base.get("warning_baseline.json"))
     out["warning_baseline.json"] = sorted(_rows(head.get("warning_baseline.json")) - old_rows)
     return out
@@ -71,10 +83,10 @@ def render(adds: dict[str, list]) -> str:
                  f"(`hv-lint/baselines/removed.yaml`)")
     if ki:
         lines += ["", "### known_issues.yaml", "", "| rule | file | block | message | issue | "
-                  "status |", "|---|---|---|---|---|---|"]
+                  "status | severity |", "|---|---|---|---|---|---|---|"]
         lines += [f"| {_cell(e.get('rule'))} | {_cell(e.get('file'))} | {_cell(e.get('block'))} "
                   f"| {_cell(e.get('message'))} | {_cell(e.get('issue'))} | "
-                  f"{_cell(e.get('status'))} |" for e in ki[:LIMIT]]
+                  f"{_cell(e.get('status'))} | {_cell(e.get('severity'))} |" for e in ki[:LIMIT]]
     if rows:
         lines += ["", "### warning_baseline.json", "", "| rule | cohort | file \\| block \\| "
                   "message |", "|---|---|---|"]

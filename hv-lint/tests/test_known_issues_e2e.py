@@ -98,7 +98,8 @@ def test_phase5_missing_visit_yaml_fails(tmp_path):
     t.write("potassium.yaml", [E.fixture_block("mesa_potassium_b0.yaml")])
     res = E.phase5(t)
     assert res.returncode == 1
-    assert re.search(r"ERROR .*\[5\.0\] No visit.yaml found for cohort MESA", res.stdout)
+    assert re.search(r"ERROR .*\[5\.0\] No Visit block found in any spec file for cohort MESA",
+                     res.stdout)
 
 
 def test_run_all_is_the_one_prune_command(tmp_path):
@@ -603,12 +604,14 @@ def test_prune_refuses_an_unparseable_spec(tmp_path, how):
 
 def test_unevaluable_fallback_reach_fails_ci_through_main(tmp_path):
     """Review round 2 B F4: a fallback label with no Visit block whose reach cannot be evaluated
-    (here a `>` test the evaluator does not read) is a 5.2 WARNING, never a silent skip."""
+    (here a condition on a second variable, so no single switch's counts decide it) is a 5.2
+    WARNING, never a silent skip."""
     t = E.Tree(tmp_path, "FHS")
     t.write("visit.yaml", [E.visit_block("pht012916", "phv00525296", "FHS OFFSPRING EXAM 5")])
     b = E.fixture_block("fhs_cig_smok_b36.yaml")
     v = b["class_derivations"]["MeasurementObservation"]["slot_derivations"]["associated_visit"]
-    v["expr"] = v["expr"].replace("{phv00525297} == '7'", "{phv00525297} > '6'")
+    v["expr"] = v["expr"].replace("{phv00525297} == '7'",
+                                  "{phv00525297} == '7' and {phv00525298} == '1'")
     t.write("cig_smok.yaml", [b])
     res = E.phase5(t)
     assert res.returncode == 1 and "new WARNING [5.2]" in res.stdout, res.stdout[-2000:]

@@ -9,6 +9,7 @@ Run: python -m pytest hv-lint/tests/test_slot_value_rules.py
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 HVLINT = Path(__file__).resolve().parent.parent
@@ -46,9 +47,15 @@ def test_214_bare_none_nested_value_concept():
 
 
 def test_27_does_not_report_none_twice():
+    ctx = vmc.ValidationContext(
+        slot_enums={"Condition": {"condition_status": "StatusEnum"}},
+        enum_raw_values={"StatusEnum": frozenset({"PRESENT"})},
+        slot_enum_values={"Condition": {"condition_status": frozenset({"PRESENT"})}},
+        enum_keys={"StatusEnum": frozenset({"PRESENT"})},
+        enum_indexes={"StatusEnum": None})
+    label, judge = vmc._enum_judge(ctx, "Condition", "condition_status", None)
     vm = {"value_mappings": {"0": "None", "1": "PRESENT"}}
-    assert vmc.check_enum_membership(vm, "Condition", "condition_status",
-                                     frozenset({"PRESENT"}), 0, "x.yaml", "") == []
+    assert vmc.check_enum_membership(vm, "Condition", label, 0, "x.yaml", "", judge) == []
 
 
 # -- 3.10 ----------------------------------------------------------------------------------------
@@ -102,31 +109,36 @@ def test_113_populated_from_and_expr():
     assert [(x.check, x.severity) for x in f] == [("1.13", "INFO")]
 
 
-# -- 2.4 required slot written as case() ---------------------------------------------------------
+# -- a required slot written as case(): 2.12's, not 2.4's ---------------------------------------
 
-def _24(expr: str, required: bool) -> list:
-    cd = {"Condition": {"populated_from": "pht000001", "slot_derivations": {
-        "condition_status": {"expr": expr}}}}
-    ctx = vmc.ValidationContext(
-        required_slots={"Condition": {"condition_status"}} if required else {})
-    return [x for x in vmc.validate_class_derivations(cd, 0, "x.yaml", ctx) if x.check == "2.4"]
-
-
-def test_24_null_catch_all_on_required_slot_warns():
-    f = _24("case(({phv00000001} == 1, 'PRESENT'), (True, None))", required=True)
-    assert [(x.severity, "catch-all is (True, None)" in x.message) for x in f] == [("WARNING", True)]
+def _required_case(expr: str, filter_rows: str | None = None) -> list:
+    cond = {"populated_from": "pht000001", "slot_derivations": {"condition_status": {"expr": expr}}}
+    if filter_rows:
+        cond["filter_rows"] = filter_rows
+    ctx = vmc.ValidationContext(required_slots={"Condition": {"condition_status"}})
+    f = vmc.validate_class_derivations({"Condition": cond}, 0, "x.yaml", ctx)
+    return sorted((x.check, x.severity) for x in f if x.check in ("2.4", "2.12"))
 
 
-def test_24_populated_catch_all_does_not_warn():
-    assert _24("case(({phv00000001} == 1, 'PRESENT'), (True, 'ABSENT'))", required=True) == []
+def test_case_gap_is_not_a_24_finding():
+    """2.4 cannot see filter_rows; its structural WARNING contradicted 2.12 on correct blocks."""
+    assert _required_case("case(({phv00000001} == 1, 'PRESENT'))",
+                          "{phv00000001} == 1") == []
+    assert _required_case("case(({phv00000001} == 1, 'PRESENT'), (True, None))",
+                          "{phv00000001} == 1") == []
 
 
-def test_24_null_catch_all_on_optional_slot_does_not_warn():
-    assert _24("case(({phv00000001} == 1, 'PRESENT'), (True, None))", required=False) == []
+def test_case_gap_a_row_can_reach_is_a_212_error():
+    pytest.importorskip("linkml_map")
+    assert _required_case("case(({phv00000001} == 1, 'PRESENT'))") == [("2.12", "ERROR")]
+    assert _required_case("case(({phv00000001} == 1, 'PRESENT'), (True, None))") == [
+        ("2.12", "ERROR")]
 
 
-def test_24_no_default_message_is_unchanged():
-    f = _24("case(({phv00000001} == 1, 'PRESENT'))", required=True)
-    assert [x.message for x in f] == ["Condition.condition_status is required but its case() has "
-                                      "no (True, ...) arm -- rows no arm matches are emitted "
-                                      "without it"]
+def test_case_gap_closed_by_filter_rows_is_clean():
+    """CHS asthma b0's shape: the filter admits only codes an arm maps."""
+    pytest.importorskip("linkml_map")
+    assert _required_case(
+        "case(({phv00000001} == 0, 'ABSENT'), ({phv00000001} == 9, 'UNKNOWN'), "
+        "({phv00000001} == 1, 'PRESENT'))",
+        "{phv00000001} == 0 or {phv00000001} == 1 or {phv00000001} == 9") == []

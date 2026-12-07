@@ -60,6 +60,22 @@ def test_39_small_codes_adding_up_to_a_tenth_raise_the_largest_to_warning():
     assert f == [("INFO", "7"), ("INFO", "8"), ("WARNING", "9")]
 
 
+def test_39_sees_a_questionnaire_answer_nested_two_class_derivations_deep():
+    """#980 nests each answer as QuestionnaireResponse > items > QuestionnaireResponseItem >
+    response_value > QuestionnaireResponseValue.value. The HCHS CES-D shift on main (keys 1-4,
+    observed codes 0-3) must stay visible in that shape."""
+    def nested(vm):
+        value = {"QuestionnaireResponseValue": {"populated_from": PHT, "slot_derivations": {
+            "value": {"populated_from": PHV, "value_mappings": vm}}}}
+        item = {"QuestionnaireResponseItem": {"populated_from": PHT, "slot_derivations": {
+            "response_value": {"class_derivations": [value]}}}}
+        return {"class_derivations": {"QuestionnaireResponse": {
+            "populated_from": PHT, "slot_derivations": {"items": {"class_derivations": [item]}}}}}
+    counts = {"0": 400, "1": 300, "2": 200, "3": 100}
+    assert _39(nested({"1": "a", "2": "b", "3": "c", "4": "d"}), counts) == [("WARNING", "0")]
+    assert _39(nested({"0": "a", "1": "b", "2": "c", "3": "d"}), counts) == []
+
+
 def test_39_race_code_mapped_by_the_ethnicity_sibling_is_not_dropped():
     block = {"class_derivations": {"Demography": {"populated_from": PHT, "slot_derivations": {
         "race": {"populated_from": PHV, "value_mappings": {"1": "OMOP:8527"}},
@@ -111,12 +127,71 @@ def test_35_nested_populated_from_makes_its_table_reachable():
 # -- 2.7 ---------------------------------------------------------------------------------------
 
 def test_27_every_assignment_form_reports_at_error():
-    pvs = frozenset({"PRESENT", "ABSENT"})
+    ctx = vmc.ValidationContext(
+        slot_enums={"Condition": {"condition_status": "StatusEnum"}},
+        enum_raw_values={"StatusEnum": frozenset({"PRESENT", "ABSENT"})},
+        slot_enum_values={"Condition": {"condition_status": frozenset({"PRESENT", "ABSENT"})}},
+        enum_keys={"StatusEnum": frozenset({"PRESENT", "ABSENT"})},
+        enum_indexes={"StatusEnum": None})
+    label, judge = vmc._enum_judge(ctx, "Condition", "condition_status", None)
     for slot in ({"value": "YES"},
                  {"populated_from": PHV, "value_mappings": {"1": "YES"}},
                  {"expr": "case(({phv00000001} == '1', 'YES'), (True, 'ABSENT'))"}):
-        f = vmc.check_enum_membership(slot, "Condition", "condition_status", pvs, 0, "x.yaml", "")
+        f = vmc.check_enum_membership(slot, "Condition", label, 0, "x.yaml", "", judge)
         assert [(x.check, x.severity) for x in f] == [("2.7", "ERROR")], slot
+
+
+_ENUM_SCHEMA = """\
+id: https://example.org/t
+name: t
+prefixes:
+  linkml: https://w3id.org/linkml/
+  OMOP: https://athena.ohdsi.org/search-terms/terms/
+default_prefix: t
+imports: [linkml:types]
+classes:
+  Person:
+    attributes:
+      relation: {range: RelEnum}
+      shared: {range: SharedEnum}
+      child: {range: ChildEnum}
+enums:
+  RelEnum:
+    permissible_values:
+      "OMOP:45884467": {title: ONESELF, meaning: "OMOP:45884467", aliases: [SELF]}
+      "OMOP:4029630": {title: NATURAL_PARENT, meaning: "OMOP:4029630"}
+  SharedEnum:
+    permissible_values:
+      A: {title: same}
+      B: {title: same}
+  ChildEnum:
+    inherits: [RelEnum]
+    permissible_values:
+      EXTRA: {title: EXTRA_TITLE}
+"""
+
+
+def test_27_accepts_the_spellings_linkml_map_resolves_and_no_others(tmp_path):
+    """linkml-map 0.6.1 writes a title or alias as its key on a closed enum, so the ~1,840
+    ONESELF / NATURAL_MOTHER / race UNKNOWN findings on main were false. A title shared by two
+    keys does not resolve, and an enum with `inherits` is not resolved at all."""
+    schema = tmp_path / "s.yaml"
+    schema.write_text(_ENUM_SCHEMA, encoding="utf-8")
+    ctx = vmc.load_bdchm_schema("unused", str(schema))
+    valid = ctx.slot_enum_values["Person"]
+    assert {"ONESELF", "SELF", "NATURAL_PARENT", "OMOP:45884467"} <= valid["relation"]
+    assert "same" not in valid["shared"]
+    assert "EXTRA_TITLE" not in valid["child"] and "ONESELF" not in valid["child"]
+    assert "EXTRA" in valid["child"] and "OMOP:45884467" in valid["child"]
+
+    # The same answers from linkml-map itself, so the rule cannot drift from the resolver.
+    enum_index = __import__("pytest").importorskip("linkml_map.utils.enum_index")
+    from linkml_runtime import SchemaView
+    sv = SchemaView(str(schema))
+    rel = enum_index.enum_index(sv, "RelEnum")
+    assert rel.resolve("ONESELF")[0] == rel.resolve("SELF")[0] == "OMOP:45884467"
+    assert enum_index.enum_index(sv, "SharedEnum").resolve("same")[0] is None
+    assert enum_index.enum_index(sv, "ChildEnum") is None
 
 
 def test_39_presence_answer_on_a_severity_slot_is_not_a_lost_grade():
@@ -129,8 +204,9 @@ def test_39_presence_answer_on_a_severity_slot_is_not_a_lost_grade():
              "6": "Not Recorded"}
     f = _39(block, {"6": 1118, "4": 894, "1": 806, "5": 412, "2": 297, "3": 81}, codes)
     assert [s for s, code in f if code in ("4", "5")] == []
-    assert ("WARNING", "5") in _39(_status_block({"0": "ABSENT"}),
-                                   {"0": 100, "5": 50}, {"0": "No", "5": "Present"})
+    # Control: on a status slot a dropped "Present" is a lost Yes, an ERROR at any share (P3-1).
+    assert ("ERROR", "5") in _39(_status_block({"0": "ABSENT"}),
+                                 {"0": 100, "5": 50}, {"0": "No", "5": "Present"})
 
 
 # -- 2.10's guard when the codes cannot be evaluated (review round 2 B F4) ----------------------
@@ -138,12 +214,46 @@ def test_39_presence_answer_on_a_severity_slot_is_not_a_lost_grade():
 def test_210_unevaluable_guard_falls_back_to_the_structural_form():
     import _expr
     phv, age = "phv00000001", "{phv00000002} * 365"
-    for expr in (f"None if {{{phv}}} > 1 else {age}", f"{age} if {{{phv}}} > 1 else None"):
-        assert _expr.guarded_by(expr, phv, absent_codes=("0",), present_codes=("1",)) is True
+    # a test the evaluator cannot read on an ABSENT code is not a guard: the age may reach it
+    for expr in (f"None if len(str({{{phv}}})) > 1 else {age}",
+                 f"{age} if len(str({{{phv}}})) > 1 else None"):
+        assert _expr.guarded_by(expr, phv, absent_codes=("1",), present_codes=("3",)) is False
+    # None on every ABSENT code, a PRESENT code undecidable: the structural form decides
+    expr = f"None if {{{phv}}} == 1 or len(str({{{phv}}})) > 5 else {age}"
+    assert _expr.guarded_by(expr, phv, absent_codes=("1",), present_codes=("3",)) is True
+    # `in` on a bare numeric code depends on the loader's typing: guarded only as a number, so
+    # an age reaches ABSENT rows when the column loads as text
+    assert _expr.guarded_by(f"None if {{{phv}}} in (1, 2) else {age}", phv, ("1",), ("3",))         is False
+    assert _expr.guarded_by(f"None if str({{{phv}}}) in ('1', '2') else {age}", phv, ("1",),
+                            ("3",)) is True
     # a test on another variable is not this status's guard, evaluable or not
     assert _expr.guarded_by(f"None if {{phv00000009}} > 1 else {age}", phv, ("0",), ("1",)) is False
     # evaluable and reversed: None on PRESENT
     assert _expr.guarded_by(f"None if {{{phv}}} == 1 else {age}", phv, ("0",), ("1",)) is False
+    # evaluable: an ordering test reads the codes as linkml-map does, and here gives the age to
+    # ABSENT (0 > 1 is False)
+    assert _expr.guarded_by(f"None if {{{phv}}} > 1 else {age}", phv, ("0",), ("1",)) is False
+
+
+def _210(age_expr: str) -> list:
+    """2.10 through the real phase-2 walk on one Condition block."""
+    cd = {"Condition": {"populated_from": PHT, "slot_derivations": {
+        "condition_status": {"populated_from": PHV,
+                             "value_mappings": {"0": "ABSENT", "1": "PRESENT"}},
+        "age_at_condition_start": {"expr": age_expr}}}}
+    return [f.severity for f in vmc.validate_class_derivations(cd, 0, "X-ingest/x.yaml",
+                                                               vmc.ValidationContext())
+            if f.check == "2.10"]
+
+
+def test_210_reads_the_guard_with_the_shared_evaluator():
+    age = "{phv00000002} * 365"
+    assert _210(f"None if {{{PHV}}} == 0 else {age}") == []                  # guarded
+    assert _210(f"None if str({{{PHV}}}) != '1' else {age}") == []           # guarded
+    assert _210(age) == ["WARNING"]                                          # unconditional
+    assert _210(f"None if {{{PHV}}} == 1 else {age}") == ["WARNING"]         # reversed
+    # '0' never equals '0.0' in linkml-map (text, or the number 0): the age reaches ABSENT
+    assert _210(f"None if {{{PHV}}} == '0.0' else {age}") == ["WARNING"]
 
 
 # -- the presence exemption reads the whole label (review round 2 B F5) ------------------------

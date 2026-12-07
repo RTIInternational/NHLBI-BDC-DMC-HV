@@ -10,15 +10,31 @@ blocks across all files of a cohort.
 Two blocks are identical when they agree on all of:
 
     class, populated_from table, source (the status / value slot's
-    effective source: value, else expr, else populated_from -- linkml-map's
-    own precedence, so a dead populated_from under an expr is ignored), concept (drug_concept / condition_concept /
-    procedure_concept / observation_type), associated_visit, and the
-    status / value slot's value_mappings.
+    source as linkml-map evaluates it, ``winning_source``, so a dead
+    populated_from under an expr is ignored), concept (drug_concept /
+    condition_concept / procedure_concept / observation_type),
+    associated_visit, the status / value slot's value_mappings, the concept
+    slot's value_mappings, and the class's filter_rows in a normalized form
+    (the constants of an ``in`` / ``not in`` collection sorted), so two filters
+    that differ only in the order of a membership list still match. Casts are
+    kept: ``str({p}) == '1'`` and ``{p} == '1'`` admit different rows.
+
+A top-level ``class_derivations`` is read in the mapping form and in either
+list form (``- Condition: {...}`` or ``- name: Condition``).
+
+An observation's value slot is the nested Quantity's value_decimal /
+value_integer / value_concept, else its own value_enum / value_boolean /
+value_string.
 
 Provenance, age and other context slots are not compared: two blocks that
-differ only there still emit the same fact twice. Classes without a status
-or value slot (Visit, Person, Demography, ...) are compared on their whole
-body, so only true copies match.
+differ only there still emit the same fact twice. The finding names those
+slots in its ``[example: ...]`` suffix, outside the known-issue fingerprint,
+so editing one of them does not re-key the finding. The core message says
+"Identical to" when the class-level keys (filter_rows, ...) are equal and
+"Same records as" when they differ. Classes without a status
+or value slot (Visit, Person, Demography, ...), and blocks whose status /
+value slot has no source, are compared on their whole body, so only true
+copies match.
 
 Checks:
     1.12  Cross-file identical blocks
@@ -31,6 +47,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import re
@@ -42,9 +59,14 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
+import _expr  # noqa: E402
 import _known_issues  # noqa: E402
-from _derivations import iter_nested_class_derivs  # noqa: E402
+# SOURCE_KEYS / key_is_set stay importable from this module for callers that read them here.
+from _derivations import (  # noqa: E402,F401
+    IMPLICIT_SOURCE, SOURCE_KEYS, iter_class_derivations, iter_nested_class_derivs, key_is_set,
+    winning_source,
+)
 
 SEVERITY_RANK = {"CRITICAL": 5, "ERROR": 4, "HIGH": 3, "WARNING": 2, "INFO": 1}
 PHV_RE = re.compile(r"phv\d{8}")
@@ -98,31 +120,30 @@ def _d(val) -> dict:
     return val if isinstance(val, dict) else {}
 
 
-# linkml-map's own precedence for a slot's source (object_transformer.py, the
-# `if slot_derivation.value ... elif expr ... elif populated_from` chain): a
-# constant `value` beats `expr`, which beats `populated_from`. The identity must
-# key on the source that is EVALUATED, or two blocks whose effective exprs differ
-# fingerprint identical through a shared dead populated_from (rule 1.13).
-_SOURCE_PRECEDENCE = ("value", "expr", "populated_from")
-
-
-def _present(slot: dict, key: str) -> bool:
-    v = slot.get(key)
-    return v is not None and v != ""
-
-
 def _src(slot: dict) -> str:
-    """The slot's effective source: value, else expr, else populated_from."""
-    for key in _SOURCE_PRECEDENCE:
-        if _present(slot, key):
-            return str(slot[key])
-    return ""
+    """The source linkml-map evaluates for ``slot`` (:func:`winning_source`), as text.
+
+    The identity keys on the EVALUATED source, so two blocks whose effective exprs differ never
+    fingerprint identical through a shared dead ``populated_from`` (rule 1.13). A scalar source
+    is its own text; a ``unit_conversion`` also names the ``populated_from`` column it reads;
+    any other structured source is its canonical JSON. A slot with no source set (the implicit
+    same-name column) or an empty ``value`` gives "".
+    """
+    winner = winning_source(slot)
+    if winner == IMPLICIT_SOURCE:
+        return ""
+    val = slot[winner]
+    if winner == "unit_conversion":
+        return f"{slot.get('populated_from') or ''} {json.dumps(val, sort_keys=True, default=str)}"
+    if isinstance(val, (dict, list)):
+        return json.dumps(val, sort_keys=True, default=str)
+    return str(val)
 
 
 def _vm_sig(slot: dict) -> str:
-    # value_mappings apply only on the populated_from path; under a value or an
-    # expr they are dead (rule 1.11) and say nothing about what is emitted.
-    if _present(slot, "value") or _present(slot, "expr"):
+    # value_mappings apply only on the populated_from path; under any other
+    # source they are dead (rule 1.11) and say nothing about what is emitted.
+    if winning_source(slot) != "populated_from":
         return ""
     vm = slot.get("value_mappings")
     if not isinstance(vm, dict):
@@ -130,32 +151,69 @@ def _vm_sig(slot: dict) -> str:
     return json.dumps({str(k): v for k, v in vm.items()}, sort_keys=True, default=str)
 
 
-def _observation_value(slots: dict) -> dict:
+class _FilterNormalizer(ast.NodeTransformer):
+    def visit_Compare(self, node: ast.Compare) -> ast.AST:
+        self.generic_visit(node)
+        for i, op in enumerate(node.ops):
+            target = node.comparators[i]
+            if (isinstance(op, (ast.In, ast.NotIn))
+                    and isinstance(target, (ast.List, ast.Tuple, ast.Set))
+                    and all(isinstance(e, ast.Constant) for e in target.elts)):
+                elts = sorted(target.elts, key=lambda e: (type(e.value).__name__, repr(e.value)))
+                node.comparators[i] = ast.Tuple(elts=elts, ctx=ast.Load())
+        return node
+
+
+def filter_sig(filter_rows) -> str:
+    """A ``filter_rows`` expression in a form that ignores how equivalent filters are written.
+
+    Constants of a membership collection are sorted (``in ['1', '0']`` == ``in ['0', '1']``):
+    membership does not depend on order. Nothing else is rewritten; a cast such as ``str({p})``
+    changes what linkml-map compares (a float-typed column reads ``1.0``), so a filter with a cast
+    and one without are different filters. A filter that does not parse is returned verbatim; no
+    filter is "".
+    """
+    if filter_rows is None or filter_rows == "":
+        return ""
+    tree = _expr.parse(str(filter_rows))
+    if tree is None:
+        return str(filter_rows)
+    return ast.dump(_FilterNormalizer().visit(tree))
+
+
+# An observation's value slots (BDCHM Observation / MeasurementObservation / SdohObservation),
+# after the nested Quantity's.
+OBSERVATION_VALUE_SLOTS = ("value_enum", "value_boolean", "value_string")
+QUANTITY_VALUE_SLOTS = ("value_decimal", "value_integer", "value_concept")
+
+
+def _observation_values(slots: dict) -> list[tuple[str, dict]]:
+    """``[(slot name, derivation)]`` for every value slot an observation sets, the nested
+    ``Quantity``'s first."""
+    out: list[tuple[str, dict]] = []
     for qty_name, qty in iter_nested_class_derivs(slots.get("value_quantity")):
         if qty_name != "Quantity":
             continue
         qslots = _d(_d(qty).get("slot_derivations"))
-        for name in ("value_decimal", "value_integer", "value_concept", "value_string"):
-            if name in qslots:
-                return _d(qslots[name])
-    return _d(slots.get("value_enum"))
+        out.extend((name, _d(qslots[name])) for name in QUANTITY_VALUE_SLOTS if name in qslots)
+    out.extend((name, _d(slots[name])) for name in OBSERVATION_VALUE_SLOTS if name in slots)
+    return out
 
 
 def block_identities(block: dict) -> list[tuple[str, tuple]]:
     """Return ``[(class_name, identity)]`` for each class in a block.
 
     The identity for a class with a status / value slot is
-    ``(class, table, source, concept, visit, value_mappings)``. A class
-    without one is identified by its whole body. A block whose source is
-    empty is skipped: there is nothing to say it reads the same data.
+    ``(class, table, source, concept, visit, value_mappings, concept_mappings,
+    filter)``. An observation's source and mappings are its first value slot's; a second value
+    slot joins the mappings part, so two blocks that differ there are not merged. A class
+    without a status / value slot, or whose slot has no source, is identified by its whole
+    body, so only true copies match.
     """
     out: list[tuple[str, tuple]] = []
-    class_derivs = block.get("class_derivations") if isinstance(block, dict) else None
-    if not isinstance(class_derivs, dict):
+    if not isinstance(block, dict):
         return out
-    for cls_name, cls_def in class_derivs.items():
-        if not isinstance(cls_def, dict):
-            continue
+    for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
         slots = _d(cls_def.get("slot_derivations"))
         table = str(cls_def.get("populated_from") or "")
         visit = _src(_d(slots.get("associated_visit")))
@@ -163,33 +221,71 @@ def block_identities(block: dict) -> list[tuple[str, tuple]]:
             concept_slot, status_slot = CLASS_SLOTS[cls_name]
             status = _d(slots.get(status_slot))
             source = _src(status)
-            concept = _src(_d(slots.get(concept_slot)))
+            concept_def = _d(slots.get(concept_slot))
             vm = _vm_sig(status)
         elif cls_name in OBSERVATION_CLASSES:
-            value = _observation_value(slots)
-            source = _src(value)
-            concept = _src(_d(slots.get("observation_type")))
-            vm = _vm_sig(value)
+            values = _observation_values(slots)
+            source = _src(values[0][1]) if values else ""
+            concept_def = _d(slots.get("observation_type"))
+            vm = _vm_sig(values[0][1]) if values else ""
+            if len(values) > 1:
+                vm += json.dumps([(name, _src(v), _vm_sig(v)) for name, v in values[1:]])
         else:
+            source = ""
+        if not source:
             body = json.dumps(cls_def, sort_keys=True, default=str)
             out.append((cls_name, (cls_name, "body", body)))
             continue
-        if not source:
-            continue
-        out.append((cls_name, (cls_name, table, source, concept, visit, vm)))
+        concept = _src(concept_def)
+        concept_vm = _vm_sig(concept_def)
+        filt = filter_sig(cls_def.get("filter_rows"))
+        out.append((cls_name, (cls_name, table, source, concept, visit, vm, concept_vm, filt)))
     return out
 
 
-def _context_diff(a: dict, b: dict) -> list[str]:
-    """Slot names whose derivation differs between two blocks (same class)."""
-    def slots(block):
-        cds = _d(_d(block).get("class_derivations"))
-        return {name: _d(cd.get("slot_derivations")) if isinstance(cd, dict) else {}
-                for name, cd in cds.items()}
-    sa, sb = slots(a), slots(b)
+FILTER_REWRITTEN = "filter_rows wording"
+
+
+def _classes(block) -> dict[tuple[str, int], dict]:
+    """A block's classes keyed by ``(class name, occurrence)``: a list-form ``class_derivations``
+    may name one class twice, and each occurrence is compared with its counterpart."""
+    out: dict[tuple[str, int], dict] = {}
+    for name, cd in iter_class_derivations(_d(block).get("class_derivations")):
+        k = 0
+        while (name, k) in out:
+            k += 1
+        out[(name, k)] = _d(cd)
+    return out
+
+
+def class_key_diff(a: dict, b: dict) -> set[str]:
+    """Class-level keys other than ``slot_derivations`` whose value differs between two blocks.
+
+    A ``filter_rows`` that differs only in writing (``filter_sig``) is named ``FILTER_REWRITTEN``.
+    """
+    ca, cb = _classes(a), _classes(b)
     diff: set[str] = set()
-    for cls in set(sa) | set(sb):
-        x, y = sa.get(cls, {}), sb.get(cls, {})
+    for cls in set(ca) | set(cb):
+        da, db = ca.get(cls, {}), cb.get(cls, {})
+        for key in (set(da) | set(db)) - {"slot_derivations"}:
+            va, vb = da.get(key), db.get(key)
+            if va == vb:
+                continue
+            if key == "filter_rows" and filter_sig(va) == filter_sig(vb):
+                diff.add(FILTER_REWRITTEN)
+            else:
+                diff.add(key)
+    return diff
+
+
+def _context_diff(a: dict, b: dict) -> list[str]:
+    """What differs between two blocks of the same identity, sorted: the class-level keys of
+    ``class_key_diff`` and the names of slots whose derivation differs."""
+    ca, cb = _classes(a), _classes(b)
+    diff = class_key_diff(a, b)
+    for cls in set(ca) | set(cb):
+        da, db = ca.get(cls, {}), cb.get(cls, {})
+        x, y = _d(da.get("slot_derivations")), _d(db.get("slot_derivations"))
         for slot in set(x) | set(y):
             # `range: string` is a no-op annotation, not a difference.
             xs = {k: v for k, v in _d(x.get(slot)).items() if k != "range"}
@@ -197,6 +293,14 @@ def _context_diff(a: dict, b: dict) -> list[str]:
             if xs != ys:
                 diff.add(slot)
     return sorted(diff)
+
+
+def context_detail(a: dict, b: dict) -> str:
+    """What differs between two blocks of one identity, as text for ``with_example``. It is
+    outside the fingerprint: editing a context slot of either copy must not re-key the finding."""
+    differs = _context_diff(a, b)
+    return (f"differs only in {', '.join(differs)}" if differs
+            else "identical apart from `range:` annotations")
 
 
 def find_cross_file_duplicates(
@@ -226,24 +330,25 @@ def find_cross_file_duplicates(
                 desc = f"{cls_name} (whole block identical)"
                 source = ""
             else:
-                _, table, source, concept, _visit, _vm = ident
+                table, source, concept = ident[1], ident[2], ident[3]
                 desc = f"{cls_name} table={table} source={source[:60]} concept={concept[:60]}"
             for other in files:
                 if other == first.file:
                     continue
                 ref = min((r for r in refs if r.file == other), key=lambda r: r.block)
-                differs = _context_diff(by_ref[first], by_ref[ref])
-                how = (f"differs only in {', '.join(differs)}" if differs
-                       else "identical apart from `range:` annotations")
+                # "Identical" is said only when the class-level keys (the filter) are equal too.
+                lead = ("Same records as" if class_key_diff(by_ref[first], by_ref[ref])
+                        else "Identical to")
                 findings.append(Finding(
                     file=f"priority_variables_transform/{other}",
                     block=ref.block,
                     check="1.12",
                     severity="ERROR",
-                    message=(
-                        f"Identical to {first.file} block {first.block}: {desc} -- "
-                        f"same table, source, concept, visit and status mapping "
-                        f"({how}), so each record is emitted twice"
+                    message=_known_issues.with_example(
+                        f"{lead} {first.file} block {first.block}: {desc} -- "
+                        f"same table, source, concept, visit and status mapping, "
+                        f"so each record is emitted twice",
+                        context_detail(by_ref[first], by_ref[ref]),
                     ),
                 ))
     return findings
@@ -255,15 +360,9 @@ def find_cross_file_duplicates(
 
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads for ``cohort`` (``_paths.spec_files``); settings-only
+    files are left out."""
+    return spec_files(base_dir, cohort, specs_only=True)
 
 
 def parse_args() -> argparse.Namespace:
@@ -295,7 +394,9 @@ def main() -> int:
     blocks_checked = 0
     for file_path in yaml_files:
         rel = file_path.relative_to(base_dir).as_posix()
-        cohort = rel.split("/", 1)[0]
+        cohort = cohort_of_path(file_path, base_dir)
+        if cohort is None:
+            continue
         try:
             with file_path.open(encoding="utf-8") as f:
                 data = yaml.safe_load(f)

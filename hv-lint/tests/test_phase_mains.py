@@ -171,7 +171,7 @@ def test_a_cohort_without_visit_yaml_under_all_fails_the_run(tmp_path, monkeypat
                   "--fail-on", "critical")
     out = capsys.readouterr().out
     assert rc == 1, out
-    assert "ERROR" in out and "No visit.yaml found for cohort EXTRA" in out
+    assert "ERROR" in out and "No Visit block found in any spec file for cohort EXTRA" in out
     assert "PASSED" not in out
 
 
@@ -185,7 +185,7 @@ def test_a_named_cohort_without_visit_yaml_fails_the_run(tmp_path, monkeypatch, 
                   "--fail-on", fail_on)
     out = capsys.readouterr().out
     assert rc == 1, out
-    assert "No visit.yaml found for cohort HCHS" in out
+    assert "No Visit block found in any spec file for cohort HCHS" in out
     assert "PASSED" not in out
 
 
@@ -204,7 +204,7 @@ def test_a_visit_yaml_that_yields_no_registry_fails_at_fail_on_critical(
                   "--fail-on", "critical")
     out = capsys.readouterr().out
     assert rc == 1, out
-    assert "Could not parse visit.yaml or no Visit blocks for HCHS" in out
+    assert "No Visit block found in any spec file for cohort HCHS" in out
     assert "PASSED" not in out
 
 
@@ -584,7 +584,8 @@ def test_phase_5_fails_when_the_stats_index_is_missing(tmp_path, monkeypatch, ca
     out = capsys.readouterr().out
     assert rc == 1, out
     assert f"no value-count index for HCHS (looked for '{KEY}_stats.json.gz'" in out
-    assert "5.12 and the fallback-reachability half of 5.2 DID NOT RUN" in out
+    assert ("fallback-reachability halves of checks 5.1 and 5.2 and the observed-code half "
+            "of check 5.12 DID NOT RUN") in out
     assert "build_phv_stats_index.py --cohort " + KEY in out
 
 

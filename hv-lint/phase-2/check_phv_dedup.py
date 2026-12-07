@@ -29,14 +29,11 @@ import yaml
 # ---------------------------------------------------------------------------
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
-from _derivations import iter_nested_class_derivs  # noqa: E402
+from _derivations import iter_class_derivations, iter_nested_class_derivs  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
-
-# Cohort detection: directory name before "-ingest" -> cohort key
-COHORT_DIR_PATTERN = "-ingest"
 
 # Severity ranking for --fail-on filtering
 SEVERITY_RANK = {"CRITICAL": 5, "ERROR": 4, "HIGH": 3, "WARNING": 2, "INFO": 1}
@@ -74,11 +71,9 @@ class Finding:
 # ---------------------------------------------------------------------------
 
 def _get_cohort_from_path(file_path: Path) -> str:
-    """Extract cohort name from file path (e.g., ARIC-ingest/bmi.yaml -> ARIC)."""
-    for part in file_path.parts:
-        if COHORT_DIR_PATTERN in part:
-            return part.split(COHORT_DIR_PATTERN)[0]
-    return "UNKNOWN"
+    """The cohort of a spec file (ARIC-ingest/bmi.yaml -> ARIC): ``_paths.cohort_of_path``, the
+    innermost ``<cohort>-ingest`` directory, or "UNKNOWN"."""
+    return cohort_of_path(file_path) or "UNKNOWN"
 
 
 
@@ -116,9 +111,8 @@ def extract_value_phvs(block: dict, block_index: int):
     except (KeyError, TypeError):
         return
 
-    for class_name, class_def in class_derivs.items():
-        if not isinstance(class_def, dict):
-            continue
+    # mapping or list form, as linkml-map loads it
+    for class_name, class_def in iter_class_derivations(class_derivs):
         slots = class_def.get("slot_derivations") or {}
 
         if class_name == "Condition":
@@ -150,17 +144,9 @@ def extract_value_phvs(block: dict, block_index: int):
 # ---------------------------------------------------------------------------
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    """Find all *-ingest/*.yaml files, optionally filtered by cohort."""
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.startswith("_")
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads for ``cohort`` (or every cohort), settings-only ``_``
+    files left out (``_paths.spec_files``)."""
+    return spec_files(base_dir, cohort)
 
 
 # ---------------------------------------------------------------------------
@@ -265,9 +251,9 @@ def main() -> int:
     # A file that does not parse was not checked; that is a failure, not a pass.
     for rel_path, err in parse_errors:
         first_line = err.strip().splitlines()[0] if err.strip() else err
-        all_findings.append(Finding(
+        all_findings.append(_known_issues.mark_unrun(Finding(
             rel_path, -1, "2.8", "ERROR", f"YAML parse error, file not checked: {first_line}"
-        ))
+        )))
 
     # -----------------------------------------------------------------------
     # Report

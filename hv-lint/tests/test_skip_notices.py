@@ -3,9 +3,9 @@ whose input is missing fails.
 
 - 1.14 has a visit-evidence pattern only for ARIC and MESA: every other cohort gets one INFO.
 - 1.8's table-name ERROR arm needs FHS's ``_tables`` index: without it the run fails.
-- 3.13 and 5.8 read only "Collected in: P1 P2" intervals (COPDGene): every other cohort gets one
-  INFO -- including FHS, ARIC and CHS, whose detail indexes hold free-text intervals that the
-  old ``any coll_interval`` test counted as coverage and then judged nothing with.
+- 5.8 reads only "Collected in: P1 P2" intervals (COPDGene): every other cohort gets one INFO --
+  including FHS, ARIC and CHS, whose detail indexes hold free-text intervals that name no phase.
+- 3.13 is retired: Phase 3 neither runs it nor accepts it as a --check choice.
 
 Each case drives the component's real main().
 
@@ -83,22 +83,21 @@ def test_18_fails_when_the_fhs_tables_index_is_absent(tmp_path):
     assert "--tables --cohort phs000007.v35 --source-dir" in res.stderr
 
 
-# -- 3.13 / 5.8 ------------------------------------------------------------------------------------
+# -- 3.13 retired / 5.8 ---------------------------------------------------------------------------
 
-def test_313_reports_not_applicable_for_free_text_intervals(tmp_path):
+def test_313_is_retired(tmp_path):
+    """3.13 never fired on the uuid5 visit id form and 5.8 covers the same case: Phase 3 emits
+    no 3.13 finding, does not list it as enabled, and rejects it as a --check choice."""
     t = E.Tree(tmp_path, "FHS")
     t.write("afib.yaml", [E.fixture_block("fhs_afib_b24.yaml")])
     res = E.phase3(t, "validate_semantic.py", run_all=False)
-    assert "[3.13] 3.13 not applicable for cohort FHS: no collection-interval metadata" \
-        in res.stdout, res.stdout[-2000:]
-
-
-def test_313_says_nothing_for_copdgene(tmp_path):
-    t = E.Tree(tmp_path, "COPDGene")
-    t.write("bdy_hgt.yaml", [E.fixture_block("copdgene_bdy_hgt_b0.yaml")])
-    res = E.phase3(t, "validate_semantic.py", run_all=False)
     assert "Files checked:  1" in res.stdout, res.stdout[-2000:] + res.stderr[-800:]
-    assert "not applicable" not in res.stdout
+    assert "[3.13]" not in res.stdout
+    enabled = next(ln for ln in res.stdout.splitlines() if ln.startswith("Enabled checks:"))
+    assert "3.13" not in enabled
+    res = t.run("phase-3/validate_semantic.py", "--cohort", t.cohort, "--cache-dir",
+                str(E.CACHE), "--check", "3.13", run_all=False)
+    assert res.returncode == 2 and "invalid choice: '3.13'" in res.stderr, res.stderr[-800:]
 
 
 def test_58_reports_not_applicable_as_info_not_a_ratcheted_warning(tmp_path):

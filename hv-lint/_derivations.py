@@ -47,8 +47,23 @@ def iter_nested_class_derivs(slot_def):
         if cls_name is not None:
             yield cls_name, spec
     for od in slot_def.get("object_derivations") or []:
-        for name, spec in ((od or {}).get("class_derivations") or {}).items():
-            yield name, spec
+        inner = (od or {}).get("class_derivations") if isinstance(od, dict) else None
+        yield from iter_class_derivations(inner)
+
+
+def iter_class_derivations(class_derivs):
+    """Yield ``(class_name, class_spec)`` for a ``class_derivations`` value in any form linkml-map
+    loads: a mapping ``{Class: spec}``, or a list of items in the forms
+    :func:`classify_derivation_item` reads. Unrecognized items are skipped here; a rule that must
+    report them calls ``classify_derivation_item`` itself."""
+    if isinstance(class_derivs, dict):
+        for name, spec in class_derivs.items():
+            yield name, spec if isinstance(spec, dict) else {}
+    elif isinstance(class_derivs, list):
+        for cd in class_derivs:
+            name, spec = classify_derivation_item(cd)
+            if name is not None:
+                yield name, spec
 
 
 class SlotSite:
@@ -101,9 +116,44 @@ def walk_slot_derivations(block):
     """
     if not isinstance(block, dict):
         return
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return
-    for cls_name, cls_def in class_derivs.items():
+    for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
         if isinstance(cls_def, dict):
             yield from _walk_class(cls_name, cls_def, (), 0, "")
+
+
+# linkml-map 0.6.1 ``ObjectTransformer._derive_slot``: the first source key that is set wins, and
+# every source after it is never read. ``value`` counts when it is not None, the rest when truthy.
+# ``object_derivations`` is flattened into ``class_derivations`` at spec load. Every rule that asks
+# "which key does linkml-map read" uses this one table (1.11 / 1.13, 1.12 identity, visit ids).
+SOURCE_KEYS: tuple[tuple[str, ...], ...] = (
+    ("value",),
+    ("unit_conversion",),
+    ("pivot_operation",),
+    ("expr",),
+    ("populated_from",),
+    ("sources",),
+    ("class_derivations", "object_derivations"),
+)
+IMPLICIT_SOURCE = "same-name column"
+
+
+def key_is_set(slot: dict, key: str) -> bool:
+    """Whether linkml-map treats ``key`` as set on ``slot`` (its own truthiness test)."""
+    if not isinstance(slot, dict) or key not in slot:
+        return False
+    v = slot[key]
+    if key in ("value", "value_if_missing", "value_if_unmapped"):
+        return v is not None
+    if key == "missing_values":
+        # a single sentinel is accepted and wrapped in a list, so a bare 0 is set
+        return v is not None and v != "" and v != []
+    return bool(v)
+
+
+def winning_source(slot: dict) -> str:
+    """The source key linkml-map evaluates for ``slot``, or ``IMPLICIT_SOURCE`` when none is set."""
+    for keys in SOURCE_KEYS:
+        for key in keys:
+            if key_is_set(slot, key):
+                return key
+    return IMPLICIT_SOURCE

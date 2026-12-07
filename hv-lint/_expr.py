@@ -45,70 +45,153 @@ def case_result_literals(expr: str) -> list[str] | None:
     return out
 
 
-def outer_case_gap(expr: str) -> str | None:
-    """How a ``case()`` expression leaves rows null: ``"no-default"``, ``"null-default"`` or None.
+def _literals(node, member: bool) -> list | None:
+    """The constants on the right of a comparison, or None when linkml-map would not compare
+    them element by element.
 
-    ``"no-default"``: the expression IS a ``case()`` with no ``(True, ...)`` arm. ``"null-default"``:
-    its first ``(True, ...)`` arm -- the one that catches every row no earlier arm matches --
-    returns literal ``None``. Either way a required slot written so passes a presence check while
-    emitting nothing on those rows. None for any other expression.
+    ``in`` / ``not in`` take a tuple or list of constants: on a string constant linkml-map tests
+    substrings, and a set literal raises. Every other operator takes one constant: ``== (1,)``
+    compares with the tuple itself, not with its element.
     """
-    tree = parse(expr)
-    if not (isinstance(tree, ast.Call) and isinstance(tree.func, ast.Name)
-            and tree.func.id == "case"):
+    if member:
+        if isinstance(node, (ast.Tuple, ast.List)) and all(
+                isinstance(e, ast.Constant) for e in node.elts):
+            return [e.value for e in node.elts]
         return None
-    for arm in tree.args:
-        if (isinstance(arm, ast.Tuple) and len(arm.elts) == 2
-                and isinstance(arm.elts[0], ast.Constant) and arm.elts[0].value is True):
-            val = arm.elts[1]
-            return "null-default" if isinstance(val, ast.Constant) and val.value is None else None
-    return "no-default"
+    return [node.value] if isinstance(node, ast.Constant) else None
 
 
-def _norm(value) -> str:
+def _coerce(left, right):
+    """linkml-map 0.6.1 ``eval_utils._maybe_coerce_numeric``: a numeric string meeting a number
+    takes that number's type; anything else compares as it is."""
+    if type(left) is type(right):
+        return left, right
+    for a, b, swap in ((left, right, False), (right, left, True)):
+        if isinstance(a, (int, float)) and not isinstance(a, bool) and isinstance(b, str):
+            try:
+                b = type(a)(b)
+            except (ValueError, TypeError):
+                pass
+            return (b, a) if swap else (a, b)
+    return left, right
+
+
+def _column_readings(code: str) -> list:
+    """The values a source cell holding ``code`` can arrive as: the text, and, when the text is
+    a number, that number (a column the loader types as int or float)."""
+    out: list = [code]
     try:
-        return repr(float(value))
-    except (TypeError, ValueError):
-        return str(value)
+        out.append(int(code))
+    except ValueError:
+        try:
+            out.append(float(code))
+        except ValueError:
+            pass
+    return out
 
 
-def _test_holds(node, phv: str, code: str) -> bool | None:
-    """Whether a condition on ``phv`` holds when it carries ``code``; None if it cannot be read.
+_OPS = {ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b,
+        ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b,
+        ast.Gt: lambda a, b: a > b, ast.GtE: lambda a, b: a >= b}
+_CASTS = {"str": str, "int": int, "float": float}
 
-    Reads ``{phv} == 1``, ``str({phv}) != '2'``, ``int({phv}) in (1, 2)`` and ``and`` / ``or`` /
-    ``not`` of them. Codes compare as numbers when both sides are numeric, else as text.
+
+def _compare(node: ast.Compare, bindings: dict, typing: str | None = None) -> bool | None:
+    """One ``<var> <op> <literal(s)>`` comparison, evaluated the way linkml-map 0.6.1 does.
+
+    The comparison operators coerce a numeric string to the other side's number type
+    (``_coercing``), so ``'1' == 1`` holds and ``'1.0' == 1`` does not; ``in`` is not coerced.
+    Whether the loader types a column as text or as a number is not known here, so the answer is
+    computed for every reading of the cell and is None when the readings disagree. A ``str()`` /
+    ``int()`` / ``float()`` wrapper is applied first; one that would raise is None (a row error,
+    not a filter answer). ``typing`` ("text" or "number") fixes the loader's reading of the cell
+    instead.
     """
-    if isinstance(node, ast.BoolOp):
-        vals = [_test_holds(v, phv, code) for v in node.values]
-        if None in vals:
-            return None
-        return all(vals) if isinstance(node.op, ast.And) else any(vals)
-    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
-        v = _test_holds(node.operand, phv, code)
-        return None if v is None else not v
-    if not (isinstance(node, ast.Compare) and len(node.ops) == 1):
+    if len(node.ops) != 1:
         return None
-    left = node.left
+    left, op = node.left, node.ops[0]
+    cast = None
     if (isinstance(left, ast.Call) and isinstance(left.func, ast.Name)
-            and left.func.id in ("str", "int", "float") and len(left.args) == 1):
-        left = left.args[0]
-    if not (isinstance(left, ast.Name) and left.id == phv):
+            and left.func.id in _CASTS and len(left.args) == 1):
+        cast, left = left.func.id, left.args[0]
+    if not isinstance(left, ast.Name) or left.id not in bindings:
         return None
-    right = node.comparators[0]
-    if isinstance(right, ast.Constant):
-        vals = [right.value]
-    elif isinstance(right, (ast.Tuple, ast.List, ast.Set)) and all(
-            isinstance(e, ast.Constant) for e in right.elts):
-        vals = [e.value for e in right.elts]
-    else:
+    member = isinstance(op, (ast.In, ast.NotIn))
+    lits = _literals(node.comparators[0], member)
+    if lits is None:
         return None
-    hit = _norm(code) in {_norm(v) for v in vals}
-    op = node.ops[0]
-    if isinstance(op, (ast.Eq, ast.In)):
-        return hit
-    if isinstance(op, (ast.NotEq, ast.NotIn)):
-        return not hit
+    code = bindings[left.id]
+    if isinstance(op, (ast.Is, ast.IsNot)):
+        if cast or lits != [None]:
+            return None
+        is_none = code is None or code == ""
+        return is_none if isinstance(op, ast.Is) else not is_none
+    if code is None or code == "":
+        return None   # a blank: str(None) is None in linkml-map; no comparison on it is reliable
+    if not member and type(op) not in _OPS:
+        return None
+    answers = set()
+    readings = _column_readings(str(code))
+    if typing == "text":
+        readings = readings[:1]
+    elif typing == "number":
+        readings = readings[-1:]
+    for value in readings:
+        if cast:
+            try:
+                value = _CASTS[cast](value)
+            except (ValueError, TypeError):
+                return None
+        if member:
+            hit = value in lits
+            answers.add(hit if isinstance(op, ast.In) else not hit)
+        else:
+            a, b = _coerce(value, lits[0])
+            try:
+                answers.add(bool(_OPS[type(op)](a, b)))
+            except TypeError:
+                return None   # '<' between text and a number raises in linkml-map too
+    return answers.pop() if len(answers) == 1 else None
+
+
+def holds(node, bindings: dict, typing: str | None = None) -> bool | None:
+    """Three-valued truth of a condition, given some variables' values.
+
+    ``bindings`` maps a variable name (the phv, without braces) to its source value as text; a
+    blank is ``None`` or ``""``. A variable not in ``bindings`` is unknown. ``and`` is False as
+    soon as one operand is False and ``or`` is True as soon as one is True, so the filter
+    ``{x} == 'Y' and {visit} == '2'`` is known to reject ``x='N'`` without knowing the visit.
+    None means "cannot tell": callers must treat it as "may hold", never as False. ``typing``
+    ("text" or "number") evaluates under one loader typing of the columns instead of requiring
+    every typing to agree; a non-numeric value is text under either.
+    """
+    if isinstance(node, ast.Constant) and isinstance(node.value, bool):
+        return node.value
+    if isinstance(node, ast.BoolOp):
+        vals = [holds(v, bindings, typing) for v in node.values]
+        if isinstance(node.op, ast.And):
+            if False in vals:
+                return False
+            return True if all(v is True for v in vals) else None
+        if True in vals:
+            return True
+        return False if all(v is False for v in vals) else None
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+        v = holds(node.operand, bindings, typing)
+        return None if v is None else not v
+    if isinstance(node, ast.Compare):
+        return _compare(node, bindings, typing)
     return None
+
+
+def filter_admits(filter_rows, bindings: dict) -> bool | None:
+    """Whether a block's ``filter_rows`` lets a row with ``bindings`` through: True, False, or
+    None when that cannot be decided (an unreadable filter, or one that depends on variables
+    not in ``bindings``). No filter admits every row."""
+    if filter_rows is None or (isinstance(filter_rows, str) and not filter_rows.strip()):
+        return True
+    tree = parse(filter_rows)
+    return None if tree is None else holds(tree, bindings)
 
 
 def guarded_by(expr: str, phv: str, absent_codes=(), present_codes=()) -> bool:
@@ -119,7 +202,14 @@ def guarded_by(expr: str, phv: str, absent_codes=(), present_codes=()) -> bool:
     as guarded and one gated on a different question does not. Given the status codes that map
     to ABSENT and to PRESENT, the guard must give None on every ABSENT code and a value on at
     least one PRESENT code: ``None if {status} == 1 else {age}`` with 1 -> PRESENT is reversed,
-    not guarded. A test that cannot be evaluated on the codes falls back to the structural form.
+    not guarded. The test is evaluated by :func:`holds` with ``phv`` bound to each code, so it
+    reads exactly as linkml-map does, once per loader typing of the status column (text, number):
+    the guard must hold under every typing, since which one the loader picks is not known here.
+
+    Within one typing, an ABSENT code that certainly gets a value, or whose test cannot be
+    decided (the test reads another variable), means not guarded: an age may reach ABSENT rows.
+    When every ABSENT code certainly gets None but some PRESENT code cannot be decided, the
+    structural form decides (guarded).
     """
     tree = parse(expr)
     if tree is None or not isinstance(tree, ast.IfExp):
@@ -130,12 +220,17 @@ def guarded_by(expr: str, phv: str, absent_codes=(), present_codes=()) -> bool:
         return False
     none_when = is_none(tree.body)   # None is the branch taken when the test holds
 
-    def gives_none(code: str) -> bool | None:
-        holds = _test_holds(tree.test, phv, code)
-        return None if holds is None else holds == none_when
+    def gives_none(code: str, typing: str) -> bool | None:
+        v = holds(tree.test, {phv: code}, typing)
+        return None if v is None else v == none_when
 
-    absent = [gives_none(str(c)) for c in absent_codes]
-    present = [gives_none(str(c)) for c in present_codes]
-    if None in absent or None in present:
-        return True
-    return all(absent) and (not present or not all(present))
+    def guarded_as(typing: str) -> bool:
+        absent = [gives_none(str(c), typing) for c in absent_codes]
+        present = [gives_none(str(c), typing) for c in present_codes]
+        if not all(v is True for v in absent):
+            return False
+        if None in present:
+            return True
+        return not present or not all(present)
+
+    return guarded_as("text") and guarded_as("number")

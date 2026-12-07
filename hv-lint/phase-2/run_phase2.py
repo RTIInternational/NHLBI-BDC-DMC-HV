@@ -2,7 +2,7 @@
 """HV-Lint Phase 2 Manager: Run all BDC-HM model conformance checks.
 
 Orchestrates the Phase 2 sub-components in sequence:
-  1. Model conformance  (validate_model_conformance.py) -- checks 2.1-2.6
+  1. Model conformance  (validate_model_conformance.py) -- checks 2.1-2.7, 2.5b, 2.10, 2.12, 2.14, 2.15
   2. PHV deduplication   (check_phv_dedup.py) -- check 2.8
 
 Each sub-component runs independently and reports its own findings.
@@ -28,7 +28,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 COMPONENTS = {
     "conformance": {
         "script": SCRIPT_DIR / "validate_model_conformance.py",
-        "label": "Model Conformance (2.1-2.6)",
+        "label": "Model Conformance (2.1-2.7, 2.5b, 2.10, 2.12, 2.14, 2.15)",
         "cohort_flag": "--cohort",
         "extra_args": [],
         "pass_bdchm": True,

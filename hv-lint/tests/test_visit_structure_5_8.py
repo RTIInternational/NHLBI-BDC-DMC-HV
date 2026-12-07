@@ -37,11 +37,28 @@ def test_parse_coll_interval_phases_returns_none_for_unstructured_text():
 
 def test_expand_ci_phases_adds_the_copdgene_p3b_alias():
     # COPDGene's Phase 3B is a sub-visit dbGaP rolls into "Collected in: P3".
-    assert vvs.expand_ci_phases({"P3"}) == {"P3", "P3B"}
-    assert vvs.expand_ci_phases({"P1", "P2"}) == {"P1", "P2"}
+    copd = vvs._visit_ids.sub_phases("COPDGene")
+    assert vvs.expand_ci_phases({"P3"}, copd) == {"P3", "P3B"}
+    assert vvs.expand_ci_phases({"P1", "P2"}, copd) == {"P1", "P2"}
+
+
+def test_expand_ci_phases_requires_the_cohort_map():
+    """No merged map: ``sub`` is required, and None means no sub-phases."""
+    import inspect
+    import pytest
+    assert inspect.signature(vvs.expand_ci_phases).parameters["sub"].default is \
+        inspect.Parameter.empty
+    with pytest.raises(TypeError):
+        vvs.expand_ci_phases({"P3"})  # type: ignore[call-arg]
+    assert vvs.expand_ci_phases({"P3"}, None) == {"P3"}
+    with pytest.raises(TypeError):
+        vvs._visit_ids.sub_phases()  # type: ignore[call-arg]
 
 
 # -- check_5_8_collection_interval --------------------------------------------
+
+# The rest of the cohort's detail index: its interval names every phase the labels use.
+VOCAB = {"phv00000099": {"coll_interval": "Collected in: P1 P2 P3", "name": "other"}}
 # End-to-end through the function CI actually calls, closest to the real crash.
 
 
@@ -67,7 +84,7 @@ def test_flags_a_visit_phase_the_phv_was_not_collected_at(tmp_path):
     phv = "phv00568929"
     case_expr = 'case((eq({phv00000002}, 1), "COPDGene P2"))'
     yaml_file = _write_transform_file(tmp_path, "COPDGene", "DrugExposure", phv, case_expr)
-    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}}
+    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}, **VOCAB}
 
     findings = vvs.check_5_8_collection_interval([yaml_file], tmp_path, detail_index)
 
@@ -78,23 +95,25 @@ def test_flags_a_visit_phase_the_phv_was_not_collected_at(tmp_path):
     assert "P3" in findings[0].message
 
 
-def test_condition_class_mismatch_is_critical_not_error(tmp_path):
+def test_condition_class_mismatch_off_the_status_is_a_warning(tmp_path):
+    # The PHV feeds value_string, not condition_status: no status is written from the null.
     phv = "phv00568929"
     case_expr = 'case((eq({phv00000002}, 1), "COPDGene P2"))'
     yaml_file = _write_transform_file(tmp_path, "COPDGene", "Condition", phv, case_expr)
-    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}}
+    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}, **VOCAB}
 
     findings = vvs.check_5_8_collection_interval([yaml_file], tmp_path, detail_index)
 
     assert len(findings) == 1
-    assert findings[0].severity == "CRITICAL"
+    assert findings[0].severity == "WARNING"
+    assert "condition_status does not read phv00568929" in findings[0].message
 
 
 def test_no_finding_when_the_phase_is_covered_directly(tmp_path):
     phv = "phv00568929"
     case_expr = 'case((eq({phv00000002}, 1), "COPDGene P3"))'
     yaml_file = _write_transform_file(tmp_path, "COPDGene", "DrugExposure", phv, case_expr)
-    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}}
+    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}, **VOCAB}
 
     assert vvs.check_5_8_collection_interval([yaml_file], tmp_path, detail_index) == []
 
@@ -105,6 +124,6 @@ def test_no_finding_when_the_phase_is_covered_via_the_sub_phase_alias(tmp_path):
     phv = "phv00568929"
     case_expr = 'case((eq({phv00000002}, 1), "COPDGene P3B"))'
     yaml_file = _write_transform_file(tmp_path, "COPDGene", "DrugExposure", phv, case_expr)
-    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}}
+    detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}, **VOCAB}
 
     assert vvs.check_5_8_collection_interval([yaml_file], tmp_path, detail_index) == []

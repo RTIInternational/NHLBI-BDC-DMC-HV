@@ -8,19 +8,25 @@ Checks:
     2.1  LinkML-Map key validation (unknown keys at any nesting level)
     2.2  BDCHM slot name validation (per-class)
     2.3  BDCHM class name validation
-    2.4  Required/recommended slot enforcement (schema-driven); a required slot written as a
-         case() with no (True, ...) arm is a WARNING (present but null on unmatched rows)
+    2.4  Required/recommended slot enforcement (schema-driven): a required slot that is absent;
+         one that is present but can come out null is 2.12's
     2.5  Object derivation structure validation
     2.5b Nested class range validation (class must match slot's schema range)
     2.6  CURIE format validation
          ext: Known-bad OMOP identifiers (380035630 ethnicity typo)
-    2.7  Enum / value set membership validation (static values, value_mappings targets and
-         case() arm results, read from the parse tree -- all ERROR)
+    2.7  Enum / value set membership validation (static values, value_mappings targets,
+         value_if_missing / value_if_unmapped fallbacks and case() arm results, read from the
+         parse tree): the value linkml-map writes -- resolved through the spec's ``range:`` or
+         the schema slot's enum, by linkml-map's own EnumIndex -- must be a key of the schema
+         slot's enum (ERROR)
     2.10 Unconditional age_at_condition_start on binary Condition blocks (an age written
          ``None if <own status test> else ...`` is guarded)
     2.12 Required slot that can come out null on a row the block emits
-    2.14 Bare ``None`` as a value_mappings target, in any slot at any depth (linkml-map
-         writes the string "None")
+    2.14 Bare ``None`` as a value_mappings target, ``value``, ``value_if_missing`` or
+         ``value_if_unmapped``, in any slot at any depth, and a case() arm returning ``'None'``
+         on a slot 2.7 does not judge (linkml-map writes the string "None")
+    2.15 Identifier slot neither derived nor minted (linkml-map refuses the class: no
+         records), and the cohort's ``_ids.yaml`` settings it depends on
 
     2.11 is not checked: an observed code a block drops is rule 3.9's. 2.13 is reserved for
     range value validation (HV-Lint-Reference.md, planned rules).
@@ -42,6 +48,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass, field
+from typing import Callable
 from pathlib import Path
 
 import yaml
@@ -51,9 +58,9 @@ import yaml
 # ---------------------------------------------------------------------------
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
-from _derivations import classify_derivation_item  # noqa: E402
+from _derivations import classify_derivation_item, iter_class_derivations  # noqa: E402
 import _expr  # noqa: E402
 
 # Check 2.12 evaluates expressions with linkml-map, which cannot be imported
@@ -82,11 +89,12 @@ TRANSFORM_DIR = find_transform_dir()
 
 # The BDC-HM schema every Phase 2 run checks against, pinned to one commit of
 # RTIInternational/NHLBI-BDC-DMC-HM: Phase 2 is enforced and its WARNINGs are ratcheted, so a live
-# `main` would let an upstream schema commit fail every HV PR. 3fe055ed (2026-09-25) is the HM
-# main the #885 census ran on. To bump it: change this value in an HV PR, run
+# `main` would let an upstream schema commit fail every HV PR. 34de32d3 is the commit of HM tag
+# v1.5.0, the schema dm-bip clones; a SHA rather than the tag name, so a moved tag cannot change
+# the result. To bump it: change this value in an HV PR, run
 # `HVLINT_UPDATE_BASELINE=1 python hv-lint/run_all.py --cohort all`, and review the
 # known_issues.yaml / warning_baseline.json changes in that PR. `--bdchm-ref` overrides it per run.
-BDCHM_REF = "3fe055edaa6f456e6322fa3d573c32f397546dff"
+BDCHM_REF = "34de32d33e71e41668ee3bf570e6a00f16ecd87c"
 
 BDCHM_URL_TEMPLATE = (
     "https://raw.githubusercontent.com/RTIInternational/"
@@ -165,6 +173,53 @@ VALID_TRANSFORMATION_SPEC_KEYS: frozenset = frozenset()
 VALID_CLASS_DERIVATION_KEYS: frozenset = frozenset()
 VALID_SLOT_DERIVATION_KEYS: frozenset = frozenset()
 
+# An enum with any of these is not indexed by linkml-map 0.6.1 (enum_index._DYNAMIC_ENUM_SLOTS):
+# its output values are not resolved through titles or aliases (rule 2.7).
+_LINKML_MAP_OPEN_ENUM_SLOTS = ("reachable_from", "matches", "concepts", "include", "minus", "inherits")
+
+
+@dataclass(frozen=True)
+class _SpellingIndex:
+    """Rule 2.7's stand-in for linkml-map's ``EnumIndex`` where linkml-map cannot be imported.
+
+    Same ``resolve`` contract, on a closed enum only: a key resolves to itself, then a meaning,
+    then a title or alias that names exactly one key. Meanings are compared as written, not as
+    expanded URIs.
+    """
+    enum_name: str
+    keys: frozenset[str]
+    by_meaning: dict[str, frozenset[str]]
+    by_spelling: dict[str, str]
+
+    @classmethod
+    def build(cls, enum_name: str, edef, unique_spellings: frozenset[str]) -> "_SpellingIndex | None":
+        if edef is None or not edef.permissible_values or any(
+                getattr(edef, s, None) for s in _LINKML_MAP_OPEN_ENUM_SLOTS):
+            return None
+        by_meaning: dict[str, set[str]] = {}
+        by_spelling: dict[str, str] = {}
+        for key, pv in edef.permissible_values.items():
+            if getattr(pv, "meaning", None):
+                by_meaning.setdefault(str(pv.meaning), set()).add(str(key))
+            for spelling in [getattr(pv, "title", None), *(getattr(pv, "aliases", None) or [])]:
+                if spelling in unique_spellings:
+                    by_spelling[spelling] = str(key)
+        return cls(enum_name, frozenset(str(k) for k in edef.permissible_values),
+                   {m: frozenset(k) for m, k in by_meaning.items()}, by_spelling)
+
+    def resolve(self, value: str) -> tuple[str | None, str | None]:
+        if value in self.keys:
+            return value, None
+        keys = self.by_meaning.get(value)
+        if keys and len(keys) == 1:
+            return next(iter(keys)), None
+        if keys:
+            return None, (f"{value!r} matches more than one permissible value of enum "
+                          f"{self.enum_name}: {sorted(keys)}")
+        if value in self.by_spelling:
+            return self.by_spelling[value], None
+        return None, f"{value!r} is not a permissible value of enum {self.enum_name}"
+
 # CURIE prefix -> (compiled regex for identifier part, human description)
 CURIE_RULES: dict[str, tuple[re.Pattern, str]] = {
     "OMOP":  (re.compile(r"^\d{4,9}$"), "numeric, 4-9 digits"),
@@ -228,6 +283,27 @@ class ValidationContext:
     class_ancestors: dict[str, set[str]] = field(default_factory=dict)  # {class: {self, parent, ...}}
     # Check 2.7: {class: {slot: frozenset(valid_enum_values)}} -- only static enums
     slot_enum_values: dict[str, dict[str, frozenset[str]]] = field(default_factory=dict)
+    # Check 2.7: {enum: valid values}, for a spec-level `range:` override; None = dynamic (skip)
+    enum_values: dict[str, frozenset[str] | None] = field(default_factory=dict)
+    # Check 2.7: {enum: {title or alias: hint}} for an enum linkml-map does not index (it
+    # passes the value through), so a PV's title there is written as text, not as its key
+    unresolved_spellings: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Check 2.7: {class: {slot: enum name}}
+    slot_enums: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Check 2.7: {enum: index linkml-map resolves an output value through}, None for an enum it
+    # does not index (the value passes through unchanged). The index is linkml-map's own
+    # EnumIndex, or _SpellingIndex where linkml-map cannot be imported.
+    enum_indexes: dict[str, object | None] = field(default_factory=dict)
+    # Check 2.7: {enum: its static PV keys, inherited and included ones too}
+    enum_keys: dict[str, frozenset[str]] = field(default_factory=dict)
+    # Check 2.7: {enum: PV keys and meanings}; None = dynamic (reachable_from), which cannot be
+    # validated locally. A value written unresolved must be one of enum_keys, not a meaning.
+    enum_raw_values: dict[str, frozenset[str] | None] = field(default_factory=dict)
+    # Check 2.7: {enum: {meaning: the one static PV key it belongs to}}, the key to write in
+    # place of a meaning linkml-map writes unchanged
+    enum_meaning_keys: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Check 2.15: {class: identifier slot} for a class whose records need an identifier
+    identifier_slots: dict[str, str] = field(default_factory=dict)
     # Check 2.6: the schema's declared CURIE prefixes, plus HV_EXTRA_PREFIXES
     prefixes: frozenset[str] = frozenset()
     # Check 2.6 runs only on these {class: {slot}}: a slot whose range takes a CURIE. None (a
@@ -326,16 +402,113 @@ def load_bdchm_schema(bdchm_ref: str, bdchm_schema: str | None) -> ValidationCon
     for enum_name in enum_names:
         _resolve_enum_pvs(enum_name)
 
+    # linkml-map 0.6.1 resolves an output value to its permissible-value KEY through the
+    # target enum's title and aliases as well (utils/enum_index.py, after key and meaning), so
+    # `value: ONESELF` is written as OMOP:45884467. It does so only for a closed enum -- one with
+    # no reachable_from / matches / concepts / include / minus / inherits; on any other a value
+    # passes through unchanged, so only a key or meaning is valid there. A title or alias shared
+    # by two keys does not resolve (strict mode raises) and stays a 2.7 ERROR.
+    def _enum_spellings(enum_name: str) -> frozenset[str]:
+        edef = all_enums.get(enum_name)
+        if edef is None or not edef.permissible_values or any(
+                getattr(edef, s, None) for s in _LINKML_MAP_OPEN_ENUM_SLOTS):
+            return frozenset()
+        keys_by_spelling: dict[str, set[str]] = {}
+        for key, pv in edef.permissible_values.items():
+            for spelling in [getattr(pv, "title", None), *(getattr(pv, "aliases", None) or [])]:
+                if spelling:
+                    keys_by_spelling.setdefault(spelling, set()).add(key)
+        return frozenset(s for s, keys in keys_by_spelling.items() if len(keys) == 1)
+
+    # An enum linkml-map does not index (inherits, include, ...) still has static values when
+    # they resolve. A unique title or alias among them is written out as text, not as its key:
+    # the 2.7 message names the key to write instead.
+    def _pv_items(enum_name: str, seen: frozenset = frozenset()) -> list[tuple[str, object]]:
+        edef = all_enums.get(enum_name)
+        if edef is None or enum_name in seen:
+            return []
+        items = list((edef.permissible_values or {}).items())
+        for inc_expr in edef.include or []:
+            inc_pvs = getattr(inc_expr, "permissible_values", None)
+            if isinstance(inc_pvs, dict):
+                items.extend(inc_pvs.items())
+        for parent in edef.inherits or []:
+            items.extend(_pv_items(parent, seen | {enum_name}))
+        return items
+
+    def _unresolved_spellings(enum_name: str) -> dict[str, str]:
+        edef = all_enums.get(enum_name)
+        reason = next((s for s in _LINKML_MAP_OPEN_ENUM_SLOTS if getattr(edef, s, None)), None)
+        if edef is None or reason is None or enum_pvs.get(enum_name) is None:
+            return {}
+        keys_by_spelling: dict[tuple[str, str], set[str]] = {}
+        for key, pv in _pv_items(enum_name):
+            for kind, spellings in (("titles", [getattr(pv, "title", None)]),
+                                    ("aliases", getattr(pv, "aliases", None) or [])):
+                for spelling in spellings:
+                    if spelling:
+                        keys_by_spelling.setdefault((spelling, kind), set()).add(key)
+        hints: dict[str, str] = {}
+        for (spelling, kind), keys in sorted(keys_by_spelling.items()):
+            if len(keys) == 1 and spelling not in hints:
+                hints[spelling] = (f"linkml-map does not resolve {kind} on an {reason} enum; "
+                                   f"write '{next(iter(keys))}'")
+        return hints
+
+    try:
+        from linkml_map.utils.enum_index import enum_index as _linkml_map_enum_index
+    except Exception:  # noqa: BLE001 - linkml-map may not import (Python 3.14)
+        _linkml_map_enum_index = None
+
+    for enum_name in enum_names:
+        pvs = enum_pvs.get(enum_name)
+        ctx.enum_values[enum_name] = None if pvs is None else pvs | _enum_spellings(enum_name)
+        ctx.enum_raw_values[enum_name] = pvs
+        ctx.enum_keys[enum_name] = frozenset(str(k) for k, _ in _pv_items(enum_name))
+        keys_by_meaning: dict[str, set[str]] = {}
+        for key, pv in _pv_items(enum_name):
+            if getattr(pv, "meaning", None):
+                keys_by_meaning.setdefault(str(pv.meaning), set()).add(str(key))
+        ctx.enum_meaning_keys[enum_name] = {
+            m: next(iter(k)) for m, k in keys_by_meaning.items() if len(k) == 1}
+        if _linkml_map_enum_index is not None:
+            ctx.enum_indexes[enum_name] = _linkml_map_enum_index(sv, enum_name)
+        else:
+            ctx.enum_indexes[enum_name] = _SpellingIndex.build(
+                enum_name, all_enums.get(enum_name), _enum_spellings(enum_name))
+        hints = _unresolved_spellings(enum_name)
+        if hints:
+            ctx.unresolved_spellings[enum_name] = hints
+
     # Map class.slot -> valid enum values (only for static enums with values)
     for cls_name in ctx.valid_classes:
         slots = sv.class_induced_slots(cls_name)
         for s in slots:
             if s.range in enum_names:
-                pvs = enum_pvs.get(s.range)
+                ctx.slot_enums.setdefault(cls_name, {})[s.name] = s.range
+                pvs = ctx.enum_values.get(s.range)
                 if pvs is not None:
                     if cls_name not in ctx.slot_enum_values:
                         ctx.slot_enum_values[cls_name] = {}
                     ctx.slot_enum_values[cls_name][s.name] = pvs
+
+    # Check 2.15: the identifier slot of each class whose records need one, as linkml-map
+    # 0.6.1 decides it (content_id.ContentIdSynthesizer.identifier_slot): none for an abstract
+    # or mixin class.
+    try:
+        from linkml_map.transformer.content_id import ContentIdSynthesizer
+        _identifier_slot = ContentIdSynthesizer(sv).identifier_slot
+    except Exception:  # noqa: BLE001 - linkml-map may not import (Python 3.14); same rule
+        def _identifier_slot(cls_name: str) -> str | None:
+            cdef = sv.all_classes().get(cls_name)
+            if cdef is None or cdef.abstract or cdef.mixin:
+                return None
+            slot = sv.get_identifier_slot(cls_name)
+            return str(slot.name) if slot else None
+    for cls_name in ctx.valid_classes:
+        id_slot = _identifier_slot(cls_name)
+        if id_slot:
+            ctx.identifier_slots[cls_name] = id_slot
 
     # Check 2.6 scope: a slot takes a CURIE when its range is a uriorcurie/uri/curie type, or an
     # enum that is open (no static values: reachable_from, or inherits one) or whose values are
@@ -378,16 +551,14 @@ def load_bdchm_schema(bdchm_ref: str, bdchm_schema: str | None) -> ValidationCon
 # ---------------------------------------------------------------------------
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    """Find all *-ingest/*.yaml files, optionally filtered by cohort."""
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads for ``cohort`` (or every cohort): ``*.yaml`` and
+    ``*.yml``, recursively (``_paths.spec_files``).
+
+    A settings-only ``_`` file (``_ids.yaml``) is not a spec: 2.15 reads it
+    (:func:`load_id_settings`). A ``_`` file that carries ``class_derivations`` is translated,
+    so it is checked as a spec.
+    """
+    return spec_files(base_dir, cohort)
 # ---------------------------------------------------------------------------
 
 def check_top_level_keys(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
@@ -522,63 +693,149 @@ def check_curies_in_expr(
 # ---------------------------------------------------------------------------
 
 def check_enum_membership(
-    slot_def: dict, class_name: str, slot_name: str,
-    valid_pvs: frozenset[str], block_idx: int, rel_path: str,
-    path_prefix: str
+    slot_def: dict, class_name: str, slot_name: str, block_idx: int, rel_path: str,
+    path_prefix: str, judge: Callable[[str], str | None],
 ) -> list[Finding]:
     """Check 2.7: Validate that assigned values are valid enum members.
 
-    Checks three assignment forms:
+    Checks four assignment forms:
       1. value: "STATIC_VALUE"
       2. value_mappings: {source_code: "TARGET_VALUE", ...}
-      3. expr: "case((..., 'VALUE1'), (..., 'VALUE2'))"
+      3. value_if_missing / value_if_unmapped: "TARGET_VALUE"
+      4. expr: "case((..., 'VALUE1'), (..., 'VALUE2'))"
+
+    ``judge`` returns None for a value linkml-map writes as a valid member, else the message
+    tail that says why not (:func:`_enum_judge`).
+
+    One finding per written spelling: a target that several source codes map to is one defect
+    with one fix. The message names the first form that writes it; the source codes (and any
+    further form) go through ``_known_issues.with_example``, so adding or removing a code that
+    maps to the same target does not re-key the finding.
+
+    The string ``None`` in ``value``, a mapping target or a fallback is rule 2.14's, which sees
+    every slot; reporting it here too would count one defect twice. A ``case()`` arm that
+    returns ``'None'``, ``'null'`` or ``''`` writes that string, so it is checked like any other.
     """
     findings: list[Finding] = []
     fqname = f"{path_prefix}{class_name}.{slot_name}"
+    # spelling -> (first form that writes it, source codes, further forms)
+    written: dict[str, tuple[str, list[str], list[str]]] = {}
+
+    def _add(form: str, val: str, source=None) -> None:
+        first, sources, forms = written.setdefault(val, (form, [], []))
+        if source is not None:
+            sources.append(f"'{source}'")
+        elif form != first and form not in forms:
+            forms.append(form)
 
     # 1. Static value
     value = slot_def.get("value")
-    if isinstance(value, str) and value:
-        if value not in valid_pvs:
-            findings.append(Finding(
-                rel_path, block_idx, "2.7", "ERROR",
-                f"Value '{value}' is not a valid member of the enum for "
-                f"{fqname} (valid: {_format_pvs(valid_pvs)})"
-            ))
+    if isinstance(value, str) and value and value != "None":
+        _add("Value", value)
 
     # 2. value_mappings targets
     vm = slot_def.get("value_mappings")
     if isinstance(vm, dict):
         for source_key, target_val in vm.items():
-            # A bare None is rule 2.14's, which sees every slot; reporting it here too would
-            # count one defect twice.
             if not isinstance(target_val, str) or target_val == "None":
                 continue
-            if target_val not in valid_pvs:
-                findings.append(Finding(
-                    rel_path, block_idx, "2.7", "ERROR",
-                    f"value_mappings target '{target_val}' "
-                    f"(from source '{source_key}') is not a valid member of "
-                    f"the enum for {fqname} "
-                    f"(valid: {_format_pvs(valid_pvs)})"
-                ))
+            _add("value_mappings target", target_val, source_key)
 
-    # 3. Case expression result values: element [1] of each case() arm, read from the parse
+    # 3. Fallbacks: linkml-map writes them into the slot like a mapping target.
+    for key in ("value_if_missing", "value_if_unmapped"):
+        fallback = slot_def.get(key)
+        if isinstance(fallback, str) and fallback and fallback != "None":
+            _add(key, fallback)
+
+    # 4. Case expression result values: element [1] of each case() arm, read from the parse
     # tree, so a membership tuple such as `in ("1", "2")` is never taken for a result.
     expr = slot_def.get("expr")
     if isinstance(expr, str) and "case(" in expr:
         for result_val in _expr.case_result_literals(expr) or []:
-            if result_val.lower() in ("none", "null", ""):
-                continue
-            if result_val not in valid_pvs:
-                findings.append(Finding(
-                    rel_path, block_idx, "2.7", "ERROR",
-                    f"case() result '{result_val}' is not a valid member "
-                    f"of the enum for {fqname} "
-                    f"(valid: {_format_pvs(valid_pvs)})"
-                ))
+            _add("case() result", result_val)
 
+    for val, (form, sources, forms) in written.items():
+        tail = judge(val)
+        if tail is None:
+            continue
+        example = "; ".join(
+            ([f"from source {', '.join(sources)}"] if sources else [])
+            + ([f"also {', '.join(forms)}"] if forms else []))
+        findings.append(Finding(
+            rel_path, block_idx, "2.7", "ERROR", _known_issues.with_example(
+                f"{form} '{val}' is not a valid member of the enum for {fqname}{tail}",
+                example)))
     return findings
+
+
+def _enum_judge(ctx: ValidationContext, class_name: str, slot_name: str, override
+                ) -> tuple[str, Callable[[str], str | None]] | None:
+    """``(slot label, judge)`` for rule 2.7 on one slot, or None when nothing the slot is given
+    can be judged.
+
+    linkml-map 0.6.1 resolves an output value through the index of the spec's ``range:`` when
+    one is set, else of the schema slot's range (``transformer._target_enum_index``): a closed
+    enum's index turns a key, meaning, title or alias into its key, and a value it cannot
+    resolve raises in strict mode; any other range, an open enum or a non-enum, writes the value
+    unchanged. BDC-HM validates the record against the SCHEMA slot's range:
+
+    - a ``range:`` naming a closed enum is judged with that enum's index whatever the schema
+      slot is (a string, a dynamic enum): a value it does not resolve is an ERROR;
+    - the resolved key must also be a key of the schema slot's enum when that enum has static
+      values; a string or dynamic schema range takes any key;
+    - a value written unchanged must be a KEY of the schema slot's static enum: linkml-map
+      writes a meaning, title or alias as that text, which is not a permissible value.
+    """
+    schema_enum = ctx.slot_enums.get(class_name, {}).get(slot_name)
+    raw_values = ctx.enum_raw_values.get(schema_enum) if schema_enum else None
+    shown = ctx.slot_enum_values.get(class_name, {}).get(slot_name)
+    static = schema_enum is not None and raw_values is not None and shown is not None
+    schema_keys = ctx.enum_keys.get(schema_enum, frozenset()) if static else None
+    has_override = isinstance(override, str) and bool(override)
+    range_name = override if has_override else schema_enum
+    index = ctx.enum_indexes.get(range_name) if range_name else None
+    if not static and index is None:
+        # the value is written unchanged into a slot with no static enum to hold it against
+        return None
+    hints = {} if has_override else ctx.unresolved_spellings.get(schema_enum, {})
+    label = f"{slot_name} (range {override})" if has_override else slot_name
+    valid = f" (valid: {_format_pvs(shown)})" if shown is not None else ""
+    valid_keys = f" (valid: {_format_pvs(schema_keys)})" if schema_keys else ""
+    meaning_keys = ctx.enum_meaning_keys.get(schema_enum, {}) if static else {}
+
+    def judge(val: str) -> str | None:
+        if index is None:
+            # written unchanged: only a key of the schema enum is a permissible value
+            if val in schema_keys:
+                return None
+            if val in hints:
+                return f": {hints[val]}"
+            if has_override:
+                kind = ("not a closed enum" if override in ctx.enum_indexes
+                        else "not an enum")
+                why = f"the spec's range {override} is {kind}, so linkml-map writes the value unchanged"
+            else:
+                why = None
+            key = meaning_keys.get(val)
+            if key is not None:
+                written = (f"linkml-map writes '{val}' unchanged, a meaning of {schema_enum} "
+                           f"and not one of its keys; write '{key}'")
+                return f": {why}; {written}" if why else f": {written}"
+            return f": {why}{valid_keys}" if why else valid_keys
+        key, problem = index.resolve(val)
+        if key is None:
+            if has_override:
+                return (f": it does not resolve in {override}, the spec's range for the slot "
+                        f"({problem}); strict linkml-map raises")
+            if "more than one" in (problem or ""):
+                return f": {problem}"
+            return valid
+        if schema_keys is None or key in schema_keys:
+            return None
+        return (f": linkml-map writes '{key}' (resolved in the spec's range {override}), which "
+                f"is not a key of {schema_enum}{valid}")
+
+    return label, judge
 
 
 def _format_pvs(pvs: frozenset[str], max_show: int = 8) -> str:
@@ -590,12 +847,224 @@ def _format_pvs(pvs: frozenset[str], max_show: int = 8) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Check 2.15: identifier slot neither derived nor minted
+# ---------------------------------------------------------------------------
+
+# dm-bip maps a cohort with `linkml-map map-data -T <cohort>-ingest/`, which merges every YAML
+# file under the directory into one specification (linkml_map.utils.spec_merge): `mint_ids` is
+# the first one set (fragments must agree) and `class_defaults` the union by class name. The
+# cohort's `_ids.yaml` holds those settings; any spec block may set them too.
+ID_SETTINGS_FILE = "_ids.yaml"
+_ID_SETTING_KEYS = ("mint_ids", "class_defaults")
+_CLASS_DEFAULT_KEYS = frozenset({"name", "mint_ids"})
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _mints_ids(spec_mint_ids, default_mint_ids, class_mint_ids) -> bool:
+    """linkml-map 0.6.1's precedence (content_id.mints_ids): the class derivation's own
+    mint_ids, then its target class's class_defaults entry, then the specification's; off when
+    none is set."""
+    try:
+        from linkml_map.transformer.content_id import mints_ids
+    except Exception:  # noqa: BLE001 - linkml-map may not import (Python 3.14); same rule
+        for setting in (class_mint_ids, default_mint_ids, spec_mint_ids):
+            if setting is not None:
+                return setting
+        return False
+    return mints_ids(spec_mint_ids, default_mint_ids, class_mint_ids)
+
+
+def _merge_id_settings(fragments: list[dict]) -> dict:
+    """The merged ``mint_ids`` / ``class_defaults`` of a cohort's fragments, merged by
+    linkml-map's own ``merge_spec_dicts``; raises ValueError on a conflict, as it does."""
+    try:
+        from linkml_map.utils.spec_merge import merge_spec_dicts
+    except Exception:  # noqa: BLE001 - linkml-map may not import (Python 3.14); same rule
+        merged: dict = {}
+        defaults: dict = {}
+        for frag in fragments:
+            for name, body in (frag.get("class_defaults") or {}).items():
+                if name in defaults and defaults[name] != body:
+                    raise ValueError(f"Conflicting class_defaults for '{name}'")
+                defaults[name] = body
+            value = frag.get("mint_ids")
+            if value is not None and "mint_ids" in merged and merged["mint_ids"] != value:
+                raise ValueError(f"Conflicting values for 'mint_ids' across spec files: "
+                                 f"{merged['mint_ids']!r} and {value!r}")
+            if value is not None:
+                merged.setdefault("mint_ids", value)
+        if defaults:
+            merged["class_defaults"] = defaults
+        return merged
+    return merge_spec_dicts(fragments) if fragments else {}
+
+
+@dataclass
+class IdSettings:
+    """The specification-level id settings one cohort's blocks are mapped with."""
+    cohort_dir: Path
+    spec_mint_ids: bool | None = None
+    class_defaults: dict[str, bool | None] = field(default_factory=dict)
+    # False when a setting could not be read (a file that does not parse, a conflict, a
+    # non-boolean value): the cohort-level ERROR stands and no block is judged on a guess.
+    known: bool = True
+    ids_file: str = "present"  # "present" | "absent" | "unparseable"
+    needs_minting: bool = False  # some class derivation has an identifier it does not derive
+    findings: list[Finding] = field(default_factory=list)
+
+
+def cohort_dir_of(path: Path) -> Path | None:
+    """The ``<cohort>-ingest`` directory ``path`` sits in (``_paths.cohort_of_path``), or None."""
+    cohort = cohort_of_path(path)
+    if cohort is None:
+        return None
+    return next((d for d in Path(path).parents if d.name == f"{cohort}-ingest"), None)
+
+
+def load_id_settings(cohort_dir: Path, valid_classes: set[str]) -> IdSettings:
+    """Read the id settings of every YAML file under ``cohort_dir``, as dm-bip merges them.
+
+    Records a cohort-level 2.15 ERROR for a ``_``-prefixed file that does not parse, a
+    ``class_defaults`` entry that is not a BDC-HM class, a ``mint_ids`` that is not a boolean,
+    or fragments that conflict. A spec file that does not parse is 2.0's.
+    """
+    st = IdSettings(cohort_dir)
+    cohort_path = cohort_dir.as_posix()
+    files = spec_files(cohort_dir, specs_only=False)
+    ids_path = cohort_dir / ID_SETTINGS_FILE
+    if ids_path not in files:
+        st.ids_file = "absent"
+
+    def bad(file: Path, idx: int, message: str, unrun: bool = False) -> None:
+        st.known = False
+        config = file.name.startswith("_")
+        f = Finding(cohort_path if config else file.as_posix(), -1 if config else idx, "2.15",
+                    "ERROR", f"{file.relative_to(cohort_dir).as_posix()}: {message}" if config
+                    else message)
+        st.findings.append(_known_issues.mark_unrun(f) if unrun else f)
+
+    fragments: list[dict] = []
+    for file in files:
+        try:
+            text = file.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            if file.name.startswith("_"):
+                if file == ids_path:
+                    st.ids_file = "unparseable"
+                bad(file, 0, f"could not be read ({exc}); dm-bip merges it with every spec of "
+                             f"the cohort, so its settings were not checked", unrun=True)
+            continue
+        # A setting is a mapping key, so a file that never spells one sets none.
+        if not file.name.startswith("_") and not any(k in text for k in _ID_SETTING_KEYS):
+            continue
+        try:
+            data = yaml.load(text, Loader=_YAML_LOADER)
+        except yaml.YAMLError as exc:
+            if file.name.startswith("_"):
+                if file == ids_path:
+                    st.ids_file = "unparseable"
+                bad(file, 0, f"does not parse ({type(exc).__name__}); dm-bip merges it with "
+                             f"every spec of the cohort, so its settings were not checked",
+                    unrun=True)
+            continue
+        for idx, block in enumerate(data if isinstance(data, list) else [data]):
+            if not isinstance(block, dict):
+                continue
+            frag = {k: block[k] for k in _ID_SETTING_KEYS if block.get(k) is not None}
+            if not frag:
+                continue
+            mint = frag.get("mint_ids")
+            if mint is not None and not isinstance(mint, bool):
+                bad(file, idx, f"mint_ids is {mint!r}, not true or false")
+                continue
+            defaults = frag.get("class_defaults")
+            if defaults is not None and not isinstance(defaults, dict):
+                bad(file, idx, f"class_defaults is a {type(defaults).__name__}, not a mapping of "
+                               f"class name to settings (linkml-map's merge drops it)")
+                continue
+            for name, body in (defaults or {}).items():
+                if name not in valid_classes:
+                    bad(file, idx, f"class_defaults names '{name}', which is not a BDC-HM "
+                                   f"class: its setting reaches no class derivation")
+                if isinstance(body, dict):
+                    extra = sorted(set(body) - _CLASS_DEFAULT_KEYS, key=str)
+                    if extra:
+                        bad(file, idx, f"class_defaults '{name}' has unknown key(s) "
+                                       f"{', '.join(map(repr, extra))} (valid: mint_ids)")
+                    value = body.get("mint_ids")
+                    if value is not None and not isinstance(value, bool):
+                        bad(file, idx, f"class_defaults '{name}' mint_ids is {value!r}, not "
+                                       f"true or false")
+                elif body is not None and not isinstance(body, bool):
+                    bad(file, idx, f"class_defaults '{name}' is {body!r}, not true, false or "
+                                   f"a mapping with mint_ids")
+            fragments.append(frag)
+    if not st.known:
+        return st
+    try:
+        merged = _merge_id_settings(fragments)
+    except ValueError as exc:
+        bad(ids_path, 0, f"the cohort's mint_ids settings conflict across files: {exc}")
+        return st
+    st.spec_mint_ids = merged.get("mint_ids")
+    st.class_defaults = {
+        name: body if body is None or isinstance(body, bool) else body.get("mint_ids")
+        for name, body in (merged.get("class_defaults") or {}).items()}
+    return st
+
+
+def check_identifier(
+    class_name: str, class_def: dict, block_idx: int, rel_path: str,
+    ctx: ValidationContext, st: IdSettings, path_prefix: str = ""
+) -> list[Finding]:
+    """Check 2.15 on one class derivation: its target class's identifier slot must be derived
+    or minted. linkml-map 0.6.1 checks every class derivation of an entity, nested ones too,
+    before it writes anything (cli._require_identifiers), so one gap fails the whole entity."""
+    id_slot = ctx.identifier_slots.get(class_name)
+    sds = class_def.get("slot_derivations")
+    if not id_slot or (isinstance(sds, dict) and id_slot in sds):
+        return []
+    where = f"{path_prefix}{class_name}"
+    own = class_def.get("mint_ids")
+    default = st.class_defaults.get(class_name)
+    entity = path_prefix.split(".", 1)[0] if path_prefix else class_name
+    refused = (f"{where} does not derive its identifier slot '{id_slot}' and does not mint one "
+               f"({{decided}}): linkml-map refuses to map {entity} for the cohort, so it "
+               f"produces no records -- derive '{id_slot}', or {{fix}}")
+    # A derivation's own boolean mint_ids outranks class_defaults and the specification's
+    # (content_id.mints_ids), so it decides alone, even when the cohort's settings could not be
+    # read. needs_minting drives the cohort's "no _ids.yaml" ERROR.
+    if isinstance(own, bool):
+        if own:
+            return []
+        st.needs_minting = True
+        return [Finding(rel_path, block_idx, "2.15", "ERROR", refused.format(
+            decided="its own mint_ids is false", fix="set its own mint_ids true"))]
+    # Settings that could not be read count as not minting, so the cohort-level ERROR stands.
+    if own is None and st.known and _mints_ids(st.spec_mint_ids, default, own):
+        return []
+    st.needs_minting = True
+    if own is not None:
+        return [Finding(rel_path, block_idx, "2.15", "ERROR",
+                        f"{where} mint_ids is {own!r}, not true or false")]
+    if not st.known:
+        return []
+    decided = (f"class_defaults '{class_name}' sets mint_ids false" if default is not None
+               else "the specification's mint_ids is false" if st.spec_mint_ids is not None
+               else "no mint_ids is set")
+    return [Finding(rel_path, block_idx, "2.15", "ERROR", refused.format(
+        decided=decided,
+        fix=f"set mint_ids true for {class_name} in the cohort's {ID_SETTINGS_FILE}"))]
+
+
+# ---------------------------------------------------------------------------
 # Checks 2.2, 2.3, 2.4, 2.5, 2.6, 2.7 -- recursive class_derivations walk
 # ---------------------------------------------------------------------------
 
 def validate_class_derivations(
     class_derivs: dict, block_idx: int, rel_path: str,
-    ctx: ValidationContext, path_prefix: str = ""
+    ctx: ValidationContext, path_prefix: str = "",
+    id_settings: IdSettings | None = None
 ) -> list[Finding]:
     """Recursively validate class_derivations at any nesting level.
 
@@ -608,10 +1077,23 @@ def validate_class_derivations(
     """
     findings: list[Finding] = []
 
-    if not isinstance(class_derivs, dict):
+    # linkml-map loads class_derivations as a mapping or as a list; a list item it cannot read
+    # is reported, never skipped silently
+    if isinstance(class_derivs, dict):
+        items = list(class_derivs.items())
+    elif isinstance(class_derivs, list):
+        for cd_idx, cd in enumerate(class_derivs):
+            if not isinstance(cd, dict) or classify_derivation_item(cd)[0] is None:
+                findings.append(Finding(
+                    rel_path, block_idx, "2.5", "ERROR",
+                    f"{path_prefix}class_derivations item {cd_idx} is not a recognized "
+                    f"derivation: expected `- name: X` or a single class-keyed mapping "
+                    f"`- X: {{...}}`"))
+        items = list(iter_class_derivations(class_derivs))
+    else:
         return findings
 
-    for class_name, class_def in class_derivs.items():
+    for class_name, class_def in items:
         # -- Check 2.3: BDCHM class name --
         if class_name not in ctx.valid_classes:
             findings.append(Finding(
@@ -626,6 +1108,11 @@ def validate_class_derivations(
         findings.extend(check_class_derivation_keys(
             class_def, class_name, block_idx, rel_path, path_prefix
         ))
+
+        # -- Check 2.15: identifier derived or minted --
+        if id_settings is not None:
+            findings.extend(check_identifier(
+                class_name, class_def, block_idx, rel_path, ctx, id_settings, path_prefix))
 
         # -- Slot derivations --
         slot_derivs = class_def.get("slot_derivations")
@@ -688,7 +1175,10 @@ def validate_class_derivations(
                             findings.extend(check_curie_value(
                                 target, class_name, slot_name, block_idx, rel_path, prefixes))
 
-            # -- Check 2.14: bare None as a value_mappings target --
+            # -- Check 2.14: bare None as a written value --
+            # YAML reads `None` (bare or quoted) as the string "None", and linkml-map 0.6.1
+            # writes it as such from a mapping target, `value`, `value_if_missing` or
+            # `value_if_unmapped`. YAML null (`null`, `~`) writes no string, so it is not 2.14's.
             vm = slot_def.get("value_mappings")
             if isinstance(vm, dict):
                 for src_key, target in vm.items():
@@ -701,16 +1191,31 @@ def validate_class_derivations(
                             f"entry only if the code means missing (an unmapped code emits null, "
                             f"and 3.9 reports the rows when the code carried meaning)"
                         ))
+            for key, advice in _BARE_NONE_ADVICE.items():
+                if slot_def.get(key) == "None":
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.14", "ERROR",
+                        f"{key}: None on {path_prefix}{class_name}.{slot_name}: linkml-map "
+                        f"writes the string 'None'; {advice}"))
 
-            # -- Check 2.7: Enum / value set membership --
-            valid_pvs = ctx.slot_enum_values.get(
-                class_name, {}
-            ).get(slot_name)
-            if valid_pvs is not None:
+            # -- Check 2.7: Enum / value set membership (the value linkml-map writes, against
+            # the schema slot's enum; a spec-level `range:` changes only how it resolves) --
+            judged = _enum_judge(ctx, class_name, slot_name, slot_def.get("range"))
+            if judged is not None:
+                label, judge = judged
                 findings.extend(check_enum_membership(
-                    slot_def, class_name, slot_name,
-                    valid_pvs, block_idx, rel_path, path_prefix
-                ))
+                    slot_def, class_name, label, block_idx, rel_path, path_prefix, judge))
+            else:
+                # A case() arm returning 'None' writes that string. Where 2.7 runs it reports
+                # the arm as a non-member, so 2.14 reports it only where 2.7 does not.
+                expr = slot_def.get("expr")
+                if (isinstance(expr, str) and "case(" in expr
+                        and "None" in (_expr.case_result_literals(expr) or [])):
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.14", "ERROR",
+                        f"case() result 'None' on {path_prefix}{class_name}.{slot_name}: "
+                        f"linkml-map writes the string 'None'; return None unquoted so the arm "
+                        f"emits null"))
 
             # -- Check 2.5: object_derivation structure --
             obj_derivs = slot_def.get("object_derivations")
@@ -764,7 +1269,7 @@ def validate_class_derivations(
                         nested_path = f"{path_prefix}{class_name}.{slot_name}."
                         findings.extend(validate_class_derivations(
                             od["class_derivations"], block_idx, rel_path,
-                            ctx, nested_path
+                            ctx, nested_path, id_settings
                         ))
 
             # -- Check 2.5: nested class_derivations structure (list-based) --
@@ -820,15 +1325,14 @@ def validate_class_derivations(
                         if nested_cls:
                             findings.extend(validate_class_derivations(
                                 {nested_cls: nested_spec}, block_idx, rel_path,
-                                ctx, nested_path
+                                ctx, nested_path, id_settings
                             ))
 
         # -- Check 2.4: Required/recommended slots --
         if class_name in ctx.required_slots:
             for req_slot in ctx.required_slots[class_name]:
-                # `id` is not checked per block: Person, Participant and Visit derive one, and
-                # every other class gets a minted id from its cohort's _ids.yaml (`mint_ids`,
-                # linkml-map 0.6.1). main() prints one note per run (#873).
+                # `id` is 2.15's: it is derived, or minted under the cohort's _ids.yaml
+                # settings (`mint_ids`, linkml-map 0.6.1; #873).
                 if req_slot == "id":
                     continue
                 if req_slot not in present_slots:
@@ -837,26 +1341,10 @@ def validate_class_derivations(
                         f"{path_prefix}{class_name} missing required slot "
                         f"'{req_slot}'"
                     ))
-                    continue
-                # Presence is not population: a required slot that IS a case() with no
-                # (True, ...) arm, or whose catch-all is None, is null on every row no other
-                # arm matches. The two messages differ, and each is part of its fingerprint.
-                req_def = slot_derivs.get(req_slot) if slot_derivs else None
-                req_expr = req_def.get("expr") if isinstance(req_def, dict) else None
-                gap = _expr.outer_case_gap(req_expr) if isinstance(req_expr, str) else None
-                if gap == "no-default":
-                    findings.append(Finding(
-                        rel_path, block_idx, "2.4", "WARNING",
-                        f"{path_prefix}{class_name}.{req_slot} is required but its case() has "
-                        f"no (True, ...) arm -- rows no arm matches are emitted without it"
-                    ))
-                elif gap == "null-default":
-                    findings.append(Finding(
-                        rel_path, block_idx, "2.4", "WARNING",
-                        f"{path_prefix}{class_name}.{req_slot} is required but its case() "
-                        f"catch-all is (True, None) -- rows no other arm matches are emitted "
-                        f"without it"
-                    ))
+                # Presence is not population, and that half is 2.12's: it evaluates the block's
+                # filter_rows with its derivations, so a case() with no (True, ...) arm behind a
+                # filter that admits only matched rows is not flagged. A structural test here
+                # cannot see the filter and would contradict 2.12 on correct blocks.
         if class_name in ctx.recommended_slots:
             for rec_slot in ctx.recommended_slots[class_name]:
                 if rec_slot not in present_slots:
@@ -871,44 +1359,8 @@ def validate_class_derivations(
         # derivations itself because it has to evaluate them on the same row.
         if not path_prefix and _load_find_issues() is not None:
             for issue in find_issues(class_name, class_def, ctx.required_slots):
-                shown = ", ".join(
-                    f"{k}={'blank' if v is None else repr(v)}"
-                    for k, v in sorted(issue.example, key=lambda kv: (kv[1] == "K1", kv[0]))[:4]
-                )
-                where = f"{issue.path}{issue.class_name}.{issue.slot}"
-                if issue.kind == "null" and not issue.path:
-                    findings.append(Finding(
-                        rel_path, block_idx, "2.12", "ERROR",
-                        f"{where} is required but comes out null for a "
-                        f"row the block emits (e.g. {shown}) -- add a filter_rows "
-                        f"that keeps only rows that give a value, or a "
-                        f"value_if_missing / value_if_unmapped fallback"
-                    ))
-                elif issue.kind == "null":
-                    findings.append(Finding(
-                        rel_path, block_idx, "2.12", "ERROR",
-                        f"{where} is required but comes out null in a nested "
-                        f"object that is still emitted (e.g. {shown}) -- derive "
-                        f"its other slots from the same condition so the object "
-                        f"is dropped whole, or give the slot a fallback"
-                    ))
-                elif issue.kind == "raises":
-                    # raising on a value the spec itself names (or a blank) is a
-                    # definite row error; on an invented stray value it is a risk
-                    findings.append(Finding(
-                        rel_path, block_idx, "2.12",
-                        "WARNING" if issue.stray_only else "ERROR",
-                        f"{where} raises on a row"
-                        f"{'' if issue.slot == 'filter_rows' else ' the block emits'} "
-                        f"(e.g. {shown}): {issue.detail}"
-                    ))
-                else:
-                    # an unchecked block must not pass the gate unnoticed
-                    findings.append(Finding(
-                        rel_path, block_idx, "2.12", "ERROR",
-                        f"{class_name} not evaluated: no invented row passed "
-                        f"filter_rows, so its required slots were not checked"
-                    ))
+                findings.append(Finding(rel_path, block_idx, "2.12", *_required_null_message(
+                    class_name, issue)))
 
         # -- Check 2.10: Unconditional age_at_condition_start on binary Condition --
         if class_name == "Condition" and not path_prefix:
@@ -949,12 +1401,65 @@ def validate_class_derivations(
     return findings
 
 
+# Rule 2.14's advice for the string "None" in a key other than a value_mappings target.
+_BARE_NONE_ADVICE = {
+    "value": "write the value the slot means, or delete the slot derivation",
+    "value_if_missing": "write the value a missing answer means, or delete the key so a "
+                        "missing answer emits null",
+    "value_if_unmapped": "write the value an unmapped code means, or delete the key so an "
+                         "unmapped code emits null",
+}
+
+# A cast of a source value that is not a number raises in linkml-map: `float('Z')`.
+_CAST_RE = re.compile(r"\b(?:float|int)\s*\(")
+_CAST_HINT = ("use linkml-map's null-safe arithmetic ({x} * k, or 0 + {a} + {b}) and filter "
+              "non-numeric rows")
+
+
+def _required_null_message(class_name: str, issue) -> tuple[str, str]:
+    """``(severity, message)`` of one 2.12 issue.
+
+    The invented example row depends on search order, so it goes through
+    ``_known_issues.with_example`` and stays out of the fingerprint; the exception text and
+    the advice are part of the finding.
+    """
+    shown = ", ".join(
+        f"{k}={'blank' if v is None else repr(v)}"
+        for k, v in sorted(issue.example, key=lambda kv: (kv[1] == "K1", kv[0]))[:4]
+    )
+    example = f"e.g. {shown}" if shown else ""
+    where = f"{issue.path}{issue.class_name}.{issue.slot}"
+    if issue.kind == "null" and not issue.path:
+        return "ERROR", _known_issues.with_example(
+            f"{where} is required but comes out null for a row the block emits -- add a "
+            f"filter_rows that keeps only rows that give a value, or a value_if_missing / "
+            f"value_if_unmapped fallback", example)
+    if issue.kind == "null":
+        return "ERROR", _known_issues.with_example(
+            f"{where} is required but comes out null in a nested object that is still emitted "
+            f"-- derive its other slots from the same condition so the object is dropped "
+            f"whole, or give the slot a fallback", example)
+    if issue.kind == "raises":
+        # raising on a value the spec itself names (or a blank) is a definite row error; on
+        # an invented stray value it is a risk
+        core = (f"{where} raises on a row"
+                f"{'' if issue.slot == 'filter_rows' else ' the block emits'}: {issue.detail}")
+        if issue.stray_only and _CAST_RE.search(getattr(issue, "expr", "") or ""):
+            core += f" -- {_CAST_HINT}"
+        return ("WARNING" if issue.stray_only else "ERROR"), _known_issues.with_example(
+            core, example)
+    # an unchecked block must not pass the gate unnoticed
+    return "ERROR", (f"{class_name} not evaluated: no invented row passed filter_rows, so its "
+                     f"required slots were not checked")
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
 KNOWN_CHECKS = frozenset(
-    ["2.0", "2.1", "2.2", "2.3", "2.4", "2.5", "2.5b", "2.6", "2.7", "2.10", "2.12", "2.14"]
+    ["2.0", "2.1", "2.2", "2.3", "2.4", "2.5", "2.5b", "2.6", "2.7", "2.10", "2.12", "2.14",
+     "2.15"]
 )
 
 
@@ -1054,24 +1559,32 @@ def main() -> int:
     all_findings: list[Finding] = []
     files_checked = 0
     blocks_checked = 0
+    # 2.15: the id settings of each cohort directory, read once
+    id_settings: dict[Path, IdSettings] = {}
 
     for file_path in yaml_files:
         rel_path = file_path.as_posix()
+        cohort_dir = cohort_dir_of(file_path.resolve())
+        settings = None
+        if cohort_dir is not None:
+            if cohort_dir not in id_settings:
+                id_settings[cohort_dir] = load_id_settings(cohort_dir, ctx.valid_classes)
+            settings = id_settings[cohort_dir]
 
         # Load YAML
         try:
             with file_path.open(encoding="utf-8") as f:
                 data = yaml.safe_load(f)
         except (OSError, UnicodeDecodeError, yaml.YAMLError) as e:
-            all_findings.append(Finding(
+            all_findings.append(_known_issues.mark_unrun(Finding(
                 rel_path, 0, "2.0", "ERROR", f"Failed to parse YAML: {e}"
-            ))
+            )))
             continue
 
         if data is None:
-            all_findings.append(Finding(
+            all_findings.append(_known_issues.mark_unrun(Finding(
                 rel_path, 0, "2.0", "WARNING", "Empty file"
-            ))
+            )))
             continue
 
         blocks = data if isinstance(data, list) else [data]
@@ -1081,9 +1594,9 @@ def main() -> int:
         for idx, block in enumerate(blocks):
             blocks_checked += 1
             if not isinstance(block, dict):
-                all_findings.append(Finding(
+                all_findings.append(_known_issues.mark_unrun(Finding(
                     rel_path, idx, "2.0", "ERROR", "Block is not a YAML mapping"
-                ))
+                )))
                 continue
 
             # 2.1: Top-level TransformationSpecification keys
@@ -1092,24 +1605,35 @@ def main() -> int:
             # 2.2-2.6: Class derivation walk (slot names, class names,
             # required/recommended, object derivation, CURIEs)
             class_derivs = block.get("class_derivations")
-            if isinstance(class_derivs, dict):
+            if isinstance(class_derivs, (dict, list)):
                 all_findings.extend(validate_class_derivations(
-                    class_derivs, idx, rel_path, ctx
+                    class_derivs, idx, rel_path, ctx, id_settings=settings
                 ))
 
-    print("NOTE [2.4]: 'id' is required on every BDC-HM class but is not checked per block; "
-          "ids are minted by each cohort's _ids.yaml (mint_ids, linkml-map 0.6.1; #873).")
-
-    if _load_find_issues() is None:
-        all_findings.append(Finding(
-            "hv-lint", 0, "2.12", "ERROR",
-            f"check 2.12 did not run: linkml-map could not be imported ({_FIND_ISSUES_ERROR})"
-        ))
+    # 2.15, per cohort: a settings file that could not be read or holds a bad value, and a
+    # cohort with no _ids.yaml whose blocks need ids minted.
+    for cohort_dir, st in sorted(id_settings.items()):
+        all_findings.extend(st.findings)
+        if st.ids_file == "absent" and st.needs_minting:
+            all_findings.append(Finding(
+                cohort_dir.as_posix(), -1, "2.15", "ERROR",
+                f"{cohort_dir.name} has no {ID_SETTINGS_FILE}, and some of its class "
+                f"derivations neither derive nor mint their identifier: dm-bip merges "
+                f"{ID_SETTINGS_FILE} with every spec of the cohort to set mint_ids"))
 
     # A known issue is stale only if its check was reported this run: `--check 2.12` must not
     # call every other check's entries stale.
     checks_reported = set(args.check) if args.check else set(KNOWN_CHECKS)
     checks_reported -= set(args.skip_check or [])
+
+    if _load_find_issues() is None:
+        # 2.12 did not run, so none of its entries or baseline rows is in scope: they are
+        # neither matched nor pruned by this run.
+        checks_reported.discard("2.12")
+        all_findings.append(_known_issues.mark_unrun(Finding(
+            "hv-lint", 0, "2.12", "ERROR",
+            f"check 2.12 did not run: linkml-map could not be imported ({_FIND_ISSUES_ERROR})"
+        )))
     if args.check:
         all_findings = [f for f in all_findings if f.check in args.check]
     if args.skip_check:

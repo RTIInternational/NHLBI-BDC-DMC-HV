@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """HV-Lint Phase 1 Manager: Run all YAML structural & formatting checks.
 
-Orchestrates the three Phase 1 sub-components in sequence:
-  1. yamllint           (run_yamllint.py)
-  2. Quoting rules      (check_quoting_rules.py)
-  3. Structural checks  (validate_yaml_structure.py)
+Orchestrates the six Phase 1 sub-components in sequence:
+  1. yamllint                (run_yamllint.py)
+  2. Quoting rules           (check_quoting_rules.py)
+  3. Structural checks       (validate_yaml_structure.py)            -- checks 1.1-1.5, 1.7, 1.9-1.11, 1.13, 1.15
+  4. Cross-block consistency (check_cross_block_consistency.py)      -- check 1.6
+  5. Cross-file PHT labels   (check_cross_file_pht_consistency.py)   -- checks 1.8, 1.14
+  6. Cross-file duplicates   (check_cross_file_duplicates.py)        -- check 1.12
 
 Each sub-component runs independently and reports its own findings.
 The manager collects exit codes and reports a consolidated summary.
@@ -48,7 +51,7 @@ COMPONENTS = {
     },
     "structure": {
         "script": SCRIPT_DIR / "validate_yaml_structure.py",
-        "label": "Structural Checks (1.1-1.5)",
+        "label": "Structural Checks (1.1-1.5, 1.7, 1.9-1.11, 1.13, 1.15)",
         "cohort_flag": "--cohort",
         "extra_args": [],
         "supports_fail_on": True,

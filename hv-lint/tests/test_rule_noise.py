@@ -102,7 +102,7 @@ def test_proper_name_regex_keeps_the_subject():
     assert "heart" in vs._PROPER_NAME_RE.sub(" ", "Heart attack ever?").lower()
 
 
-# -- 3.9 / 3.15: "<code>. <label>" keys ----------------------------------------------------------
+# -- 3.9 / 3.15: "<code>. <label>" keys with no observed values ---------------------------------
 
 def _jhs_pdsa28a(keys):
     """JHS fam_income.yaml block 0: PDSA28A (phv00128078) declares A-M; no var_report counts."""
@@ -119,18 +119,29 @@ _JOINED = [f"{c}. {lbl}" for c, lbl in detail("JHS").records["phv00128078"].code
            if c in "CDEFGHIJK"]
 
 
-def test_39_accepts_code_dot_label_keys_and_still_reports_the_missing_codes():
+def test_39_code_dot_label_keys_without_observed_values_map_nothing():
+    """No var_report counts: nothing shows the data spells a code "C. <label>", so no key of
+    that shape is synthesized as covering it -- every non-skip declared code is reported."""
     f = vs.check_value_mappings_completeness(
         _jhs_pdsa28a(_JOINED), 0, "JHS-ingest/fam_income.yaml", detail("JHS"), stats("JHS"))
     warned = sorted(x.message.split("code '")[1][0] for x in f if x.severity == "WARNING")
-    assert warned == ["A", "B"]
+    assert warned == list("ABCDEFGHIJK")
     assert {x.message.split("code '")[1][0] for x in f if x.severity == "INFO"} == {"L", "M"}
 
 
-def test_315_accepts_code_dot_label_keys():
+def test_39_bare_code_keys_without_observed_values_still_map():
+    f = vs.check_value_mappings_completeness(
+        _jhs_pdsa28a(list("CDEFGHIJK")), 0, "JHS-ingest/fam_income.yaml", detail("JHS"),
+        stats("JHS"))
+    bare = sorted(x.message.split("code '")[1][0] for x in f if x.severity == "WARNING")
+    assert bare == ["A", "B"]
+
+
+def test_315_code_dot_label_keys_without_observed_values_are_not_declared():
     f = vs.check_phantom_codes(
         _jhs_pdsa28a(_JOINED), 0, "JHS-ingest/fam_income.yaml", detail("JHS"), stats("JHS"))
-    assert f == []
+    assert sorted(x.message.split("key '")[1].split("'")[0] for x in f
+                  if x.severity == "WARNING") == sorted(_JOINED)
 
 
 def test_315_still_reports_a_misspelt_joined_key():

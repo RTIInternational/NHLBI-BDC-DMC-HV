@@ -12,7 +12,8 @@ Requires:
 
 Check:
     3.11  value_mappings label <-> OMOP concept semantic alignment (ERROR). Walks every slot at
-          every depth; skips ``*_status`` slots, whose polarity is rule 3.17's.
+          every depth; skips status slots (``_value_keys.STATUS_SLOTS``), whose polarity is
+          rule 3.17's.
 
 Usage:
     python hv-lint/phase-3/check_value_semantic.py --cache-dir hv-lint/dbgap-cache
@@ -32,10 +33,13 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
 import _cohorts  # noqa: E402
 from _derivations import walk_slot_derivations  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _value_keys  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -221,22 +225,13 @@ def load_detail_index(cache_dir: Path, cache_key: str) -> DetailIndex:
 
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads (``_paths.spec_files``)."""
+    return spec_files(base_dir, cohort)
 
 
-def detect_cohort(file_path: Path) -> str:
-    for part in file_path.parts:
-        if part.endswith("-ingest"):
-            return part.replace("-ingest", "")
-    return "UNKNOWN"
+def detect_cohort(file_path: Path, base_dir: Path | None = None) -> str:
+    """The cohort whose ingest directory holds ``file_path`` (``_paths.cohort_of_path``)."""
+    return cohort_of_path(file_path, base_dir) or "UNKNOWN"
 
 
 # ---------------------------------------------------------------------------
@@ -276,13 +271,17 @@ def check_value_semantic_alignment(
     detail_idx: DetailIndex,
     omop_lookup: dict[int, str],
 ) -> list[Finding]:
-    """Check 3.11: Flag value_mappings where source label contradicts target."""
+    """Check 3.11: Flag value_mappings where source label contradicts target.
+
+    A key's source label is what ``_value_keys.resolve_key`` reads it as: its code's label, the
+    declared label it spells ('Yes', '1. Yes'), or its own text.
+    """
     findings: list[Finding] = []
     for site in walk_slot_derivations(block):
         cls_name, slot_name, slot_def = site.class_name, site.slot_name, site.slot_def
         # Status polarity (yes/no -> PRESENT/ABSENT) belongs to 3.17, which reads the enum
         # targets and the observed counts; this rule covers OMOP-valued slots only.
-        if slot_name.endswith("_status"):
+        if _value_keys.is_status_slot(slot_name):
             continue
         vm = slot_def.get("value_mappings")
         if not isinstance(vm, dict) or not vm:
@@ -299,7 +298,8 @@ def check_value_semantic_alignment(
 
         for source_key, target_val in vm.items():
             source_key_str = str(source_key)
-            source_label = detail.codes.get(source_key_str, "")
+            resolved = _value_keys.resolve_key(source_key_str, detail.codes)
+            source_label = resolved.label if resolved else ""
             if not source_label:
                 continue
 
@@ -461,7 +461,7 @@ def main() -> int:
 
     for file_path in yaml_files:
         rel_path = file_path.relative_to(hv_root).as_posix()
-        cohort = detect_cohort(file_path)
+        cohort = detect_cohort(file_path, base_dir)
         if cohort not in indexes:
             continue
 

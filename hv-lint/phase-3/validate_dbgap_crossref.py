@@ -20,9 +20,10 @@ Checks implemented:
          whose table is neither the block's class table, the ``populated_from`` of an enclosing
          nested derivation, nor a declared join (ERROR, every slot)
 
-How linkml-map 0.5.3 resolves references (dm-bip's own schema step and map call): a dotted
-``{pht.phv}`` and a nested derivation's ``populated_from`` table are reached through a join it
-synthesizes on ``dbGaP_Subject_ID``, so they produce no finding. A bare reference to another
+How linkml-map resolves references (measured on 0.5.3 with dm-bip's own schema step and map
+call; 0.6.1 synthesizes the same joins): a dotted ``{pht.phv}`` and a nested derivation's
+``populated_from`` table are reached through a join it synthesizes on ``dbGaP_Subject_ID``, so
+they produce no finding. A bare reference to another
 table's column makes no join: the value is None on every row (exit 0, one pre-flight log line),
 or, for a ``populated_from`` whose column is in no loaded table, the entity run aborts.
 """
@@ -38,7 +39,7 @@ from pathlib import Path
 
 # Path resolution -- works in both control center and HV repo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
 import _cohorts  # noqa: E402
 from _derivations import iter_nested_class_derivs, walk_slot_derivations  # noqa: E402
@@ -135,22 +136,13 @@ def load_dbgap_index(cache_dir: Path, cache_key: str) -> DbGaPIndex:
 # ---------------------------------------------------------------------------
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads (``_paths.spec_files``)."""
+    return spec_files(base_dir, cohort)
 
 
-def detect_cohort(file_path: Path) -> str:
-    for part in file_path.parts:
-        if part.endswith("-ingest"):
-            return part.replace("-ingest", "")
-    return "UNKNOWN"
+def detect_cohort(file_path: Path, base_dir: Path | None = None) -> str:
+    """The cohort whose ingest directory holds ``file_path`` (``_paths.cohort_of_path``)."""
+    return cohort_of_path(file_path, base_dir) or "UNKNOWN"
 
 # ---------------------------------------------------------------------------
 # Reference extraction
@@ -570,7 +562,7 @@ def main() -> int:
     for file_path in yaml_files:
         rel_path = file_path.relative_to(hv_root).as_posix()
 
-        cohort = detect_cohort(file_path)
+        cohort = detect_cohort(file_path, base_dir)
         if cohort not in indexes:
             skipped_no_index.append(rel_path)
             continue
@@ -579,11 +571,11 @@ def main() -> int:
             with file_path.open(encoding="utf-8") as f:
                 data = yaml.safe_load(f)
         except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
-            all_findings.append(Finding(
+            all_findings.append(_known_issues.mark_unrun(Finding(
                 check="3.0", severity="ERROR",
                 file=rel_path, block=0,
                 message=f"Cannot parse YAML: {exc}",
-            ))
+            )))
             continue
 
         if data is None:
@@ -608,11 +600,11 @@ def main() -> int:
     # Surface missing-index skips as ERROR findings before building report
     if skipped_no_index:
         for skipped_file in skipped_no_index:
-            all_findings.append(Finding(
+            all_findings.append(_known_issues.mark_unrun(Finding(
                 check="3.0", severity="ERROR",
                 file=skipped_file, block=0,
                 message="No dbGaP index available for cohort -- file not validated",
-            ))
+            )))
 
     # Known issues, stale entries and the WARNING ratchet (hv-lint/_known_issues.py).
     all_findings.extend(_known_issues.finalize(

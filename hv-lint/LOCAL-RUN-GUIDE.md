@@ -8,8 +8,8 @@ How to run HV-Lint locally against your branch before submitting a PR.
 
 | Requirement | Details |
 |---|---|
-| Python 3.12 or 3.13 | 3.14 works but Phase 2 uses frozen fallback (see Warnings below) |
-| The CI versions | `pyyaml==6.0.3 yamllint==1.38.0 linkml-runtime==1.12.0 linkml-map==0.5.3` plus `pytest==9.1.1` (`hv-lint/requirements-lint.in`; CI and the setup below install the hashed lock, Reference A12) |
+| Python 3.12 or 3.13 | On 3.14 Phase 2 uses the frozen key sets and check 2.12 cannot run (see Warnings below) |
+| The CI versions | `pyyaml==6.0.3 yamllint==1.38.0 linkml-runtime==1.12.0 linkml-map==0.6.1` plus `pytest==9.1.1` (`hv-lint/requirements-lint.in`; CI and the setup below install the hashed lock, Reference A12) |
 | dbGaP indexes present | `hv-lint/dbgap-cache/*.json.gz` (committed -- no action needed unless updating) |
 
 > **Tip**: Use the HV repo's existing venv if one exists: `.venv/Scripts/Activate.ps1` (Windows) or `source .venv/bin/activate` (Linux/Mac).
@@ -67,7 +67,7 @@ python hv-lint/phase-1/run_phase1.py --cohort ARIC --fail-on error
 
 ### Phase 2 -- BDC-HM Model Conformance
 
-Fetches the BDCHM schema from GitHub at runtime (requires network). Checks key names, slot/class validity, required slots, object derivation structure, CURIE format, enum membership, PHV deduplication.
+Fetches the BDCHM schema from GitHub at runtime (requires network). Checks key names, slot/class validity, required slots, object derivation structure, CURIE format, enum membership, required slots that can come out null, identifiers neither derived nor minted (the cohort's `_ids.yaml`), PHV deduplication.
 
 ```bash
 python hv-lint/phase-2/run_phase2.py --cohort ARIC --fail-on error
@@ -89,7 +89,7 @@ python hv-lint/phase-3/run_phase3.py --cohort ARIC --fail-on error
 
 ### Phase 5 -- Visit Structure Validation
 
-Cross-file validation of visit.yaml against all measurement/condition files. Checks visit ID uniqueness, referential integrity, uuid5 compliance, collection interval mismatches.
+Cross-file validation of the cohort's Visit blocks (in any spec file; `visit.yaml` by convention) against all measurement/condition files. Checks visit ID uniqueness, referential integrity, uuid5 compliance, collection interval mismatches.
 
 ```bash
 python hv-lint/phase-5/run_phase5.py --cohort ARIC --fail-on error
@@ -104,7 +104,7 @@ python hv-lint/phase-5/run_phase5.py --cohort ARIC --fail-on error
 | `--cohort <NAME>` | All phases | ARIC, CARDIA, CHS, COPDGene, FHS, HCHS, JHS, MESA, SPIROMICS, WHI, or `all` |
 | `--fail-on <level>` | All phases | Exit code threshold: `critical`, `error`, `high`, `warning`, `info` (default: `error`) |
 | `--skip <component>` | All phases | Skip one or more sub-components by name |
-| `--bdchm-ref <ref>` | Phase 2 | Git ref for BDCHM schema (default: the pinned `BDCHM_REF`, HM 3fe055ed) |
+| `--bdchm-ref <ref>` | Phase 2 | Git ref for BDCHM schema (default: the pinned `BDCHM_REF`, HM 34de32d3 = tag v1.5.0) |
 | `--bdchm-schema <path>` | Phase 2 | Local schema file (overrides `--bdchm-ref`) |
 | `--cache-dir <path>` | Phase 1 (1.8 / 1.14 only), 3, 5, run_all | Path to index directory (default: auto-detected from script location) |
 | `--hv-root <path>` | All phases | Override HV repo root detection |
@@ -148,9 +148,16 @@ HVLINT_UPDATE_BASELINE=1 python hv-lint/run_all.py --cohort all
 ```
 
 An unlisted ERROR prints the `known_issues.yaml` line that would list it; fill in `issue` and
-`status` only when the defect is tracked in an issue. Both commands refuse a `--file` run and a
+`status` only when the defect is tracked in an issue. The line carries the finding's `severity`,
+the highest severity the entry accepts (ERROR when absent): a matching finding that gets worse
+stays loud and adds a `KI` ERROR printing the entry with the new severity to accept in the PR. Both commands refuse a `--file` run and a
 component run on its own. The prune also refuses a run with `--skip`: it writes only from a run of
-every phase.
+every phase. Neither writes from a run in which a check did not run (a spec that does not parse, a
+missing dbGaP index): fix that first. A check that did not run cannot be listed as a known issue.
+
+The baseline update never accepts a new finding of a rule that reports a lost or unlinked record
+(1.0, 1.8, 2.0, 2.4, 3.9, 3.15, 5.2, 5.12). It prints the `known_issues.yaml` line to add instead,
+so accepting one names the issue that tracks it.
 
 ## Expected Warnings (Not Errors)
 

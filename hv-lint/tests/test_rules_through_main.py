@@ -136,13 +136,28 @@ def test_gate_ratio_band():
     assert css.detect_followup("phv00000004", idx, st) is None
 
 
-def test_negative_answer_reads_an_unlabelled_n_or_0_only_when_the_variable_has_no_labels():
-    assert css.negative_answer("N", None) and css.negative_answer("0", {})
-    assert not css.negative_answer("Y", None) and not css.negative_answer("U", None)
+def test_negative_answer_reads_an_unlabelled_n_or_0_only_beside_its_affirmative():
+    # Labels decide whenever the variable has any.
     assert css.negative_answer("1", {"1": "No"}) and not css.negative_answer("N", {"N": "Yes"})
     # A labelled variable's unlabelled code means nothing yet (CARDIA A12CB* '0', #873 Q19).
-    assert not css.negative_answer("0", {"1": "Yes", "2": "No"})
-    assert not css.negative_answer("N", {"Y": "Yes"})
+    assert not css.negative_answer("0", {"1": "Yes", "2": "No"}, {"0": 5, "1": 9, "2": 9})
+    assert not css.negative_answer("N", {"Y": "Yes"}, {"N": 5, "Y": 5})
+    # No labels: the observed codes decide, and no observation means no reading.
+    assert not css.negative_answer("N", None) and not css.negative_answer("0", {})
+    assert css.negative_answer("N", None, {"N": 10, "Y": 3})
+    assert css.negative_answer("0", {}, {"0": 10, "1": 3})
+    assert not css.negative_answer("Y", None, {"N": 10, "Y": 3})
+    assert not css.negative_answer("U", None, {"N": 10, "Y": 3, "U": 1})
+    # The affirmative counterpart must be observed.
+    assert not css.negative_answer("N", None, {"N": 10})
+    assert not css.negative_answer("0", None, {"0": 10, "2": 4})
+    # ARIC IFIA06A: N / Y / U, 'U' unlabelled and rarer than either answer.
+    assert css.negative_answer("N", None, {"N": 291, "Y": 52, "U": 12})
+    # A third code that is a non-answer by its own text is allowed at any size.
+    assert css.negative_answer("0", None, {"0": 10, "1": 3, "Unknown": 50})
+    # A third code as common as an answer may be the real "No": 0 / 1 / 2.
+    assert not css.negative_answer("0", None, {"0": 10, "1": 30, "2": 25})
+    assert not css.negative_answer("N", None, {"N": 10, "Y": 30, "U": 10})
 
 
 # -- 3.19: every source variable empty ---------------------------------------------------------

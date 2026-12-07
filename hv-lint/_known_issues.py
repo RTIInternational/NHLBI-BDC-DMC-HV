@@ -34,7 +34,15 @@ is rejected when the file is read. What keeps the list honest, each an ERROR:
 * **new WARNING** (``RATCHET``): a WARNING fingerprint that
   ``hv-lint/baselines/warning_baseline.json`` does not list. Fixing one WARNING and adding
   another fails: the ratchet compares fingerprints, not counts;
-* **fixed WARNING** (``RATCHET``): a baseline fingerprint, in scope, that no finding has.
+* **fixed WARNING** (``RATCHET``): a baseline fingerprint, in scope, that no finding has;
+* **a check that did not run** (:func:`mark_unrun`: a parse failure, a missing index): never
+  matched to an entry or downgraded, an entry naming one is a ``KI`` ERROR, and the run gets one
+  ``KI`` CRITICAL listing them, so it fails at every ``--fail-on`` level;
+* **a WARNING/HIGH of a rule outside the component's ``checks``** (``KI``): the ratchet cannot
+  hold it.
+
+Neither rewriting mode writes anything from a run with a check that did not run, or with an
+ERROR/CRITICAL that has no fingerprint (its file is not a cohort file).
 
 The two commands (both refuse anything but a ``run_all.py`` run without ``--file``, so a partial
 or single-component run can never rewrite rows it did not see):
@@ -48,7 +56,17 @@ or single-component run can never rewrite rows it did not see):
   ``known_issues.yaml`` entry naming its issue.
 
 Entry fields: ``rule``, ``file``, ``block``, ``message`` (the fingerprint), ``issue`` (int),
-``status``, ``note`` (optional). An unlisted ERROR prints the entry line to add.
+``status``, ``severity``, ``note`` (optional). An unlisted ERROR prints the entry line to add.
+
+**An entry accepts a severity, not a finding at any severity.** ``severity`` is the highest
+severity the entry accepts (CRITICAL > ERROR > HIGH > WARNING > INFO; an entry without one
+accepts ERROR). A matching finding at or below it reads INFO. A matching finding above it keeps
+its severity and adds a ``KI`` ERROR, "known issue #N got worse": the message key masks the
+counts and shares that a WARNING-to-ERROR escalation changes, so without the severity an entry
+written for a WARNING would silence the ERROR. Such an entry is matched, not stale.
+
+Each entry is one line, a flow mapping (``- {rule: ..., ...}``): the prune deletes lines, so a
+block-style entry is rejected when the file is read.
 """
 
 from __future__ import annotations
@@ -64,6 +82,8 @@ from typing import Callable, Iterable
 
 import yaml
 
+import _paths
+
 _Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 HVLINT_DIR = Path(__file__).resolve().parent
@@ -71,6 +91,16 @@ BASELINES_DIR = HVLINT_DIR / "baselines"
 KNOWN_ISSUES_FILE = BASELINES_DIR / "known_issues.yaml"
 BASELINE_FILE = BASELINES_DIR / "warning_baseline.json"
 STATUSES = ("defect", "dbgap-error", "false-positive", "pending")
+# Severity order, lowest first. An entry's ``severity`` accepts a finding at or below it.
+SEVERITY_ORDER = ("INFO", "WARNING", "HIGH", "ERROR", "CRITICAL")
+DEFAULT_ENTRY_SEVERITY = "ERROR"
+
+
+def severity_rank(severity: str) -> int:
+    """Position of ``severity`` in :data:`SEVERITY_ORDER`; an unknown severity ranks highest, so
+    no entry accepts it."""
+    s = str(severity).upper()
+    return SEVERITY_ORDER.index(s) if s in SEVERITY_ORDER else len(SEVERITY_ORDER)
 
 # run_all.py sets RUN_ALL_ENV for the phases it starts; the two rewriting modes need it.
 RUN_ALL_ENV = "HVLINT_RUN_ALL"
@@ -87,15 +117,16 @@ UPDATE_CMD = "HVLINT_UPDATE_BASELINE=1 python hv-lint/run_all.py --cohort all"
 PRUNE_REMOVED_CMD = ("HVLINT_PRUNE=1 HVLINT_PRUNE_REMOVED=1 python hv-lint/run_all.py "
                      "--cohort all")
 
-# Rules whose finding means a record is lost or unlinked: a file with no blocks (1.0, 2.0), a
-# visit label another block of the table contradicts (1.8), a required slot some rows are
-# emitted without (2.4), observed codes value_mappings drops or a declared code it never maps
-# (3.9, 3.15), a visit label visit.yaml does not define (5.2), and an id expression the visit
-# checks could not read (5.12). The baseline update never ADDS a row for one: accepting such a
-# finding is a known_issues.yaml entry that names its issue. Existing rows stay (#885 gate v2).
 # The severities the ratchet holds to the baseline. HIGH (2.6 CURIE format) neither fails at
 # --fail-on error nor is an ERROR, so without the ratchet a new one would pass silently.
 RATCHETED = ("WARNING", "HIGH")
+# Rules whose finding means a record is lost, unlinked or invalid: a file with no blocks (1.0,
+# 2.0), a block that derives no slots and so emits an empty or invalid record (2.4, `<Class> has
+# no slot_derivations`), a visit label another block of the table contradicts (1.8), observed
+# codes value_mappings drops or a declared code it never maps (3.9, 3.15), a visit label
+# visit.yaml does not define (5.2), and an id expression the visit checks cannot read (5.12).
+# The baseline update never ADDS a row for one: accepting such a finding is a known_issues.yaml
+# entry that names its issue. Existing rows stay (#885 gate v2).
 NO_BASELINE_RULES = frozenset({"1.0", "1.8", "2.0", "2.4", "3.9", "3.15", "5.2", "5.12"})
 
 
@@ -113,9 +144,6 @@ BOTH_MODES_MESSAGE = (
 def both_modes_set() -> bool:
     """Prune and baseline update both requested: neither may write."""
     return os.environ.get(PRUNE_ENV) == "1" and os.environ.get(UPDATE_ENV) == "1"
-
-
-_COHORT_PATH_RE = re.compile(r"(?:^|/)([^/]+-ingest)(?:/(.*))?$")
 
 
 def known_issues_path() -> Path:
@@ -155,11 +183,22 @@ def append_removed(records: list[dict], path: Path | str | None = None) -> None:
 
 
 def cohort_relative(path) -> str | None:
-    """``.../FHS-ingest/afib.yaml`` -> ``FHS-ingest/afib.yaml``; ``.../MESA-ingest`` -> ``MESA-ingest/``."""
-    m = _COHORT_PATH_RE.search(str(path).replace("\\", "/").rstrip("/"))
-    if not m:
+    """``.../FHS-ingest/afib.yaml`` -> ``FHS-ingest/afib.yaml``;
+    ``.../MESA-ingest`` -> ``MESA-ingest/``.
+
+    The cohort is the innermost ``<cohort>-ingest`` directory (``_paths.cohort_of_path``), so a
+    checkout that lives under a ``*-ingest`` directory keeps the same fingerprints. ``path`` may
+    be the ingest directory itself.
+    """
+    text = str(path).replace("\\", "/").rstrip("/")
+    if not text:
         return None
-    return f"{m.group(1)}/{(m.group(2) or '').strip('/')}"
+    cohort = _paths.cohort_of_path(Path(text) / "_")
+    if cohort is None:
+        return None
+    parts = text.split("/")
+    i = max(j for j, part in enumerate(parts) if part == f"{cohort}-ingest")
+    return f"{parts[i]}/{'/'.join(parts[i + 1:])}"
 
 
 def cohort_of(rel: str | None) -> str | None:
@@ -183,9 +222,31 @@ _PHV_RE = re.compile(r"phv\d{8}")
 _IDENTITY_SKIP = {"id", "associated_participant", "associated_visit", "joins"}
 
 
+_EXAMPLE_OPEN = " [example: "
+_EXAMPLE_RE = re.compile(r"\s*\[example: .*\]\s*$", re.DOTALL)
+
+
+def with_example(message: str, example: str) -> str:
+    """``message`` with an illustrative example appended where :func:`message_key` drops it.
+
+    An example (an invented row, the first matching value) is chosen by search order, so a
+    harmless edit to the block can change it. Inside the fingerprint it would re-key the finding
+    and make its known-issue entry stale on every such edit.
+    """
+    return f"{message}{_EXAMPLE_OPEN}{example}]" if example else message
+
+
+def mark_unrun(finding):
+    """Mark ``finding`` as a check that did not run (a parse failure, a missing index, a missing
+    dependency). :func:`finalize` never lets a known-issue entry silence one."""
+    finding.unrun = True
+    return finding
+
+
 def message_key(message: str) -> str:
-    """The message with unquoted numbers replaced by ``#`` and whitespace collapsed."""
-    parts = _QUOTED_RE.split(str(message))
+    """The message with unquoted numbers replaced by ``#``, any :func:`with_example` suffix
+    dropped, and whitespace collapsed."""
+    parts = _QUOTED_RE.split(_EXAMPLE_RE.sub("", str(message)))
     out = [p if i % 2 else _NUMBER_RE.sub("#", p) for i, p in enumerate(parts)]
     return re.sub(r"\s+", " ", "".join(out)).strip()
 
@@ -212,6 +273,32 @@ def value_phvs(node) -> set[str]:
     return out
 
 
+def _split_phvs(node, derived: set[str], filtered: set[str], in_filter: bool = False) -> None:
+    """:func:`_value_phvs`, with the phvs under a ``filter_rows`` key sent to ``filtered``."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(k, str) and (k in _IDENTITY_SKIP or k.startswith("age_")):
+                continue
+            _split_phvs(v, derived, filtered, in_filter or k == "filter_rows")
+    elif isinstance(node, list):
+        for v in node:
+            _split_phvs(v, derived, filtered, in_filter)
+    elif isinstance(node, str):
+        (filtered if in_filter else derived).update(_PHV_RE.findall(node))
+
+
+def _identity_phvs(cds) -> tuple[set[str], set[str]]:
+    """``(identity phvs, filter-only phvs)`` of a block's class_derivations.
+
+    A phv that only ``filter_rows`` reads selects rows; it is not what the record measures, so
+    adding or tightening a filter leaves the identity unchanged. It breaks a tie between two
+    blocks of one file that read the same values (``file_identities``)."""
+    derived: set[str] = set()
+    filtered: set[str] = set()
+    _split_phvs(cds, derived, filtered)
+    return derived, filtered - derived
+
+
 def _short(items: list[str]) -> str:
     if len(items) <= 3:
         return ",".join(items)
@@ -222,12 +309,13 @@ def _short(items: list[str]) -> str:
 def block_identity(block) -> str:
     """A block's identity from its content: ``Class@pht:phvs``.
 
-    The phvs are those its slots read, minus ``id`` / ``associated_*`` / ``age_*``. A Visit block
-    is identified by the labels its ``id`` emits instead. A block with neither (ResearchStudy) is
-    identified by its class, table and literal ``name`` (``ResearchStudy@pht003099:name~FHS``),
-    or by its class and table alone (``:-``) when it has no name; ``file_identities`` numbers
-    blocks that still collide. Not by its body: adding a slot (a principal_investigator) must not
-    re-key the block's other findings.
+    The phvs are those its slots read, minus ``id`` / ``associated_*`` / ``age_*`` and minus a
+    phv only its ``filter_rows`` reads. A Visit block is identified by the labels its ``id``
+    emits instead. A block with neither (ResearchStudy) is identified by its class, table and
+    literal ``name`` (``ResearchStudy@pht003099:name~FHS``), or by its class and table alone
+    (``:-``) when it has no name; ``file_identities`` separates blocks that still collide. Not by
+    its body: adding a slot (a principal_investigator) or a filter must not re-key the block's
+    other findings.
     """
     cds = block.get("class_derivations") if isinstance(block, dict) else None
     if not isinstance(cds, dict) or not cds:
@@ -243,12 +331,15 @@ def block_identity(block) -> str:
         items = sorted(_visit_ids.labels(_visit_ids.slot_ids(slots.get("id")),
                                          include_fallback=True))
     if not items:
-        phvs: set[str] = set()
-        _value_phvs(cds, phvs)
-        items = sorted(phvs)
+        items = sorted(_identity_phvs(cds)[0])
     if not items:
         items = [_literal_name(cds)]
     return f"{classes}@{pht}:{_short(items)}"
+
+
+def _filter_only(block) -> list[str]:
+    cds = block.get("class_derivations") if isinstance(block, dict) else None
+    return sorted(_identity_phvs(cds)[1]) if isinstance(cds, dict) else []
 
 
 def _literal_name(cds: dict) -> str:
@@ -261,12 +352,36 @@ def _literal_name(cds: dict) -> str:
     return "-"
 
 
+_TIE_OPEN = "~filter:"
+_ORDINAL_RE = re.compile(r"#\d+$")
+
+
+def _untied(identity: str) -> str:
+    """A block identity without its ``#k`` ordinal and its ``~filter:`` tie-break."""
+    return _ORDINAL_RE.sub("", identity).split(_TIE_OPEN, 1)[0]
+
+
 def file_identities(blocks: list) -> list[str]:
-    """``block_identity`` for each block of one file, ``#2``, ``#3`` added on a collision."""
+    """``block_identity`` for each block of one file, made unique.
+
+    Blocks that collide are told apart first by the phvs only their ``filter_rows`` reads
+    (``...~filter:phv1,phv2``, or ``~filter:-`` for one with none), when any block of the
+    colliding group has such a phv; every member of that group carries the suffix, so deleting
+    one block never gives its identity to another. ``#2``, ``#3`` in file order number blocks
+    that still collide.
+    """
+    bases = [block_identity(b) for b in blocks]
+    filters = [_filter_only(b) for b in blocks]
+    tied: dict[str, bool] = {}
+    for base, flt in zip(bases, filters):
+        tied[base] = tied.get(base, False) or bool(flt)
+    count = {b: bases.count(b) for b in set(bases)}
     seen: dict[str, int] = {}
     out: list[str] = []
-    for b in blocks:
-        ident = block_identity(b)
+    for base, flt in zip(bases, filters):
+        ident = base
+        if count[base] > 1 and tied[base]:
+            ident = f"{base}{_TIE_OPEN}{_short(flt) or '-'}"
         seen[ident] = seen.get(ident, 0) + 1
         out.append(ident if seen[ident] == 1 else f"{ident}#{seen[ident]}")
     return out
@@ -340,10 +455,32 @@ def block_removed_why(rel: str, block: str, ids: list[str],
     qualifies it (``{pht.phv}``) or joins on it, a repoint keeps the source it repoints from. A
     deletion drops it. Deleting one block whose phvs another block of the file also reads still
     reads as fixed; only a base-vs-head inventory (#885 gate v2) can see that.
+
+    An entry ``X#k`` (the k-th block of the file with identity ``X``) whose file now has fewer
+    than k blocks with identity ``X`` reads as removed: one of the identical blocks was deleted.
+
+    A block that names no phv (``Class@pht:name~X`` or ``Class@pht:-``) and whose file now has
+    ``Class@:name~X`` (same items, no table) dropped its ``populated_from``: that is a fix (a
+    literal-only ResearchStudy block reads no table), not a removal. Any other change of table
+    reads as removed.
     """
     if block.startswith("block:"):
         return f"block removed: {rel} has no block {block} any more"
     head, _, items = block.partition(":")
+    cls, _, table = head.partition("@")
+    bare = _ORDINAL_RE.sub("", items)
+    if (table and (bare == "-" or bare.startswith("name~")) and not _PHV_RE.search(bare)
+            and f"{cls}@:{bare}" in {_ORDINAL_RE.sub("", i) for i in ids}):
+        return None
+    ordinal = _ORDINAL_RE.search(block)
+    if ordinal:
+        # identities compare without their ~filter: tie-break, which adding or editing a filter
+        # on one of the identical blocks changes (a fix, not a deletion)
+        base, k = _untied(block[:ordinal.start()]), int(ordinal.group()[1:])
+        n = sum(1 for i in ids if _untied(i) == base)
+        if n < k:
+            return (f"block removed: {rel} has {n} block(s) with identity {base}, fewer than the "
+                    f"{k} this entry counts (one was deleted)")
     if not any(i.split(":", 1)[0] == head for i in ids):
         return (f"block removed: {rel} has no {head} block any more (deleted, moved to "
                 f"another file, or its class or table changed)")
@@ -351,6 +488,10 @@ def block_removed_why(rel: str, block: str, ids: list[str],
     if named and file_phvs is not None and not named & file_phvs:
         return (f"block removed: no block of {rel} reads {', '.join(sorted(named))} any more "
                 f"(deleted; a fix keeps the variable it fixes)")
+    filtered = set(_PHV_RE.findall(items.partition(_TIE_OPEN)[2]))
+    if filtered and file_phvs is not None and not filtered & file_phvs:
+        return (f"block removed: no block of {rel} filters on {', '.join(sorted(filtered))} any "
+                f"more (the block told apart by that filter is gone)")
     return None
 
 
@@ -387,6 +528,7 @@ class Entry:
     issue: int
     status: str
     note: str = ""
+    severity: str = DEFAULT_ENTRY_SEVERITY
 
     @property
     def key(self) -> Key:
@@ -396,21 +538,52 @@ class Entry:
         return f"[{self.rule}] {self.file} | {self.block} | {self.message}"
 
 
-def entry_line(key: Key, issue="<issue>", status="<status>", note: str = "") -> str:
-    """One ``known_issues.yaml`` line. JSON strings are valid YAML double-quoted scalars."""
+def entry_line(key: Key, issue="<issue>", status="<status>", note: str = "",
+               severity: str = DEFAULT_ENTRY_SEVERITY) -> str:
+    """One ``known_issues.yaml`` line, always with the ``severity`` it accepts. JSON strings are
+    valid YAML double-quoted scalars."""
     s = (f"- {{rule: {json.dumps(key.rule)}, file: {key.file}, block: {json.dumps(key.block)}, "
-         f"message: {json.dumps(key.message)}, issue: {issue}, status: {status}")
+         f"message: {json.dumps(key.message)}, issue: {issue}, status: {status}, "
+         f"severity: {severity}")
     if note:
         s += f", note: {json.dumps(note)}"
     return s + "}"
 
 
+def _one_line_items(text: str, name: str) -> None:
+    """Raise ValueError unless ``text`` is a block-style list whose every item is a one-line flow
+    mapping on a line of its own that starts ``- `` at column 0: :func:`prune_entries` deletes
+    exactly such lines, so it could not remove an entry written any other way (block style, an
+    indented list, or a one-line ``[...]`` list)."""
+    root = yaml.compose(text, Loader=yaml.SafeLoader)
+    if root is None:
+        return
+    if not isinstance(root, yaml.SequenceNode) or root.flow_style:
+        raise ValueError(f"{name}: write the entries as a block list, one '- {{...}}' line "
+                         f"each; the prune deletes entries line by line")
+    lines = text.splitlines()
+    for i, node in enumerate(root.value):
+        line = node.start_mark.line
+        if not (isinstance(node, yaml.MappingNode) and node.flow_style
+                and line == node.end_mark.line and node.start_mark.column == 2
+                and lines[line].startswith("- ")):
+            raise ValueError(
+                f"{name} entry {i} (line {line + 1}): write each entry on one line as a flow "
+                f"mapping starting at column 0, - {{rule: ..., file: ..., ...}}; the prune "
+                f"deletes entries line by line")
+
+
 def load_entries(path: Path | str | None = None) -> list[Entry]:
-    """Read and validate ``known_issues.yaml``. A malformed or duplicate entry raises ValueError."""
+    """Read and validate ``known_issues.yaml``. A malformed, block-style or duplicate entry
+    raises ValueError. An empty file has no entries."""
     p = Path(path) if path else known_issues_path()
     if not p.is_file():
         return []
-    raw = yaml.load(p.read_text(encoding="utf-8"), Loader=_Loader) or []
+    text = p.read_text(encoding="utf-8")
+    raw = yaml.load(text, Loader=_Loader) or []
+    if not isinstance(raw, list):
+        raise ValueError(f"{p.name}: not a list of entries")
+    _one_line_items(text, p.name)
     entries: list[Entry] = []
     seen: dict[Key, int] = {}
     for i, item in enumerate(raw):
@@ -425,9 +598,14 @@ def load_entries(path: Path | str | None = None) -> list[Entry]:
         if not isinstance(item["issue"], int) or isinstance(item["issue"], bool) \
                 or item["issue"] <= 0:
             raise ValueError(f"{p.name} entry {i}: issue must be a GitHub issue number")
+        severity = item.get("severity")
+        severity = DEFAULT_ENTRY_SEVERITY if severity in (None, "") else str(severity)
+        if severity not in SEVERITY_ORDER:
+            raise ValueError(f"{p.name} entry {i}: severity '{severity}' not in "
+                             f"{SEVERITY_ORDER}")
         e = Entry(rule=str(item["rule"]), file=str(item["file"]), block=str(item["block"]),
                   message=str(item["message"]), issue=item["issue"], status=item["status"],
-                  note=str(item.get("note") or ""))
+                  note=str(item.get("note") or ""), severity=severity)
         if e.key in seen:
             raise ValueError(f"{p.name} entries {seen[e.key]} and {i} name the same finding: "
                              f"{e.describe()}")
@@ -436,14 +614,19 @@ def load_entries(path: Path | str | None = None) -> list[Entry]:
     return entries
 
 
-def prune_entries(stale: list[Entry], path: Path | str | None = None) -> None:
+def prune_entries(stale: list[Entry], path: Path | str | None = None, *,
+                  require_all: bool = False) -> int:
     """Delete exactly the lines of ``stale`` from ``known_issues.yaml``; touch nothing else.
+    Returns the number of entries deleted.
 
-    A ``# <file>.yaml`` header left with no entry under it goes too.
+    A ``# <file>.yaml`` header left with no entry under it goes too. With ``require_all``, a
+    shortfall (an entry of ``stale`` with no line of its own) raises ValueError and nothing is
+    written.
     """
     p = Path(path) if path else known_issues_path()
     drop = {e.key for e in stale}
     kept: list[str] = []
+    deleted: set[Key] = set()
     for line in p.read_text(encoding="utf-8").splitlines():
         if line.startswith("- "):
             item = yaml.load(line, Loader=_Loader)
@@ -452,8 +635,13 @@ def prune_entries(stale: list[Entry], path: Path | str | None = None) -> None:
                 k = Key(str(d.get("rule")), str(d.get("file")), str(d.get("block")),
                         str(d.get("message")))
                 if k in drop:
+                    deleted.add(k)
                     continue
         kept.append(line)
+    if require_all and deleted != drop:
+        missing = sorted(k.text() for k in drop - deleted)
+        raise ValueError(f"{p.name}: {len(missing)} of {len(drop)} entries to prune have no line "
+                         f"of their own, nothing written: {missing[:3]}")
     out: list[str] = []
     for i, line in enumerate(kept):
         nxt = kept[i + 1] if i + 1 < len(kept) else None
@@ -462,16 +650,21 @@ def prune_entries(stale: list[Entry], path: Path | str | None = None) -> None:
             continue
         out.append(line)
     p.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return len(deleted)
 
 
 # -- WARNING baseline ------------------------------------------------------------------------
 
 def load_baseline(path: Path | str | None = None) -> dict[str, dict[str, list[str]]]:
-    """``{rule: {cohort: [fingerprint text, ...]}}``."""
+    """``{rule: {cohort: [fingerprint text, ...]}}``. A missing, empty or ``null`` file has no
+    rows."""
     p = Path(path) if path else baseline_path()
     if not p.is_file():
         return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("warnings", {})
+    text = p.read_text(encoding="utf-8")
+    if not text.strip():
+        return {}
+    return (json.loads(text) or {}).get("warnings") or {}
 
 
 def _rule_order(rule: str):
@@ -520,9 +713,9 @@ def _prune_or_stage(stale: list[Entry], gone: list[tuple[str, str, str]],
               "removed_records": list(removed_records)}
     if _stage(record):
         return True
-    append_removed(record["removed_records"])
     if stale:
-        prune_entries(stale)
+        prune_entries(stale, require_all=True)
+    append_removed(record["removed_records"])
     if gone:
         drop = set(gone)
         write_baseline({r: {c: [t for t in v if (r, c, t) not in drop] for c, v in by_c.items()}
@@ -543,7 +736,9 @@ def apply_staged_prune(stage: Path | str) -> tuple[int, int, list[str]]:
     """Apply a stage file: ``(entries removed, rows removed, refusals)``.
 
     Any refusal in the stage means nothing is written; the caller also refuses when a phase
-    failed, so a prune lands only from a run where every component ran clean.
+    failed, so a prune lands only from a run where every component ran clean. The entry count is
+    what :func:`prune_entries` deleted; a staged entry it cannot delete raises ValueError before
+    anything is written.
     """
     p = Path(stage)
     records = ([json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
@@ -553,15 +748,14 @@ def apply_staged_prune(stage: Path | str) -> tuple[int, int, list[str]]:
         return 0, 0, refusals
     keys = {Key(*k) for r in records for k in r.get("entries", [])}
     rows = {tuple(g) for r in records for g in r.get("rows", [])}
-    append_removed([x for r in records for x in r.get("removed_records", [])])
     stale = [e for e in load_entries() if e.key in keys]
-    if stale:
-        prune_entries(stale)
+    n_entries = prune_entries(stale, require_all=True) if stale else 0
+    append_removed([x for r in records for x in r.get("removed_records", [])])
     if rows:
         base = load_baseline()
         write_baseline({r: {c: [t for t in v if (r, c, t) not in rows] for c, v in by_c.items()}
                         for r, by_c in base.items()})
-    return len(stale), len(rows), []
+    return n_entries, len(rows), []
 
 
 # -- the one entry point ---------------------------------------------------------------------
@@ -645,16 +839,44 @@ def finalize(
             return None
         return block_removed_why(rel, block, ids, idents.phvs(rel))
 
-    # Known issues: exact fingerprint match.
+    # Known issues: exact fingerprint match. A check that did not run is never silenced: an
+    # entry naming one is itself an ERROR, and the finding keeps its severity.
     entries = load_entries() if entries is None else entries
     by_key = {e.key: e for e in entries}
     matched: set[Key] = set()
+    # Entries whose finding is above the severity they accept: key -> the finding's severity.
+    worse: dict[Key, str] = {}
+    unrun = [f for f in findings if getattr(f, "unrun", False)]
+    # A rule outside the checks set has no entry or baseline row in scope: its entries never go
+    # stale and its WARNINGs are never ratcheted, so an entry could silence an ERROR for good.
+    # Counted before any entry downgrades a finding.
+    unchecked: dict[str, int] = {}
+    for f in findings:
+        k = keys.get(id(f))
+        if k is not None and k.rule not in checks and f.severity in (
+                *RATCHETED, "ERROR", "CRITICAL"):
+            unchecked[k.rule] = unchecked.get(k.rule, 0) + 1
     for f in findings:
         k = keys.get(id(f))
         e = by_key.get(k) if k else None
         if e is None:
             continue
         matched.add(k)
+        if getattr(f, "unrun", False):
+            extra.append(make_finding(
+                meta, -1, "KI", "ERROR",
+                f"known-issue entry {e.describe()} (#{e.issue}) names a check that did not run: "
+                f"a did-not-run finding cannot be listed as a known issue. Remove the entry and "
+                f"make the check run"))
+            continue
+        if severity_rank(f.severity) > severity_rank(e.severity):
+            worse[k] = f.severity
+            extra.append(make_finding(
+                meta, -1, "KI", "ERROR",
+                f"known issue #{e.issue} got worse: accepted {e.severity}, now {f.severity}: "
+                f"{e.describe()}. Fix it; or, if the new severity is accepted, set it on the "
+                f"entry in this PR: {entry_line(k, e.issue, e.status, e.note, f.severity)}"))
+            continue
         f.severity = "INFO"
         f.message = (f"{f.message} [known issue #{e.issue}, {e.status}"
                      + (f": {e.note}" if e.note else "") + "]")
@@ -666,7 +888,8 @@ def finalize(
     severity_of: dict[tuple[str, str, str], str] = {}
     for f in findings:
         k = keys.get(id(f))
-        if k is None or f.severity not in RATCHETED or k.rule not in checks:
+        # A finding above its entry's severity is reported once, by the "got worse" KI ERROR.
+        if k is None or f.severity not in RATCHETED or k.rule not in checks or k in worse:
             continue
         current.setdefault(k.rule, {}).setdefault(str(cohort_of(k.file)), set()).add(k.text())
         severity_of[(k.rule, str(cohort_of(k.file)), k.text())] = f.severity
@@ -683,8 +906,42 @@ def finalize(
     new = sorted((r, c, t) for r, by_c in current.items() for c, rows in by_c.items()
                  for t in rows if t not in set(base.get(r, {}).get(c, [])))
     unlisted = sorted((keys[id(f)] for f in findings
-                       if f.severity in ("ERROR", "CRITICAL") and id(f) in keys),
+                       if f.severity in ("ERROR", "CRITICAL") and id(f) in keys
+                       and keys[id(f)] not in worse),
                       key=lambda k: (k.file, k.block, k.rule, k.message))
+    unlisted_severity = {keys[id(f)]: f.severity for f in findings if id(f) in keys}
+    for r in sorted(unchecked, key=_rule_order):
+        extra.append(make_finding(
+            meta, -1, "KI", "ERROR",
+            f"rule {r} reported a finding but is not in this component's checks set "
+            f"({unchecked[r]} finding(s) no entry or baseline row can hold): add {r} to the "
+            f"checks this component passes to finalize"))
+
+    # A did-not-run finding fails the run at every --fail-on level: one CRITICAL per run.
+    if unrun:
+        named = sorted({f"[{f.check}] {cohort_relative(f.file) or f.file}" for f in unrun})
+        extra.append(make_finding(
+            "hv-lint", -1, "KI", "CRITICAL",
+            f"{len(unrun)} check(s) did not run: {'; '.join(named[:20])}"
+            + (f"; and {len(named) - 20} more" if len(named) > 20 else "")))
+
+    # A rewrite needs a run in which every check ran and every failing finding has a
+    # fingerprint: otherwise an entry or row that matches nothing may belong to a check that
+    # never looked, and a finding with no fingerprint (its file is not a cohort file) can be
+    # neither listed nor proven fixed.
+    unkeyed = [f for f in findings
+               if f.severity in ("ERROR", "CRITICAL") and id(f) not in keys]
+    if mode in ("prune", "update") and (unrun or unkeyed):
+        why = "; ".join(x for x in (
+            f"{len(unrun)} check(s) that did not run" if unrun else "",
+            f"{len(unkeyed)} ERROR/CRITICAL finding(s) with no fingerprint (not about a cohort "
+            f"file)" if unkeyed else "") if x)
+        msg = (f"refusing to {mode}: this run has {why}. Make every check run and fix those "
+               f"first; nothing was {'removed' if mode == 'prune' else 'written'}")
+        extra.append(make_finding(meta, -1, "KI", "ERROR", msg))
+        if mode == "prune":
+            _stage({"blocked": msg})
+        mode = "check"
 
     # A prune removes only what a CLEAN run proves fixed. With an unlisted ERROR (a check that
     # did not run is one) or a new WARNING in the run, an entry that matches nothing may be a
@@ -693,9 +950,10 @@ def finalize(
     # A removed file or block is lost data, not a fix: prune it only when the run says so.
     ack_removed = os.environ.get(PRUNE_REMOVED_ENV) == "1"
     n_removed = len(stale_removed) + len(gone_removed)
-    if mode == "prune" and (unlisted or new or (n_removed and not ack_removed)):
+    if mode == "prune" and (unlisted or worse or new or (n_removed and not ack_removed)):
         why = "; ".join(x for x in (
             f"{len(unlisted)} ERROR finding(s) not in {meta}" if unlisted else "",
+            f"{len(worse)} known issue(s) above their accepted severity" if worse else "",
             f"{len(new)} new WARNING(s)" if new else "",
             f"{n_removed} entry/row(s) whose file or block was REMOVED, not fixed (each is "
             f"listed; if the removal is intended, prune with {PRUNE_REMOVED_CMD})"
@@ -751,10 +1009,10 @@ def finalize(
     # A new row of a lost-or-unlinked rule is never baselined, in any mode.
     unbaselinable = {g for g in new if g[0] in NO_BASELINE_RULES}
 
-    def known_issue_instead(r: str, t: str) -> str:
+    def known_issue_instead(r: str, c: str, t: str) -> str:
         return (f"[{r}] is a lost or unlinked record, so it cannot be accepted into the baseline. "
                 f"Fix it; or, if it is accepted, list it in {meta} with the issue that tracks it: "
-                f"{entry_line(_row_key(r, t))}")
+                f"{entry_line(_row_key(r, t), severity=severity_of[(r, c, t)])}")
 
     if mode == "update":
         # An update rewrites in-scope rows from this run, but a row whose file or block was
@@ -773,13 +1031,13 @@ def finalize(
                 "hv-lint/baselines/warning_baseline.json", -1, "RATCHET", "ERROR",
                 f"refusing to add a baseline row for new {severity_of[(r, c, t)]} [{r}] in "
                 f"{c}: {t}. "
-                + known_issue_instead(r, t)))
+                + known_issue_instead(r, c, t)))
     else:
         for r, c, t in new:
             extra.append(make_finding(
                 "hv-lint/baselines/warning_baseline.json", -1, "RATCHET", "ERROR",
                 f"new {severity_of[(r, c, t)]} [{r}] in {c}: {t}. " + (
-                    known_issue_instead(r, t) if (r, c, t) in unbaselinable else
+                    known_issue_instead(r, c, t) if (r, c, t) in unbaselinable else
                     f"Fix it; or, if it is accepted, add it to the baseline in this PR "
                     f"({UPDATE_CMD}) and say why")))
         if mode != "prune":
@@ -800,13 +1058,13 @@ def finalize(
         print(f"\n{len(unlisted)} ERROR finding(s) not in {meta}. Fix them; or, when one is "
               f"tracked in an issue, add its line (set issue and status):")
         for k in unlisted[:50]:
-            print("  " + entry_line(k))
+            print("  " + entry_line(k, severity=unlisted_severity[k]))
     if unbaselinable:
         print(f"\n{len(unbaselinable)} new WARNING(s) of a lost-or-unlinked rule, which the "
               f"baseline cannot accept. Fix them; or, when one is tracked in an issue, add its "
               f"line to {meta} (set issue and status):")
-        for r, _c, t in sorted(unbaselinable)[:50]:
-            print("  " + entry_line(_row_key(r, t)))
+        for r, c, t in sorted(unbaselinable)[:50]:
+            print("  " + entry_line(_row_key(r, t), severity=severity_of[(r, c, t)]))
 
     dump = os.environ.get("HVLINT_DUMP_FINDINGS")
     if dump:

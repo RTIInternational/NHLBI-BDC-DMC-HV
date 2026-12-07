@@ -13,8 +13,11 @@ Checks:
     1.7  Semantic duplicate DrugExposure blocks (same source PHV, different vocab codes)
     1.9  Common typo detection (known misspellings in slot names and values)
     1.10 Space-in-key detection (illegal spaces in YAML key names)
-    1.11 expr + value_mappings on one slot (linkml-map evaluates expr and ignores the mappings)
-    1.13 populated_from + expr on one slot (INFO: the populated_from is dead)
+    1.11 a mapping or populated_from modifier that linkml-map never applies (CRITICAL; e.g.
+         value_mappings beside expr), or class_derivations and object_derivations on one slot
+         (CRITICAL: the spec does not load, or the class_derivations never run)
+    1.13 a source key that loses linkml-map's precedence (INFO for a dead populated_from, e.g.
+         beside expr; WARNING for any other dead source)
     1.15 value_mappings key that does not parse as a string (ERROR: linkml-map never matches it)
 
 Usage:
@@ -40,9 +43,12 @@ import yaml
 # ---------------------------------------------------------------------------
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import find_transform_dir, is_spec_file, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
-from _derivations import iter_nested_class_derivs  # noqa: E402
+from _derivations import (  # noqa: E402
+    IMPLICIT_SOURCE, SOURCE_KEYS, iter_class_derivations, key_is_set, walk_slot_derivations,
+    winning_source,
+)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_cross_file_duplicates as xfd  # noqa: E402  (rule 1.12 owns block identity)
 
@@ -149,16 +155,10 @@ class Finding:
 # ---------------------------------------------------------------------------
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    """Find all *-ingest/*.yaml files, optionally filtered by cohort."""
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """Every YAML file linkml-map reads for ``cohort`` (``_paths.spec_files``), settings files
+    included: the raw-text checks and the parse check read them all, and ``main`` runs the
+    block rules on spec files only."""
+    return spec_files(base_dir, cohort, specs_only=False)
 
 
 # ---------------------------------------------------------------------------
@@ -204,133 +204,161 @@ def check_expression_syntax(
     return findings
 
 
+def _dotted(site) -> str:
+    """A slot site's path as these rules print it: every level joined by ``.``."""
+    return site.path.replace(">", ".")
+
+
 def walk_expressions(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
-    """Walk all class_derivations and slot_derivations to find expr fields."""
+    """Check 1.1 on every ``expr`` of every slot derivation, at every depth."""
     findings: list[Finding] = []
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return findings
-
-    def _recurse(class_derivs: dict, prefix: str = "") -> None:
-        for class_name, class_def in class_derivs.items():
-            if not isinstance(class_def, dict):
-                continue
-            slot_derivs = class_def.get("slot_derivations")
-            if not isinstance(slot_derivs, dict):
-                continue
-            for slot_name, slot_def in slot_derivs.items():
-                if not isinstance(slot_def, dict):
-                    continue
-                expr = slot_def.get("expr")
-                if isinstance(expr, str):
-                    findings.extend(check_expression_syntax(
-                        expr, f"{prefix}{class_name}", slot_name,
-                        block_idx, rel_path
-                    ))
-                # Recurse into nested class derivations (list-based or legacy
-                # object_derivations)
-                for nested_name, nested_spec in iter_nested_class_derivs(slot_def):
-                    if isinstance(nested_spec, dict):
-                        _recurse(
-                            {nested_name: nested_spec},
-                            f"{prefix}{class_name}.{slot_name}."
-                        )
-
-    _recurse(class_derivs)
+    for site in walk_slot_derivations(block):
+        expr = site.slot_def.get("expr")
+        if isinstance(expr, str):
+            cls_path = _dotted(site).rsplit(".", 1)[0]
+            findings.extend(check_expression_syntax(
+                expr, cls_path, site.slot_name, block_idx, rel_path))
     return findings
 
 
 # ---------------------------------------------------------------------------
-# Check 1.11: expr + value_mappings on the same slot
+# Checks 1.11 / 1.13: slot keys linkml-map never reads
 # ---------------------------------------------------------------------------
 
-def check_expr_with_value_mappings(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
-    """Check 1.11: Flag a slot derivation that sets both ``expr`` and ``value_mappings``.
+# Modifiers that linkml-map 0.6.1 applies only on the populated_from branch of
+# ``ObjectTransformer._derive_slot``. ``missing_values`` is also applied on the implicit
+# same-name-column branch. Under any other winning source each one is dead.
+_POPULATED_FROM_MODIFIERS = (
+    "value_mappings", "expression_mappings", "missing_values",
+    "value_if_missing", "value_if_unmapped", "offset",
+)
+_IMPLICIT_MODIFIERS = frozenset({"missing_values"})
 
-    linkml-map evaluates ``expr`` before ``populated_from`` and applies
-    ``value_mappings`` only on the ``populated_from`` path, so the mappings are
-    silently ignored and the expr's raw result is emitted (#701). Fix by
-    dropping the expr in favour of ``populated_from``, or by dropping the dead
-    mappings when the expr already returns final values.
+# Source keys that stay live beside a winner that reads them: ``perform_unit_conversion``
+# (functions/unit_conversion.py) reads the slot's ``populated_from`` as its input column.
+_READ_BY_WINNER = {"unit_conversion": frozenset({"populated_from"})}
+
+_VERB = {
+    "value": "emits the value",
+    "unit_conversion": "runs the unit_conversion",
+    "pivot_operation": "runs the pivot_operation",
+    "expr": "evaluates the expr",
+    "populated_from": "reads populated_from",
+    "sources": "reads sources",
+    "class_derivations": "builds the class_derivations",
+    "object_derivations": "builds the object_derivations",
+}
+
+
+def _dead_keys(slot_def: dict) -> tuple[str, list[str], list[str]]:
+    """``(winner, dead source keys, dead modifiers)`` for one slot derivation."""
+    winner = winning_source(slot_def)
+    keep = set(_READ_BY_WINNER.get(winner, ()))
+    for keys in SOURCE_KEYS:
+        if winner in keys:
+            keep.update(keys)  # class_derivations and object_derivations are merged, not ranked
+    dead_sources = [k for keys in SOURCE_KEYS for k in keys
+                    if k not in keep and key_is_set(slot_def, k)]
+
+    if winner == "populated_from":
+        live_mods = frozenset(_POPULATED_FROM_MODIFIERS)
+    elif winner == IMPLICIT_SOURCE:
+        live_mods = _IMPLICIT_MODIFIERS
+    else:
+        live_mods = frozenset()
+
+    dead_mods = [k for k in _POPULATED_FROM_MODIFIERS
+                 if k not in live_mods and key_is_set(slot_def, k)]
+    return winner, dead_sources, dead_mods
+
+
+def check_dead_slot_keys(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
+    """Checks 1.11 / 1.13: every key on a slot derivation that linkml-map never reads.
+
+    linkml-map 0.6.1 evaluates exactly one source per slot, the first that is set in the order
+    ``value`` (not None), ``unit_conversion``, ``pivot_operation``, ``expr``, ``populated_from``,
+    ``sources``, ``class_derivations`` (each truthy), else the source column of the slot's own
+    name (``_derivations.SOURCE_KEYS``). The modifiers ``value_mappings``,
+    ``expression_mappings``, ``missing_values``, ``value_if_missing``, ``value_if_unmapped`` and
+    ``offset`` apply only on the ``populated_from`` branch (``missing_values`` on the implicit
+    branch too).
+
+    - 1.11 CRITICAL: a modifier that is never applied, e.g. ``value_mappings`` beside ``expr``:
+      the raw source value is emitted unmapped (#701).
+    - 1.13 INFO: a dead ``populated_from`` (beside ``expr`` or ``value``); it reads as the source
+      but nothing is read from it. A ``populated_from`` beside ``unit_conversion`` is live: the
+      conversion reads it.
+    - 1.13 WARNING: any other dead source (an ``expr`` under a ``value``, a ``class_derivations``
+      under a ``populated_from``, ...): a computation the author wrote never runs.
+    - 1.11 CRITICAL: ``class_derivations`` and ``object_derivations`` both set on one slot
+      (both truthy). On a slot of a top-level class linkml-map's spec scan rejects the spec
+      (``SpecificationError``), so nothing in the cohort is translated. On a slot of a nested
+      class the scan does not look, and the flattened ``object_derivations`` replace the
+      ``class_derivations``, which never run.
     """
     findings: list[Finding] = []
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return findings
-
-    def _recurse(class_derivs: dict, prefix: str = "") -> None:
-        for class_name, class_def in class_derivs.items():
-            if not isinstance(class_def, dict):
-                continue
-            slot_derivs = class_def.get("slot_derivations")
-            if not isinstance(slot_derivs, dict):
-                continue
-            for slot_name, slot_def in slot_derivs.items():
-                if not isinstance(slot_def, dict):
-                    continue
-                if slot_def.get("expr") is not None and slot_def.get("value_mappings"):
-                    findings.append(Finding(
-                        rel_path, block_idx, "1.11", "CRITICAL",
-                        f"expr and value_mappings both set on {prefix}{class_name}.{slot_name} -- "
-                        f"linkml-map evaluates the expr and silently ignores the mappings"
-                    ))
-                elif slot_def.get("expr") is not None and slot_def.get("populated_from"):
-                    # 1.13: harmless today (expr wins, object_transformer.py:481-483), but the
-                    # populated_from is dead and reads as the source.
-                    findings.append(Finding(
-                        rel_path, block_idx, "1.13", "INFO",
-                        f"populated_from and expr both set on {prefix}{class_name}.{slot_name} -- "
-                        f"linkml-map evaluates the expr and ignores populated_from"
-                    ))
-                for nested_name, nested_spec in iter_nested_class_derivs(slot_def):
-                    if isinstance(nested_spec, dict):
-                        _recurse(
-                            {nested_name: nested_spec},
-                            f"{prefix}{class_name}.{slot_name}."
-                        )
-
-    _recurse(class_derivs)
+    for site in walk_slot_derivations(block):
+        path = _dotted(site)
+        if (key_is_set(site.slot_def, "class_derivations")
+                and key_is_set(site.slot_def, "object_derivations")):
+            if site.depth == 0:
+                msg = (f"class_derivations and object_derivations both set on {path} -- "
+                       f"linkml-map refuses to load the spec: SpecificationError")
+            else:
+                msg = (f"class_derivations and object_derivations both set on {path} -- "
+                       f"linkml-map replaces the class_derivations with the object_derivations, "
+                       f"so the class_derivations never run")
+            findings.append(Finding(rel_path, block_idx, "1.11", "CRITICAL", msg))
+        winner, dead_sources, dead_mods = _dead_keys(site.slot_def)
+        verb = _VERB.get(winner, f"reads the {winner}")
+        for key in dead_mods:
+            if winner == "expr" and key == "value_mappings":
+                msg = (f"expr and value_mappings both set on {path} -- "
+                       f"linkml-map evaluates the expr and silently ignores the mappings")
+            elif winner == IMPLICIT_SOURCE:
+                msg = (f"{key} set on {path} with no populated_from -- linkml-map reads the "
+                       f"same-name column and never applies {key}")
+            else:
+                msg = (f"{winner} and {key} both set on {path} -- "
+                       f"linkml-map {verb} and silently ignores {key}")
+            findings.append(Finding(rel_path, block_idx, "1.11", "CRITICAL", msg))
+        for key in dead_sources:
+            if key == "populated_from" and winner == "expr":
+                msg = (f"populated_from and expr both set on {path} -- "
+                       f"linkml-map evaluates the expr and ignores populated_from")
+            else:
+                msg = (f"{key} and {winner} both set on {path} -- "
+                       f"linkml-map {verb} and ignores {key}")
+            severity = "INFO" if key == "populated_from" else "WARNING"
+            findings.append(Finding(rel_path, block_idx, "1.13", severity, msg))
     return findings
+
+
+def check_expr_with_value_mappings(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
+    """Checks 1.11 / 1.13 under their original entry point (see ``check_dead_slot_keys``)."""
+    return check_dead_slot_keys(block, block_idx, rel_path)
 
 
 def check_value_mapping_key_types(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
     """Check 1.15: a ``value_mappings`` key whose parsed YAML type is not ``str`` is an ERROR.
 
-    linkml-map 0.5.3 looks a source value up as ``value_mappings.get(str(v))``, and its
+    linkml-map (0.6.1) looks a source value up as ``value_mappings.get(str(v))``, and its
     SlotDerivation model rejects a non-string key: a bare ``0:`` parses as int 0, ``Yes:`` as
     True, ``~:`` as None, so the mapping never matches (or the spec does not load). Rules that
     compare codes (3.9, 3.15) stringify keys first and cannot see this. Quote every key.
     """
     findings: list[Finding] = []
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return findings
-
-    def _recurse(class_derivs: dict, prefix: str = "") -> None:
-        for class_name, class_def in class_derivs.items():
-            if not isinstance(class_def, dict):
-                continue
-            slot_derivs = class_def.get("slot_derivations")
-            if not isinstance(slot_derivs, dict):
-                continue
-            for slot_name, slot_def in slot_derivs.items():
-                if not isinstance(slot_def, dict):
-                    continue
-                vm = slot_def.get("value_mappings")
-                if isinstance(vm, dict):
-                    for key in vm:
-                        if not isinstance(key, str):
-                            findings.append(Finding(
-                                rel_path, block_idx, "1.15", "ERROR",
-                                f"value_mappings key '{key}' on {prefix}{class_name}.{slot_name} "
-                                f"parses as {type(key).__name__}, not a string -- linkml-map "
-                                f"matches str(source value) and never finds it; quote the key"
-                            ))
-                for nested_name, nested_spec in iter_nested_class_derivs(slot_def):
-                    if isinstance(nested_spec, dict):
-                        _recurse({nested_name: nested_spec}, f"{prefix}{class_name}.{slot_name}.")
-
-    _recurse(class_derivs)
+    for site in walk_slot_derivations(block):
+        vm = site.slot_def.get("value_mappings")
+        if isinstance(vm, dict):
+            for key in vm:
+                if not isinstance(key, str):
+                    findings.append(Finding(
+                        rel_path, block_idx, "1.15", "ERROR",
+                        f"value_mappings key '{key}' on {_dotted(site)} "
+                        f"parses as {type(key).__name__}, not a string -- linkml-map "
+                        f"matches str(source value) and never finds it; quote the key"
+                    ))
     return findings
 
 
@@ -368,13 +396,17 @@ def check_duplicates(blocks: list[dict], rel_path: str) -> list[Finding]:
         for idx in members:
             if idx == anchor:
                 continue
-            diff = xfd._context_diff(blocks[anchor], blocks[idx])
-            detail = f"; differs only in {', '.join(diff)}" if diff else "; byte-identical"
             src = identity[2] if len(identity) > 3 else "whole body"
+            # As in 1.12: the core says whether the class-level keys (the filter) agree; the
+            # differing context slots go in the example, outside the fingerprint.
+            verb = ("emits the same records as" if xfd.class_key_diff(blocks[anchor], blocks[idx])
+                    else "is identical to")
             findings.append(Finding(
                 rel_path, idx, "1.2", "ERROR",
-                f"Duplicate block: {identity[0]} on {identity[1] or 'no table'} reading "
-                f"{str(src)[:80]} emits the same records as block {anchor}{detail}",
+                _known_issues.with_example(
+                    f"Duplicate block: {identity[0]} on {identity[1] or 'no table'} reading "
+                    f"{str(src)[:80]} {verb} block {anchor}",
+                    xfd.context_detail(blocks[anchor], blocks[idx])),
             ))
     findings.sort(key=lambda f: f.block)
     return findings
@@ -400,11 +432,7 @@ def check_drug_exposure_duplicates(blocks: list[dict], rel_path: str) -> list[Fi
     for idx, block in enumerate(blocks):
         if not isinstance(block, dict):
             continue
-        class_derivs = block.get("class_derivations")
-        if not isinstance(class_derivs, dict):
-            continue
-
-        for cls_name, cls_def in class_derivs.items():
+        for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
             if cls_name != "DrugExposure":
                 continue
             if not isinstance(cls_def, dict):
@@ -703,9 +731,9 @@ def main() -> int:
             with file_path.open(encoding="utf-8") as f:
                 data = yaml.safe_load(f)
         except (OSError, UnicodeDecodeError, yaml.YAMLError) as e:
-            all_findings.append(Finding(
+            all_findings.append(_known_issues.mark_unrun(Finding(
                 rel_path, 0, "1.0", "ERROR", f"Failed to parse YAML: {e}"
-            ))
+            )))
             continue
 
         if data is None:
@@ -714,8 +742,14 @@ def main() -> int:
             ))
             continue
 
+        # A settings file (_ids.yaml) has no class_derivations blocks: it is linted as text and
+        # YAML above, and the block rules below do not read it.
+        if not is_spec_file(file_path):
+            continue
+
         blocks = data if isinstance(data, list) else [data]
         files_checked += 1
+
 
         # Per-block checks
         for idx, block in enumerate(blocks):
@@ -729,8 +763,8 @@ def main() -> int:
             # 1.1: Expression syntax
             all_findings.extend(walk_expressions(block, idx, rel_path))
 
-            # 1.11: expr + value_mappings on one slot
-            all_findings.extend(check_expr_with_value_mappings(block, idx, rel_path))
+            # 1.11 / 1.13: slot keys linkml-map never reads
+            all_findings.extend(check_dead_slot_keys(block, idx, rel_path))
 
             # 1.15: a value_mappings key that does not parse as a string
             all_findings.extend(check_value_mapping_key_types(block, idx, rel_path))

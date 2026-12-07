@@ -20,7 +20,7 @@ from pathlib import Path
 
 # Path resolution -- works in both control center and HV repo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir, YAMLLINT_CONFIG  # noqa: E402
+from _paths import find_transform_dir, spec_files, YAMLLINT_CONFIG  # noqa: E402
 import _cohorts  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
@@ -46,7 +46,7 @@ def run_yamllint(targets: list[Path], fmt: str = "standard") -> int:
     worst_exit = 0
     for t in targets:
         if t.is_dir():
-            yaml_files = sorted(t.glob("*.yaml"))
+            yaml_files = spec_files(t, specs_only=False)
         elif t.suffix in (".yaml", ".yml"):
             yaml_files = [t]
         else:
@@ -80,7 +80,7 @@ def run_yamllint_summary(targets: list[Path]) -> int:
 
     for t in targets:
         if t.is_dir():
-            yaml_files = sorted(t.glob("*.yaml"))
+            yaml_files = spec_files(t, specs_only=False)
         elif t.suffix in (".yaml", ".yml"):
             yaml_files = [t]
         else:
