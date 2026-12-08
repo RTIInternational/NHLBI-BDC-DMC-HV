@@ -96,7 +96,7 @@ _CD_FROZEN = frozenset({
     "comments", "copy_directives", "description", "expression_mappings",
     "expression_to_expression_mappings", "expression_to_value_mappings",
     "filter_rows", "implements", "is_a", "joins", "mint_ids", "mirror_source",
-    "mixins", "name", "overrides", "pivot_operation", "populated_from",
+    "mixins", "name", "overrides", "pivot_operation", "populated_from", "required_slots",
     "slot_derivations", "sources", "target_definition", "value_mappings",
 })
 _SD_FROZEN = frozenset({
