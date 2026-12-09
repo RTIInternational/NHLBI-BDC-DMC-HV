@@ -59,7 +59,7 @@ jobs:
         run: |
           python study_guide_VT/tools/check_guides.py \
             --bdchm-ref "${{ steps.pin.outputs.bdchm_ref }}" \
-            --baseline-ids base_ids.txt \
+            --baseline-ids base_ids.txt             --gaps-out hm_gaps.tsv \
             2>&1 | tee check-guides-output.txt
           STATUS="${PIPESTATUS[0]}"
           {
@@ -77,5 +77,5 @@ jobs:
           name: study-guide-findings
           path: |
             check-guides-output.txt
-            study_guide_VT/_generated/hm_gaps.tsv
+            hm_gaps.tsv
           if-no-files-found: ignore

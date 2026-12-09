@@ -71,9 +71,10 @@ def test_valid_fixture_passes(tmp_path, capsys):
 
 def test_valid_fixture_reports_each_warning(tmp_path, capsys):
     guide, args = make_guide(tmp_path)
-    _, out = run(args, capsys)
+    _, out = run(args + ["--gaps-out", str(tmp_path / "gaps.tsv")], capsys)
     assert codes(out, "WARN") == {"W-DRIFT", "W-LEGACY", "W-EXAMPLES", "W-PREFIX", "W-HMGAP"}, out
-    gaps = (guide / "_generated" / "hm_gaps.tsv").read_text().splitlines()
+    assert not (guide / "_generated" / "hm_gaps.tsv").exists()
+    gaps = (tmp_path / "gaps.tsv").read_text().splitlines()
     assert gaps[0].startswith("where\tconcept_id\tcurie")
     assert any("ATC:C09A" in g and "DrugExposureConceptEnum" in g for g in gaps)
     assert any("OMOP:3024561" in g and "MeasurementObservationTypeEnum" in g for g in gaps)
@@ -103,7 +104,7 @@ def test_long_rule_warns(tmp_path, capsys):
 
 def test_ref_override_warns(tmp_path, capsys):
     guide, _ = make_guide(tmp_path)
-    args = ["--guides", str(guide), "--bdchm-ref", "v9.9.9-does-not-exist", "--no-write-gaps"]
+    args = ["--guides", str(guide), "--bdchm-ref", "v9.9.9-does-not-exist"]
     _, out = run(args, capsys)
     assert "W-REF" in codes(out, "WARN")
     assert "E-BDCHM" in codes(out, "ERROR")  # a ref that cannot be fetched fails closed
@@ -208,9 +209,9 @@ def test_prefix_spelling_gap_note(tmp_path, capsys):
     guide, args = make_guide(tmp_path)
     drugs = guide / "DrugExposure Concepts.tsv"
     drugs.write_text(drugs.read_text().replace("rxnorm:36567", "RxCUI:36567"))
-    rc, out = run(args, capsys)
+    rc, out = run(args + ["--gaps-out", str(tmp_path / "gaps.tsv")], capsys)
     assert rc == 0, out
-    gaps = (guide / "_generated" / "hm_gaps.tsv").read_text().splitlines()
+    gaps = (tmp_path / "gaps.tsv").read_text().splitlines()
     assert any("RxCUI:36567" in g and g.endswith("prefix RxCUI; BDC-HM spells it rxnorm") for g in gaps), gaps
     assert any("ATC:C09A" in g and g.endswith("not a permissible value") for g in gaps), gaps
 
@@ -221,9 +222,9 @@ def test_other_ref_skips_generated_freshness(tmp_path, capsys, monkeypatch):
     (guide / "_generated" / "bdchm_slots.tsv").write_text("stale\n")
     mini = bg.load_model(path=MINI)
     monkeypatch.setattr(cg.bg, "load_model", lambda *_, **__: mini)
-    rc, out = run(["--guides", str(guide), "--bdchm-ref", "v9.9.9", "--no-write-gaps"], capsys)
+    rc, out = run(["--guides", str(guide), "--bdchm-ref", "v9.9.9"], capsys)
     assert rc == 0 and "W-REF" in codes(out, "WARN") and "freshness not checked" in out, out
-    rc, out = run(["--guides", str(guide), "--bdchm-ref", "fba4a52", "--no-write-gaps"], capsys)
+    rc, out = run(["--guides", str(guide), "--bdchm-ref", "fba4a52"], capsys)
     assert "E-GENERATED" in codes(out, "ERROR"), out
 
 
@@ -267,7 +268,7 @@ def test_slot_missing_from_bdchm_is_an_error_not_a_crash(tmp_path, capsys):
     moved.write_text(MINI.read_text().replace(
         "      condition_concept: {range: ConditionConceptEnum, required: true}\n", ""))
     args[args.index("--bdchm-path") + 1] = str(moved)
-    rc, out = run(args + ["--no-write-gaps"], capsys)
+    rc, out = run(args, capsys)
     assert rc == 1 and "E-HM" in codes(out, "ERROR") and "condition_concept" in out, out
 
 
@@ -304,3 +305,15 @@ def test_build_readme_names_the_ref_built(tmp_path, monkeypatch):
     assert "BDC-HM `v9.9.9`" in (guide / "_generated" / "README.md").read_text()
     bg.main(["--guides", str(guide)])
     assert "BDC-HM `fba4a52`" in (guide / "_generated" / "README.md").read_text()
+
+
+def test_prose_rule_citation_must_resolve(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    lines = rules.read_text().splitlines()
+    head = lines[0].split("\t")
+    row = lines[1].split("\t")
+    row[head.index("rule")] += " See P-NO-SUCH-RULE."
+    rules.write_text("\n".join([lines[0], "\t".join(row)] + lines[2:]) + "\n")
+    rc, out = run(args, capsys)
+    assert rc == 1 and "cites rule 'P-NO-SUCH-RULE'" in out, out

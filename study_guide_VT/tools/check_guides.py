@@ -49,7 +49,7 @@ WARN_CHECKS = {
     "W-LEGACY": "codes (Codes.tsv rows and Concepts curies) still verified=legacy",
     "W-NODEFAULT": "a concept has observation_type codes but none is_default=yes",
     "W-PARTIAL": "--partial: Rules.tsv / Cohort Rules.tsv absent and not checked",
-    "W-HMGAP": "codes that are not a permissible value of their slot's range (see _generated/hm_gaps.tsv)",
+    "W-HMGAP": "codes that are not a permissible value of their slot's range (listed by --gaps-out)",
     "W-PREFIX": "codes using an advisory prefix BDC-HM does not declare",
     "W-DRIFT": "a sentence of 12+ words appears in two files",
     "W-EXAMPLES": "legacy example cells still populated",
@@ -58,6 +58,8 @@ WARN_CHECKS = {
     "W-STALEREF": "prose cites a v1 location (a Metadata or Variables file, the readMe, a numbered rule) "
                   "instead of a rule_id or a v2 file",
 }
+# A rule_id cited inside prose (the same shape apply_prose.py resolves at migration time).
+RULE_CITE_RE = re.compile(r"\b(P-[A-Z0-9-]+|(?:CND|DRG|PRC|MO|DEM|PER|SDOH)-[A-Za-z0-9_.-]+)")
 STALE_REF_RE = re.compile(r"\b(Metadata|Variables)\b|readMe,|rule \d")
 # Cohort abbreviations and full study names, matched as whole words in any case.
 COHORT_RE = re.compile(
@@ -304,6 +306,13 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
             rep.error("E-RULE", where, f"rule_id {row['rule_id']!r} does not fit kind {row['kind']!r}")
         if len(row["rule"]) > 500:
             rep.warn("W-LONG", where, f"rule is {len(row['rule'])} characters")
+    for fname, rows in tables.items():
+        for col in text_fields(fname, PROSE):
+            for where, row in rows:
+                for ref in RULE_CITE_RE.findall(row.get(col, "")):
+                    ref = ref.rstrip(".-")
+                    if ref not in rule_ids:
+                        rep.error("E-REF", where, f"{col} cites rule {ref!r}, which is not in Rules.tsv")
     for where, row in tables.get("Cohort Rules.tsv", []):
         if not row["rule_id"]:
             if row["applies_to"] == "*" or "." in row["applies_to"]:
@@ -543,12 +552,12 @@ def run(args: argparse.Namespace) -> Report:
         return rep
     gaps = check_hm(rep, model, tables, concepts, prefixes)
     if gaps:
-        rep.warn("W-HMGAP", "_generated/hm_gaps.tsv",
+        rep.warn("W-HMGAP", str(args.gaps_out or "--gaps-out"),
                  f"{len(gaps)} codes are not permissible values at {args.bdchm_path or ref}")
-    if not args.no_write_gaps:
-        (guides / "_generated").mkdir(exist_ok=True)
+    if args.gaps_out:
+        args.gaps_out.parent.mkdir(parents=True, exist_ok=True)
         head = ["where", "concept_id", "curie", "role", "class", "slot", "range", "note"]
-        (guides / "_generated" / "hm_gaps.tsv").write_text(
+        args.gaps_out.write_text(
             "\n".join("\t".join(r) for r in [head] + gaps) + "\n", encoding="utf-8", newline="\n")
     if pinned:
         check_generated(rep, guides, model, manifest.get("bdchm_ref", ""))
@@ -565,7 +574,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--schema-dir", type=Path, help="column dictionary directory (default: <guides>/_schema)")
     ap.add_argument("--partial", action="store_true",
                     help="tolerate a missing Rules.tsv / Cohort Rules.tsv (migration in progress; WARN, not ERROR)")
-    ap.add_argument("--no-write-gaps", action="store_true", help="do not write _generated/hm_gaps.tsv")
+    ap.add_argument("--gaps-out", type=Path, help="write the codes that are not permissible values to this TSV")
     ap.add_argument("--emit-ids", action="store_true", help="print the concept_ids and exit")
     args = ap.parse_args(argv)
     if args.emit_ids:

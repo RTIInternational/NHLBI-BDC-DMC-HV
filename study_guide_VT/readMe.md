@@ -68,7 +68,7 @@ when it merges into another concept).
 4. Do not add an answer a BDC-HM enum already defines: find it in
    `_generated/bdchm_slots.tsv`. `role` `answer` is only for an answer code the guide chooses
    that no enum defines.
-5. Run the checker. A code BDC-HM does not list yet is reported in `_generated/hm_gaps.tsv`.
+5. Run the checker with `--gaps-out hm_gaps.tsv` to list any code BDC-HM does not have yet.
 
 ## How changes are approved
 
@@ -108,8 +108,8 @@ Rebuild the generated files after changing the BDC-HM pin:
 python study_guide_VT/tools/build_generated.py
 ```
 
-The checker writes `_generated/hm_gaps.tsv` (guide codes BDC-HM does not list) on every run. It
-is not committed: run the checker to see it locally, and CI attaches it to each run.
+`--gaps-out <file>` makes the checker write the guide codes BDC-HM does not list. The file is not
+committed; CI writes it on each run and attaches it to the run.
 
 The checker's own tests run with `python -m pytest -q study_guide_VT/tools/`.
 

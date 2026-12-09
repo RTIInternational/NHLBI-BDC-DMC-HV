@@ -236,7 +236,7 @@ for g, f, key, sentence in [
 # Fix 6.
 set_rule("D", "DRG-drug_concept-2", rule=(
     "BDC-HM declares RxNorm codes with the prefix rxnorm; the guides write RxCUI, so drug codes are reported "
-    "in hm_gaps.tsv until the prefix is aligned (a curator and BDC-HM decision). ATC, VANDF and NDFRT codes "
+    "as BDC-HM gaps (W-HMGAP) until the prefix is aligned (a curator and BDC-HM decision). ATC, VANDF and NDFRT codes "
     "are outside the enum."))
 
 # Fix 7. Class rules that restate a principle become citations; class-specific content stays.
@@ -690,3 +690,24 @@ if not any(r["cohort"] == "HCHS_SOL" and r["rule_id"] == "P-IDS" for r in _cr):
         "source": "HV production specs (priority_variables_transform, 110 expressions use ':HCHS')"})
     write("X_cohort_rules.tsv", _cr, _cols)
 print("round 3 fixes applied")
+
+
+# ---------------------------------------------------------------------------------------------
+# Round 4 (completeness review). Keyed and idempotent.
+# ---------------------------------------------------------------------------------------------
+_m = [r for r in read("X_rules.tsv") if r["rule_id"] == "P-MATCH"][0]["rule"]
+if "for example EVENT" not in _m:
+    assert _m.endswith("short labels recur in other cohorts with other meanings."), _m
+    set_rule("X", "P-MATCH", rule=_m[:-1] + " (for example EVENT, DIAB, INSULIN, Income, SBPA12).")
+# The LOINC answer codes (LA...) of the occupation groups are crosswalks of the OMOP answer codes
+# BDC-HM lists; the LOINC observation code is kept as a note on the occupation Codes row.
+_l, _lc = read("X_ledger.tsv"), cols_of("X_ledger.tsv")
+for r in _l:
+    if r["sentence"].endswith(")") and "(LOINC answer LA" in r["sentence"] and r["destination"] == "dropped:restates-BDC-HM":
+        r["destination"] = "dropped:restates-curie"
+write("X_ledger.tsv", _l, _lc)
+_p, _pc = read("X_concept_patches.tsv"), cols_of("X_concept_patches.tsv")
+if not any((r["file"], r["concept_id"], r["column"]) == ("Codes.tsv", "occupation", "notes") for r in _p):
+    _p.append({"file": "Codes.tsv", "concept_id": "occupation", "column": "notes", "new_value": "LOINC 85658-3"})
+    write("X_concept_patches.tsv", _p, _pc)
+print("round 4 fixes applied")

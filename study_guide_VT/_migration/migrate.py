@@ -182,9 +182,9 @@ NO_DEFAULT = {
 # Variables VT notes that give a code-choice reason, not a condition of use -> Codes.notes (A1).
 VT_NOTE_IS_REASON = {"OMOP:3007359"}
 # Variables VT notes that only say BDC-HM does not list the code yet: check_guides.py reports that
-# in _generated/hm_gaps.tsv on every run, so the note is not carried.
+# on every run (W-HMGAP), so the note is not carried.
 VT_NOTE_IS_HM_GAP = {"OMOP:4294874", "OMOP:42868459"}
-_HM_GAP_REASON = ("restates _generated/hm_gaps.tsv: the checker reports a code BDC-HM does not list "
+_HM_GAP_REASON = ("restates W-HMGAP: the checker reports a code BDC-HM does not list "
                   "on every run")
 # Parts of a LOINC long name (system; method) split into synonyms by the ';' separator. Only the
 # first part (the component) is a matching hint.
@@ -267,10 +267,9 @@ _INSULIN = ("u[IU]/mL x6.00 (mU/L x6.00); 'IU/mL' insulin labels (JHS INSULIN, C
 _INSULIN_ROWS = [
     ("u[IU]/mL", "multiply", "6.00", "", "", "u[IU]/mL x6.00", "v1 'u[IU]/mL x6.00'"),
     ("mU/L", "multiply", "6.00", "", "", "(mU/L x6.00)", "v1 '(mU/L x6.00)'"),
-    ("[IU]/mL", "multiply", "6.00", "", "the source labels an insulin value 'IU/mL' (meaning "
-     "uIU/mL)", "'IU/mL' insulin labels mean uIU/mL (x6.00)",
-     "v1 clause on 'IU/mL' insulin labels with the cohort list removed; conditional, never "
-     "applied automatically"),
+    ("[IU]/mL", "multiply", "6.00", "", "", "'IU/mL' insulin labels mean uIU/mL (x6.00)",
+     "v1 clause on 'IU/mL' insulin labels with the cohort list removed; the label always means "
+     "uIU/mL, so the row is unconditional, as in v1"),
 ]
 _PER_WEEK = "x1/7 for sources reported per week; the description says per week but the codes are per day"
 _PER_WEEK_ROWS = [("{#}/wk", "divide", "7", "", "", _PER_WEEK,
@@ -839,7 +838,7 @@ def main(argv=None) -> int:
     write_tsv(GUIDE_DIR / "Conversions.tsv", CONV_COLS,
               [[c[k] for k in CONV_COLS] for c in conversions])
     write_tsv(GUIDE_DIR / "manifest.tsv", ["key", "value"],
-              [["guide_version", "2.0.0-draft"], ["bdchm_ref", "fba4a52"], ["schema_version", "1"],
+              [["guide_version", "2.0.0-draft"], ["bdchm_ref", "fba4a521211baee71eeb62d24d2bdf951b87b47c"], ["schema_version", "1"],
                ["bdchm_tag", ""]])
 
     rec.inferred.sort()

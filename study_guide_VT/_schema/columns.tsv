@@ -110,9 +110,9 @@ Rules.tsv	value	if kind=value	re:^[A-Za-z0-9_:]+$	kind=value only: the enum key 
 Rules.tsv	applies_to	yes	re:^(\*|[a-z_]+=[A-Za-z0-9_]+(;[a-z_]+=[A-Za-z0-9_]+)*|[a-z0-9_]+(;[a-z0-9_]+)*)$	*, a ; list of concept_ids, or a ; list of column tests (status_class=episodic;status_class=unclassified), any one of which selects a concept.
 Rules.tsv	rule	yes		Plain present-tense prose, about 500 characters at most, never names a cohort; cites other rules by rule_id.
 Rules.tsv	enforced_by	yes	re:^(column:[a-z_]+|code|judgment)$	column:<name>, code, or judgment.
-Rules.tsv	ruling	no		Where the rule was decided (e.g. Anne 2026-10-15, HV #842, BDC-HM definition).
+Rules.tsv	ruling	no		Where the rule was decided (e.g. Anne 2026-10-15, BDC-HM definition); v1 (HV #842) when it was carried over from the v1 guides.
 Cohort Rules.tsv	cohort	yes	ARIC|CARDIA|CHS|COPDGene|FHS|HCHS_SOL|JHS|LTRC|MESA|SPIROMICS|WHI	Cohort the clause applies to.
-Cohort Rules.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version the clause depends on (ARIC is always v8).
+Cohort Rules.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version the clause depends on (ARIC is always v8). Blank where the source recorded none; fill it when the clause is next edited.
 Cohort Rules.tsv	rule_id	no		The Rules.tsv rule this row is a cohort instance of; must resolve when set. Blank for a concept-level cohort note (applies_to is a concept_id).
 Cohort Rules.tsv	applies_to	yes	re:^(\*|[A-Z][A-Za-z]+\.[a-z_]+(\.[a-z_]+)*(;[A-Z][A-Za-z]+\.[a-z_]+(\.[a-z_]+)*)*|[a-z0-9_]+(;[a-z0-9_]+)*)$	concept_id(s) (; list), Class.slot path(s) (; list), or *.
 Cohort Rules.tsv	variables	no	re:^[^;\s]+(;[^;\s]+)*$	; -separated source variable names the clause names.

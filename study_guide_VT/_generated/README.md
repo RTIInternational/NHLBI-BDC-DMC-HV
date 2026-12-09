@@ -1,6 +1,6 @@
 # _generated -- do not edit
 
-Generated from BDC-HM `fba4a52` (the pinned `bdchm_ref` in manifest.tsv unless built with
+Generated from BDC-HM `fba4a521211baee71eeb62d24d2bdf951b87b47c` (the pinned `bdchm_ref` in manifest.tsv unless built with
 `--bdchm-ref`). Rebuild with `python study_guide_VT/tools/build_generated.py`;
 `tools/check_guides.py` fails when
 `bdchm_slots.tsv` or this README differs from a fresh build.

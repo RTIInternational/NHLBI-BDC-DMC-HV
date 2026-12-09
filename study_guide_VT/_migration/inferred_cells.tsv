@@ -395,10 +395,10 @@ Conversions.tsv	hdl3_in_blood@mmol/L	operation	multiply	v1 'mmol/L x38.67'
 Conversions.tsv	hdl_in_blood@mmol/L	operation	multiply	v1 'mmol/L x38.67'
 Conversions.tsv	hdl_in_blood_fasting@mmol/L	operation	multiply	v1 'mmol/L x38.67'
 Conversions.tsv	hemoglobin_a1c@mmol/mol	operation	affine	v1 linear formula
-Conversions.tsv	insulin_in_blood@[IU]/mL	operation	multiply	v1 clause on 'IU/mL' insulin labels with the cohort list removed; conditional, never applied automatically
+Conversions.tsv	insulin_in_blood@[IU]/mL	operation	multiply	v1 clause on 'IU/mL' insulin labels with the cohort list removed; the label always means uIU/mL, so the row is unconditional, as in v1
 Conversions.tsv	insulin_in_blood@mU/L	operation	multiply	v1 '(mU/L x6.00)'
 Conversions.tsv	insulin_in_blood@u[IU]/mL	operation	multiply	v1 'u[IU]/mL x6.00'
-Conversions.tsv	insulin_in_blood_fasting@[IU]/mL	operation	multiply	v1 clause on 'IU/mL' insulin labels with the cohort list removed; conditional, never applied automatically
+Conversions.tsv	insulin_in_blood_fasting@[IU]/mL	operation	multiply	v1 clause on 'IU/mL' insulin labels with the cohort list removed; the label always means uIU/mL, so the row is unconditional, as in v1
 Conversions.tsv	insulin_in_blood_fasting@mU/L	operation	multiply	v1 '(mU/L x6.00)'
 Conversions.tsv	insulin_in_blood_fasting@u[IU]/mL	operation	multiply	v1 'u[IU]/mL x6.00'
 Conversions.tsv	ldl_in_blood@mmol/L	operation	multiply	v1 'mmol/L x38.67'

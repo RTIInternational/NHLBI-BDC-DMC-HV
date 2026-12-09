@@ -122,12 +122,12 @@ None.
 | MeasurementObservation Variables.tsv | FEV0.75@OMOP:4089936 | variable description | SNOMED | bare vocabulary name; the vocabulary is a property of the OMOP code |
 | MeasurementObservation Variables.tsv | FEV0.75@OMOP:4089936 | variable description | FEV0.75 | identical to the label (v1 Variable) |
 | MeasurementObservation Variables.tsv | FEV1@OMOP:4294874 | variable description | SNOMED | bare vocabulary name; the vocabulary is a property of the OMOP code |
-| MeasurementObservation Variables.tsv | FEV1@OMOP:4294874 | VT notes | OMOP:4294874 is not yet in MeasurementObservationTypeEnum on BDC-HM main and fails enum validation until BDC-HM adds it. | restates _generated/hm_gaps.tsv: the checker reports a code BDC-HM does not list on every run |
+| MeasurementObservation Variables.tsv | FEV1@OMOP:4294874 | VT notes | OMOP:4294874 is not yet in MeasurementObservationTypeEnum on BDC-HM main and fails enum validation until BDC-HM adds it. | restates W-HMGAP: the checker reports a code BDC-HM does not list on every run |
 | MeasurementObservation Variables.tsv | FEV1@OMOP:3022891 | variable description | FEV1 Predicted | identical to the label (v1 Variable) |
 | MeasurementObservation Variables.tsv | FEV1/FEV6@OMOP:45765566 | variable description | SNOMED | bare vocabulary name; the vocabulary is a property of the OMOP code |
 | MeasurementObservation Variables.tsv | FEV1/FEV6@OMOP:45765566 | variable description | FEV1/FEV6 | identical to the label (v1 Variable) |
 | MeasurementObservation Variables.tsv | FEV1/FVC@CMO:0000241 | variable description | FEV1/FVC | identical to the label (v1 Variable) |
-| MeasurementObservation Variables.tsv | FEV1/FVC@OMOP:42868459 | VT notes | OMOP:42868459 is not yet in MeasurementObservationTypeEnum on BDC-HM main and fails enum validation until BDC-HM adds it. | restates _generated/hm_gaps.tsv: the checker reports a code BDC-HM does not list on every run |
+| MeasurementObservation Variables.tsv | FEV1/FVC@OMOP:42868459 | VT notes | OMOP:42868459 is not yet in MeasurementObservationTypeEnum on BDC-HM main and fails enum validation until BDC-HM adds it. | restates W-HMGAP: the checker reports a code BDC-HM does not list on every run |
 | MeasurementObservation Variables.tsv | FVC@OMOP:4248526 | variable description | SNOMED | bare vocabulary name; the vocabulary is a property of the OMOP code |
 | MeasurementObservation Variables.tsv | FEV1/FVC@OMOP:3024594 | variable description | FEV1/FVC Predicted | identical to the label (v1 Variable) |
 | MeasurementObservation Variables.tsv | FEV3@OMOP:37072486 | variable description | FEV3 | identical to the label (v1 Variable) |

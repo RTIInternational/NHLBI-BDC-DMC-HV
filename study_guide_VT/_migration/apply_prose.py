@@ -158,6 +158,9 @@ def main():
         sys.exit(1)
 
     rules.sort(key=rule_order)
+    # "HV #842" records where v1 carried the rule, not where it was decided.
+    for r in rules:
+        r["ruling"] = re.sub(r"^HV #842\b", "v1 (HV #842)", r["ruling"].strip())
     concept_files = {}
     for f in sorted(GUIDE.glob("* Concepts.tsv")):
         for r in read(f):
