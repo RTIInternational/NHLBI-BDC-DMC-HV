@@ -1,0 +1,120 @@
+file	column	required	allowed	description
+manifest.tsv	key	yes	guide_version|bdchm_ref|bdchm_tag|schema_version	Manifest key. guide_version, bdchm_ref and schema_version must be present once with a value; bdchm_tag is optional (blank when the ref is not a tag).
+manifest.tsv	value	no		Value for the key. bdchm_ref is the BDC-HM commit the guides are checked against; bdchm_tag its release tag (or none).
+Condition Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
+Condition Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
+Condition Concepts.tsv	curie	yes	@curie	Concept-role code written to condition_concept. A code appears in exactly one place across Concepts and Codes.
+Condition Concepts.tsv	verified	yes	re:^(legacy|(OLS|Athena|WHO ATC|RxNav|BDC-HM) [0-9]{4}-[0-9]{2}-[0-9]{2})$	<source> <yyyy-mm-dd> (OLS, Athena, WHO ATC, RxNav, BDC-HM) the curie was last checked against, or legacy for a v1 code not yet re-verified (WARN).
+Condition Concepts.tsv	description	yes		Curator's scope sentence: what is in and out. No BDC-HM restatement and no cohort names.
+Condition Concepts.tsv	output_file	yes	re:^[a-z0-9_]+$	Transform file the concept is written to, without .yaml. One output_file holds concepts of one class only.
+Condition Concepts.tsv	lifecycle	yes	active|retired	active, or retired when the concept is removed (the row stays so the concept_id is never reused).
+Condition Concepts.tsv	replaced_by	no	re:^[a-z0-9]+(_[a-z0-9]+)*$	concept_id that replaces a retired concept (merge). Must resolve; only on retired rows.
+Condition Concepts.tsv	vt_notes	no		Matching guidance from the harmonization team. Cohort-free.
+Condition Concepts.tsv	example_labels	no		Legacy, frozen: v1 example source variable labels, |-separated. Not extended.
+Condition Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 example source variable descriptions, |-separated. Not extended.
+Condition Concepts.tsv	status_class	yes	permanent|episodic|unclassified	Condition status class; never blank (unclassified when not yet decided).
+Condition Concepts.tsv	may_refer_to_relative	yes	yes|no	yes when family-history variables are known for this concept; a matching hint, not a restriction.
+DrugExposure Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
+DrugExposure Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
+DrugExposure Concepts.tsv	curie	yes	@curie	Concept-role code written to drug_concept. A code appears in exactly one place across Concepts and Codes.
+DrugExposure Concepts.tsv	verified	yes	re:^(legacy|(OLS|Athena|WHO ATC|RxNav|BDC-HM) [0-9]{4}-[0-9]{2}-[0-9]{2})$	<source> <yyyy-mm-dd> (OLS, Athena, WHO ATC, RxNav, BDC-HM) the curie was last checked against, or legacy for a v1 code not yet re-verified (WARN).
+DrugExposure Concepts.tsv	description	yes		Curator's scope sentence: what is in and out. No BDC-HM restatement and no cohort names.
+DrugExposure Concepts.tsv	output_file	yes	re:^[a-z0-9_]+$	Transform file the concept is written to, without .yaml. One output_file holds concepts of one class only.
+DrugExposure Concepts.tsv	lifecycle	yes	active|retired	active, or retired when the concept is removed (the row stays so the concept_id is never reused).
+DrugExposure Concepts.tsv	replaced_by	no	re:^[a-z0-9]+(_[a-z0-9]+)*$	concept_id that replaces a retired concept (merge). Must resolve; only on retired rows.
+DrugExposure Concepts.tsv	vt_notes	no		Matching guidance from the harmonization team. Cohort-free.
+DrugExposure Concepts.tsv	example_labels	no		Legacy, frozen: v1 example source variable labels, |-separated. Not extended.
+DrugExposure Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 example source variable descriptions, |-separated. Not extended.
+MeasurementObservation Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
+MeasurementObservation Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
+MeasurementObservation Concepts.tsv	curie	no	@blank	Always blank: MeasurementObservation codes live in Codes.tsv. A code appears in exactly one place across Concepts and Codes.
+MeasurementObservation Concepts.tsv	description	yes		Curator's scope sentence: what is in and out. No BDC-HM restatement and no cohort names.
+MeasurementObservation Concepts.tsv	output_file	yes	re:^[a-z0-9_]+$	Transform file the concept is written to, without .yaml. One output_file holds concepts of one class only.
+MeasurementObservation Concepts.tsv	lifecycle	yes	active|retired	active, or retired when the concept is removed (the row stays so the concept_id is never reused).
+MeasurementObservation Concepts.tsv	replaced_by	no	re:^[a-z0-9]+(_[a-z0-9]+)*$	concept_id that replaces a retired concept (merge). Must resolve; only on retired rows.
+MeasurementObservation Concepts.tsv	vt_notes	no		Matching guidance from the harmonization team. Cohort-free.
+MeasurementObservation Concepts.tsv	example_labels	no		Legacy, frozen: v1 example source variable labels, |-separated. Not extended.
+MeasurementObservation Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 example source variable descriptions, |-separated. Not extended.
+MeasurementObservation Concepts.tsv	target_unit	no	@ucum	UCUM unit the harmonized value is delivered in.
+MeasurementObservation Concepts.tsv	observation_set	no	blood_pressure|spirometry|pr_qrs_qt	Name of the MeasurementObservationSet the concept is written in (closed list), or blank.
+MeasurementObservation Concepts.tsv	context_activity	no	re:^[A-Z][A-Z0-9_]*$	Blank or a BDC-HM ActivityTypeEnum key (e.g. FASTING) the observation context carries; implies context.relative_timing=AFTER.
+Procedure Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
+Procedure Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
+Procedure Concepts.tsv	curie	yes	@curie	Concept-role code written to procedure_concept. A code appears in exactly one place across Concepts and Codes.
+Procedure Concepts.tsv	verified	yes	re:^(legacy|(OLS|Athena|WHO ATC|RxNav|BDC-HM) [0-9]{4}-[0-9]{2}-[0-9]{2})$	<source> <yyyy-mm-dd> (OLS, Athena, WHO ATC, RxNav, BDC-HM) the curie was last checked against, or legacy for a v1 code not yet re-verified (WARN).
+Procedure Concepts.tsv	description	yes		Curator's scope sentence: what is in and out. No BDC-HM restatement and no cohort names.
+Procedure Concepts.tsv	output_file	yes	re:^[a-z0-9_]+$	Transform file the concept is written to, without .yaml. One output_file holds concepts of one class only.
+Procedure Concepts.tsv	lifecycle	yes	active|retired	active, or retired when the concept is removed (the row stays so the concept_id is never reused).
+Procedure Concepts.tsv	replaced_by	no	re:^[a-z0-9]+(_[a-z0-9]+)*$	concept_id that replaces a retired concept (merge). Must resolve; only on retired rows.
+Procedure Concepts.tsv	vt_notes	no		Matching guidance from the harmonization team. Cohort-free.
+Procedure Concepts.tsv	example_labels	no		Legacy, frozen: v1 example source variable labels, |-separated. Not extended.
+Procedure Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 example source variable descriptions, |-separated. Not extended.
+Demography Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
+Demography Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
+Demography Concepts.tsv	curie	yes	@curie	Identifying code; never emitted (the slot carries the meaning). A code appears in exactly one place across Concepts and Codes.
+Demography Concepts.tsv	verified	yes	re:^(legacy|(OLS|Athena|WHO ATC|RxNav|BDC-HM) [0-9]{4}-[0-9]{2}-[0-9]{2})$	<source> <yyyy-mm-dd> (OLS, Athena, WHO ATC, RxNav, BDC-HM) the curie was last checked against, or legacy for a v1 code not yet re-verified (WARN).
+Demography Concepts.tsv	description	yes		Curator's scope sentence: what is in and out. No BDC-HM restatement and no cohort names.
+Demography Concepts.tsv	output_file	yes	re:^[a-z0-9_]+$	Transform file the concept is written to, without .yaml. One output_file holds concepts of one class only.
+Demography Concepts.tsv	lifecycle	yes	active|retired	active, or retired when the concept is removed (the row stays so the concept_id is never reused).
+Demography Concepts.tsv	replaced_by	no	re:^[a-z0-9]+(_[a-z0-9]+)*$	concept_id that replaces a retired concept (merge). Must resolve; only on retired rows.
+Demography Concepts.tsv	vt_notes	no		Matching guidance from the harmonization team. Cohort-free.
+Demography Concepts.tsv	example_labels	no		Legacy, frozen: v1 example source variable labels, |-separated. Not extended.
+Demography Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 example source variable descriptions, |-separated. Not extended.
+Person Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
+Person Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
+Person Concepts.tsv	curie	yes	@curie	Identifying code; never emitted (the slot carries the meaning). A code appears in exactly one place across Concepts and Codes.
+Person Concepts.tsv	verified	yes	re:^(legacy|(OLS|Athena|WHO ATC|RxNav|BDC-HM) [0-9]{4}-[0-9]{2}-[0-9]{2})$	<source> <yyyy-mm-dd> (OLS, Athena, WHO ATC, RxNav, BDC-HM) the curie was last checked against, or legacy for a v1 code not yet re-verified (WARN).
+Person Concepts.tsv	description	yes		Curator's scope sentence: what is in and out. No BDC-HM restatement and no cohort names.
+Person Concepts.tsv	output_file	yes	re:^[a-z0-9_]+$	Transform file the concept is written to, without .yaml. One output_file holds concepts of one class only.
+Person Concepts.tsv	lifecycle	yes	active|retired	active, or retired when the concept is removed (the row stays so the concept_id is never reused).
+Person Concepts.tsv	replaced_by	no	re:^[a-z0-9]+(_[a-z0-9]+)*$	concept_id that replaces a retired concept (merge). Must resolve; only on retired rows.
+Person Concepts.tsv	vt_notes	no		Matching guidance from the harmonization team. Cohort-free.
+Person Concepts.tsv	example_labels	no		Legacy, frozen: v1 example source variable labels, |-separated. Not extended.
+Person Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 example source variable descriptions, |-separated. Not extended.
+SdohObservation Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
+SdohObservation Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
+SdohObservation Concepts.tsv	curie	no	@blank	Always blank: SdohObservation codes live in Codes.tsv. A code appears in exactly one place across Concepts and Codes.
+SdohObservation Concepts.tsv	description	yes		Curator's scope sentence: what is in and out. No BDC-HM restatement and no cohort names.
+SdohObservation Concepts.tsv	output_file	yes	re:^[a-z0-9_]+$	Transform file the concept is written to, without .yaml. One output_file holds concepts of one class only.
+SdohObservation Concepts.tsv	lifecycle	yes	active|retired	active, or retired when the concept is removed (the row stays so the concept_id is never reused).
+SdohObservation Concepts.tsv	replaced_by	no	re:^[a-z0-9]+(_[a-z0-9]+)*$	concept_id that replaces a retired concept (merge). Must resolve; only on retired rows.
+SdohObservation Concepts.tsv	vt_notes	no		Matching guidance from the harmonization team. Cohort-free.
+SdohObservation Concepts.tsv	example_labels	no		Legacy, frozen: v1 example source variable labels, |-separated. Not extended.
+SdohObservation Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 example source variable descriptions, |-separated. Not extended.
+SdohObservation Concepts.tsv	data_type	yes	enum|decimal|integer|text|boolean|decimal or text	Value type written.
+SdohObservation Concepts.tsv	target_unit	no	@ucum	UCUM unit the harmonized value is delivered in.
+Codes.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Concept the code belongs to; must resolve to a Concepts row.
+Codes.tsv	curie	yes	@curie_or_key	The code. A CURIE with an approved prefix, or for role=answer/category on a name-keyed enum the enum key.
+Codes.tsv	role	yes	observation_type|answer|category|identifies|alternate_concept	What the code is for. answer is only for an answer code the guide chooses that no BDC-HM enum defines; an answer a BDC-HM enum defines is read from _generated/bdchm_slots.tsv and is never a Codes row (the checker rejects it).
+Codes.tsv	qualifier	no	re:^(specimen|position|timing|duration|method|site|analyte|property)=[^;=,]+(,[^;=,]+)*(;(specimen|position|timing|duration|method|site|analyte|property)=[^;=,]+(,[^;=,]+)*)*$	; -separated key=value pairs (keys: specimen, position, timing, duration, method, site, analyte, property); a value may list alternatives with a comma. Blank = no qualifier.
+Codes.tsv	is_default	if role=observation_type	yes|no	At most one yes per concept for role observation_type (none is a WARN); blank for every other role.
+Codes.tsv	answer_value	if role=answer	re:^[A-Za-z0-9_:]+$	role=answer only: the name of the value the guide's answer code stands for, in upper snake case. It must not name a value a BDC-HM enum of the class already defines.
+Codes.tsv	implies_slots	no	re:^[a-z_]+(\.[a-z_]+)*=[A-Za-z0-9_:]+(;[a-z_]+(\.[a-z_]+)*=[A-Za-z0-9_:]+)*$	; -separated slot=ENUM_KEY the code implies (body_position=SITTING_POSITION, context.activity.activity_type=FASTING); each dotted path walks real BDC-HM slots through their class ranges, and the key must be in the final slot's enum.
+Codes.tsv	label	no		Human display name of the code (v1 Variable).
+Codes.tsv	synonyms	no		; -separated matching hints.
+Codes.tsv	use_when	no		Only a condition the qualifier vocabulary cannot express. Cohort-free.
+Codes.tsv	notes	no		Prose for people: ontology definitions, code-choice reasons. Cohort-free.
+Codes.tsv	verified	yes	re:^(legacy|(OLS|Athena|WHO ATC|RxNav|BDC-HM) [0-9]{4}-[0-9]{2}-[0-9]{2})$	<source> <yyyy-mm-dd> (OLS, Athena, WHO ATC, RxNav, BDC-HM), or legacy for a v1 code not yet re-verified (WARN).
+Conversions.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Concept the conversion applies to; must resolve.
+Conversions.tsv	from_unit	yes		Source unit as written in the source (need not be UCUM).
+Conversions.tsv	operation	yes	multiply|divide|affine|none|manual	multiply / divide by factor; affine = value x factor + offset; none means the source unit cannot be converted to target_unit: never write the value as this concept; the variable goes to review; manual = review.
+Conversions.tsv	factor	if operation=multiply|divide|affine	re:^-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?$	Numeric factor; blank for none and manual.
+Conversions.tsv	offset	if operation=affine	re:^-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?$	Numeric offset; affine only.
+Conversions.tsv	applies_when	no		Condition under which the row applies. A row with applies_when set is never applied automatically. Cohort-free.
+Conversions.tsv	source	no		Where the unit or factor was checked. Cohort-free.
+Rules.tsv	rule_id	yes	re:^(P-[A-Z0-9_-]+|[A-Za-z]+-[A-Za-z0-9_.]+(-[A-Za-z0-9_:]+)*)$	Unique. P-<TOPIC> for principles, <CLASS>-<slot>[-<n>] for slot rules, <CLASS>-<slot>-<VALUE> for value rules.
+Rules.tsv	kind	yes	principle|slot|value	principle rule_ids start P-; a value rule names its value.
+Rules.tsv	class	yes	re:^(\*|[A-Z][A-Za-z]+(;[A-Z][A-Za-z]+)*)$	A BDC-HM class, a ; list of BDC-HM classes the rule is scoped to (Condition;Procedure), or *.
+Rules.tsv	slot	yes	re:^(\*|[a-z_]+(\.[a-z_]+)*)$	A BDC-HM slot of class, a dotted lower-case path from the class through nested slots (context.activity.time_duration, value_quantity.operator), or *. Never Class.slot.
+Rules.tsv	value	if kind=value	re:^[A-Za-z0-9_:]+$	kind=value only: the enum key or value name the rule is about; must belong to the slot's range enum.
+Rules.tsv	applies_to	yes	re:^(\*|[a-z_]+=[A-Za-z0-9_]+(;[a-z_]+=[A-Za-z0-9_]+)*|[a-z0-9_]+(;[a-z0-9_]+)*)$	*, a ; list of concept_ids, or a ; list of column tests (status_class=episodic;status_class=unclassified), any one of which selects a concept.
+Rules.tsv	rule	yes		Plain present-tense prose, about 500 characters at most, never names a cohort; cites other rules by rule_id.
+Rules.tsv	enforced_by	yes	re:^(column:[a-z_]+|code|judgment)$	column:<name>, code, or judgment.
+Rules.tsv	ruling	no		Where the rule was decided (e.g. Anne 2026-10-15, HV #842, BDC-HM definition).
+Cohort Rules.tsv	cohort	yes	ARIC|CARDIA|CHS|COPDGene|FHS|HCHS_SOL|JHS|LTRC|MESA|SPIROMICS|WHI	Cohort the clause applies to.
+Cohort Rules.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version the clause depends on (ARIC is always v8).
+Cohort Rules.tsv	rule_id	no		The Rules.tsv rule this row is a cohort instance of; must resolve when set. Blank for a concept-level cohort note (applies_to is a concept_id).
+Cohort Rules.tsv	applies_to	yes	re:^(\*|[A-Z][A-Za-z]+\.[a-z_]+(\.[a-z_]+)*(;[A-Z][A-Za-z]+\.[a-z_]+(\.[a-z_]+)*)*|[a-z0-9_]+(;[a-z0-9_]+)*)$	concept_id(s) (; list), Class.slot path(s) (; list), or *.
+Cohort Rules.tsv	variables	no	re:^[^;\s]+(;[^;\s]+)*$	; -separated source variable names the clause names.
+Cohort Rules.tsv	rule	yes		The cohort-specific clause.
+Cohort Rules.tsv	source	no		Where the clause comes from.

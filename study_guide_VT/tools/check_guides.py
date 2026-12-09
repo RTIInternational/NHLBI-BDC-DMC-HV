@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+"""Validate the study guides (study_guide_VT/) against _schema/ and the pinned BDC-HM.
+
+    python study_guide_VT/tools/check_guides.py [--bdchm-ref REF | --bdchm-path FILE] [--baseline-ids FILE]
+    python study_guide_VT/tools/check_guides.py --emit-ids [--guides DIR]   # print concept_ids (CI baseline)
+
+Exit 1 when any ERROR is found; WARNs are reported and never fail the run. Every check has a code
+(ERROR_CHECKS / WARN_CHECKS below) and a fixture under tools/fixtures/ proving it fires.
+The column dictionary (_schema/columns.tsv) drives the per-cell checks; its `allowed` cell is
+blank (any text), `a|b|c` (one of), `re:<regex>` (full match), or a named check: @curie,
+@curie_or_key, @ucum, @blank. `required` is yes, no, or `if <column>=<v1|v2>`; a conditional
+column must be blank when its condition is false. Stdlib + PyYAML only.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_generated as bg
+
+ERROR_CHECKS = {
+    "E-FILES": "a file named in _schema/columns.tsv is missing, or an unexpected .tsv is in the guide directory",
+    "E-HEADER": "header differs from _schema/columns.tsv (names or order), or a row has more cells than the header",
+    "E-REQUIRED": "a required cell is blank",
+    "E-ALLOWED": "a cell is not an allowed value / does not match its regex, or is set where it must be blank",
+    "E-CURIE": "bad CURIE syntax, unapproved prefix, or a local id that fails the prefix's id_regex",
+    "E-UCUM": "a target_unit is not UCUM-plausible",
+    "E-ID": "a concept_id appears more than once across the Concepts files",
+    "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
+    "E-REF": "a cross-file key does not resolve",
+    "E-DEFAULT": "a concept has more than one observation_type code with is_default=yes",
+    "E-DUPCODE": "a code appears in more than one place (Concepts curie or Codes), or a Codes row is repeated",
+    "E-OUTPUT": "one output_file holds concepts of more than one class",
+    "E-HM": "a class / slot path / enum key does not resolve in the pinned BDC-HM, a Codes role names a slot the "
+            "class does not have, a category key is not in its enum, or a role=answer code or answer_value is a "
+            "value a BDC-HM enum already defines (read it from _generated/bdchm_slots.tsv)",
+    "E-CONV": "a Conversions row does not parse (zero factor, duplicate row)",
+    "E-COHORT": "cohort-free text names a cohort",
+    "E-RULE": "a rule_id is duplicated or disagrees with its kind",
+    "E-MANIFEST": "manifest.tsv lacks a required key or value, or repeats a key",
+    "E-BDCHM": "the pinned BDC-HM schema could not be loaded",
+    "E-GENERATED": "_generated/ differs from a fresh tools/build_generated.py build",
+}
+WARN_CHECKS = {
+    "W-LEGACY": "codes (Codes.tsv rows and Concepts curies) still verified=legacy",
+    "W-NODEFAULT": "a concept has observation_type codes but none is_default=yes",
+    "W-PARTIAL": "--partial: Rules.tsv / Cohort Rules.tsv absent and not checked",
+    "W-HMGAP": "codes that are not a permissible value of their slot's range (see _generated/hm_gaps.tsv)",
+    "W-PREFIX": "codes using an advisory prefix BDC-HM does not declare",
+    "W-DRIFT": "a sentence of 12+ words appears in two files",
+    "W-EXAMPLES": "legacy example cells still populated",
+    "W-LONG": "a rule longer than 500 characters",
+    "W-REF": "the BDC-HM ref checked differs from manifest.tsv bdchm_ref (_generated/ freshness is then not checked)",
+    "W-STALEREF": "prose cites a v1 location (a Metadata or Variables file, the readMe, a numbered rule) "
+                  "instead of a rule_id or a v2 file",
+}
+STALE_REF_RE = re.compile(r"\b(Metadata|Variables)\b|readMe,|rule \d")
+# Cohort abbreviations and full study names, matched as whole words in any case.
+COHORT_RE = re.compile(
+    r"\b(ARIC|CARDIA|CHS|COPDGene|FHS|HCHS(?:[_/ -]?SOL)?|JHS|LTRC|MESA|SPIROMICS|WHI|Framingham|Jackson Heart"
+    r"|Multi-?\s?Ethnic Study|Women.?s Health Initiative|Hispanic Community Health|Study of Latinos"
+    r"|Atherosclerosis Risk|Cardiovascular Health Study|Coronary Artery Risk Development|Lung Tissue Research)\b",
+    re.IGNORECASE)
+COHORT_FREE = {"Concepts": ["description", "vt_notes"], "Codes.tsv": ["label", "synonyms", "use_when", "notes"],
+               "Conversions.tsv": ["from_unit", "applies_when", "source"], "Rules.tsv": ["rule"]}
+PROSE = {"Concepts": ["description", "vt_notes"], "Codes.tsv": ["use_when", "notes"], "Rules.tsv": ["rule"],
+         "Cohort Rules.tsv": ["rule"], "Conversions.tsv": ["applies_when"]}
+# Slot each code role is written to, per class; roles absent here (identifies) are never emitted.
+CONCEPT_SLOT = {"Condition": "condition_concept", "DrugExposure": "drug_concept", "Procedure": "procedure_concept"}
+CODE_SLOT = {"observation_type": "observation_type", "category": "category"}
+IDENTITY_ROLES = {"observation_type", "identifies", "alternate_concept"}
+CURIE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*):(\S+)$")
+NUMBER_RE = re.compile(r"^-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?$")
+ENUM_KEY_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+PARTIAL_OPTIONAL = {"Rules.tsv", "Cohort Rules.tsv"}
+MANIFEST_REQUIRED = ["guide_version", "bdchm_ref", "schema_version"]
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?;])\s+")
+
+
+class Report:
+    def __init__(self):
+        self.findings: list[tuple[str, str, str, str]] = []
+
+    def error(self, code: str, where: str, msg: str) -> None:
+        self.findings.append(("ERROR", code, where, msg))
+
+    def warn(self, code: str, where: str, msg: str) -> None:
+        self.findings.append(("WARN", code, where, msg))
+
+    def errors(self) -> list:
+        return [f for f in self.findings if f[0] == "ERROR"]
+
+
+def read_tsv(path: Path) -> tuple[list[str], list[tuple[int, list[str]]]]:
+    lines = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").split("\n")
+    header = lines[0].split("\t") if lines else []
+    rows = [(i, line.split("\t")) for i, line in enumerate(lines[1:], start=2) if line.strip()]
+    return header, rows
+
+
+def load_schema(schema_dir: Path) -> tuple[dict[str, list[dict]], dict[str, dict]]:
+    columns: dict[str, list[dict]] = defaultdict(list)
+    header, rows = read_tsv(schema_dir / "columns.tsv")
+    for _, cells in rows:
+        columns[cells[0]].append(dict(zip(header, cells)))
+    header, rows = read_tsv(schema_dir / "prefixes.tsv")
+    prefixes = {c[0]: dict(zip(header, c)) for _, c in rows}
+    return dict(columns), prefixes
+
+
+def condition_holds(required: str, row: dict) -> bool | None:
+    """yes -> True, no -> False, `if col=v1|v2` -> whether the row meets it."""
+    if required.startswith("if "):
+        col, _, vals = required[3:].partition("=")
+        return row.get(col.strip(), "") in vals.split("|")
+    return {"yes": True, "no": False}.get(required)
+
+
+def curie_problem(value: str, prefixes: dict[str, dict]) -> str | None:
+    m = CURIE_RE.match(value)
+    if not m:
+        return f"{value!r} is not PREFIX:id"
+    prefix, local = m.groups()
+    if prefix not in prefixes:
+        return f"prefix {prefix!r} is not in _schema/prefixes.tsv"
+    if not re.fullmatch(prefixes[prefix]["id_regex"].strip("^$"), local):
+        return f"{value!r} does not match {prefix} id_regex {prefixes[prefix]['id_regex']}"
+    return None
+
+
+def ucum_plausible(unit: str) -> bool:
+    """Syntax only: no whitespace, {annotations} closed, [] and () balanced, UCUM characters."""
+    bare = re.sub(r"\{[^{}\s]*\}", "", unit)
+    if not unit or re.search(r"\s", unit) or "{" in bare or "}" in bare:
+        return False
+    if not re.fullmatch(r"[A-Za-z0-9%\[\]().\/*^'_+-]*", bare):
+        return False
+    depth = {"[": 0, "(": 0}
+    for ch in bare:
+        if ch in "[(":
+            depth[ch] += 1
+        elif ch in "])":
+            depth["[" if ch == "]" else "("] -= 1
+            if min(depth.values()) < 0:
+                return False
+    return not any(depth.values())
+
+
+def check_cell(rep: Report, where: str, col: dict, row: dict, prefixes: dict) -> None:
+    name, value, allowed = col["column"], row.get(col["column"], ""), col["allowed"]
+    req = condition_holds(col["required"], row)
+    if not value.strip():
+        if req:
+            rep.error("E-REQUIRED", where, f"{name} is required")
+        return
+    if col["required"].startswith("if ") and not req:
+        rep.error("E-ALLOWED", where, f"{name} must be blank unless {col['required'][3:]}")
+        return
+    if value != value.strip():
+        rep.error("E-ALLOWED", where, f"{name} {value!r} has leading or trailing spaces")
+    if allowed == "@blank":
+        rep.error("E-ALLOWED", where, f"{name} must be blank in this file")
+    elif allowed in ("@curie", "@curie_or_key"):
+        if allowed == "@curie_or_key" and row.get("role") in ("answer", "category") and ENUM_KEY_RE.match(value):
+            return
+        problem = curie_problem(value, prefixes)
+        if problem:
+            rep.error("E-CURIE", where, f"{name}: {problem}")
+    elif allowed == "@ucum":
+        if not ucum_plausible(value):
+            rep.error("E-UCUM", where, f"{name} {value!r} is not a plausible UCUM unit")
+    elif allowed.startswith("re:"):
+        if not re.fullmatch(allowed[3:].strip("^$"), value):
+            rep.error("E-ALLOWED", where, f"{name} {value!r} is not valid here. {name}: {col['description']}")
+    elif allowed and value not in allowed.split("|"):
+        rep.error("E-ALLOWED", where, f"{name} {value!r} is not one of {allowed.replace('|', ', ')}. "
+                  f"{name}: {col['description']}")
+
+
+def load_tables(rep: Report, guides: Path, columns: dict, prefixes: dict,
+                partial: bool = False) -> dict[str, list[tuple[str, dict]]]:
+    """Header, shape and per-cell checks. Returns {file: [(where, row)]} for well-shaped rows."""
+    tables: dict[str, list[tuple[str, dict]]] = {}
+    present = {p.name for p in guides.glob("*.tsv")}
+    for extra in sorted(present - set(columns)):
+        rep.error("E-FILES", extra, "unexpected file (not in _schema/columns.tsv)")
+    for fname, cols in columns.items():
+        if fname not in present:
+            if partial and fname in PARTIAL_OPTIONAL:
+                rep.warn("W-PARTIAL", fname, "absent; skipped because of --partial")
+            else:
+                rep.error("E-FILES", fname, "missing")
+            tables[fname] = []
+            continue
+        header, rows = read_tsv(guides / fname)
+        expected = [c["column"] for c in cols]
+        if header != expected:
+            rep.error("E-HEADER", f"{fname}:1", f"header {header} != {expected}")
+            tables[fname] = []
+            continue
+        tables[fname] = []
+        for line, cells in rows:
+            where = f"{fname}:{line}"
+            if len(cells) > len(expected):
+                rep.error("E-HEADER", where, f"{len(cells)} cells, header has {len(expected)}")
+                continue
+            cells += [""] * (len(expected) - len(cells))  # an editor may drop trailing empty cells
+            row = dict(zip(expected, cells))
+            for col in cols:
+                check_cell(rep, where, col, row, prefixes)
+            tables[fname].append((where, row))
+    return tables
+
+
+def column_test_problem(col: dict | None, value: str) -> str | None:
+    """Why a Rules applies_to test `column=value` can select no concept, or None. context_activity values are
+    ActivityTypeEnum keys, checked against BDC-HM in check_hm."""
+    if col is None:
+        return "no Concepts file has that column"
+    allowed = col["allowed"]
+    if allowed.startswith("re:"):
+        if col["column"] != "context_activity" and not re.fullmatch(allowed[3:].strip("^$"), value):
+            return f"{value!r} is not a valid {col['column']} value"
+    elif allowed and not allowed.startswith("@") and value not in allowed.split("|"):
+        return f"{value!r} is not one of {allowed.replace('|', ', ')}"
+    return None
+
+
+def concept_files(tables: dict) -> dict[str, str]:
+    return {f: f[: -len(" Concepts.tsv")] for f in tables if f.endswith(" Concepts.tsv")}
+
+
+def text_fields(fname: str, spec: dict) -> list[str]:
+    return spec.get("Concepts", []) if fname.endswith(" Concepts.tsv") else spec.get(fname, [])
+
+
+def check_manifest(rep: Report, tables: dict) -> dict[str, str]:
+    rows = tables.get("manifest.tsv", [])
+    keys = Counter(r["key"] for _, r in rows)
+    values = {r["key"]: r["value"] for _, r in rows}
+    for k, n in keys.items():
+        if n > 1:
+            rep.error("E-MANIFEST", "manifest.tsv", f"key {k!r} appears {n} times")
+    for k in MANIFEST_REQUIRED:
+        if not values.get(k, "").strip():
+            rep.error("E-MANIFEST", "manifest.tsv", f"key {k!r} is missing or blank")
+    return values
+
+
+def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str]) -> dict[str, tuple]:
+    concepts: dict[str, tuple] = {}  # concept_id -> (class, where, row)
+    outputs: dict[str, set] = defaultdict(set)
+    for fname, cls in concept_files(tables).items():
+        for where, row in tables[fname]:
+            cid = row["concept_id"]
+            if cid in concepts:
+                rep.error("E-ID", where, f"concept_id {cid!r} already used at {concepts[cid][1]}")
+                continue
+            concepts[cid] = (cls, where, row)
+            outputs[row["output_file"]].add(cls)
+    for out, classes in sorted(outputs.items()):
+        if len(classes) > 1:
+            rep.error("E-OUTPUT", out, f"output_file {out!r} holds classes {sorted(classes)}")
+    for cid in sorted(baseline - set(concepts)):
+        rep.error("E-BASELINE", cid, f"concept_id {cid!r} exists on the base branch; retire it, do not delete it")
+
+    def resolve(where: str, what: str, cid: str, cls: str | None = None) -> None:
+        if cid not in concepts:
+            rep.error("E-REF", where, f"{what} {cid!r} is not a concept_id")
+        elif cls and concepts[cid][0] != cls:
+            rep.error("E-REF", where, f"{what} {cid!r} is a {concepts[cid][0]} concept, not {cls}")
+
+    for cid, (_, where, row) in concepts.items():
+        if row["replaced_by"]:
+            if row["lifecycle"] != "retired" or row["replaced_by"] == cid:
+                rep.error("E-REF", where, "replaced_by is only for a retired concept, naming another concept")
+            resolve(where, "replaced_by", row["replaced_by"])
+    for fname in ("Codes.tsv", "Conversions.tsv"):
+        for where, row in tables.get(fname, []):
+            resolve(where, "concept_id", row["concept_id"])
+    all_columns = {c["column"] for cols in columns.values() for c in cols}
+    concept_columns = {c["column"]: c for f, cols in columns.items() if f.endswith(" Concepts.tsv") for c in cols}
+    rule_ids = Counter(r["rule_id"] for _, r in tables.get("Rules.tsv", []))
+    for where, row in tables.get("Rules.tsv", []):
+        target = row["applies_to"]
+        if "=" in target:
+            for test in target.split(";"):
+                col, _, value = test.partition("=")
+                problem = column_test_problem(concept_columns.get(col), value)
+                if problem:
+                    rep.error("E-REF", where, f"applies_to {test!r}: {problem}")
+        elif target != "*":
+            for cid in target.split(";"):
+                resolve(where, "applies_to", cid)
+        if row["enforced_by"].startswith("column:") and row["enforced_by"][7:] not in all_columns:
+            rep.error("E-REF", where, f"enforced_by names unknown column {row['enforced_by'][7:]!r}")
+        if rule_ids[row["rule_id"]] > 1:
+            rep.error("E-RULE", where, f"rule_id {row['rule_id']!r} is not unique")
+        if (row["kind"] == "principle") != row["rule_id"].startswith("P-"):
+            rep.error("E-RULE", where, f"rule_id {row['rule_id']!r} does not fit kind {row['kind']!r}")
+        if len(row["rule"]) > 500:
+            rep.warn("W-LONG", where, f"rule is {len(row['rule'])} characters")
+    for where, row in tables.get("Cohort Rules.tsv", []):
+        if not row["rule_id"]:
+            if row["applies_to"] == "*" or "." in row["applies_to"]:
+                rep.error("E-REF", where, "a blank rule_id is allowed only for a concept-level note (applies_to = concept_id)")
+        elif row["rule_id"] not in rule_ids:
+            rep.error("E-REF", where, f"rule_id {row['rule_id']!r} is not in Rules.tsv")
+        if row["applies_to"] != "*" and "." not in row["applies_to"]:
+            for cid in row["applies_to"].split(";"):
+                resolve(where, "applies_to", cid)
+    # Codes: defaults and code uniqueness
+    defaults: dict[str, list[str]] = defaultdict(list)
+    has_type: set[str] = set()
+    places: dict[str, list[str]] = defaultdict(list)
+    seen_rows: dict[tuple, str] = {}
+    for _, where, row in concepts.values():
+        if row["curie"] and row["lifecycle"] == "active":
+            places[row["curie"]].append(where)
+    for where, row in tables.get("Codes.tsv", []):
+        cid = row["concept_id"]
+        if row["role"] == "observation_type":
+            has_type.add(cid)
+            if row["is_default"] == "yes":
+                defaults[cid].append(where)
+        retired = cid in concepts and concepts[cid][2]["lifecycle"] == "retired"
+        if row["role"] in IDENTITY_ROLES and not retired:
+            places[row["curie"]].append(where)
+        key = (cid, row["role"], row["curie"], row["qualifier"])
+        if key in seen_rows:
+            rep.error("E-DUPCODE", where, f"repeats {seen_rows[key]}")
+        seen_rows[key] = where
+    for cid in sorted(has_type):
+        if len(defaults[cid]) > 1:
+            rep.error("E-DEFAULT", cid, f"{len(defaults[cid])} observation_type codes have is_default=yes: "
+                      + ", ".join(defaults[cid]))
+        elif not defaults[cid]:
+            rep.warn("W-NODEFAULT", cid, "observation_type codes but no is_default=yes")
+    for curie, where in sorted(places.items()):
+        if len(where) > 1:
+            rep.error("E-DUPCODE", where[0], f"{curie} appears in {len(where)} places: {', '.join(where)}")
+    # Conversions
+    seen_conv: dict[tuple, str] = {}
+    for where, row in tables.get("Conversions.tsv", []):
+        if row["operation"] in ("multiply", "divide", "affine") and NUMBER_RE.match(row["factor"]) \
+                and float(row["factor"]) == 0:
+            rep.error("E-CONV", where, "factor is zero")
+        key = (row["concept_id"], row["from_unit"], row["applies_when"])
+        if key in seen_conv:
+            rep.error("E-CONV", where, f"same concept, from_unit and applies_when as {seen_conv[key]}")
+        seen_conv[key] = where
+    return concepts
+
+
+def enum_value_ok(model: bg.Model, rng: str, value: str) -> bool:
+    if rng not in model.enums:
+        return False
+    pvs = model.enum(rng)["pvs"]
+    return model.enum_accepts(rng, value) or any(pv.get("title") == value for pv in pvs.values())
+
+
+def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
+             prefixes: dict | None = None) -> list[list[str]]:
+    """BDC-HM resolution (E-HM) and conformance gaps (returned as hm_gaps.tsv rows)."""
+    gaps: list[list[str]] = []
+    scope = model.nested_classes(bg.GUIDE_CLASSES + bg.EXTRA_CLASSES)
+    prefixes = prefixes or {}
+
+    def gap_note(rng: str, curie: str) -> str:
+        """A code BDC-HM would accept under its own spelling of the prefix is a spelling gap."""
+        prefix, _, local = curie.partition(":")
+        spelled = (prefixes.get(prefix) or {}).get("bdchm_spelling", "")
+        if spelled and model.enum_accepts(rng, f"{spelled}:{local}"):
+            return f"prefix {prefix}; BDC-HM spells it {spelled}"
+        return "not a permissible value"
+
+    activity = model.resolve_path("MeasurementObservation", "context.activity.activity_type")
+    for where, row in tables.get("Rules.tsv", []):
+        classes, slot = ([] if row["class"] == "*" else row["class"].split(";")), row["slot"]
+        unknown = [c for c in classes if c not in model.classes]
+        if unknown:
+            rep.error("E-HM", where, f"class {unknown[0]!r} is not a BDC-HM class")
+            continue
+        for test in row["applies_to"].split(";"):
+            col, _, act = test.partition("=")
+            if col == "context_activity" and not (activity and enum_value_ok(model, activity["range"], act)):
+                rep.error("E-REF", where, f"applies_to {test!r}: {act!r} is not an ActivityTypeEnum key")
+        if slot == "*" or not re.fullmatch(r"[a-z_]+(\.[a-z_]+)*", slot):
+            continue  # a malformed slot is already an E-ALLOWED finding
+        specs = [s for s in (model.resolve_path(c, slot) for c in (classes or scope)) if s]
+        if not specs:
+            rep.error("E-HM", where, f"slot {slot!r} does not resolve on {row['class']}")
+        elif row["value"] and not any(enum_value_ok(model, s["range"], row["value"]) for s in specs):
+            rep.error("E-HM", where, f"value {row['value']!r} is not a key or value name of {specs[0]['range']} "
+                      "(value: the enum key or value name the rule is about; must belong to the slot's range enum)")
+    for where, row in tables.get("Cohort Rules.tsv", []):
+        target = row["applies_to"]
+        if "." in target and target != "*":
+            for part in target.split(";"):
+                cls, _, path = part.partition(".")
+                if cls not in model.classes or not model.resolve_path(cls, path):
+                    rep.error("E-HM", where, f"applies_to {part!r} does not resolve in BDC-HM")
+    for cid, (cls, where, row) in concepts.items():
+        act = row.get("context_activity")
+        if act and not (activity and enum_value_ok(model, activity["range"], act)):
+            rep.error("E-HM", where, f"context_activity {act!r} is not an ActivityTypeEnum key")
+        slot = CONCEPT_SLOT.get(cls)
+        if slot and row["curie"] and row["lifecycle"] == "active":
+            spec = model.slots(cls).get(slot)
+            if spec is None:
+                rep.error("E-HM", where, f"{cls}.{slot} is not in this BDC-HM (the concept code has no slot)")
+                continue
+            rng = spec["range"]
+            if not model.enum_accepts(rng, row["curie"]):
+                gaps.append([where, cid, row["curie"], "concept", cls, slot, rng, gap_note(rng, row["curie"])])
+    for where, row in tables.get("Codes.tsv", []):
+        cid, curie, role = row["concept_id"], row["curie"], row["role"]
+        if cid not in concepts:
+            continue
+        cls = concepts[cid][0]
+        for pair in filter(None, row["implies_slots"].split(";")):
+            path, _, key = pair.partition("=")
+            spec = model.resolve_path(cls, path)
+            if not spec:
+                rep.error("E-HM", where, f"implies_slots path {path!r} does not resolve on {cls}")
+            elif not enum_value_ok(model, spec["range"], key):
+                rep.error("E-HM", where, f"implies_slots {key!r} is not a key of {spec['range']}")
+        if role == "answer":
+            # role=answer is only for an answer no BDC-HM enum of the class defines; a defined answer is
+            # read from _generated/bdchm_slots.tsv, so a Codes row for it is a second home.
+            enums = {s["range"] for c in model.nested_classes([cls]) for s in model.slots(c).values()
+                     if s["range"] in model.enums}
+            defined = [(e, k) for e in sorted(enums) for k, pv in model.enum(e)["pvs"].items()
+                       if curie in (k, pv.get("meaning"))]
+            named = [(e, k) for e in sorted(enums) for k, pv in model.enum(e)["pvs"].items()
+                     if row["answer_value"] in (k, pv.get("title"))]
+            if defined:
+                rep.error("E-HM", where, f"answer {curie} is a {defined[0][0]} value; read it from "
+                          "_generated/bdchm_slots.tsv and remove the Codes row")
+            elif named:
+                rep.error("E-HM", where, f"answer_value {row['answer_value']!r} is a {named[0][0]} value keyed "
+                          f"{named[0][1]}; use the BDC-HM value, not a guide code")
+            continue
+        if role not in CODE_SLOT and role != "alternate_concept":
+            continue  # identifies: never emitted
+        slot = CONCEPT_SLOT.get(cls) if role == "alternate_concept" else CODE_SLOT[role]
+        spec = model.slots(cls).get(slot) if slot else None
+        if spec is None:
+            rep.error("E-HM", where, f"role {role} is written to {slot or 'a concept slot'}, which {cls} does not have")
+        elif spec["range"] in model.enums and not model.enum_accepts(spec["range"], curie):
+            if ENUM_KEY_RE.match(curie):  # a name-keyed enum: an unknown key is not a gap, it is wrong
+                rep.error("E-HM", where, f"{role} {curie!r} is not a key of {spec['range']}")
+            else:
+                gaps.append([where, cid, curie, role, cls, slot, spec["range"], gap_note(spec["range"], curie)])
+    return gaps
+
+
+def check_text(rep: Report, tables: dict, prefixes: dict) -> None:
+    sentences: dict[str, list[tuple[str, str, str]]] = defaultdict(list)  # words -> [(file, where, text)]
+    legacy: Counter = Counter()
+    examples = 0
+    advisory: Counter = Counter()
+    for fname, rows in tables.items():
+        cohort_cols, prose_cols = text_fields(fname, COHORT_FREE), text_fields(fname, PROSE)
+        for where, row in rows:
+            for col in cohort_cols:
+                m = COHORT_RE.search(row.get(col, ""))
+                if m:
+                    rep.error("E-COHORT", where, f"{col} names cohort {m.group(1)} (move it to Cohort Rules.tsv)")
+            for col in prose_cols:
+                m = STALE_REF_RE.search(row.get(col, ""))
+                if m:
+                    rep.warn("W-STALEREF", where, f"{col} cites {m.group(0)!r}, a v1 location; cite the rule_id "
+                             "or the v2 file instead")
+                for s in SENTENCE_SPLIT.split(row.get(col, "")):
+                    words = re.findall(r"[a-z0-9]+", s.lower())
+                    if len(words) >= 12:
+                        sentences[" ".join(words)].append((fname, where, s.strip()))
+            examples += sum(1 for c in ("example_labels", "example_descriptions") if row.get(c))
+            if row.get("verified") == "legacy":
+                legacy["Codes.tsv" if fname == "Codes.tsv" else "Concepts"] += 1
+            m = CURIE_RE.match(row.get("curie", ""))
+            if m and prefixes.get(m.group(1), {}).get("status") == "advisory":
+                advisory[m.group(1)] += 1
+    for _, hits in sorted(sentences.items()):
+        if len({f for f, _, _ in hits}) > 1:
+            rep.warn("W-DRIFT", "; ".join(w for _, w, _ in hits), f"sentence repeated: {hits[0][2]}")
+    if legacy:
+        rep.warn("W-LEGACY", "Codes.tsv + Concepts", f"{sum(legacy.values())} codes are verified=legacy "
+                 f"(Codes.tsv {legacy['Codes.tsv']}, Concepts curies {legacy['Concepts']}; re-verify and date them)")
+    if examples:
+        rep.warn("W-EXAMPLES", "Concepts", f"{examples} legacy example cells are populated (frozen, to be generated)")
+    for p, n in sorted(advisory.items()):
+        rep.warn("W-PREFIX", p, f"{n} codes use advisory prefix {p} (not declared in BDC-HM)")
+
+
+def check_generated(rep: Report, guides: Path, model: bg.Model, ref_label: str) -> None:
+    for name, text in bg.build(model, ref_label).items():
+        path = guides / "_generated" / name
+        if not path.exists():
+            rep.error("E-GENERATED", f"_generated/{name}", "missing; run tools/build_generated.py")
+        elif path.read_text(encoding="utf-8").replace("\r\n", "\n") != text:
+            rep.error("E-GENERATED", f"_generated/{name}", "stale or hand-edited; run tools/build_generated.py")
+
+
+def emit_ids(guides: Path) -> list[str]:
+    ids = []
+    for p in sorted(guides.glob("* Concepts.tsv")):
+        header, rows = read_tsv(p)
+        if "concept_id" in header:
+            i = header.index("concept_id")
+            ids += [c[i] for _, c in rows if len(c) > i and c[i]]
+    return sorted(set(ids))
+
+
+def run(args: argparse.Namespace) -> Report:
+    rep = Report()
+    guides = args.guides
+    columns, prefixes = load_schema(args.schema_dir or guides / "_schema")
+    tables = load_tables(rep, guides, columns, prefixes, args.partial)
+    manifest = check_manifest(rep, tables)
+    baseline: set[str] = set()
+    if args.baseline_ids:
+        baseline = {ln.strip() for ln in args.baseline_ids.read_text(encoding="utf-8").splitlines()
+                    if ln.strip() and not ln.startswith("#")}
+    concepts = check_cross_file(rep, tables, columns, baseline)
+    check_text(rep, tables, prefixes)
+    ref = args.bdchm_ref or manifest.get("bdchm_ref", "")
+    # _generated/ is built from the pinned ref, so it is compared only when that ref is the one checked
+    # (--bdchm-path is taken to be a local copy of the pinned ref).
+    pinned = not (args.bdchm_ref and manifest.get("bdchm_ref") and args.bdchm_ref != manifest["bdchm_ref"])
+    if not pinned:
+        rep.warn("W-REF", "manifest.tsv", f"checking BDC-HM {args.bdchm_ref}, manifest pins {manifest['bdchm_ref']}; "
+                 "_generated/ freshness not checked (it is built from the pinned ref)")
+    try:
+        model = bg.load_model(ref, args.bdchm_path)
+    except Exception as exc:  # noqa: BLE001 -- any load failure is fail-closed
+        rep.error("E-BDCHM", args.bdchm_path or ref or "manifest.tsv", f"cannot load BDC-HM: {exc}")
+        return rep
+    gaps = check_hm(rep, model, tables, concepts, prefixes)
+    if gaps:
+        rep.warn("W-HMGAP", "_generated/hm_gaps.tsv",
+                 f"{len(gaps)} codes are not permissible values at {args.bdchm_path or ref}")
+    if not args.no_write_gaps:
+        (guides / "_generated").mkdir(exist_ok=True)
+        head = ["where", "concept_id", "curie", "role", "class", "slot", "range", "note"]
+        (guides / "_generated" / "hm_gaps.tsv").write_text(
+            "\n".join("\t".join(r) for r in [head] + gaps) + "\n", encoding="utf-8", newline="\n")
+    if pinned:
+        check_generated(rep, guides, model, manifest.get("bdchm_ref", ""))
+    return rep
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Validate study_guide_VT/.")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--bdchm-ref", help="BDC-HM git ref (default: manifest.tsv bdchm_ref)")
+    src.add_argument("--bdchm-path", help="local bdchm.yaml instead of fetching the ref")
+    ap.add_argument("--baseline-ids", type=Path, help="file of concept_ids on the base branch, one per line")
+    ap.add_argument("--guides", type=Path, default=bg.GUIDES_DIR, help="study guide directory")
+    ap.add_argument("--schema-dir", type=Path, help="column dictionary directory (default: <guides>/_schema)")
+    ap.add_argument("--partial", action="store_true",
+                    help="tolerate a missing Rules.tsv / Cohort Rules.tsv (migration in progress; WARN, not ERROR)")
+    ap.add_argument("--no-write-gaps", action="store_true", help="do not write _generated/hm_gaps.tsv")
+    ap.add_argument("--emit-ids", action="store_true", help="print the concept_ids and exit")
+    args = ap.parse_args(argv)
+    if args.emit_ids:
+        if not args.guides.is_dir():
+            print(f"--emit-ids: {args.guides} does not exist; no concept_ids", file=sys.stderr)
+            return 0
+        print("\n".join(emit_ids(args.guides)))
+        return 0
+    rep = run(args)
+    for sev, code, where, msg in rep.findings:
+        print(f"{sev} {code} {where}: {msg}")
+    errors = rep.errors()
+    print(f"\n{len(errors)} errors, {len(rep.findings) - len(errors)} warnings "
+          f"({', '.join(f'{c} {n}' for c, n in sorted(Counter(f[1] for f in rep.findings).items())) or 'clean'})")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

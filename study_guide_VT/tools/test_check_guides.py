@@ -1,0 +1,306 @@
+"""Tests for check_guides.py: every ERROR check fires on its fixture, and the valid fixture passes.
+
+    python -m pytest -q study_guide_VT/tools/
+
+fixtures/valid/ is a complete, minimal guide directory. Each fixtures/e_*/ is an OVERLAY on it: the
+files it holds replace valid/'s, `DELETE` lists files to remove, `ARGS` adds checker arguments,
+`baseline_ids.txt` is passed as --baseline-ids, and `EXPECT` names the one ERROR code the overlay
+must produce -- and no other, so a fixture also proves the check does not misfire elsewhere.
+All fixtures run against fixtures/bdchm-mini.yaml and the real _schema/, offline.
+"""
+from __future__ import annotations
+
+import shlex
+import shutil
+import sys
+import urllib.error
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import build_generated as bg
+import check_guides as cg
+
+FIXTURES = TOOLS / "fixtures"
+SCHEMA = TOOLS.parent / "_schema"
+MINI = FIXTURES / "bdchm-mini.yaml"
+BROKEN = sorted(p for p in FIXTURES.glob("e_*") if p.is_dir())
+CONTROL_FILES = {"EXPECT", "DELETE", "ARGS", "baseline_ids.txt"}
+
+
+def make_guide(tmp_path: Path, overlay: Path | None = None) -> tuple[Path, list[str]]:
+    guide = tmp_path / "guide"
+    shutil.copytree(FIXTURES / "valid", guide)
+    shutil.copytree(SCHEMA, guide / "_schema")
+    args = ["--guides", str(guide)]
+    if overlay:
+        for src in overlay.rglob("*"):
+            rel = src.relative_to(overlay)
+            if src.is_file() and rel.name not in CONTROL_FILES:
+                (guide / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, guide / rel)
+        if (overlay / "DELETE").exists():
+            for name in (overlay / "DELETE").read_text().split():
+                (guide / name).unlink()
+        if (overlay / "ARGS").exists():
+            args += shlex.split((overlay / "ARGS").read_text())
+        if (overlay / "baseline_ids.txt").exists():
+            args += ["--baseline-ids", str(overlay / "baseline_ids.txt")]
+    if "--bdchm-path" not in args:
+        args += ["--bdchm-path", str(MINI)]
+    return guide, args
+
+
+def run(args: list[str], capsys) -> tuple[int, str]:
+    rc = cg.main(args)
+    return rc, capsys.readouterr().out
+
+
+def codes(out: str, severity: str) -> set[str]:
+    return {ln.split()[1] for ln in out.splitlines() if ln.startswith(severity + " ")}
+
+
+def test_valid_fixture_passes(tmp_path, capsys):
+    _, args = make_guide(tmp_path)
+    rc, out = run(args, capsys)
+    assert rc == 0, out
+    assert codes(out, "ERROR") == set()
+
+
+def test_valid_fixture_reports_each_warning(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    _, out = run(args, capsys)
+    assert codes(out, "WARN") == {"W-DRIFT", "W-LEGACY", "W-EXAMPLES", "W-PREFIX", "W-HMGAP"}, out
+    gaps = (guide / "_generated" / "hm_gaps.tsv").read_text().splitlines()
+    assert gaps[0].startswith("where\tconcept_id\tcurie")
+    assert any("ATC:C09A" in g and "DrugExposureConceptEnum" in g for g in gaps)
+    assert any("OMOP:3024561" in g and "MeasurementObservationTypeEnum" in g for g in gaps)
+
+
+@pytest.mark.parametrize("fixture", BROKEN, ids=[p.name for p in BROKEN])
+def test_broken_fixture_fires_exactly_its_check(fixture, tmp_path, capsys):
+    expected = (fixture / "EXPECT").read_text().strip()
+    _, args = make_guide(tmp_path, fixture)
+    rc, out = run(args, capsys)
+    assert rc == 1, out
+    assert codes(out, "ERROR") == {expected}, out
+
+
+def test_every_error_check_has_a_fixture():
+    covered = {(p / "EXPECT").read_text().strip() for p in BROKEN}
+    assert covered == set(cg.ERROR_CHECKS), set(cg.ERROR_CHECKS) ^ covered
+
+
+def test_long_rule_warns(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    rules.write_text(rules.read_text().replace("writes no row.", "writes no row." + " Padding words." * 40))
+    rc, out = run(args, capsys)
+    assert rc == 0 and "W-LONG" in codes(out, "WARN"), out
+
+
+def test_ref_override_warns(tmp_path, capsys):
+    guide, _ = make_guide(tmp_path)
+    args = ["--guides", str(guide), "--bdchm-ref", "v9.9.9-does-not-exist", "--no-write-gaps"]
+    _, out = run(args, capsys)
+    assert "W-REF" in codes(out, "WARN")
+    assert "E-BDCHM" in codes(out, "ERROR")  # a ref that cannot be fetched fails closed
+
+
+def test_emit_ids(tmp_path, capsys):
+    guide, _ = make_guide(tmp_path)
+    rc, out = run(["--emit-ids", "--guides", str(guide)], capsys)
+    ids = out.split()
+    assert rc == 0 and "atrial_fibrillation" in ids and "atrial_fib_old" in ids and ids == sorted(ids)
+
+
+def test_ucum_plausible():
+    for ok in ["mg/dL", "mm[Hg]", "{beats}/min", "{#}/wk", "10*3/uL", "%", "kg/m2", "pg/{cell}", "{USD}"]:
+        assert cg.ucum_plausible(ok), ok
+    for bad in ["mg per dL", "mm[Hg", "{a{b}}", "", "mg/dL)"]:
+        assert not cg.ucum_plausible(bad), bad
+
+
+def test_prefixes_cover_v1_usage():
+    _, prefixes = cg.load_schema(SCHEMA)
+    for curie in ["MONDO:0004981", "HP:0001653", "OBA:2050068", "OBA:VT0000180", "CMO:0000009", "EFO:0009188", "OMOP:3046965",
+                  "ATC:C09A", "ATC:C09BA", "RxCUI:36567", "NDFRT:N0000175415", "VANDF:CV150", "ICD10CM:I25.10",
+                  "ICD10CM:R99", "NCBITaxon:9606", "rxnorm:36567"]:
+        assert cg.curie_problem(curie, prefixes) is None, curie
+    assert {p for p, r in prefixes.items() if r["status"] == "advisory"} == {"ATC", "RxCUI", "NDFRT", "VANDF"}
+
+
+def test_real_bdchm_builds_seven_classes():
+    """Network: the pinned BDC-HM parses and yields every guide class. Skipped offline."""
+    try:
+        model = bg.load_model("fba4a52")
+    except (urllib.error.URLError, OSError) as exc:
+        pytest.skip(f"BDC-HM not reachable: {exc}")
+    text = bg.build(model, "fba4a52")["bdchm_slots.tsv"]
+    classes = {ln.split("\t")[0] for ln in text.splitlines()[1:]}
+    assert set(bg.GUIDE_CLASSES) <= classes and {"Quantity", "Context", "Activity", "CauseOfDeath"} <= classes
+    assert model.resolve_path("MeasurementObservation", "context.activity.activity_type")["range"] == "ActivityTypeEnum"
+    assert not model.enum_accepts("DrugExposureConceptEnum", "ATC:C09A")
+    assert model.enum_accepts("ConditionConceptEnum", "MONDO:0004981")
+
+
+def test_no_default_warns(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    codes_tsv = guide / "Codes.tsv"
+    codes_tsv.write_text(codes_tsv.read_text().replace(
+        "glucose_blood\tOMOP:3004249\tobservation_type\t\tyes", "glucose_blood\tOMOP:3004249\tobservation_type\t\tno"))
+    rc, out = run(args, capsys)
+    assert rc == 0 and "W-NODEFAULT" in codes(out, "WARN"), out
+
+
+def test_partial_tolerates_missing_rules_files(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    (guide / "Rules.tsv").unlink()
+    (guide / "Cohort Rules.tsv").unlink()
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-FILES" in codes(out, "ERROR")
+    rc, out = run(args + ["--partial"], capsys)
+    assert rc == 0 and "W-PARTIAL" in codes(out, "WARN"), out
+
+
+def test_stale_reference_warns(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    rules.write_text(rules.read_text().replace("writes no row.", "writes no row (Condition Metadata, rule 5)."))
+    rc, out = run(args, capsys)
+    assert rc == 0 and "W-STALEREF" in codes(out, "WARN"), out
+    assert "Rules.tsv:2" in next(ln for ln in out.splitlines() if "W-STALEREF" in ln)
+
+
+def test_drift_names_every_occurrence(tmp_path, capsys):
+    _, args = make_guide(tmp_path)
+    _, out = run(args, capsys)
+    line = next(ln for ln in out.splitlines() if "W-DRIFT" in ln)
+    assert "MeasurementObservation Concepts.tsv:2" in line and "Rules.tsv:3" in line, line
+    assert "Use the generic blood code unless the variable says serum or plasma" in line, line
+
+
+def test_allowed_failure_prints_the_column_description(tmp_path, capsys):
+    _, args = make_guide(tmp_path, FIXTURES / "e_allowed_rule_slot_class")
+    _, out = run(args, capsys)
+    line = next(ln for ln in out.splitlines() if "E-ALLOWED" in ln)
+    assert "Never Class.slot" in line and "re:" not in line, line
+
+
+def test_column_test_list_and_slot_path_list_resolve(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    rules.write_text(rules.read_text().replace("\tstatus_class=episodic\t", "\tstatus_class=episodic;status_class=permanent\t"))
+    cohort = guide / "Cohort Rules.tsv"
+    cohort.write_text(cohort.read_text().replace("\tCondition.condition_status\t",
+                                                 "\tCondition.condition_status;Person.vital_status\t"))
+    rc, out = run(args, capsys)
+    assert rc == 0, out
+    rules.write_text(rules.read_text().replace("status_class=permanent", "status_klass=permanent"))
+    cohort.write_text(cohort.read_text().replace("Person.vital_status", "Person.vital_state"))
+    rc, out = run(args, capsys)
+    assert codes(out, "ERROR") == {"E-REF", "E-HM"}, out
+
+
+def test_prefix_spelling_gap_note(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    drugs = guide / "DrugExposure Concepts.tsv"
+    drugs.write_text(drugs.read_text().replace("rxnorm:36567", "RxCUI:36567"))
+    rc, out = run(args, capsys)
+    assert rc == 0, out
+    gaps = (guide / "_generated" / "hm_gaps.tsv").read_text().splitlines()
+    assert any("RxCUI:36567" in g and g.endswith("prefix RxCUI; BDC-HM spells it rxnorm") for g in gaps), gaps
+    assert any("ATC:C09A" in g and g.endswith("not a permissible value") for g in gaps), gaps
+
+
+def test_other_ref_skips_generated_freshness(tmp_path, capsys, monkeypatch):
+    """_generated/ is built from the pinned ref; checking another ref warns instead of comparing it."""
+    guide, _ = make_guide(tmp_path)
+    (guide / "_generated" / "bdchm_slots.tsv").write_text("stale\n")
+    mini = bg.load_model(path=MINI)
+    monkeypatch.setattr(cg.bg, "load_model", lambda *_, **__: mini)
+    rc, out = run(["--guides", str(guide), "--bdchm-ref", "v9.9.9", "--no-write-gaps"], capsys)
+    assert rc == 0 and "W-REF" in codes(out, "WARN") and "freshness not checked" in out, out
+    rc, out = run(["--guides", str(guide), "--bdchm-ref", "fba4a52", "--no-write-gaps"], capsys)
+    assert "E-GENERATED" in codes(out, "ERROR"), out
+
+
+def test_cohort_names_any_case_and_full_study_names():
+    for text in ["ARIC exam 1", "in aric", "the Framingham Offspring", "Jackson Heart Study", "MULTI-ETHNIC STUDY",
+                 "Women's Health Initiative", "Hispanic Community Health Study / Study of Latinos", "hchs/sol",
+                 "Cardiovascular Health Study", "Coronary Artery Risk Development", "Lung Tissue Research Consortium"]:
+        assert cg.COHORT_RE.search(text), text
+    for text in ["cardiac output", "chest pain", "Whitney", "mesangial", "a cohort's own items"]:
+        assert not cg.COHORT_RE.search(text), text
+
+
+def test_short_row_is_padded_and_long_row_is_an_error(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    conv = guide / "Conversions.tsv"
+    text = conv.read_text()
+    full = "albumin_blood\t%\tmanual\t\t\t\t\n"
+    assert full in text
+    conv.write_text(text.replace(full, "albumin_blood\t%\tmanual\n"))
+    rc, out = run(args, capsys)
+    assert rc == 0 and "E-HEADER" not in out, out
+    conv.write_text(text.replace(full, "albumin_blood\t%\tmanual\t\t\t\t\t\n"))
+    rc, out = run(args, capsys)
+    assert rc == 1 and codes(out, "ERROR") == {"E-HEADER"}, out
+
+
+def test_factor_that_is_not_a_number_does_not_crash(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    conv = guide / "Conversions.tsv"
+    text = conv.read_text()
+    assert "\tmultiply\t18.016\t" in text
+    conv.write_text(text.replace("\tmultiply\t18.016\t", "\tmultiply\tx18\t"))
+    rc, out = run(args, capsys)
+    assert rc == 1 and codes(out, "ERROR") == {"E-ALLOWED"}, out
+
+
+def test_slot_missing_from_bdchm_is_an_error_not_a_crash(tmp_path, capsys):
+    """A pin move that drops a concept slot is reported, never a KeyError."""
+    guide, args = make_guide(tmp_path)
+    moved = tmp_path / "bdchm-moved.yaml"
+    moved.write_text(MINI.read_text().replace(
+        "      condition_concept: {range: ConditionConceptEnum, required: true}\n", ""))
+    args[args.index("--bdchm-path") + 1] = str(moved)
+    rc, out = run(args + ["--no-write-gaps"], capsys)
+    assert rc == 1 and "E-HM" in codes(out, "ERROR") and "condition_concept" in out, out
+
+
+def test_context_activity_test_must_be_an_activity_key(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    assert "\tstatus_class=episodic\t" in rules.read_text()
+    rules.write_text(rules.read_text().replace("\tstatus_class=episodic\t", "\tcontext_activity=FASTING\t"))
+    rc, out = run(args, capsys)
+    assert rc == 0, out
+    rules.write_text(rules.read_text().replace("context_activity=FASTING", "context_activity=FASTED"))
+    rc, out = run(args, capsys)
+    assert codes(out, "ERROR") == {"E-REF"} and "ActivityTypeEnum" in out, out
+
+
+def test_emit_ids_on_a_missing_directory(tmp_path, capsys):
+    rc = cg.main(["--emit-ids", "--guides", str(tmp_path / "absent")])
+    out, err = capsys.readouterr()
+    assert rc == 0 and out == "" and "does not exist" in err
+
+
+def test_hmgap_names_the_local_schema_path(tmp_path, capsys):
+    _, args = make_guide(tmp_path)
+    _, out = run(args, capsys)
+    line = next(ln for ln in out.splitlines() if "W-HMGAP" in ln)
+    assert str(MINI) in line, line
+
+
+def test_build_readme_names_the_ref_built(tmp_path, monkeypatch):
+    guide, _ = make_guide(tmp_path)
+    mini = bg.load_model(path=MINI)
+    monkeypatch.setattr(bg, "load_model", lambda *_, **__: mini)
+    bg.main(["--guides", str(guide), "--bdchm-ref", "v9.9.9"])
+    assert "BDC-HM `v9.9.9`" in (guide / "_generated" / "README.md").read_text()
+    bg.main(["--guides", str(guide)])
+    assert "BDC-HM `fba4a52`" in (guide / "_generated" / "README.md").read_text()

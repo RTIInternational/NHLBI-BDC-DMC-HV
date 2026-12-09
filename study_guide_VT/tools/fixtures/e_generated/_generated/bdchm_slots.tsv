@@ -1,0 +1,65 @@
+class	slot	required	range	enum key	title	meaning
+Condition	id	yes	uriorcurie			
+Condition	associated_participant	no	Participant			
+Condition	condition_concept	no	ConditionConceptEnum			
+Condition	condition_concept		ConditionConceptEnum	OMOP:4102124		OMOP:4102124
+Condition	condition_status	yes	HistoricalStatusEnum			
+Condition	condition_status		HistoricalStatusEnum	HISTORICAL		
+Condition	condition_status		HistoricalStatusEnum	PRESENT		
+Condition	condition_status		HistoricalStatusEnum	ABSENT		
+Condition	condition_status		HistoricalStatusEnum	UNKNOWN		
+DrugExposure	id	yes	uriorcurie			
+DrugExposure	exposure_status	yes	HistoricalStatusEnum			
+DrugExposure	exposure_status		HistoricalStatusEnum	HISTORICAL		
+DrugExposure	exposure_status		HistoricalStatusEnum	PRESENT		
+DrugExposure	exposure_status		HistoricalStatusEnum	ABSENT		
+DrugExposure	exposure_status		HistoricalStatusEnum	UNKNOWN		
+DrugExposure	drug_concept	yes	DrugExposureConceptEnum			
+MeasurementObservation	id	yes	uriorcurie			
+MeasurementObservation	associated_participant	yes	Participant			
+MeasurementObservation	category	no	string			
+MeasurementObservation	observation_type	yes	MeasurementObservationTypeEnum			
+MeasurementObservation	observation_type		MeasurementObservationTypeEnum	OBA:2050068		OBA:2050068
+MeasurementObservation	observation_type		MeasurementObservationTypeEnum	OMOP:3004249		OMOP:3004249
+MeasurementObservation	observation_type		MeasurementObservationTypeEnum	OMOP:3012888		OMOP:3012888
+MeasurementObservation	value_quantity	no	Quantity			
+MeasurementObservation	value_enum	no	BaseObservationValueEnum			
+MeasurementObservation	value_enum		BaseObservationValueEnum	OMOP:40766945	CURRENT_SMOKER	OMOP:40766945
+MeasurementObservation	context	no	Context			
+MeasurementObservation	body_position	no	BodyPositionEnum			
+MeasurementObservation	body_position		BodyPositionEnum	SITTING_POSITION		OMOP:4142787
+Procedure	id	yes	uriorcurie			
+Procedure	procedure_concept	yes	ProcedureConceptEnum			
+Procedure	procedure_concept		ProcedureConceptEnum	OMOP:4184832		OMOP:4184832
+Demography	id	yes	uriorcurie			
+Demography	associated_participant	no	Participant			
+Demography	sex	no	SexEnum			
+Demography	sex		SexEnum	OMOP:8507	MALE	OMOP:8507
+Demography	sex		SexEnum	OMOP:8532	FEMALE	OMOP:8532
+Person	id	yes	uriorcurie			
+Person	vital_status	no	VitalStatusEnum			
+Person	vital_status		VitalStatusEnum	OMOP:4230556	ALIVE	OMOP:4230556
+Person	vital_status		VitalStatusEnum	OMOP:434489	DEAD	OMOP:434489
+Person	age_at_death	no	integer			
+SdohObservation	id	yes	uriorcurie			
+SdohObservation	associated_participant	yes	Participant			
+SdohObservation	category	no	GravityDomainEnum			
+SdohObservation	category		GravityDomainEnum	EDUCATION_ACCESS		
+SdohObservation	observation_type	yes	SdohEnum			
+SdohObservation	observation_type		SdohEnum	OMOP:4022643	EDUCATIONAL_ATTAINMENT	OMOP:4022643
+SdohObservation	value_quantity	no	Quantity			
+SdohObservation	value_enum	no	BaseObservationValueEnum			
+SdohObservation	value_enum		BaseObservationValueEnum	OMOP:40766945	CURRENT_SMOKER	OMOP:40766945
+SdohObservation	context	no	Context			
+MeasurementObservationSet	id	yes	uriorcurie			
+MeasurementObservationSet	observations	no	MeasurementObservation			
+Quantity	value_decimal	no	decimal			
+Quantity	unit	no	UnitOfMeasurementEnum			
+Context	activity	yes	Activity			
+Context	relative_timing	no	RelativeTimingEnum			
+Context	relative_timing		RelativeTimingEnum	AFTER		
+Context	relative_timing		RelativeTimingEnum	BEFORE		
+Activity	activity_type	no	ActivityTypeEnum			
+Activity	activity_type		ActivityTypeEnum	FASTING		
+Activity	activity_type		ActivityTypeEnum	BRONCHODILATOR_MEDICATION_USE		
+Activity	time_duration	no	Quantity			

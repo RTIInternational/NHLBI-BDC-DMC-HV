@@ -1,0 +1,6 @@
+rule_id	kind	class	slot	value	applies_to	rule	enforced_by	ruling
+P-MISSING	principle	*	*		*	A blank or a period is a missing code in MESA and writes no row.	judgment	Anne 2026-10-15
+P-SPECIMEN	principle	MeasurementObservation	observation_type		*	Use the generic blood code unless the variable says serum or plasma and names that specimen explicitly.	judgment	Anne 2026-10-15
+Condition-condition_status-HISTORICAL	value	Condition	condition_status	HISTORICAL	status_class=episodic	An episodic condition reported as past is HISTORICAL; blanks follow P-MISSING.	column:status_class	Anne 2026-10-09
+MeasurementObservation-context	slot	MeasurementObservation	context.relative_timing		fev1	Bronchodilator timing goes on each member of the set.	code	HV #842
+Context-relative_timing	slot	MeasurementObservation	context.relative_timing		*	Timing is relative to the named activity.	judgment	BDC-HM definition

@@ -1,0 +1,50 @@
+concept_id	from_unit	operation	factor	offset	applies_when	source
+albumin_in_urine	mg/dL	multiply	10			v1: mg/dL x10
+ankle_brachial_pressure_index	%	multiply	0.01		the stored values are percentages (median above 10)	v1: % x0.01 only when the stored values are percentages (median above 10)
+bun	mmol/L	multiply	2.801			v1: mmol/L x2.801
+c_reactive_protein_in_blood	mg/dL	multiply	10			v1: mg/dL x10
+cac_volume	[hnsf'U]	none				v1: Hounsfield units are not a volume unit; do not convert
+creatinine_in_blood	umol/L	divide	88.42			v1: umol/L /88.42
+d_dimer_in_blood	ng/mL	multiply	0.001			v1: ng/mL x0.001
+d_dimer_in_blood	ug/mL	multiply	1			v1: ug/mL x1 (FEU and DDU assays differ)
+family_income	USD	multiply	1			UCUM validator https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM (2026-10-04): 'USD' false, '{USD}' true -- v1: 'USD' is not valid UCUM; write '{USD}', the same unit as a valid UCUM annotation, so no value changes scale. Amounts are nominal dollars of the survey year: do not inflation-adjust or re-bin across cohorts.
+fef_25	L/min	divide	60			v1: L/min /60
+fef_25_75	L/min	divide	60			v1: L/min /60
+fef_50	L/min	divide	60			v1: L/min /60
+fef_75	L/min	divide	60			v1: L/min /60
+fev1_fvc	%	multiply	0.01		the variable stores percentages (var_report median above 1)	v1: % x0.01 when the variable stores percentages (var_report median above 1); percent-labelled variables with a median below 1 and impossible values: see MO-value_quantity-3
+fruit_servings	{#}/wk	divide	7			v1: x1/7 for sources reported per week; the description says per week but the codes are per day
+glucose_in_blood	mmol/L	multiply	18.016			v1: mmol/L x18.016
+glucose_in_blood_fasting	mmol/L	multiply	18.016			v1: mmol/L x18.016
+hdl2_in_blood	mmol/L	multiply	38.67			v1: mmol/L x38.67
+hdl3_in_blood	mmol/L	multiply	38.67			v1: mmol/L x38.67
+hdl_in_blood	mmol/L	multiply	38.67			v1: mmol/L x38.67
+hdl_in_blood_fasting	mmol/L	multiply	38.67			v1: mmol/L x38.67
+hemoglobin_a1c	mmol/mol	affine	0.0915	2.15		v1: mmol/mol: % = mmol/mol x0.0915 + 2.15 (IFCC to NGSP)
+insulin_in_blood	[IU]/mL	multiply	6.00		the source labels an insulin value 'IU/mL' (meaning uIU/mL)	v1: 'IU/mL' insulin labels mean uIU/mL (x6.00)
+insulin_in_blood	mU/L	multiply	6.00			v1: (mU/L x6.00)
+insulin_in_blood	u[IU]/mL	multiply	6.00			v1: u[IU]/mL x6.00
+insulin_in_blood_fasting	[IU]/mL	multiply	6.00		the source labels an insulin value 'IU/mL' (meaning uIU/mL)	v1: 'IU/mL' insulin labels mean uIU/mL (x6.00)
+insulin_in_blood_fasting	mU/L	multiply	6.00			v1: (mU/L x6.00)
+insulin_in_blood_fasting	u[IU]/mL	multiply	6.00			v1: u[IU]/mL x6.00
+ldl_in_blood	mmol/L	multiply	38.67			v1: mmol/L x38.67
+ldl_in_blood_fasting	mmol/L	multiply	38.67			v1: mmol/L x38.67
+lvedv	mm	none				v1: mm is not a volume unit; do not convert
+lvesv	mm	none				v1: mm is not a volume unit; do not convert
+mvv	L/s	multiply	60			v1: L/s x60
+peak_expiratory_flow_rate	L/s	multiply	60			v1: L/s x60
+platelet_count_in_blood	10*9/L	multiply	1			v1: 10*9/L x1
+red_blood_cell_distribution_width	fL	none				v1: RDW-CV only; RDW-SD is in fL and does not convert
+smwt	ft	multiply	0.3048			v1: ft x0.3048
+total_cholesterol_in_blood	mmol/L	multiply	38.67			v1: mmol/L x38.67
+total_cholesterol_in_blood_fasting	mmol/L	multiply	38.67			v1: mmol/L x38.67
+total_triglycerides_in_blood	mmol/L	multiply	88.57			v1: mmol/L x88.57
+total_triglycerides_in_blood_fasting	mmol/L	multiply	88.57			v1: mmol/L x88.57
+troponin_in_blood	ng/L	multiply	0.001			v1: ng/L x0.001
+troponin_in_blood	ug/L	multiply	1			v1: ug/L x1
+vco2	mL/min	manual				v1: mL/min / body weight (kg)
+vegetable_servings	{#}/wk	divide	7			v1: x1/7 for sources reported per week; the description says per week but the codes are per day
+vldl_in_blood	mmol/L	multiply	38.67			v1: mmol/L x38.67
+vo2	mL/min	manual				v1: mL/min / body weight (kg)
+vo2_max	mL/min	manual				v1: mL/min / body weight (kg)
+white_blood_cell_count_in_blood	10*9/L	multiply	1			v1: 10*9/L x1

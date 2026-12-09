@@ -1,0 +1,14 @@
+prefix	id_regex	status	source	verify_via	bdchm_spelling
+MONDO	^[0-9]{7}$	approved	Mondo Disease Ontology; declared in BDC-HM	OLS	
+HP	^[0-9]{7}$	approved	Human Phenotype Ontology; declared in BDC-HM	OLS	
+OBA	^(VT)?[0-9]{7}$	approved	Ontology of Biological Attributes; declared in BDC-HM	OLS	
+CMO	^[0-9]{7}$	approved	Clinical Measurement Ontology; declared in BDC-HM	OLS	
+EFO	^[0-9]{7}$	approved	Experimental Factor Ontology; declared in BDC-HM	OLS	
+NCBITaxon	^[0-9]+$	approved	NCBI organismal taxonomy; declared in BDC-HM	OLS	
+OMOP	^[0-9]+$	approved	OMOP standardized vocabularies (LOINC, SNOMED and others by OMOP concept_id); declared in BDC-HM	Athena	
+ICD10CM	^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$	approved	ICD-10-CM; declared in BDC-HM (CauseOfDeathEnum)	Athena	
+rxnorm	^[0-9]+$	approved	RxNorm; the prefix BDC-HM declares for DrugExposureConceptEnum	RxNav	
+ATC	^[A-Z]([0-9]{2}([A-Z]([A-Z]([0-9]{2})?)?)?)?$	advisory	WHO ATC classification; not declared in BDC-HM (drug classes; reported in hm_gaps.tsv)	WHO ATC	
+RxCUI	^[0-9]+$	advisory	RxNorm concept unique identifier; not declared in BDC-HM, which spells this prefix rxnorm	RxNav	rxnorm
+NDFRT	^N[0-9]{10}$	advisory	NDF-RT drug classes; not declared in BDC-HM	RxNav	
+VANDF	^[A-Z]{2}[0-9]{3}$	advisory	VA National Drug File drug classes; not declared in BDC-HM	RxNav	

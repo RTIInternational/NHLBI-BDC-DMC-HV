@@ -1,0 +1,18 @@
+# _generated -- do not edit
+
+Generated from BDC-HM `fba4a52` (the pinned `bdchm_ref` in manifest.tsv unless built with
+`--bdchm-ref`). Rebuild with `python study_guide_VT/tools/build_generated.py`;
+`tools/check_guides.py` fails when
+`bdchm_slots.tsv` or this README differs from a fresh build.
+
+- `bdchm_slots.tsv` -- every slot of the study-guide classes and the classes nested in them:
+  one slot row (`required`, `range`, the slot's `description`), then one row per permissible
+  value of an enum range (`enum key`, `title`, `meaning`, the value's `description`). Enums open
+  over an ontology (`reachable_from`) list no values. Answers a BDC-HM enum defines are read
+  from here, never copied into `Codes.tsv`.
+- Ontology-backed enums (MONDO, HP and the other `reachable_from` enums) are checked by CURIE
+  prefix only: `check_guides.py` accepts any code with the enum's source prefix, without checking
+  that it lies in the enum's subtree.
+- `hm_gaps.tsv` -- written by `check_guides.py` on each run (git-ignored; CI attaches it to the
+  run): guide codes that are not a permissible value of their slot's range at the pinned ref
+  (BDC-HM conformance gaps, WARN).
