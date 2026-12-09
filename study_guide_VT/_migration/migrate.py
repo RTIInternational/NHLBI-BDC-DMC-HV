@@ -8,6 +8,7 @@ or from a directory, and writes deterministically into study_guide_VT/:
                            smoking-status answer rows are BDC-HM value_enum values, so they land in
                            _generated/bdchm_slots.tsv, not Codes.tsv)
   Conversions.tsv          parsed from 'other units and conversion' (+ Sdoh 'conversion source')
+  Slot Examples.tsv        the v1 Metadata 'Example source variable description' column, verbatim
   manifest.tsv
   _migration/inferred_cells.tsv    every structured cell inferred rather than copied
   _migration/cohort_fragments.tsv  cohort-named text kept out of Codes/Conversions, for the prose pass
@@ -378,6 +379,28 @@ class V1Source:
                 check=True, capture_output=True,
             ).stdout.decode("utf-8")
         return read_tsv_text(text, fname)
+
+
+SLOT_EXAMPLE_COLS = ["class", "slot", "value", "example_descriptions"]
+# v1 Metadata wrote a nested slot as Class.slot; v2 writes the path from the guide class.
+NESTED_SLOT_PATH = {"CauseOfDeath.cause": "cause_of_death.cause", "CauseOfDeath.order": "cause_of_death.order",
+                    "Quantity.value_concept": "value_quantity.value_concept",
+                    "Quantity.value_decimal": "value_quantity.value_decimal",
+                    "Quantity.operator": "value_quantity.operator",
+                    "Activity.time_duration": "context.activity.time_duration"}
+
+
+def slot_examples(v1: "V1Source") -> list[list[str]]:
+    """One row per v1 Metadata row whose example column is filled; the example text is copied exactly."""
+    out = []
+    for cls in CLASSES:
+        _, rows = v1.read(f"{cls} Metadata.tsv")
+        for r in rows:
+            ex = r.get("Example source variable description", "")
+            if ex.strip():
+                slot = r["bdchm slot"].strip()
+                out.append([cls, NESTED_SLOT_PATH.get(slot, slot), r["bdchm value enum"].strip(), ex])
+    return out
 
 
 def write_tsv(path: Path, header: list[str], rows: list[list[str]]) -> None:
@@ -837,6 +860,7 @@ def main(argv=None) -> int:
     conversions.sort(key=lambda c: (c["concept_id"], c["from_unit"]))
     write_tsv(GUIDE_DIR / "Conversions.tsv", CONV_COLS,
               [[c[k] for k in CONV_COLS] for c in conversions])
+    write_tsv(GUIDE_DIR / "Slot Examples.tsv", SLOT_EXAMPLE_COLS, slot_examples(v1))
     write_tsv(GUIDE_DIR / "manifest.tsv", ["key", "value"],
               [["guide_version", "2.0.0-draft"], ["bdchm_ref", "fba4a521211baee71eeb62d24d2bdf951b87b47c"], ["schema_version", "1"],
                ["bdchm_tag", ""]])

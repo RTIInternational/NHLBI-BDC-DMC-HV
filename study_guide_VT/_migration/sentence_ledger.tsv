@@ -26,22 +26,22 @@ X	Demography Metadata.tsv	sex	The transform spec may hold the enum name or its m
 X	Demography Metadata.tsv	sex=MALE	A person who belongs to the sex that normally produces sperm.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	sex=MALE	Meaning OMOP:8507.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	sex=MALE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	sex=MALE (example)	GENDER	dropped:example-column	
-X	Demography Metadata.tsv	sex=MALE (example)	SEX OF PARTICIPANT	dropped:example-column	
-X	Demography Metadata.tsv	sex=MALE (example)	Gender (F=Female, M=Male)	dropped:example-column	
+X	Demography Metadata.tsv	sex=MALE (example)	GENDER	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+X	Demography Metadata.tsv	sex=MALE (example)	SEX OF PARTICIPANT	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+X	Demography Metadata.tsv	sex=MALE (example)	Gender (F=Female, M=Male)	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
 X	Demography Metadata.tsv	sex=FEMALE	A person who belongs to the sex that normally produces ova.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	sex=FEMALE	Meaning OMOP:8532.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	sex=FEMALE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	sex=FEMALE (example)	GENDER	dropped:example-column	
-X	Demography Metadata.tsv	sex=FEMALE (example)	SEX OF PARTICIPANT	dropped:example-column	
-X	Demography Metadata.tsv	sex=FEMALE (example)	Gender (F=Female, M=Male)	dropped:example-column	
+X	Demography Metadata.tsv	sex=FEMALE (example)	GENDER	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+X	Demography Metadata.tsv	sex=FEMALE (example)	SEX OF PARTICIPANT	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+X	Demography Metadata.tsv	sex=FEMALE (example)	Gender (F=Female, M=Male)	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
 X	Demography Metadata.tsv	sex=UNKNOWN	Not known, not observed, not recorded, or refused.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	sex=UNKNOWN	Meaning OMOP:45877986.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	sex=UNKNOWN	Use for an explicit source code such as 'Unknown or other' (e.g. LTRC GENDER 'UNK').	Rules	DEM-sex-UNKNOWN
 X	Demography Metadata.tsv	sex=UNKNOWN	Use for an explicit source code such as 'Unknown or other' (e.g. LTRC GENDER 'UNK').	Cohort Rules	LTRC:DEM-sex-UNKNOWN
 X	Demography Metadata.tsv	sex=UNKNOWN	Leave the slot empty when the value is simply missing.	dropped:duplicate-of-P-MISSING-SECONDARY	
 X	Demography Metadata.tsv	sex=UNKNOWN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	sex=UNKNOWN (example)	Gender	dropped:example-column	
+X	Demography Metadata.tsv	sex=UNKNOWN (example)	Gender	Slot Examples	Demography.sex=UNKNOWN
 X	Demography Metadata.tsv	race	Race (RaceEnum, multivalued).	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race	Rules: (1) In a single-answer race variable or a combined race/ethnicity variable, a Hispanic/Latino code sets ethnicity HISPANIC_OR_LATINO and race UNKNOWN (e.g. MESA race1c=4, WHI RACE=4).	Rules	DEM-race-1
 X	Demography Metadata.tsv	race	Rules: (1) In a single-answer race variable or a combined race/ethnicity variable, a Hispanic/Latino code sets ethnicity HISPANIC_OR_LATINO and race UNKNOWN (e.g. MESA race1c=4, WHI RACE=4).	Cohort Rules	MESA:DEM-race-1
@@ -70,16 +70,16 @@ X	Demography Metadata.tsv	race	The transform spec may hold the enum name or its 
 X	Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE	Origins in any of the original peoples of North and South America (including Central America) with tribal affiliation or community attachment (OMB).	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE	Meaning OMOP:8657.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE (example)	American Indian or Alaskan Native	dropped:example-column	
+X	Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE (example)	American Indian or Alaskan Native	Slot Examples	Demography.race=AMERICAN_INDIAN_OR_ALASKA_NATIVE
 X	Demography Metadata.tsv	race=ASIAN	Origins in any of the original peoples of the Far East, Southeast Asia, or the Indian subcontinent (OMB).	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=ASIAN	Meaning OMOP:8515.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=ASIAN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	race=ASIAN (example)	Asian Indian	dropped:example-column	
-X	Demography Metadata.tsv	race=ASIAN (example)	Chinese	dropped:example-column	
+X	Demography Metadata.tsv	race=ASIAN (example)	Asian Indian	Slot Examples	Demography.race=ASIAN
+X	Demography Metadata.tsv	race=ASIAN (example)	Chinese	Slot Examples	Demography.race=ASIAN
 X	Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN	Origins in any of the Black racial groups of Africa; 'Haitian' or 'Negro' can be used in addition (OMB).	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN	Meaning OMOP:8516.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN (example)	Black, African-American, or Negro	dropped:example-column	
+X	Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN (example)	Black, African-American, or Negro	Slot Examples	Demography.race=BLACK_OR_AFRICAN_AMERICAN
 X	Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	Origins in any of the original peoples of the Middle East or North Africa (OMB).	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	Meaning OMOP:38003615.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	Use only when the source records this category explicitly; older OMB-based items counted these people as White.	Rules	DEM-race-MIDDLE_EASTERN_OR_NORTH_AFRICAN
@@ -87,12 +87,12 @@ X	Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	The transform spe
 X	Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	Origins in any of the original peoples of Hawaii, Guam, Samoa, or other Pacific Islands.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	Meaning OMOP:8557.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER (example)	Native Hawaiian	dropped:example-column	
+X	Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER (example)	Native Hawaiian	Slot Examples	Demography.race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER
 X	Demography Metadata.tsv	race=WHITE	European, Middle Eastern, or North African ancestral origin, identifying or identified as White.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=WHITE	Meaning OMOP:8527.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=WHITE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	race=WHITE (example)	White	dropped:example-column	
-X	Demography Metadata.tsv	race=WHITE (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): CAUCASIAN OR WHITE	dropped:example-column	
+X	Demography Metadata.tsv	race=WHITE (example)	White	Slot Examples	Demography.race=WHITE
+X	Demography Metadata.tsv	race=WHITE (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): CAUCASIAN OR WHITE	Slot Examples	Demography.race=WHITE
 X	Demography Metadata.tsv	race=MORE_THAN_ONE_RACE	A person having more than one race.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=MORE_THAN_ONE_RACE	Meaning OMOP:45880900.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	race=MORE_THAN_ONE_RACE	Use for a 'More than one race', 'Multi-race' or 'Mixed' code, or when two or more race boxes are checked.	Rules	DEM-race-MORE_THAN_ONE_RACE
@@ -102,7 +102,7 @@ X	Demography Metadata.tsv	race=UNKNOWN	Meaning OMOP:45877986.	dropped:restates-B
 X	Demography Metadata.tsv	race=UNKNOWN	Use for explicit unknown, refused and 'prefer not to answer' codes, for 'Other' in a single-answer race variable (race rule 2), and for a Hispanic/Latino code in a single-answer race variable or a combined race/ethnicity variable (race rule 1).	Rules	DEM-race-UNKNOWN
 X	Demography Metadata.tsv	race=UNKNOWN	Leave the slot empty when the value is simply missing.	dropped:duplicate-of-P-MISSING-SECONDARY	
 X	Demography Metadata.tsv	race=UNKNOWN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	race=UNKNOWN (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): PREFER NOT TO ANSWER	dropped:example-column	
+X	Demography Metadata.tsv	race=UNKNOWN (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): PREFER NOT TO ANSWER	Slot Examples	Demography.race=UNKNOWN
 X	Demography Metadata.tsv	ethnicity	Hispanic or Latino origin (EthnicityEnum).	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	ethnicity	Rules: (1) Any Hispanic subgroup answered yes (Mexican, Puerto Rican, Cuban, Dominican, other Hispanic) is HISPANIC_OR_LATINO.	Rules	DEM-ethnicity-1
 X	Demography Metadata.tsv	ethnicity	(2) A combined race/ethnicity variable: its Hispanic code is HISPANIC_OR_LATINO; codes worded 'not Hispanic' (e.g. 'White (not of Hispanic origin)', 'Black, not Hispanic') are NOT_HISPANIC_OR_LATINO; plain race codes ('WHITE') say nothing about ethnicity, leave empty, except under rule (6).	Rules	DEM-ethnicity-2
@@ -117,10 +117,10 @@ X	Demography Metadata.tsv	ethnicity	The transform spec may hold the enum name or
 X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO	A person of Cuban, Mexican, Puerto Rican, South or Central American, or other Spanish culture or origin, regardless of race (OMB).	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO	Meaning OMOP:38003563.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	Are you Spanish/Hispanic/Latino	dropped:example-column	
-X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): SPANISH/HISPANIC/LATINO	dropped:example-column	
-X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	MEXICAN, CHICANO, MEXICAN-AMERICAN	dropped:example-column	
-X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU - ETHNICITY HISPANIC OR LATINO	dropped:example-column	
+X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	Are you Spanish/Hispanic/Latino	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
+X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): SPANISH/HISPANIC/LATINO	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
+X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	MEXICAN, CHICANO, MEXICAN-AMERICAN	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
+X	Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU - ETHNICITY HISPANIC OR LATINO	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
 X	Demography Metadata.tsv	ethnicity=NOT_HISPANIC_OR_LATINO	A person not of Hispanic or Latino origin, regardless of race.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	ethnicity=NOT_HISPANIC_OR_LATINO	Meaning OMOP:38003564.	dropped:restates-BDC-HM	
 X	Demography Metadata.tsv	ethnicity=NOT_HISPANIC_OR_LATINO	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
@@ -155,28 +155,28 @@ X	Person Metadata.tsv	vital_status	CARDIA pht001748 is a death-tracking table; c
 X	Person Metadata.tsv	vital_status	(3) 'Pending adjudication' of cause does not change vital status.	dropped:duplicate-of-P-COD-PENDING	
 X	Person Metadata.tsv	vital_status	(4) There is no UNKNOWN value; leave the slot empty when status is not known.	dropped:duplicate-of-P-MISSING-UNKNOWN	
 X	Person Metadata.tsv	vital_status	The transform spec accepts either the enum name or its meaning CURIE, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Person Metadata.tsv	vital_status (example)	DEATH INDICATOR	dropped:example-column	
-X	Person Metadata.tsv	vital_status (example)	DEATH	dropped:example-column	
-X	Person Metadata.tsv	vital_status (example)	All Discovered Death	dropped:example-column	
+X	Person Metadata.tsv	vital_status (example)	DEATH INDICATOR	Slot Examples	Person.vital_status;Person.vital_status=ALIVE
+X	Person Metadata.tsv	vital_status (example)	DEATH	Slot Examples	Person.vital_status;Person.vital_status=DEAD
+X	Person Metadata.tsv	vital_status (example)	All Discovered Death	Slot Examples	Person.vital_status;Person.vital_status=DEAD
 X	Person Metadata.tsv	vital_status=ALIVE	Showing characteristics of life (NCIt).	dropped:restates-BDC-HM	
 X	Person Metadata.tsv	vital_status=ALIVE	Meaning OMOP:4230556.	dropped:restates-BDC-HM	
 X	Person Metadata.tsv	vital_status=ALIVE	Either the enum name or the meaning CURIE (OMOP:4230556) is accepted in the transform spec, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Person Metadata.tsv	vital_status=ALIVE (example)	DEATH INDICATOR	dropped:example-column	
+X	Person Metadata.tsv	vital_status=ALIVE (example)	DEATH INDICATOR	Slot Examples	Person.vital_status;Person.vital_status=ALIVE
 X	Person Metadata.tsv	vital_status=DEAD	The cessation of life (NCIt).	dropped:restates-BDC-HM	
 X	Person Metadata.tsv	vital_status=DEAD	Meaning OMOP:434489.	dropped:restates-BDC-HM	
 X	Person Metadata.tsv	vital_status=DEAD	Either the enum name or the meaning CURIE (OMOP:434489) is accepted in the transform spec, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
-X	Person Metadata.tsv	vital_status=DEAD (example)	DEATH	dropped:example-column	
-X	Person Metadata.tsv	vital_status=DEAD (example)	All Discovered Death	dropped:example-column	
+X	Person Metadata.tsv	vital_status=DEAD (example)	DEATH	Slot Examples	Person.vital_status;Person.vital_status=DEAD
+X	Person Metadata.tsv	vital_status=DEAD (example)	All Discovered Death	Slot Examples	Person.vital_status;Person.vital_status=DEAD
 X	Person Metadata.tsv	age_at_death	Age at death in integer days since birth.	dropped:duplicate-of-P-AGE	
 X	Person Metadata.tsv	age_at_death	Convert years with x 365 (ARIC 'COMPUTED AGE AT DEATH' x 365).	dropped:duplicate-of-P-AGE	
 X	Person Metadata.tsv	age_at_death	Convert years with x 365 (ARIC 'COMPUTED AGE AT DEATH' x 365).	Cohort Rules	ARIC:P-AGE
 X	Person Metadata.tsv	age_at_death	When the source gives age at enrollment and days from enrollment to death, add them, which is more precise than whole years.	Rules	P-AGE
 X	Person Metadata.tsv	age_at_death	WHI: AGE x 365 - F2DAYS + days from enrollment (AGE and F2DAYS are in f2_rel1).	Cohort Rules	WHI:P-AGE
 X	Person Metadata.tsv	age_at_death	Leave empty for participants who are not dead.	Rules	PER-age_at_death
-X	Person Metadata.tsv	age_at_death (example)	A. Information from Death Index/Certificate. COMPUTED AGE AT DEATH Q10 [Death Certificate Form]	dropped:example-column	
-X	Person Metadata.tsv	age_at_death (example)	Days enrollment to All Discovered Death	dropped:example-column	
-X	Person Metadata.tsv	age_at_death (example)	Age at screening	dropped:example-column	
-X	Person Metadata.tsv	age_at_death (example)	F2 Days since randomization	dropped:example-column	
+X	Person Metadata.tsv	age_at_death (example)	A. Information from Death Index/Certificate. COMPUTED AGE AT DEATH Q10 [Death Certificate Form]	Slot Examples	Person.age_at_death
+X	Person Metadata.tsv	age_at_death (example)	Days enrollment to All Discovered Death	Slot Examples	Person.age_at_death
+X	Person Metadata.tsv	age_at_death (example)	Age at screening	Slot Examples	Person.age_at_death
+X	Person Metadata.tsv	age_at_death (example)	F2 Days since randomization	Slot Examples	Person.age_at_death
 X	Person Metadata.tsv	year_of_death	Calendar year of death (integer). dbGaP releases rarely carry it; leave empty unless the source gives the year.	Rules	PER-year_of_death
 X	Person Metadata.tsv	cause_of_death	Concept: Cause of death.	Rules	PER-cause_of_death
 X	Person Metadata.tsv	cause_of_death	A list of CauseOfDeath objects, one per recorded cause, each holding one ICD-10-CM code.	Rules	P-COD
@@ -200,23 +200,23 @@ X	Person Metadata.tsv	cause_of_death	(5) Non-cardiovascular death with no specif
 X	Person Metadata.tsv	cause_of_death	(6) Pending adjudication writes ICD10CM:R99 when the participant is known to be dead, otherwise no record; it never changes vital_status.	Rules	P-COD-PENDING
 X	Person Metadata.tsv	cause_of_death	(7) A missing code writes no record.	dropped:duplicate-of-P-MISSING	
 X	Person Metadata.tsv	cause_of_death	(8) A cause-of-death variable can also support a Condition: condition_provenance DEATH_RECORD for a death-certificate, autopsy or medical-examiner cause, PHYSICIAN_ADJUDICATION for a committee-adjudicated cause; recording it here does not replace that.	Rules	P-COD-CONDITION
-X	Person Metadata.tsv	cause_of_death (example)	Death Eligibility Check Section. UNDERLYING CAUSE OF DEATH CODE Q18 [Death Certificate Form]	dropped:example-column	
-X	Person Metadata.tsv	cause_of_death (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	dropped:example-column	
-X	Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH CODE: ICD-9 1	dropped:example-column	
-X	Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH	dropped:example-column	
-X	Person Metadata.tsv	cause_of_death (example)	DEATH TYPE	dropped:example-column	
-X	Person Metadata.tsv	cause_of_death (example)	Cause of All Discovered Death	dropped:example-column	
-X	Person Metadata.tsv	cause_of_death (example)	UNDERLYING CAUSE OF DEATH	dropped:example-column	
+X	Person Metadata.tsv	cause_of_death (example)	Death Eligibility Check Section. UNDERLYING CAUSE OF DEATH CODE Q18 [Death Certificate Form]	Slot Examples	Person.cause_of_death
+X	Person Metadata.tsv	cause_of_death (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	Slot Examples	Person.cause_of_death;Person.cause_of_death.cause
+X	Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH CODE: ICD-9 1	Slot Examples	Person.cause_of_death
+X	Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH	Slot Examples	Person.cause_of_death
+X	Person Metadata.tsv	cause_of_death (example)	DEATH TYPE	Slot Examples	Person.cause_of_death
+X	Person Metadata.tsv	cause_of_death (example)	Cause of All Discovered Death	Slot Examples	Person.cause_of_death
+X	Person Metadata.tsv	cause_of_death (example)	UNDERLYING CAUSE OF DEATH	Slot Examples	Person.cause_of_death;Person.cause_of_death.order
 X	Person Metadata.tsv	CauseOfDeath.cause	Required.	dropped:restates-BDC-HM	
 X	Person Metadata.tsv	CauseOfDeath.cause	One cause as a CURIE from CauseOfDeathEnum, which BDC-HM defines as ICD-10-CM (prefix ICD10CM:).	dropped:restates-BDC-HM	
 X	Person Metadata.tsv	CauseOfDeath.cause	Use the most specific code the source supports.	Rules	P-COD
 X	Person Metadata.tsv	CauseOfDeath.cause	Detect the code's ICD revision before writing it; see cause_of_death rule (1).	Rules	P-COD-REVISION
-X	Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	dropped:example-column	
-X	Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 2ND DEATH CERTIFICATE ICD CODE Q19B [Death Certificate Form]	dropped:example-column	
+X	Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	Slot Examples	Person.cause_of_death;Person.cause_of_death.cause
+X	Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 2ND DEATH CERTIFICATE ICD CODE Q19B [Death Certificate Form]	Slot Examples	Person.cause_of_death.cause
 X	Person Metadata.tsv	CauseOfDeath.order	Required.	dropped:restates-BDC-HM	
 X	Person Metadata.tsv	CauseOfDeath.order	Integer rank: 1 = underlying or primary cause; 2 and up = additional or contributing causes in the order the source lists them.	dropped:duplicate-of-P-COD-ORDER	
-X	Person Metadata.tsv	CauseOfDeath.order (example)	UNDERLYING CAUSE OF DEATH	dropped:example-column	
-X	Person Metadata.tsv	CauseOfDeath.order (example)	1ST CONTRIBUTING CAUSE OF DEATH	dropped:example-column	
+X	Person Metadata.tsv	CauseOfDeath.order (example)	UNDERLYING CAUSE OF DEATH	Slot Examples	Person.cause_of_death;Person.cause_of_death.order
+X	Person Metadata.tsv	CauseOfDeath.order (example)	1ST CONTRIBUTING CAUSE OF DEATH	Slot Examples	Person.cause_of_death.order
 X	SdohObservation Metadata.tsv	id	Structural.	Rules	P-IDS
 X	SdohObservation Metadata.tsv	id	Generated by the pipeline; not mapped from a source variable.	Rules	P-IDS
 X	SdohObservation Metadata.tsv	associated_participant	Required.	dropped:restates-BDC-HM	
@@ -226,27 +226,27 @@ X	SdohObservation Metadata.tsv	associated_visit	The Visit (exam or form) at whic
 X	SdohObservation Metadata.tsv	associated_visit	Cohort visit rules: see the readMe, Visits.	dropped:duplicate-of-P-VISITS	
 X	SdohObservation Metadata.tsv	age_at_observation	Participant's age in integer days when the item was collected.	dropped:duplicate-of-P-AGE	
 X	SdohObservation Metadata.tsv	age_at_observation	Convert the visit's age in years with x 365.	dropped:duplicate-of-P-AGE	
-X	SdohObservation Metadata.tsv	age_at_observation (example)	Age at visit 1 [Cohort. Visit 1]	dropped:example-column	
-X	SdohObservation Metadata.tsv	age_at_observation (example)	Age at current visit	dropped:example-column	
+X	SdohObservation Metadata.tsv	age_at_observation (example)	Age at visit 1 [Cohort. Visit 1]	Slot Examples	SdohObservation.age_at_observation
+X	SdohObservation Metadata.tsv	age_at_observation (example)	Age at current visit	Slot Examples	SdohObservation.age_at_observation
 X	SdohObservation Metadata.tsv	observation_type	Required.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	observation_type	Which SDOH item this is, from SdohEnum (three values on HM main).	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	observation_type	The transform spec may hold the enum name (EDUCATIONAL_ATTAINMENT, FAMILY_INCOME, OCCUPATION) or the meaning CURIE; the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
 X	SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT	Use this enum when the observation type is Education level.	Codes	education_level observation_type
 X	SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT	The highest level of education that an individual has completed.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT	Meaning OMOP:4022643.	dropped:restates-BDC-HM	
-X	SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
-X	SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	Highest degree or level of school completed	dropped:example-column	
+X	SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
+X	SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	Highest degree or level of school completed	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=HIGH_SCHOOL_GRADUATE_GED
 X	SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME	Use this enum when the observation type is Family income.	Codes	family_income observation_type
 X	SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME	The sum of the income of all family members 15 years and older living in the household over 12 months, before taxes.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME	Meaning OMOP:4076114 ('Household income').	dropped:restates-BDC-HM	
-X	SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	dropped:example-column	
-X	SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	Total family income (before taxes)	dropped:example-column	
+X	SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	Slot Examples	SdohObservation.observation_type=FAMILY_INCOME;SdohObservation.value_quantity.value_concept
+X	SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	Total family income (before taxes)	Slot Examples	SdohObservation.observation_type=FAMILY_INCOME
 X	SdohObservation Metadata.tsv	observation_type=OCCUPATION	Use this enum when the observation type is Occupation.	Codes	occupation observation_type
 X	SdohObservation Metadata.tsv	observation_type=OCCUPATION	Current type of work participant does to make money.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	observation_type=OCCUPATION	Meaning OMOP:36203487.	dropped:restates-BDC-HM	
-X	SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	Most recent occupation [Cohort. Visit 1]	dropped:example-column	
-X	SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	LIFE OCCUPATION	dropped:example-column	
-X	SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	CURRENT OCCUPATION	dropped:example-column	
+X	SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	Most recent occupation [Cohort. Visit 1]	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+X	SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	LIFE OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+X	SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	CURRENT OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
 X	SdohObservation Metadata.tsv	category	Gravity Project SDOH domain (GravityDomainEnum).	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	category	Write EDUCATIONAL_ATTAINMENT for Education level and FINANCIAL_INSECURITY for Family income.	Codes	education_level category; family_income category
 X	SdohObservation Metadata.tsv	category	The enum has 20 domains; the rows below are the ones these concepts use.	dropped:restates-BDC-HM	
@@ -271,7 +271,7 @@ X	SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	Use this enum when t
 X	SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	Meaning OMOP:1990362 ('8th grade or less').	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	No schooling and grades 0-8, including 'grade school graduate'.	Rules	SDOH-value_enum-8TH_GRADE_OR_LESS
 X	SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	Worked example, CHS GRADE01: codes 0-8.	Cohort Rules	CHS:SDOH-value_enum-2
-X	SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS (example)	Highest grade finished in school	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS (example)	Highest grade finished in school	Slot Examples	SdohObservation.value_enum=8TH_GRADE_OR_LESS
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Use this enum when the observation type is Education level and the participant attended high school but does not have a highschool diploma or GED.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Meaning OMOP:1990281 ('Some high school, but did not graduate').	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Grades 9-12 without a diploma.	Rules	SDOH-value_enum-HIGH_SCHOOL_NO_DIPLOMA
@@ -279,16 +279,16 @@ X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	HCHS 'Less Than
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	HCHS 'Less Than High School' also maps here, though that bin includes grade 8 or less.	Cohort Rules	HCHS_SOL:SDOH-value_enum-HIGH_SCHOOL_NO_DIPLOMA
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Worked example, CHS GRADE01: codes 9-11.	Cohort Rules	CHS:SDOH-value_enum-2
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	JHS edu3cat = 0 'Less than high school' also maps here, with the same loss of information.	Cohort Rules	JHS:SDOH-value_enum-HIGH_SCHOOL_NO_DIPLOMA
-X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA (example)	Education Status (3 levels)	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA (example)	Education Status (3 levels)	Slot Examples	SdohObservation.value_enum=HIGH_SCHOOL_NO_DIPLOMA;SdohObservation.value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED	Use this enum when the observation type is Education level and the participant's highest educational attainment is a high school diploma or GED.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED	Meaning OMOP:37079292 ('High school diploma or GED').	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED	Worked example, CHS GRADE01: codes 12-13 (13 = GED).	Cohort Rules	CHS:SDOH-value_enum-2
-X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED (example)	Highest degree or level of school completed	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED (example)	Highest degree or level of school completed	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=HIGH_SCHOOL_GRADUATE_GED
 X	SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	Use this enum when the observation type is Education level and the participant has attended some college or technical school but does not have a degree.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	Meaning OMOP:45882538 ('Some college, no degree').	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	College or post-high-school technical study without a degree or certificate, including a partial four-year college.	Rules	SDOH-value_enum-SOME_COLLEGE_OR_TECH_NO_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	Worked example, CHS GRADE01: codes 14-19.	Cohort Rules	CHS:SDOH-value_enum-2
-X	SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Use this enum when the observation type is Education level and the participant has a degree from a college, university, vocational school or technical school.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Meaning OMOP:45884846 ('Graduated from a college or university').	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Bachelor's or associate degree, and a completed vocational or technical school certificate (e.g. MESA, ARIC, FHS).	Rules	SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
@@ -298,28 +298,28 @@ X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Bachelor's
 X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Includes 'some post-graduate' without a graduate degree (WHI EDUC 9).	Rules	SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Includes 'some post-graduate' without a graduate degree (WHI EDUC 9).	Cohort Rules	WHI:SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Worked example, CHS GRADE01: code 20.	Cohort Rules	CHS:SDOH-value_enum-2
-X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
-X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	Education levels, D\definition 1 [Cohort. Visit 1]	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
+X	SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	Education levels, D\definition 1 [Cohort. Visit 1]	Slot Examples	SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Use this enum when the observation type is Education level and the participant as a graduate or professional degree.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Meaning OMOP:45880652 ('Graduate degree').	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Master's, doctoral or professional degree (MD, JD).	Rules	SDOH-value_enum-MASTERS_OR_DOCTORAL_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	'Graduate or professional school' and 'post-graduate degree' map here; 'some post-graduate' (WHI EDUC 9) is COLLEGE_OR_TECH_WITH_DEGREE.	Rules	SDOH-value_enum-MASTERS_OR_DOCTORAL_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	'Graduate or professional school' and 'post-graduate degree' map here; 'some post-graduate' (WHI EDUC 9) is COLLEGE_OR_TECH_WITH_DEGREE.	Cohort Rules	WHI:SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Worked example, CHS GRADE01: code 21.	Cohort Rules	CHS:SDOH-value_enum-2
-X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
 X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Use this enum when the observation type is Education level.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Meaning OMOP:37079441 ('More than high school').	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Use only when the source collapses all post-high-school levels into one code (HCHS EDUCATION_C3 = 3).	Rules	SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Use only when the source collapses all post-high-school levels into one code (HCHS EDUCATION_C3 = 3).	Cohort Rules	HCHS_SOL:SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	JHS edu3cat = 2 'Attended vocational school, trade school, or college', which includes degrees, so it is not SOME_COLLEGE_OR_TECH_NO_DEGREE, also maps here.	Rules	SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	JHS edu3cat = 2 'Attended vocational school, trade school, or college', which includes degrees, so it is not SOME_COLLEGE_OR_TECH_NO_DEGREE, also maps here.	Cohort Rules	JHS:SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
-X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT (example)	Education Status (3 levels)	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT (example)	Education Status (3 levels)	Slot Examples	SdohObservation.value_enum=HIGH_SCHOOL_NO_DIPLOMA;SdohObservation.value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 X	SdohObservation Metadata.tsv	value_enum=UNKNOWN	Education level.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=UNKNOWN	Educational attainment is unknown or not reported.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=UNKNOWN	Meaning OMOP:45877986.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_enum=UNKNOWN	Use for refused, do-not-know or asked-but-unanswered values (e.g. CHS GRADE01 99 'REFUSES TO ANSWER') so a researcher knows the question was asked; a missing code gets no row (readMe, Missing vs UNKNOWN).	dropped:duplicate-of-P-MISSING-UNKNOWN	
 X	SdohObservation Metadata.tsv	value_enum=UNKNOWN	Use for refused, do-not-know or asked-but-unanswered values (e.g. CHS GRADE01 99 'REFUSES TO ANSWER') so a researcher knows the question was asked; a missing code gets no row (readMe, Missing vs UNKNOWN).	Cohort Rules	CHS:SDOH-value_enum-2
-X	SdohObservation Metadata.tsv	value_enum=UNKNOWN (example)	Highest education level achieved	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=UNKNOWN (example)	Highest education level achieved	Slot Examples	SdohObservation.value_enum=UNKNOWN
 X	SdohObservation Metadata.tsv	value_enum=OMOP:36311194	Use this enum when the observation type is occupation and the participant's occupation is in Architecture and Engineering Occupations (LOINC answer LA20530-4)	dropped:restates-curie	
 X	SdohObservation Metadata.tsv	value_enum=OMOP:36309675	Use this enum when the observation type is occupation and the participant's occupation is in Arts, Design, Entertainment, Sports, and Media (LOINC answer LA20544-5)	dropped:restates-curie	
 X	SdohObservation Metadata.tsv	value_enum=OMOP:36310459	Use this enum when the observation type is occupation and the participant's occupation is in Building and Grounds Cleaning and Maintenance (LOINC answer LA20535-3)	dropped:restates-curie	
@@ -350,25 +350,25 @@ X	SdohObservation Metadata.tsv	value_enum=OMOP:8552	Broad cohort schemes (ARIC '
 X	SdohObservation Metadata.tsv	value_enum=OMOP:8552	Broad cohort schemes (ARIC 'Managerial and professional specialty occupations', CHS 'PROFESSIONAL/TECHNICAL/MANAGERIAL/ADMIN.') span several groups and cannot be mapped without losing meaning.	Cohort Rules	ARIC:SDOH-value_enum-3
 X	SdohObservation Metadata.tsv	value_enum=OMOP:8552	Broad cohort schemes (ARIC 'Managerial and professional specialty occupations', CHS 'PROFESSIONAL/TECHNICAL/MANAGERIAL/ADMIN.') span several groups and cannot be mapped without losing meaning.	Cohort Rules	CHS:SDOH-value_enum-3
 X	SdohObservation Metadata.tsv	value_enum=OMOP:8552	Homemaker, retired, unemployed and student are employment status, not occupation: no value.	Rules	SDOH-value_enum-3
-X	SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	Most recent occupation [Cohort. Visit 1]	dropped:example-column	
-X	SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	LIFE OCCUPATION	dropped:example-column	
-X	SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	CURRENT OCCUPATION	dropped:example-column	
+X	SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	Most recent occupation [Cohort. Visit 1]	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+X	SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	LIFE OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+X	SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	CURRENT OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
 X	SdohObservation Metadata.tsv	value_quantity	A Quantity.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	value_quantity	Family income uses it (data type decimal or text in the Concepts file): value_concept holds the bracket text, value_decimal an exact amount, unit {USD} in both cases.	Rules	SDOH-value_quantity
 X	SdohObservation Metadata.tsv	Quantity.value_concept	Family income bracket as text, as the cohort labels it (e.g. '$5,000 - $7,999', '< $5,000', '> $100,000').	Rules	SDOH-value_quantity.value_concept-1
 X	SdohObservation Metadata.tsv	Quantity.value_concept	Keep the cohort's own boundaries; brackets differ by cohort and year and must not be re-binned or inflation-adjusted.	Rules	SDOH-value_quantity.value_concept-1
 X	SdohObservation Metadata.tsv	Quantity.value_concept	Do-not-know, no-response, refused and decline-to-answer codes leave the slot empty until BDC-HM issue #284 adds an UNKNOWN form (readMe, Missing vs UNKNOWN).	Rules	SDOH-value_quantity.value_concept-2
 X	SdohObservation Metadata.tsv	Quantity.value_concept	The range is BaseEnum and BDC-HM has no income bracket enum.	dropped:restates-BDC-HM	
-X	SdohObservation Metadata.tsv	Quantity.value_concept (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	dropped:example-column	
-X	SdohObservation Metadata.tsv	Quantity.value_concept (example)	Income	dropped:example-column	
-X	SdohObservation Metadata.tsv	Quantity.value_concept (example)	FAMILY INCOME. Q 12	dropped:example-column	
+X	SdohObservation Metadata.tsv	Quantity.value_concept (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	Slot Examples	SdohObservation.observation_type=FAMILY_INCOME;SdohObservation.value_quantity.value_concept
+X	SdohObservation Metadata.tsv	Quantity.value_concept (example)	Income	Slot Examples	SdohObservation.value_quantity.value_concept
+X	SdohObservation Metadata.tsv	Quantity.value_concept (example)	FAMILY INCOME. Q 12	Slot Examples	SdohObservation.value_quantity.value_concept
 X	SdohObservation Metadata.tsv	Quantity.value_decimal	Family income as an exact dollar amount, when the source records one rather than a bracket.	Rules	SDOH-value_quantity
-X	SdohObservation Metadata.tsv	Quantity.value_decimal (example)	WHAT IS YOUR CURRENT TOTAL FAMILY INCOME PER YEAR BEFORE TAXES?	dropped:example-column	
+X	SdohObservation Metadata.tsv	Quantity.value_decimal (example)	WHAT IS YOUR CURRENT TOTAL FAMILY INCOME PER YEAR BEFORE TAXES?	Slot Examples	SdohObservation.value_quantity.value_decimal
 X	SdohObservation Metadata.tsv	Quantity.unit	Family income: {USD}.	dropped:duplicate-of-SDOH-value_quantity	
 X	SdohObservation Metadata.tsv	Quantity.unit	'USD' is not valid UCUM.	Rules	SDOH-value_quantity
 X	SdohObservation Metadata.tsv	Quantity.operator	QuantityOperatorEnum.	dropped:restates-BDC-HM	
-X	SdohObservation Metadata.tsv	Quantity.operator (example)	Q27b.  You may not be able to give me an exact range for your family income. Did your family received $35K or more? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	dropped:example-column	
-X	SdohObservation Metadata.tsv	Quantity.operator (example)	Q27c.  You may not be able to give me an exact range for your family income. Did your family receive $ 50K or above? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	dropped:example-column	
+X	SdohObservation Metadata.tsv	Quantity.operator (example)	Q27b.  You may not be able to give me an exact range for your family income. Did your family received $35K or more? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	Slot Examples	SdohObservation.value_quantity.operator
+X	SdohObservation Metadata.tsv	Quantity.operator (example)	Q27c.  You may not be able to give me an exact range for your family income. Did your family receive $ 50K or above? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	Slot Examples	SdohObservation.value_quantity.operator
 X	SdohObservation Metadata.tsv	Quantity.operator=GREATER_THAN_OR_EQUAL_TO	The quantity is greater than or equal to a specified value.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	Quantity.operator=GREATER_THAN_OR_EQUAL_TO	Meaning OMOP:4171755.	dropped:restates-BDC-HM	
 X	SdohObservation Metadata.tsv	Quantity.operator=LESS_THAN	The quantity is less than a specified value.	dropped:restates-BDC-HM	
@@ -498,7 +498,7 @@ X	readMe.md	Columns	bdchm value enum -- blank on a slot row; on a value row, the
 X	readMe.md	Columns	code -- on a value row of an enum keyed by code, the value's code (for example OMOP:8507 for MALE).	dropped:restates-BDC-HM	_generated/bdchm_slots.tsv
 X	readMe.md	Columns	Blank for enums keyed by name and on slot rows.	dropped:restates-BDC-HM	_generated/bdchm_slots.tsv
 X	readMe.md	Columns	description -- how to fill the slot or when to use the value.	_schema/columns.tsv	Rules.tsv rule
-X	readMe.md	Columns	Example source variable description -- real dbGaP descriptions of variables that fill this slot or value, separated by (pipe).	dropped:example-column	
+X	readMe.md	Columns	Example source variable description -- real dbGaP descriptions of variables that fill this slot or value, separated by (pipe).	_schema/columns.tsv	Slot Examples.tsv example_descriptions
 X	readMe.md	Columns	(pipe) appears only in the two Example columns.	_schema/columns.tsv	column dictionary
 X	readMe.md	Observation sets	Write one set per measurement event: the members measured from the same source table on the same occasion.	Rules	P-SETS
 X	readMe.md	Observation sets	Spirometry before and after a bronchodilator is two sets in the same file.	Rules	P-SETS
@@ -549,8 +549,8 @@ C	Condition Metadata.tsv	affected_body_site [description]	The value is a BodySit
 C	Condition Metadata.tsv	age_at_condition_end [description]	Use this slot to specify the age of the Participant when the Condition ended.	Rules	CND-age_at_condition_end
 C	Condition Metadata.tsv	age_at_condition_end [description]	Only use this slot if the Participant had the Condition at one time, but no longer.	Rules	CND-age_at_condition_end
 C	Condition Metadata.tsv	age_at_condition_end [description]	The value is an integer number of days (BDC-HM unit d); convert years with years * 365.	dropped:duplicate-of-P-AGE	P-AGE
-C	Condition Metadata.tsv	age_at_condition_end [example]	AGE WHEN ASTHMA STOPPED	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_end [example]	Asthma: If you no longer have asthma at what age did it stop	dropped:example-column	
+C	Condition Metadata.tsv	age_at_condition_end [example]	AGE WHEN ASTHMA STOPPED	Slot Examples	Condition.age_at_condition_end
+C	Condition Metadata.tsv	age_at_condition_end [example]	Asthma: If you no longer have asthma at what age did it stop	Slot Examples	Condition.age_at_condition_end
 C	Condition Metadata.tsv	age_at_condition_start [description]	Use this slot to specify the age of the Participant when the Condition started or was first diagnosed.	Rules	CND-age_at_condition_start-1
 C	Condition Metadata.tsv	age_at_condition_start [description]	Only use this if the age at Condition start is different from the age of the Participant at the time of the Condition report.	Rules	CND-age_at_condition_start-1
 C	Condition Metadata.tsv	age_at_condition_start [description]	Often this will take the form of a separate variable where the Participant is asked how old they were when the Condition started.	Rules	CND-age_at_condition_start-1
@@ -560,20 +560,20 @@ C	Condition Metadata.tsv	age_at_condition_start [description]	For example, by ad
 C	Condition Metadata.tsv	age_at_condition_start [description]	WHI: AGE x 365 - F2DAYS + days from enrollment (AGE and F2DAYS are in f2_rel1).	Cohort Rules	WHI:P-AGE
 C	Condition Metadata.tsv	age_at_condition_start [description]	The value is an integer number of days (BDC-HM unit d); convert years with years * 365.	dropped:duplicate-of-P-AGE	P-AGE
 C	Condition Metadata.tsv	age_at_condition_start [description]	A relative's age is never written to an age slot; leave the age slots empty for a family-history record.	dropped:duplicate-of-P-AGE	P-AGE
-C	Condition Metadata.tsv	age_at_condition_start [example]	Q4d1. Stroke or cerebrovascular age at diagnosis [Neurological History Form. NHX]	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN ASTHMA STARTED	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN EMPHYSEMA STARTED	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN CHRONIC BRONCHITIS STARTED	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	Asthma: At about what age did asthma start	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	Q9b. Age first told you had chronic lung disease? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	Age first told had diabetes	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to F33 Pulmonary Embolism	dropped:example-column	
-C	Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to PAD	dropped:example-column	
+C	Condition Metadata.tsv	age_at_condition_start [example]	Q4d1. Stroke or cerebrovascular age at diagnosis [Neurological History Form. NHX]	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN ASTHMA STARTED	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN EMPHYSEMA STARTED	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN CHRONIC BRONCHITIS STARTED	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	Asthma: At about what age did asthma start	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	Q9b. Age first told you had chronic lung disease? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	Age first told had diabetes	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to F33 Pulmonary Embolism	Slot Examples	Condition.age_at_condition_start
+C	Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to PAD	Slot Examples	Condition.age_at_condition_start
 C	Condition Metadata.tsv	age_at_condition_report [description]	This is the slot used to anchor the Condition instance in time.	Rules	CND-age_at_condition_report
 C	Condition Metadata.tsv	age_at_condition_report [description]	This value is the same as age at visit, age at adjudication, or age at review.	Rules	CND-age_at_condition_report
 C	Condition Metadata.tsv	age_at_condition_report [description]	This slot was created to accommodate temporal information for Condition instances that are not associated with a Visit (such as those from adjudication).	Rules	CND-age_at_condition_report
 C	Condition Metadata.tsv	age_at_condition_report [description]	The value is an integer number of days (BDC-HM unit d); convert years with years * 365.	dropped:duplicate-of-P-AGE	P-AGE
-C	Condition Metadata.tsv	age_at_condition_report [example]	Age at visit 1 [Cohort. Visit 1]	dropped:example-column	
+C	Condition Metadata.tsv	age_at_condition_report [example]	Age at visit 1 [Cohort. Visit 1]	Slot Examples	Condition.age_at_condition_report
 C	Condition Metadata.tsv	associated_evidence [description]	Use this slot to link a Procedure, MeasurementObservation, Assay, or File to a Condition that is supported by a study record.	Rules	CND-associated_evidence-1
 C	Condition Metadata.tsv	associated_evidence [description]	Sometimes there might be a study record mentioned, but the data not provided.	Rules	CND-associated_evidence-1
 C	Condition Metadata.tsv	associated_evidence [description]	Under these circumstances, this slot should link to a generic instance.	Rules	CND-associated_evidence-1
@@ -581,24 +581,24 @@ C	Condition Metadata.tsv	associated_evidence [description]	Linking evidence does
 C	Condition Metadata.tsv	associated_evidence [description]	Generic forms, questionnaires, and medical history should not be recorded as associated evidence, but a specific, published questionnaire, such as the Rose Questionnaire, should be recorded as associated evidence.	Rules	CND-associated_evidence-2
 C	Condition Metadata.tsv	associated_evidence [description]	If a variable description indicates that the Condition instance was created based on a study record, then the slot should contain the identifier for that particular Procedure, MeasurementObservation, Assay, File, or QuestionnaireResponse.	Rules	CND-associated_evidence-3
 C	Condition Metadata.tsv	associated_evidence [description]	This information might be contained in the data set description or the study documentation and not at all in the variable description.	Rules	CND-associated_evidence-3
-C	Condition Metadata.tsv	associated_evidence [example]	Atrial fibrillation flag [ECG data. Visit 4]	dropped:example-column	
-C	Condition Metadata.tsv	associated_evidence [example]	BODY MASS INDEX, WHO CATEGORIES: 3=GRADE 2 OVERWEIGHT	dropped:example-column	
-C	Condition Metadata.tsv	associated_evidence [example]	ECG LEFT VENTRICULAR HYPERTROPHY	dropped:example-column	
-C	Condition Metadata.tsv	associated_evidence [example]	ANGINA BY ROSE QUESTIONNAIRE	dropped:example-column	
+C	Condition Metadata.tsv	associated_evidence [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.associated_evidence;Condition.condition_provenance=STUDY_RECORD
+C	Condition Metadata.tsv	associated_evidence [example]	BODY MASS INDEX, WHO CATEGORIES: 3=GRADE 2 OVERWEIGHT	Slot Examples	Condition.associated_evidence
+C	Condition Metadata.tsv	associated_evidence [example]	ECG LEFT VENTRICULAR HYPERTROPHY	Slot Examples	Condition.associated_evidence
+C	Condition Metadata.tsv	associated_evidence [example]	ANGINA BY ROSE QUESTIONNAIRE	Slot Examples	Condition.associated_evidence
 C	Condition Metadata.tsv	associated_participant [description]	This is the slot that links the Condition instance to a Participant.	dropped:restates-BDC-HM	associated_participant
 C	Condition Metadata.tsv	associated_participant [description]	This Participant identifier is often in the same table as the Condition variable.	Rules	CND-associated_participant
-C	Condition Metadata.tsv	associated_participant [example]	De-identified ARIC subject ID	dropped:example-column	
-C	Condition Metadata.tsv	associated_participant [example]	SHARE ID NUMBER	dropped:example-column	
-C	Condition Metadata.tsv	associated_participant [example]	WHI dbGaP Subject ID	dropped:example-column	
+C	Condition Metadata.tsv	associated_participant [example]	De-identified ARIC subject ID	Slot Examples	Condition.associated_participant
+C	Condition Metadata.tsv	associated_participant [example]	SHARE ID NUMBER	Slot Examples	Condition.associated_participant
+C	Condition Metadata.tsv	associated_participant [example]	WHI dbGaP Subject ID	Slot Examples	Condition.associated_participant
 C	Condition Metadata.tsv	associated_visit [description]	This is the slot that links the Condition instance to a specific visit, where applicable.	dropped:restates-BDC-HM	associated_visit
 C	Condition Metadata.tsv	associated_visit [description]	This is not required.	dropped:restates-BDC-HM	associated_visit
 C	Condition Metadata.tsv	associated_visit [description]	These are usually described as a Visit or an Exam and they are numbered in chronological order.	Rules	CND-associated_visit
 C	Condition Metadata.tsv	associated_visit [description]	This information can be contained in the variable description or in a separate variable.	Rules	CND-associated_visit
 C	Condition Metadata.tsv	associated_visit [description]	Cohort visit rules: see the readMe, Visits.	dropped:duplicate-of-P-VISITS	P-VISITS
-C	Condition Metadata.tsv	associated_visit [example]	Atrial fibrillation  [Atrial Fibrillation. ATRFIB21. Visit 2]	dropped:example-column	
-C	Condition Metadata.tsv	associated_visit [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	dropped:example-column	
-C	Condition Metadata.tsv	associated_visit [example]	Exam number	dropped:example-column	
-C	Condition Metadata.tsv	associated_visit [example]	VISIT	dropped:example-column	
+C	Condition Metadata.tsv	associated_visit [example]	Atrial fibrillation  [Atrial Fibrillation. ATRFIB21. Visit 2]	Slot Examples	Condition.associated_visit
+C	Condition Metadata.tsv	associated_visit [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.associated_visit;Condition.condition_provenance=PATIENT_SELF_REPORT
+C	Condition Metadata.tsv	associated_visit [example]	Exam number	Slot Examples	Condition.associated_visit
+C	Condition Metadata.tsv	associated_visit [example]	VISIT	Slot Examples	Condition.associated_visit
 C	Condition Metadata.tsv	condition_concept [description]	This slot holds a CURIE from Mondo (preferred) or HPO; an OMOP code is used only where neither has a suitable code (Carotid plaque, Interstitial lung abnormality).	Rules	CND-condition_concept
 C	Condition Metadata.tsv	condition_concept [description]	See the Condition Concepts table for information on how to assign the proper CURIE.	Rules	CND-condition_concept
 C	Condition Metadata.tsv	condition_provenance [description]	Use this slot to capture the provenance of the Condition instance.	dropped:restates-BDC-HM	condition_provenance
@@ -623,58 +623,58 @@ C	Condition Metadata.tsv	condition_provenance [description]	A condition inferred
 C	Condition Metadata.tsv	condition_provenance [description]	All other self-report is PATIENT_SELF_REPORT.	Rules	CND-condition_provenance-5
 C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [description]	Use this value in the provenance slot when the Condition instance results from a Participant informing the investigators of their own condition status.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT
 C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [description]	This information often comes from a medical history form or questionnaire.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT
-C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	HAS/HAD VALVULAR HEART DISEASE?	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	EMPHYSEMA: SELF-REPORT	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	[Medical care]. Heart attack? Q8i [Personal History Form. PHXA04. Visit 3]	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.associated_visit;Condition.condition_provenance=PATIENT_SELF_REPORT
+C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	HAS/HAD VALVULAR HEART DISEASE?	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
+C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	EMPHYSEMA: SELF-REPORT	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
+C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	[Medical care]. Heart attack? Q8i [Personal History Form. PHXA04. Visit 3]	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
 C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [description]	Use this value in the provenance slot when the Condition instance results from a Participant informing the investigators that a doctor or other medical professional told them they had the condition.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT_DR_CONFIRMED
-C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	[Medical history]. Have you ever been told by a physician that you had a stroke, slight stroke, transient ischemic attack or transient ischemic attack [TIA]? Q1 [TIA/Stroke. TIAB03. Visit 1]	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Emphysema diagnosed by a health professional reported	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Cardiovascular disease ever	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	[Medical history]. Have you ever been told by a physician that you had a stroke, slight stroke, transient ischemic attack or transient ischemic attack [TIA]? Q1 [TIA/Stroke. TIAB03. Visit 1]	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
+C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Emphysema diagnosed by a health professional reported	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
+C	Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Cardiovascular disease ever	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
 C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	Use this value in the provenance slot when the Condition instance results from a physician adjudication.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
 C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	A physician adjudication is a group of third party clinican experts that review Participant data and make a determination about Condition status.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
 C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	This is very different from an event review.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
 C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	The information indicating that the Condition was the result of a physician adjudication might be in the data set description rather than in the variable description.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
-C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	ENDPT - ASTHMA	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	PERIPHERAL ARTERIAL DISEASE ENDPNT	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	ENDPT - ASTHMA	Slot Examples	Condition.condition_provenance=PHYSICIAN_ADJUDICATION
+C	Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	PERIPHERAL ARTERIAL DISEASE ENDPNT	Slot Examples	Condition.condition_provenance=PHYSICIAN_ADJUDICATION
 C	Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [description]	Use this value in the provenance slot when the Condition instance results from information gathered from a third party.	Rules	CND-condition_provenance-INFORMANT_INTERVIEW
 C	Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [description]	This often happens when the Participant cannot speak for themselves.	Rules	CND-condition_provenance-INFORMANT_INTERVIEW
-C	Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [example]	A. History. EVER HAD STROKE Q18 [Informant Interview Form, IFI]	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [example]	A. History. EVER HAD STROKE Q18 [Informant Interview Form, IFI]	Slot Examples	Condition.condition_provenance=INFORMANT_INTERVIEW
 C	Condition Metadata.tsv	condition_provenance:DEATH_RECORD [description]	Use this value in the provenance slot when the Condition instance results from a death certificate, autopsy, or medical examiner report.	Rules	CND-condition_provenance-DEATH_RECORD
-C	Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	OTHER HEART DISEASE? Q6E [Coroner /Medical Examiner Form]	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	Myocardial infarction IN LAST FOUR WEEKS Q15B [Coroner /Medical Examiner Form]	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	OTHER HEART DISEASE? Q6E [Coroner /Medical Examiner Form]	Slot Examples	Condition.condition_provenance=DEATH_RECORD
+C	Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	Myocardial infarction IN LAST FOUR WEEKS Q15B [Coroner /Medical Examiner Form]	Slot Examples	Condition.condition_provenance=DEATH_RECORD
 C	Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	Use this value in the provenance slot when the Condition instance results from data collected by the study.	Rules	CND-condition_provenance-STUDY_RECORD
 C	Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	This could be a MeasurementObservation or a Procedure.	Rules	CND-condition_provenance-STUDY_RECORD
 C	Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	We may or may not be able to link to the actual study record in the associated evidence slot.	Rules	CND-condition_provenance-STUDY_RECORD
-C	Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Atrial fibrillation flag [ECG data. Visit 4]	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Myocardial infarction, by Minnesota code [ECG data. Visit 2]	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.associated_evidence;Condition.condition_provenance=STUDY_RECORD
+C	Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Myocardial infarction, by Minnesota code [ECG data. Visit 2]	Slot Examples	Condition.condition_provenance=STUDY_RECORD
 C	Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	Use this value in the provenance slot when the Condition instance results from an investigator review of a Participant's study data to make a determination about the Condition.	Rules	CND-condition_provenance-EVENT_REVIEW
 C	Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	This is very different from a physician adjudication.	Rules	CND-condition_provenance-EVENT_REVIEW
 C	Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	The information that indicates that the Condition is the result of an event review could be in the data set description rather than in the variable description.	Rules	CND-condition_provenance-EVENT_REVIEW
 C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [description]	Use this value in the provenance slot when the Condition instance results from a hospital, discharge or other medical record	Rules	CND-condition_provenance-HEALTH_RECORD
-C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PE BASED ON HOSP DISCHARGE SUMMARY DIAGNOSIS	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PAD based on: Amputation of one or more toes or part of the lower extremity because of ischemia or gangrene	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Section 3: Medical History. Respiratory. Asthma [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Angina based on: 70% or greater obstruction of any coronary artery on angiography on this admission	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PE BASED ON HOSP DISCHARGE SUMMARY DIAGNOSIS	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
+C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PAD based on: Amputation of one or more toes or part of the lower extremity because of ischemia or gangrene	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
+C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Section 3: Medical History. Respiratory. Asthma [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
+C	Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Angina based on: 70% or greater obstruction of any coronary artery on angiography on this admission	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
 C	Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [description]	Use this value in the provenance slot when the Condition instance results from a clinical diagnostic impression.	Rules	CND-condition_provenance-WORKING_DIAGNOSIS
 C	Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [description]	FHS 'CDI:' items are examiner diagnostic impressions.	Cohort Rules	FHS:CND-condition_provenance-WORKING_DIAGNOSIS
-C	Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CLINICAL DIAGNOSTIC IMPRESSION: OTHER HEART DISEASE: MITRAL VALVE DISEASE	dropped:example-column	
-C	Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CDI-OTHER PERIPHERAL VASCULAR DISEASE	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CLINICAL DIAGNOSTIC IMPRESSION: OTHER HEART DISEASE: MITRAL VALVE DISEASE	Slot Examples	Condition.condition_provenance=WORKING_DIAGNOSIS
+C	Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CDI-OTHER PERIPHERAL VASCULAR DISEASE	Slot Examples	Condition.condition_provenance=WORKING_DIAGNOSIS
 C	Condition Metadata.tsv	condition_provenance:PATIENT_MEDICATION_REPORT [description]	Use this value in the provenance slot when the Condition instance results from a Participant taking medications for that Condition	Rules	CND-condition_provenance-PATIENT_MEDICATION_REPORT
-C	Condition Metadata.tsv	condition_provenance:PATIENT_MEDICATION_REPORT [example]	COPD Med Use - self/scanned (ever COPD by MD diag)	dropped:example-column	
+C	Condition Metadata.tsv	condition_provenance:PATIENT_MEDICATION_REPORT [example]	COPD Med Use - self/scanned (ever COPD by MD diag)	Slot Examples	Condition.condition_provenance=PATIENT_MEDICATION_REPORT
 C	Condition Metadata.tsv	condition_severity [description]	Use this slot to capture information about the severity of the Condition, if available.	dropped:restates-BDC-HM	condition_severity
 C	Condition Metadata.tsv	condition_severity [description]	Either the enum name or its meaning CURIE is accepted in the transform spec, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	P-ENUMS
-C	Condition Metadata.tsv	condition_severity [example]	BODY EXAMINATION: DEGREE OF OBESITY	dropped:example-column	
-C	Condition Metadata.tsv	condition_severity [example]	F136 TTE LVH	dropped:example-column	
+C	Condition Metadata.tsv	condition_severity [example]	BODY EXAMINATION: DEGREE OF OBESITY	Slot Examples	Condition.condition_severity
+C	Condition Metadata.tsv	condition_severity [example]	F136 TTE LVH	Slot Examples	Condition.condition_severity
 C	Condition Metadata.tsv	condition_severity:MILD [description]	Meaning CURIE: OMOP:4116992.	dropped:restates-BDC-HM	condition_severity:MILD
-C	Condition Metadata.tsv	condition_severity:MILD [example]	BODY EXAMINATION: DEGREE OF OBESITY: 1=SLIGHT	dropped:example-column	
-C	Condition Metadata.tsv	condition_severity:MILD [example]	F136 TTE LVH: Mild	dropped:example-column	
+C	Condition Metadata.tsv	condition_severity:MILD [example]	BODY EXAMINATION: DEGREE OF OBESITY: 1=SLIGHT	Slot Examples	Condition.condition_severity=MILD
+C	Condition Metadata.tsv	condition_severity:MILD [example]	F136 TTE LVH: Mild	Slot Examples	Condition.condition_severity=MILD
 C	Condition Metadata.tsv	condition_severity:MODERATE [description]	Meaning CURIE: OMOP:4285732.	dropped:restates-BDC-HM	condition_severity:MODERATE
-C	Condition Metadata.tsv	condition_severity:MODERATE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 2=MODERATE	dropped:example-column	
-C	Condition Metadata.tsv	condition_severity:MODERATE [example]	F136 TTE LVH: Moderate	dropped:example-column	
+C	Condition Metadata.tsv	condition_severity:MODERATE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 2=MODERATE	Slot Examples	Condition.condition_severity=MODERATE
+C	Condition Metadata.tsv	condition_severity:MODERATE [example]	F136 TTE LVH: Moderate	Slot Examples	Condition.condition_severity=MODERATE
 C	Condition Metadata.tsv	condition_severity:SEVERE [description]	Meaning CURIE: OMOP:4087703.	dropped:restates-BDC-HM	condition_severity:SEVERE
-C	Condition Metadata.tsv	condition_severity:SEVERE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 3=MARKED	dropped:example-column	
-C	Condition Metadata.tsv	condition_severity:SEVERE [example]	F136 TTE LVH: Severe	dropped:example-column	
+C	Condition Metadata.tsv	condition_severity:SEVERE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 3=MARKED	Slot Examples	Condition.condition_severity=SEVERE
+C	Condition Metadata.tsv	condition_severity:SEVERE [example]	F136 TTE LVH: Severe	Slot Examples	Condition.condition_severity=SEVERE
 C	Condition Metadata.tsv	condition_status [description]	Use this slot to record the status of the Condition instance.	dropped:restates-BDC-HM	condition_status
 C	Condition Metadata.tsv	condition_status [description]	If the participant was asked if they have a condition, this slot is analogous to their Yes/No/I don't know answer.	Rules	CND-condition_status-1
 C	Condition Metadata.tsv	condition_status [description]	The data will usually have an enumerative value where 0 might equal ABSENT and 1 might equal present.	Rules	CND-condition_status-1
@@ -747,28 +747,28 @@ C	Condition Metadata.tsv	relationship_to_participant:ONESELF [description]	This 
 C	Condition Metadata.tsv	relationship_to_participant:ONESELF [description]	Meaning CURIE: OMOP:45884467.	dropped:restates-BDC-HM	relationship_to_participant:ONESELF
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [description]	This value specifies that the Condition instance applies to the Participant's mother.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [description]	Meaning CURIE: OMOP:4277283.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_MOTHER
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Did your natural mother ever have any of the following diseases? Stroke? Q15d [Home Interview. HOM. Visit 1]	dropped:example-column	
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Q20a. Did your mother have [or does she have] stroke? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Did your natural mother ever have any of the following diseases? Stroke? Q15d [Home Interview. HOM. Visit 1]	Slot Examples	Condition.relationship_to_participant=NATURAL_MOTHER
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Q20a. Did your mother have [or does she have] stroke? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.relationship_to_participant=NATURAL_MOTHER
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [description]	This value specifies that the Condition instance applies to the Participant's father.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [description]	Meaning CURIE: OMOP:4321888.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_FATHER
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [example]	Did your natural father ever have any of the following diseases? Stroke? Q23d [Home Interview. HOM. Visit 1]	dropped:example-column	
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [example]	Did your natural father ever have any of the following diseases? Stroke? Q23d [Home Interview. HOM. Visit 1]	Slot Examples	Condition.relationship_to_participant=NATURAL_FATHER
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [description]	This value specifies that the Condition instance applies to one or more of the Participant's children.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [description]	Meaning CURIE: OMOP:4326600.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_CHILD
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	Q41a. Have kids been told they had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	FAMILY HISTORY OF STROKE: CHILDREN	dropped:example-column	
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	Q41a. Have kids been told they had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.relationship_to_participant=NATURAL_CHILD
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	FAMILY HISTORY OF STROKE: CHILDREN	Slot Examples	Condition.relationship_to_participant=NATURAL_CHILD
 C	Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [description]	This value specifies that the Condition instance applies to one or more of the Participant's blood relatives, but does not specify this one.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [description]	Meaning CURIE: OMOP:4053608.	dropped:restates-BDC-HM	relationship_to_participant:BLOOD_RELATIVE
-C	Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Family History of heart attack	dropped:example-column	
-C	Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Have any of your first degree blood relatives (parent, sibling, child) had pulmonary hypertension	dropped:example-column	
+C	Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Family History of heart attack	Slot Examples	Condition.relationship_to_participant=BLOOD_RELATIVE
+C	Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Have any of your first degree blood relatives (parent, sibling, child) had pulmonary hypertension	Slot Examples	Condition.relationship_to_participant=BLOOD_RELATIVE
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [description]	This value specifies that the Condition instance applies to one or more of the Participant's brothers.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [description]	Meaning CURIE: OMOP:4263682.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_BROTHER
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [example]	# OF PT'S BROTHERS THAT HAD A STROKE. Q 3	dropped:example-column	
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [example]	# OF PT'S BROTHERS THAT HAD A STROKE. Q 3	Slot Examples	Condition.relationship_to_participant=NATURAL_BROTHER
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [description]	This value specifies that the Condition instance applies to one or more of the Participant's sisters.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [description]	Meaning CURIE: OMOP:4251326.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_SISTER
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [example]	# OF PT'S SISTERS  THAT HAD A STROKE. Q 4c	dropped:example-column	
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [example]	# OF PT'S SISTERS  THAT HAD A STROKE. Q 4c	Slot Examples	Condition.relationship_to_participant=NATURAL_SISTER
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [description]	This value specifies that the Condition instance applies to one or more of the Participant's siblings, but does not specify brother or sister.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [description]	Meaning CURIE: OMOP:4218412.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_SIBLING
-C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [example]	Q35a. Have siblings had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
+C	Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [example]	Q35a. Have siblings had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.relationship_to_participant=NATURAL_SIBLING
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_PARENT [description]	This value specifies that the Condition instance applies to one or both of the Participant's parents.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_PARENT [description]	Use when the source says parent or parents without naming the mother or father.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 C	Condition Metadata.tsv	relationship_to_participant:NATURAL_PARENT [description]	Meaning CURIE: OMOP:4029630.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_PARENT
@@ -1271,53 +1271,53 @@ D	DrugExposure Concepts.tsv	renin_angiotensin_blocking_drugs.description	or lump
 D	Procedure Concepts.tsv	balloon_angioplasty.description	Whether the participant has had balloon angioplasty of an artery the source does not state is coronary (for example	Concepts (patched)	balloon_angioplasty.description
 D	Procedure Concepts.tsv	balloon_angioplasty.description	ARIC 'arteries of your heart or legs').	Cohort Rules	ARIC:PRC-affected_body_site
 D	Procedure Concepts.tsv	revascularization.description	JHS MHXA52E1 'other revascularization or bypass' keeps OMOP:4178405.	Cohort Rules	JHS:revascularization
-D	DrugExposure Metadata.tsv	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION:example	ASPIRIN: CURRENTLY USING REGULARLY	dropped:example-column	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION
-D	DrugExposure Metadata.tsv	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION:example	Hypertension lowering medication within past 2 weeks [Cohort. Visit 1]	dropped:example-column	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION
-D	DrugExposure Metadata.tsv	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION:example	Are you now taking aspirin or a medicine containing aspirin on a regular basis? This does not include Tylenol nor Advil.	dropped:example-column	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION
-D	DrugExposure Metadata.tsv	exposure_provenance=AT_DISCHARGE:example	Section 6: Biochemical Analyses. ACE inhibitors at hospital discharge? [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	exposure_provenance=AT_DISCHARGE
-D	DrugExposure Metadata.tsv	exposure_provenance=AT_DISCHARGE:example	Section 6: Biochemical Analyses. Diuretics at hospital discharge? [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	exposure_provenance=AT_DISCHARGE
-D	DrugExposure Metadata.tsv	exposure_provenance=INPATIENT_ADMINISTRATION:example	Section 6: Biochemical Analyses. HFA73c. IV vasodilators [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	exposure_provenance=INPATIENT_ADMINISTRATION
-D	DrugExposure Metadata.tsv	exposure_provenance=INPATIENT_ADMINISTRATION:example	Section 6: Biochemical Analyses. IV diuretics during hospitalization? [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	exposure_provenance=INPATIENT_ADMINISTRATION
-D	DrugExposure Metadata.tsv	exposure_provenance=INPATIENT_ADMINISTRATION:example	Section 6: Biochemical Analyses. IV diuretics during hospitalization? [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	exposure_provenance=INPATIENT_ADMINISTRATION
-D	DrugExposure Metadata.tsv	exposure_status:example	ASPIRIN: CURRENTLY USING REGULARLY	dropped:example-column	exposure_status
-D	DrugExposure Metadata.tsv	exposure_status:example	Diuretic Medication Status (Y/N)	dropped:example-column	exposure_status
-D	DrugExposure Metadata.tsv	exposure_status=PRESENT:example	The values can vary from present, yes, 1, and much more to indicate that a drug has been taken	dropped:example-column	exposure_status=PRESENT
-D	DrugExposure Metadata.tsv	exposure_status=ABSENT:example	The values can vary from absent, no, 0, and much more to indicate that a drug has not been taken	dropped:example-column	exposure_status=ABSENT
-D	DrugExposure Metadata.tsv	exposure_status=HISTORICAL:example	The values can vary and sometimes participants can be asked if they have ever taken a drug in one variable and if they are still taking the drug in another variable	dropped:example-column	exposure_status=HISTORICAL
-D	DrugExposure Metadata.tsv	age_at_exposure_start:example	ASPIRIN: AGE STARTED REGULAR USE	dropped:example-column	age_at_exposure_start
-D	DrugExposure Metadata.tsv	age_at_exposure_start:example	HYPERTENSION MEDS, AGE STARTED USE	dropped:example-column	age_at_exposure_start
-D	DrugExposure Metadata.tsv	age_at_exposure_start:example	CHOLESTEROL MEDS, AGE STARTED USE	dropped:example-column	age_at_exposure_start
-D	DrugExposure Metadata.tsv	age_at_exposure_start:example	DIABETES MEDS, AGE STARTED USE	dropped:example-column	age_at_exposure_start
-D	DrugExposure Metadata.tsv	age_at_exposure_start:example	DIABETES: AGE FIRST TREATED	dropped:example-column	age_at_exposure_start
-D	DrugExposure Metadata.tsv	route_concept=ORAL:example	Oral corticosteroids	dropped:example-column	route_concept=ORAL
-D	DrugExposure Metadata.tsv	route_concept=ENDOTRACHEOPULMONARY:example	Inhaled corticosteroids	dropped:example-column	route_concept=ENDOTRACHEOPULMONARY
-D	DrugExposure Metadata.tsv	route_concept=ENDOTRACHEOPULMONARY:example	Combination inhaled corticosteroid and beta-agonist	dropped:example-column	route_concept=ENDOTRACHEOPULMONARY
-D	DrugExposure Metadata.tsv	sig:example	TAKE ASPIRIN 3 TIMES/WK? Q 26	dropped:example-column	sig
-D	Procedure Metadata.tsv	procedure_concept:example	Q37. History of coronary angioplasty prior to event [Hospital Abstraction Form. HRA. Version F]	dropped:example-column	procedure_concept
-D	Procedure Metadata.tsv	procedure_concept:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	dropped:example-column	procedure_concept
-D	Procedure Metadata.tsv	procedure_concept:example	Q36. History of coronary bypass surgery prior to event [Hospital Abstraction Form. HRA. Version F]	dropped:example-column	procedure_concept
-D	Procedure Metadata.tsv	procedure_concept:example	Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]	dropped:example-column	procedure_concept
-D	Procedure Metadata.tsv	procedure_status=PRESENT:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	dropped:example-column	procedure_status=PRESENT
-D	Procedure Metadata.tsv	procedure_status=PRESENT:example	CORONARY BYPASS AT ANY TIME IN THE PAST?	dropped:example-column	procedure_status=PRESENT
-D	Procedure Metadata.tsv	procedure_status=PRESENT:example	Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]	dropped:example-column	procedure_status=PRESENT
-D	Procedure Metadata.tsv	procedure_status=ABSENT:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	dropped:example-column	procedure_status=ABSENT
-D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	[Invasive procedures]. Did you have: angioplasty of the coronary arteries: Q7a [Health/Medical History. HHXD04. Visit 4]	dropped:example-column	procedure_provenance=PATIENT_SELF_REPORT
-D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	dropped:example-column	procedure_provenance=PATIENT_SELF_REPORT
-D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]	dropped:example-column	procedure_provenance=PATIENT_SELF_REPORT
-D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	[Exclusion]. Do you have a cardiac pacemaker or a heart valve prosthesis? Q4 [MRI Screening Form. MSCA04. Visit 3]	dropped:example-column	procedure_provenance=PATIENT_SELF_REPORT
-D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED:example	MD said pt had coronary angioplasty?	dropped:example-column	procedure_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
-D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q37. History of coronary angioplasty prior to event [Hospital Abstraction Form. HRA. Version F]	dropped:example-column	procedure_provenance=HEALTH_RECORD
-D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q29c. special procedures/operations during stay: Coronary angioplasty [Hospital Abstraction Form. HRA. Version F]	dropped:example-column	procedure_provenance=HEALTH_RECORD
-D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q36. History of coronary bypass surgery prior to event [Hospital Abstraction Form. HRA. Version F]	dropped:example-column	procedure_provenance=HEALTH_RECORD
-D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q51 - Interventions: Coronary Artery Bypass Graft [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	procedure_provenance=HEALTH_RECORD
-D	Procedure Metadata.tsv	procedure_provenance=DEATH_RECORD:example	History OF CORONARY ANGIOPLASTY Q20 [Coroner /Medical Examiner Form]	dropped:example-column	procedure_provenance=DEATH_RECORD
-D	Procedure Metadata.tsv	procedure_provenance=DEATH_RECORD:example	History OF CORONARY BYPASS Q19 [Coroner /Medical Examiner Form]	dropped:example-column	procedure_provenance=DEATH_RECORD
-D	Procedure Metadata.tsv	procedure_provenance=STUDY_RECORD:example	Major9; Pacemaker (ECGA277)	dropped:example-column	procedure_provenance=STUDY_RECORD
-D	Procedure Metadata.tsv	age_at_procedure:example	Days enrollment to PTCA	dropped:example-column	age_at_procedure
-D	Procedure Metadata.tsv	age_at_procedure:example	Age at screening	dropped:example-column	age_at_procedure
-D	Procedure Metadata.tsv	associated_participant:example	De-identified ARIC subject ID	dropped:example-column	associated_participant
-D	Procedure Metadata.tsv	associated_participant:example	SHARE ID NUMBER	dropped:example-column	associated_participant
-D	Procedure Metadata.tsv	associated_participant:example	WHI dbGaP Subject ID	dropped:example-column	associated_participant
+D	DrugExposure Metadata.tsv	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION:example	ASPIRIN: CURRENTLY USING REGULARLY	Slot Examples	DrugExposure.exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION;DrugExposure.exposure_status
+D	DrugExposure Metadata.tsv	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION:example	Hypertension lowering medication within past 2 weeks [Cohort. Visit 1]	Slot Examples	DrugExposure.exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION
+D	DrugExposure Metadata.tsv	exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION:example	Are you now taking aspirin or a medicine containing aspirin on a regular basis? This does not include Tylenol nor Advil.	Slot Examples	DrugExposure.exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION
+D	DrugExposure Metadata.tsv	exposure_provenance=AT_DISCHARGE:example	Section 6: Biochemical Analyses. ACE inhibitors at hospital discharge? [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	DrugExposure.exposure_provenance=AT_DISCHARGE
+D	DrugExposure Metadata.tsv	exposure_provenance=AT_DISCHARGE:example	Section 6: Biochemical Analyses. Diuretics at hospital discharge? [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	DrugExposure.exposure_provenance=AT_DISCHARGE
+D	DrugExposure Metadata.tsv	exposure_provenance=INPATIENT_ADMINISTRATION:example	Section 6: Biochemical Analyses. HFA73c. IV vasodilators [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	DrugExposure.exposure_provenance=INPATIENT_ADMINISTRATION
+D	DrugExposure Metadata.tsv	exposure_provenance=INPATIENT_ADMINISTRATION:example	Section 6: Biochemical Analyses. IV diuretics during hospitalization? [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	DrugExposure.exposure_provenance=INPATIENT_ADMINISTRATION
+D	DrugExposure Metadata.tsv	exposure_provenance=INPATIENT_ADMINISTRATION:example	Section 6: Biochemical Analyses. IV diuretics during hospitalization? [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	DrugExposure.exposure_provenance=INPATIENT_ADMINISTRATION
+D	DrugExposure Metadata.tsv	exposure_status:example	ASPIRIN: CURRENTLY USING REGULARLY	Slot Examples	DrugExposure.exposure_provenance=PATIENT_SELF_REPORTED_MEDICATION;DrugExposure.exposure_status
+D	DrugExposure Metadata.tsv	exposure_status:example	Diuretic Medication Status (Y/N)	Slot Examples	DrugExposure.exposure_status
+D	DrugExposure Metadata.tsv	exposure_status=PRESENT:example	The values can vary from present, yes, 1, and much more to indicate that a drug has been taken	Slot Examples	DrugExposure.exposure_status=PRESENT
+D	DrugExposure Metadata.tsv	exposure_status=ABSENT:example	The values can vary from absent, no, 0, and much more to indicate that a drug has not been taken	Slot Examples	DrugExposure.exposure_status=ABSENT
+D	DrugExposure Metadata.tsv	exposure_status=HISTORICAL:example	The values can vary and sometimes participants can be asked if they have ever taken a drug in one variable and if they are still taking the drug in another variable	Slot Examples	DrugExposure.exposure_status=HISTORICAL
+D	DrugExposure Metadata.tsv	age_at_exposure_start:example	ASPIRIN: AGE STARTED REGULAR USE	Slot Examples	DrugExposure.age_at_exposure_start
+D	DrugExposure Metadata.tsv	age_at_exposure_start:example	HYPERTENSION MEDS, AGE STARTED USE	Slot Examples	DrugExposure.age_at_exposure_start
+D	DrugExposure Metadata.tsv	age_at_exposure_start:example	CHOLESTEROL MEDS, AGE STARTED USE	Slot Examples	DrugExposure.age_at_exposure_start
+D	DrugExposure Metadata.tsv	age_at_exposure_start:example	DIABETES MEDS, AGE STARTED USE	Slot Examples	DrugExposure.age_at_exposure_start
+D	DrugExposure Metadata.tsv	age_at_exposure_start:example	DIABETES: AGE FIRST TREATED	Slot Examples	DrugExposure.age_at_exposure_start
+D	DrugExposure Metadata.tsv	route_concept=ORAL:example	Oral corticosteroids	Slot Examples	DrugExposure.route_concept=ORAL
+D	DrugExposure Metadata.tsv	route_concept=ENDOTRACHEOPULMONARY:example	Inhaled corticosteroids	Slot Examples	DrugExposure.route_concept=ENDOTRACHEOPULMONARY
+D	DrugExposure Metadata.tsv	route_concept=ENDOTRACHEOPULMONARY:example	Combination inhaled corticosteroid and beta-agonist	Slot Examples	DrugExposure.route_concept=ENDOTRACHEOPULMONARY
+D	DrugExposure Metadata.tsv	sig:example	TAKE ASPIRIN 3 TIMES/WK? Q 26	Slot Examples	DrugExposure.sig
+D	Procedure Metadata.tsv	procedure_concept:example	Q37. History of coronary angioplasty prior to event [Hospital Abstraction Form. HRA. Version F]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_provenance=HEALTH_RECORD
+D	Procedure Metadata.tsv	procedure_concept:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_status=PRESENT;Procedure.procedure_status=ABSENT;Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_concept:example	Q36. History of coronary bypass surgery prior to event [Hospital Abstraction Form. HRA. Version F]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_provenance=HEALTH_RECORD
+D	Procedure Metadata.tsv	procedure_concept:example	Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_status=PRESENT;Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_status=PRESENT:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_status=PRESENT;Procedure.procedure_status=ABSENT;Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_status=PRESENT:example	CORONARY BYPASS AT ANY TIME IN THE PAST?	Slot Examples	Procedure.procedure_status=PRESENT
+D	Procedure Metadata.tsv	procedure_status=PRESENT:example	Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_status=PRESENT;Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_status=ABSENT:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_status=PRESENT;Procedure.procedure_status=ABSENT;Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	[Invasive procedures]. Did you have: angioplasty of the coronary arteries: Q7a [Health/Medical History. HHXD04. Visit 4]	Slot Examples	Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_status=PRESENT;Procedure.procedure_status=ABSENT;Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_status=PRESENT;Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT:example	[Exclusion]. Do you have a cardiac pacemaker or a heart valve prosthesis? Q4 [MRI Screening Form. MSCA04. Visit 3]	Slot Examples	Procedure.procedure_provenance=PATIENT_SELF_REPORT
+D	Procedure Metadata.tsv	procedure_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED:example	MD said pt had coronary angioplasty?	Slot Examples	Procedure.procedure_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
+D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q37. History of coronary angioplasty prior to event [Hospital Abstraction Form. HRA. Version F]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_provenance=HEALTH_RECORD
+D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q29c. special procedures/operations during stay: Coronary angioplasty [Hospital Abstraction Form. HRA. Version F]	Slot Examples	Procedure.procedure_provenance=HEALTH_RECORD
+D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q36. History of coronary bypass surgery prior to event [Hospital Abstraction Form. HRA. Version F]	Slot Examples	Procedure.procedure_concept;Procedure.procedure_provenance=HEALTH_RECORD
+D	Procedure Metadata.tsv	procedure_provenance=HEALTH_RECORD:example	Q51 - Interventions: Coronary Artery Bypass Graft [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	Procedure.procedure_provenance=HEALTH_RECORD
+D	Procedure Metadata.tsv	procedure_provenance=DEATH_RECORD:example	History OF CORONARY ANGIOPLASTY Q20 [Coroner /Medical Examiner Form]	Slot Examples	Procedure.procedure_provenance=DEATH_RECORD
+D	Procedure Metadata.tsv	procedure_provenance=DEATH_RECORD:example	History OF CORONARY BYPASS Q19 [Coroner /Medical Examiner Form]	Slot Examples	Procedure.procedure_provenance=DEATH_RECORD
+D	Procedure Metadata.tsv	procedure_provenance=STUDY_RECORD:example	Major9; Pacemaker (ECGA277)	Slot Examples	Procedure.procedure_provenance=STUDY_RECORD
+D	Procedure Metadata.tsv	age_at_procedure:example	Days enrollment to PTCA	Slot Examples	Procedure.age_at_procedure
+D	Procedure Metadata.tsv	age_at_procedure:example	Age at screening	Slot Examples	Procedure.age_at_procedure
+D	Procedure Metadata.tsv	associated_participant:example	De-identified ARIC subject ID	Slot Examples	Procedure.associated_participant
+D	Procedure Metadata.tsv	associated_participant:example	SHARE ID NUMBER	Slot Examples	Procedure.associated_participant
+D	Procedure Metadata.tsv	associated_participant:example	WHI dbGaP Subject ID	Slot Examples	Procedure.associated_participant
 D	DrugExposure Concepts.tsv	ace_inhibitors	Counts ACE inhibitors alone (ATC C09A) and	dropped:restates-curie	ace_inhibitors; now: Counts ACE inhibitors alone and
 D	DrugExposure Concepts.tsv	ace_inhibitors	(DrugExposure Metadata, drug_concept rule 1; see ACE inhibitors and diuretics)	Concepts (patched)	P-COMBINATION; now: (see P-COMBINATION and ACE inhibitors and diuretics)
 D	DrugExposure Concepts.tsv	antihypertensives	a chronic Condition is read differently, see the Condition guide condition_status rule)	Concepts (patched)	P-STATUS; now: a chronic Condition is read differently, see P-STATUS)

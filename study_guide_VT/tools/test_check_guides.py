@@ -27,7 +27,10 @@ FIXTURES = TOOLS / "fixtures"
 SCHEMA = TOOLS.parent / "_schema"
 MINI = FIXTURES / "bdchm-mini.yaml"
 BROKEN = sorted(p for p in FIXTURES.glob("e_*") if p.is_dir())
-CONTROL_FILES = {"EXPECT", "DELETE", "ARGS", "baseline_ids.txt"}
+# REPLACE: one edit per line, "<file relative to the guide> ==> <old text> ==> <new text>" (tabs allowed in
+# the texts), applied after the copy. A fixture that needs one changed cell of a large file (the schema)
+# edits it instead of copying it, so it cannot go stale when the rest of that file changes.
+CONTROL_FILES = {"EXPECT", "DELETE", "ARGS", "baseline_ids.txt", "REPLACE"}
 
 
 def make_guide(tmp_path: Path, overlay: Path | None = None) -> tuple[Path, list[str]]:
@@ -44,6 +47,13 @@ def make_guide(tmp_path: Path, overlay: Path | None = None) -> tuple[Path, list[
         if (overlay / "DELETE").exists():
             for name in (overlay / "DELETE").read_text().split():
                 (guide / name).unlink()
+        if (overlay / "REPLACE").exists():
+            for line in (overlay / "REPLACE").read_text().splitlines():
+                name, before, after = line.split(" ==> ")
+                target = guide / name
+                text = target.read_text()
+                assert text.count(before) == 1, (overlay.name, name, before)
+                target.write_text(text.replace(before, after))
         if (overlay / "ARGS").exists():
             args += shlex.split((overlay / "ARGS").read_text())
         if (overlay / "baseline_ids.txt").exists():
@@ -419,3 +429,13 @@ def test_cohort_name_joined_to_digit_or_underscore(tmp_path, capsys):
     p.write_text("\n".join([lines[0], "\t".join(row)] + lines[2:]) + "\n")
     rc, out = run(args, capsys)
     assert rc == 1 and "E-COHORT" in codes(out, "ERROR"), out
+
+
+@pytest.mark.parametrize("old, new", [("condition_status\tHISTORICAL", "no_such_slot\tHISTORICAL"),
+                                      ("condition_status\tHISTORICAL", "condition_status\tNOT_A_KEY")])
+def test_slot_example_must_resolve_in_bdchm(tmp_path, capsys, old, new):
+    guide, args = make_guide(tmp_path)
+    p = guide / "Slot Examples.tsv"
+    p.write_text(p.read_text().replace(old, new))
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-HM Slot Examples.tsv:2" in out, out

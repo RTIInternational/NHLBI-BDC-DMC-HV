@@ -440,6 +440,12 @@ def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
         return "not a permissible value"
 
     activity = model.resolve_path("MeasurementObservation", "context.activity.activity_type")
+    for where, row in tables.get("Slot Examples.tsv", []):
+        spec = model.resolve_path(row["class"], row["slot"]) if row["class"] in model.classes else None
+        if not spec:
+            rep.error("E-HM", where, f"slot {row['slot']!r} does not resolve on {row['class']}")
+        elif row["value"] and not enum_value_ok(model, spec["range"], row["value"]):
+            rep.error("E-HM", where, f"value {row['value']!r} is not a key or value name of {spec['range']}")
     for where, row in tables.get("Rules.tsv", []):
         classes, slot = ([] if row["class"] == "*" else row["class"].split(";")), row["slot"]
         unknown = [c for c in classes if c not in model.classes]
@@ -554,7 +560,7 @@ def check_text(rep: Report, tables: dict, prefixes: dict) -> None:
         rep.warn("W-LEGACY", "Codes.tsv + Concepts", f"{sum(legacy.values())} codes are verified=legacy "
                  f"(Codes.tsv {legacy['Codes.tsv']}, Concepts curies {legacy['Concepts']}; re-verify and date them)")
     if examples:
-        rep.warn("W-EXAMPLES", "Concepts", f"{examples} legacy example cells are populated (frozen, to be generated)")
+        rep.warn("W-EXAMPLES", "Concepts + Slot Examples", f"{examples} legacy example cells are populated (frozen)")
     for p, n in sorted(advisory.items()):
         rep.warn("W-PREFIX", p, f"{n} codes use advisory prefix {p} (not declared in BDC-HM)")
 

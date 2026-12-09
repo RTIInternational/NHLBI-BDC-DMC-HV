@@ -26,22 +26,22 @@ Demography Metadata.tsv	sex	The transform spec may hold the enum name or its mea
 Demography Metadata.tsv	sex=MALE	A person who belongs to the sex that normally produces sperm.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	sex=MALE	Meaning OMOP:8507.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	sex=MALE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	sex=MALE (example)	GENDER	dropped:example-column	
-Demography Metadata.tsv	sex=MALE (example)	SEX OF PARTICIPANT	dropped:example-column	
-Demography Metadata.tsv	sex=MALE (example)	Gender (F=Female, M=Male)	dropped:example-column	
+Demography Metadata.tsv	sex=MALE (example)	GENDER	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+Demography Metadata.tsv	sex=MALE (example)	SEX OF PARTICIPANT	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+Demography Metadata.tsv	sex=MALE (example)	Gender (F=Female, M=Male)	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
 Demography Metadata.tsv	sex=FEMALE	A person who belongs to the sex that normally produces ova.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	sex=FEMALE	Meaning OMOP:8532.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	sex=FEMALE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	sex=FEMALE (example)	GENDER	dropped:example-column	
-Demography Metadata.tsv	sex=FEMALE (example)	SEX OF PARTICIPANT	dropped:example-column	
-Demography Metadata.tsv	sex=FEMALE (example)	Gender (F=Female, M=Male)	dropped:example-column	
+Demography Metadata.tsv	sex=FEMALE (example)	GENDER	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+Demography Metadata.tsv	sex=FEMALE (example)	SEX OF PARTICIPANT	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
+Demography Metadata.tsv	sex=FEMALE (example)	Gender (F=Female, M=Male)	Slot Examples	Demography.sex=MALE;Demography.sex=FEMALE
 Demography Metadata.tsv	sex=UNKNOWN	Not known, not observed, not recorded, or refused.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	sex=UNKNOWN	Meaning OMOP:45877986.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	sex=UNKNOWN	Use for an explicit source code such as 'Unknown or other' (e.g. LTRC GENDER 'UNK').	Rules	DEM-sex-UNKNOWN
 Demography Metadata.tsv	sex=UNKNOWN	Use for an explicit source code such as 'Unknown or other' (e.g. LTRC GENDER 'UNK').	Cohort Rules	LTRC:DEM-sex-UNKNOWN
 Demography Metadata.tsv	sex=UNKNOWN	Leave the slot empty when the value is simply missing.	dropped:duplicate-of-P-MISSING-SECONDARY	
 Demography Metadata.tsv	sex=UNKNOWN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	sex=UNKNOWN (example)	Gender	dropped:example-column	
+Demography Metadata.tsv	sex=UNKNOWN (example)	Gender	Slot Examples	Demography.sex=UNKNOWN
 Demography Metadata.tsv	race	Race (RaceEnum, multivalued).	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race	Rules: (1) In a single-answer race variable or a combined race/ethnicity variable, a Hispanic/Latino code sets ethnicity HISPANIC_OR_LATINO and race UNKNOWN (e.g. MESA race1c=4, WHI RACE=4).	Rules	DEM-race-1
 Demography Metadata.tsv	race	Rules: (1) In a single-answer race variable or a combined race/ethnicity variable, a Hispanic/Latino code sets ethnicity HISPANIC_OR_LATINO and race UNKNOWN (e.g. MESA race1c=4, WHI RACE=4).	Cohort Rules	MESA:DEM-race-1
@@ -70,16 +70,16 @@ Demography Metadata.tsv	race	The transform spec may hold the enum name or its me
 Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE	Origins in any of the original peoples of North and South America (including Central America) with tribal affiliation or community attachment (OMB).	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE	Meaning OMOP:8657.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE (example)	American Indian or Alaskan Native	dropped:example-column	
+Demography Metadata.tsv	race=AMERICAN_INDIAN_OR_ALASKA_NATIVE (example)	American Indian or Alaskan Native	Slot Examples	Demography.race=AMERICAN_INDIAN_OR_ALASKA_NATIVE
 Demography Metadata.tsv	race=ASIAN	Origins in any of the original peoples of the Far East, Southeast Asia, or the Indian subcontinent (OMB).	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=ASIAN	Meaning OMOP:8515.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=ASIAN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	race=ASIAN (example)	Asian Indian	dropped:example-column	
-Demography Metadata.tsv	race=ASIAN (example)	Chinese	dropped:example-column	
+Demography Metadata.tsv	race=ASIAN (example)	Asian Indian	Slot Examples	Demography.race=ASIAN
+Demography Metadata.tsv	race=ASIAN (example)	Chinese	Slot Examples	Demography.race=ASIAN
 Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN	Origins in any of the Black racial groups of Africa; 'Haitian' or 'Negro' can be used in addition (OMB).	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN	Meaning OMOP:8516.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN (example)	Black, African-American, or Negro	dropped:example-column	
+Demography Metadata.tsv	race=BLACK_OR_AFRICAN_AMERICAN (example)	Black, African-American, or Negro	Slot Examples	Demography.race=BLACK_OR_AFRICAN_AMERICAN
 Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	Origins in any of the original peoples of the Middle East or North Africa (OMB).	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	Meaning OMOP:38003615.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	Use only when the source records this category explicitly; older OMB-based items counted these people as White.	Rules	DEM-race-MIDDLE_EASTERN_OR_NORTH_AFRICAN
@@ -87,12 +87,12 @@ Demography Metadata.tsv	race=MIDDLE_EASTERN_OR_NORTH_AFRICAN	The transform spec 
 Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	Origins in any of the original peoples of Hawaii, Guam, Samoa, or other Pacific Islands.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	Meaning OMOP:8557.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER (example)	Native Hawaiian	dropped:example-column	
+Demography Metadata.tsv	race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER (example)	Native Hawaiian	Slot Examples	Demography.race=NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER
 Demography Metadata.tsv	race=WHITE	European, Middle Eastern, or North African ancestral origin, identifying or identified as White.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=WHITE	Meaning OMOP:8527.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=WHITE	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	race=WHITE (example)	White	dropped:example-column	
-Demography Metadata.tsv	race=WHITE (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): CAUCASIAN OR WHITE	dropped:example-column	
+Demography Metadata.tsv	race=WHITE (example)	White	Slot Examples	Demography.race=WHITE
+Demography Metadata.tsv	race=WHITE (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): CAUCASIAN OR WHITE	Slot Examples	Demography.race=WHITE
 Demography Metadata.tsv	race=MORE_THAN_ONE_RACE	A person having more than one race.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=MORE_THAN_ONE_RACE	Meaning OMOP:45880900.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	race=MORE_THAN_ONE_RACE	Use for a 'More than one race', 'Multi-race' or 'Mixed' code, or when two or more race boxes are checked.	Rules	DEM-race-MORE_THAN_ONE_RACE
@@ -102,7 +102,7 @@ Demography Metadata.tsv	race=UNKNOWN	Meaning OMOP:45877986.	dropped:restates-BDC
 Demography Metadata.tsv	race=UNKNOWN	Use for explicit unknown, refused and 'prefer not to answer' codes, for 'Other' in a single-answer race variable (race rule 2), and for a Hispanic/Latino code in a single-answer race variable or a combined race/ethnicity variable (race rule 1).	Rules	DEM-race-UNKNOWN
 Demography Metadata.tsv	race=UNKNOWN	Leave the slot empty when the value is simply missing.	dropped:duplicate-of-P-MISSING-SECONDARY	
 Demography Metadata.tsv	race=UNKNOWN	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	race=UNKNOWN (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): PREFER NOT TO ANSWER	dropped:example-column	
+Demography Metadata.tsv	race=UNKNOWN (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): PREFER NOT TO ANSWER	Slot Examples	Demography.race=UNKNOWN
 Demography Metadata.tsv	ethnicity	Hispanic or Latino origin (EthnicityEnum).	dropped:restates-BDC-HM	
 Demography Metadata.tsv	ethnicity	Rules: (1) Any Hispanic subgroup answered yes (Mexican, Puerto Rican, Cuban, Dominican, other Hispanic) is HISPANIC_OR_LATINO.	Rules	DEM-ethnicity-1
 Demography Metadata.tsv	ethnicity	(2) A combined race/ethnicity variable: its Hispanic code is HISPANIC_OR_LATINO; codes worded 'not Hispanic' (e.g. 'White (not of Hispanic origin)', 'Black, not Hispanic') are NOT_HISPANIC_OR_LATINO; plain race codes ('WHITE') say nothing about ethnicity, leave empty, except under rule (6).	Rules	DEM-ethnicity-2
@@ -117,10 +117,10 @@ Demography Metadata.tsv	ethnicity	The transform spec may hold the enum name or i
 Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO	A person of Cuban, Mexican, Puerto Rican, South or Central American, or other Spanish culture or origin, regardless of race (OMB).	dropped:restates-BDC-HM	
 Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO	Meaning OMOP:38003563.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
-Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	Are you Spanish/Hispanic/Latino	dropped:example-column	
-Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): SPANISH/HISPANIC/LATINO	dropped:example-column	
-Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	MEXICAN, CHICANO, MEXICAN-AMERICAN	dropped:example-column	
-Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU - ETHNICITY HISPANIC OR LATINO	dropped:example-column	
+Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	Are you Spanish/Hispanic/Latino	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
+Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): SPANISH/HISPANIC/LATINO	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
+Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	MEXICAN, CHICANO, MEXICAN-AMERICAN	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
+Demography Metadata.tsv	ethnicity=HISPANIC_OR_LATINO (example)	WHICH OF THE FOLLOWING BEST DESCRIBES YOU - ETHNICITY HISPANIC OR LATINO	Slot Examples	Demography.ethnicity=HISPANIC_OR_LATINO
 Demography Metadata.tsv	ethnicity=NOT_HISPANIC_OR_LATINO	A person not of Hispanic or Latino origin, regardless of race.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	ethnicity=NOT_HISPANIC_OR_LATINO	Meaning OMOP:38003564.	dropped:restates-BDC-HM	
 Demography Metadata.tsv	ethnicity=NOT_HISPANIC_OR_LATINO	The transform spec may hold the enum name or its meaning CURIE; the ingest pipeline emits the CURIE.	dropped:duplicate-of-P-ENUMS	
@@ -155,28 +155,28 @@ Person Metadata.tsv	vital_status	CARDIA pht001748 is a death-tracking table; cod
 Person Metadata.tsv	vital_status	(3) 'Pending adjudication' of cause does not change vital status.	dropped:duplicate-of-P-COD-PENDING	
 Person Metadata.tsv	vital_status	(4) There is no UNKNOWN value; leave the slot empty when status is not known.	dropped:duplicate-of-P-MISSING-UNKNOWN	
 Person Metadata.tsv	vital_status	The transform spec accepts either the enum name or its meaning CURIE, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
-Person Metadata.tsv	vital_status (example)	DEATH INDICATOR	dropped:example-column	
-Person Metadata.tsv	vital_status (example)	DEATH	dropped:example-column	
-Person Metadata.tsv	vital_status (example)	All Discovered Death	dropped:example-column	
+Person Metadata.tsv	vital_status (example)	DEATH INDICATOR	Slot Examples	Person.vital_status;Person.vital_status=ALIVE
+Person Metadata.tsv	vital_status (example)	DEATH	Slot Examples	Person.vital_status;Person.vital_status=DEAD
+Person Metadata.tsv	vital_status (example)	All Discovered Death	Slot Examples	Person.vital_status;Person.vital_status=DEAD
 Person Metadata.tsv	vital_status=ALIVE	Showing characteristics of life (NCIt).	dropped:restates-BDC-HM	
 Person Metadata.tsv	vital_status=ALIVE	Meaning OMOP:4230556.	dropped:restates-BDC-HM	
 Person Metadata.tsv	vital_status=ALIVE	Either the enum name or the meaning CURIE (OMOP:4230556) is accepted in the transform spec, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
-Person Metadata.tsv	vital_status=ALIVE (example)	DEATH INDICATOR	dropped:example-column	
+Person Metadata.tsv	vital_status=ALIVE (example)	DEATH INDICATOR	Slot Examples	Person.vital_status;Person.vital_status=ALIVE
 Person Metadata.tsv	vital_status=DEAD	The cessation of life (NCIt).	dropped:restates-BDC-HM	
 Person Metadata.tsv	vital_status=DEAD	Meaning OMOP:434489.	dropped:restates-BDC-HM	
 Person Metadata.tsv	vital_status=DEAD	Either the enum name or the meaning CURIE (OMOP:434489) is accepted in the transform spec, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
-Person Metadata.tsv	vital_status=DEAD (example)	DEATH	dropped:example-column	
-Person Metadata.tsv	vital_status=DEAD (example)	All Discovered Death	dropped:example-column	
+Person Metadata.tsv	vital_status=DEAD (example)	DEATH	Slot Examples	Person.vital_status;Person.vital_status=DEAD
+Person Metadata.tsv	vital_status=DEAD (example)	All Discovered Death	Slot Examples	Person.vital_status;Person.vital_status=DEAD
 Person Metadata.tsv	age_at_death	Age at death in integer days since birth.	dropped:duplicate-of-P-AGE	
 Person Metadata.tsv	age_at_death	Convert years with x 365 (ARIC 'COMPUTED AGE AT DEATH' x 365).	dropped:duplicate-of-P-AGE	
 Person Metadata.tsv	age_at_death	Convert years with x 365 (ARIC 'COMPUTED AGE AT DEATH' x 365).	Cohort Rules	ARIC:P-AGE
 Person Metadata.tsv	age_at_death	When the source gives age at enrollment and days from enrollment to death, add them, which is more precise than whole years.	Rules	P-AGE
 Person Metadata.tsv	age_at_death	WHI: AGE x 365 - F2DAYS + days from enrollment (AGE and F2DAYS are in f2_rel1).	Cohort Rules	WHI:P-AGE
 Person Metadata.tsv	age_at_death	Leave empty for participants who are not dead.	Rules	PER-age_at_death
-Person Metadata.tsv	age_at_death (example)	A. Information from Death Index/Certificate. COMPUTED AGE AT DEATH Q10 [Death Certificate Form]	dropped:example-column	
-Person Metadata.tsv	age_at_death (example)	Days enrollment to All Discovered Death	dropped:example-column	
-Person Metadata.tsv	age_at_death (example)	Age at screening	dropped:example-column	
-Person Metadata.tsv	age_at_death (example)	F2 Days since randomization	dropped:example-column	
+Person Metadata.tsv	age_at_death (example)	A. Information from Death Index/Certificate. COMPUTED AGE AT DEATH Q10 [Death Certificate Form]	Slot Examples	Person.age_at_death
+Person Metadata.tsv	age_at_death (example)	Days enrollment to All Discovered Death	Slot Examples	Person.age_at_death
+Person Metadata.tsv	age_at_death (example)	Age at screening	Slot Examples	Person.age_at_death
+Person Metadata.tsv	age_at_death (example)	F2 Days since randomization	Slot Examples	Person.age_at_death
 Person Metadata.tsv	year_of_death	Calendar year of death (integer). dbGaP releases rarely carry it; leave empty unless the source gives the year.	Rules	PER-year_of_death
 Person Metadata.tsv	cause_of_death	Concept: Cause of death.	Rules	PER-cause_of_death
 Person Metadata.tsv	cause_of_death	A list of CauseOfDeath objects, one per recorded cause, each holding one ICD-10-CM code.	Rules	P-COD
@@ -200,23 +200,23 @@ Person Metadata.tsv	cause_of_death	(5) Non-cardiovascular death with no specific
 Person Metadata.tsv	cause_of_death	(6) Pending adjudication writes ICD10CM:R99 when the participant is known to be dead, otherwise no record; it never changes vital_status.	Rules	P-COD-PENDING
 Person Metadata.tsv	cause_of_death	(7) A missing code writes no record.	dropped:duplicate-of-P-MISSING	
 Person Metadata.tsv	cause_of_death	(8) A cause-of-death variable can also support a Condition: condition_provenance DEATH_RECORD for a death-certificate, autopsy or medical-examiner cause, PHYSICIAN_ADJUDICATION for a committee-adjudicated cause; recording it here does not replace that.	Rules	P-COD-CONDITION
-Person Metadata.tsv	cause_of_death (example)	Death Eligibility Check Section. UNDERLYING CAUSE OF DEATH CODE Q18 [Death Certificate Form]	dropped:example-column	
-Person Metadata.tsv	cause_of_death (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	dropped:example-column	
-Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH CODE: ICD-9 1	dropped:example-column	
-Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH	dropped:example-column	
-Person Metadata.tsv	cause_of_death (example)	DEATH TYPE	dropped:example-column	
-Person Metadata.tsv	cause_of_death (example)	Cause of All Discovered Death	dropped:example-column	
-Person Metadata.tsv	cause_of_death (example)	UNDERLYING CAUSE OF DEATH	dropped:example-column	
+Person Metadata.tsv	cause_of_death (example)	Death Eligibility Check Section. UNDERLYING CAUSE OF DEATH CODE Q18 [Death Certificate Form]	Slot Examples	Person.cause_of_death
+Person Metadata.tsv	cause_of_death (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	Slot Examples	Person.cause_of_death;Person.cause_of_death.cause
+Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH CODE: ICD-9 1	Slot Examples	Person.cause_of_death
+Person Metadata.tsv	cause_of_death (example)	CAUSE OF DEATH	Slot Examples	Person.cause_of_death
+Person Metadata.tsv	cause_of_death (example)	DEATH TYPE	Slot Examples	Person.cause_of_death
+Person Metadata.tsv	cause_of_death (example)	Cause of All Discovered Death	Slot Examples	Person.cause_of_death
+Person Metadata.tsv	cause_of_death (example)	UNDERLYING CAUSE OF DEATH	Slot Examples	Person.cause_of_death;Person.cause_of_death.order
 Person Metadata.tsv	CauseOfDeath.cause	Required.	dropped:restates-BDC-HM	
 Person Metadata.tsv	CauseOfDeath.cause	One cause as a CURIE from CauseOfDeathEnum, which BDC-HM defines as ICD-10-CM (prefix ICD10CM:).	dropped:restates-BDC-HM	
 Person Metadata.tsv	CauseOfDeath.cause	Use the most specific code the source supports.	Rules	P-COD
 Person Metadata.tsv	CauseOfDeath.cause	Detect the code's ICD revision before writing it; see cause_of_death rule (1).	Rules	P-COD-REVISION
-Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	dropped:example-column	
-Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 2ND DEATH CERTIFICATE ICD CODE Q19B [Death Certificate Form]	dropped:example-column	
+Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]	Slot Examples	Person.cause_of_death;Person.cause_of_death.cause
+Person Metadata.tsv	CauseOfDeath.cause (example)	A. Information from Death Index/Certificate. 2ND DEATH CERTIFICATE ICD CODE Q19B [Death Certificate Form]	Slot Examples	Person.cause_of_death.cause
 Person Metadata.tsv	CauseOfDeath.order	Required.	dropped:restates-BDC-HM	
 Person Metadata.tsv	CauseOfDeath.order	Integer rank: 1 = underlying or primary cause; 2 and up = additional or contributing causes in the order the source lists them.	dropped:duplicate-of-P-COD-ORDER	
-Person Metadata.tsv	CauseOfDeath.order (example)	UNDERLYING CAUSE OF DEATH	dropped:example-column	
-Person Metadata.tsv	CauseOfDeath.order (example)	1ST CONTRIBUTING CAUSE OF DEATH	dropped:example-column	
+Person Metadata.tsv	CauseOfDeath.order (example)	UNDERLYING CAUSE OF DEATH	Slot Examples	Person.cause_of_death;Person.cause_of_death.order
+Person Metadata.tsv	CauseOfDeath.order (example)	1ST CONTRIBUTING CAUSE OF DEATH	Slot Examples	Person.cause_of_death.order
 SdohObservation Metadata.tsv	id	Structural.	Rules	P-IDS
 SdohObservation Metadata.tsv	id	Generated by the pipeline; not mapped from a source variable.	Rules	P-IDS
 SdohObservation Metadata.tsv	associated_participant	Required.	dropped:restates-BDC-HM	
@@ -226,27 +226,27 @@ SdohObservation Metadata.tsv	associated_visit	The Visit (exam or form) at which 
 SdohObservation Metadata.tsv	associated_visit	Cohort visit rules: see the readMe, Visits.	dropped:duplicate-of-P-VISITS	
 SdohObservation Metadata.tsv	age_at_observation	Participant's age in integer days when the item was collected.	dropped:duplicate-of-P-AGE	
 SdohObservation Metadata.tsv	age_at_observation	Convert the visit's age in years with x 365.	dropped:duplicate-of-P-AGE	
-SdohObservation Metadata.tsv	age_at_observation (example)	Age at visit 1 [Cohort. Visit 1]	dropped:example-column	
-SdohObservation Metadata.tsv	age_at_observation (example)	Age at current visit	dropped:example-column	
+SdohObservation Metadata.tsv	age_at_observation (example)	Age at visit 1 [Cohort. Visit 1]	Slot Examples	SdohObservation.age_at_observation
+SdohObservation Metadata.tsv	age_at_observation (example)	Age at current visit	Slot Examples	SdohObservation.age_at_observation
 SdohObservation Metadata.tsv	observation_type	Required.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	observation_type	Which SDOH item this is, from SdohEnum (three values on HM main).	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	observation_type	The transform spec may hold the enum name (EDUCATIONAL_ATTAINMENT, FAMILY_INCOME, OCCUPATION) or the meaning CURIE; the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	
 SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT	Use this enum when the observation type is Education level.	Codes	education_level observation_type
 SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT	The highest level of education that an individual has completed.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT	Meaning OMOP:4022643.	dropped:restates-BDC-HM	
-SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
-SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	Highest degree or level of school completed	dropped:example-column	
+SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
+SdohObservation Metadata.tsv	observation_type=EDUCATIONAL_ATTAINMENT (example)	Highest degree or level of school completed	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=HIGH_SCHOOL_GRADUATE_GED
 SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME	Use this enum when the observation type is Family income.	Codes	family_income observation_type
 SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME	The sum of the income of all family members 15 years and older living in the household over 12 months, before taxes.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME	Meaning OMOP:4076114 ('Household income').	dropped:restates-BDC-HM	
-SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	dropped:example-column	
-SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	Total family income (before taxes)	dropped:example-column	
+SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	Slot Examples	SdohObservation.observation_type=FAMILY_INCOME;SdohObservation.value_quantity.value_concept
+SdohObservation Metadata.tsv	observation_type=FAMILY_INCOME (example)	Total family income (before taxes)	Slot Examples	SdohObservation.observation_type=FAMILY_INCOME
 SdohObservation Metadata.tsv	observation_type=OCCUPATION	Use this enum when the observation type is Occupation.	Codes	occupation observation_type
 SdohObservation Metadata.tsv	observation_type=OCCUPATION	Current type of work participant does to make money.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	observation_type=OCCUPATION	Meaning OMOP:36203487.	dropped:restates-BDC-HM	
-SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	Most recent occupation [Cohort. Visit 1]	dropped:example-column	
-SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	LIFE OCCUPATION	dropped:example-column	
-SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	CURRENT OCCUPATION	dropped:example-column	
+SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	Most recent occupation [Cohort. Visit 1]	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	LIFE OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+SdohObservation Metadata.tsv	observation_type=OCCUPATION (example)	CURRENT OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
 SdohObservation Metadata.tsv	category	Gravity Project SDOH domain (GravityDomainEnum).	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	category	Write EDUCATIONAL_ATTAINMENT for Education level and FINANCIAL_INSECURITY for Family income.	Codes	education_level category; family_income category
 SdohObservation Metadata.tsv	category	The enum has 20 domains; the rows below are the ones these concepts use.	dropped:restates-BDC-HM	
@@ -271,7 +271,7 @@ SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	Use this enum when the
 SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	Meaning OMOP:1990362 ('8th grade or less').	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	No schooling and grades 0-8, including 'grade school graduate'.	Rules	SDOH-value_enum-8TH_GRADE_OR_LESS
 SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS	Worked example, CHS GRADE01: codes 0-8.	Cohort Rules	CHS:SDOH-value_enum-2
-SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS (example)	Highest grade finished in school	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=8TH_GRADE_OR_LESS (example)	Highest grade finished in school	Slot Examples	SdohObservation.value_enum=8TH_GRADE_OR_LESS
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Use this enum when the observation type is Education level and the participant attended high school but does not have a highschool diploma or GED.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Meaning OMOP:1990281 ('Some high school, but did not graduate').	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Grades 9-12 without a diploma.	Rules	SDOH-value_enum-HIGH_SCHOOL_NO_DIPLOMA
@@ -279,16 +279,16 @@ SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	HCHS 'Less Than H
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	HCHS 'Less Than High School' also maps here, though that bin includes grade 8 or less.	Cohort Rules	HCHS_SOL:SDOH-value_enum-HIGH_SCHOOL_NO_DIPLOMA
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	Worked example, CHS GRADE01: codes 9-11.	Cohort Rules	CHS:SDOH-value_enum-2
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA	JHS edu3cat = 0 'Less than high school' also maps here, with the same loss of information.	Cohort Rules	JHS:SDOH-value_enum-HIGH_SCHOOL_NO_DIPLOMA
-SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA (example)	Education Status (3 levels)	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_NO_DIPLOMA (example)	Education Status (3 levels)	Slot Examples	SdohObservation.value_enum=HIGH_SCHOOL_NO_DIPLOMA;SdohObservation.value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED	Use this enum when the observation type is Education level and the participant's highest educational attainment is a high school diploma or GED.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED	Meaning OMOP:37079292 ('High school diploma or GED').	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED	Worked example, CHS GRADE01: codes 12-13 (13 = GED).	Cohort Rules	CHS:SDOH-value_enum-2
-SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED (example)	Highest degree or level of school completed	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=HIGH_SCHOOL_GRADUATE_GED (example)	Highest degree or level of school completed	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=HIGH_SCHOOL_GRADUATE_GED
 SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	Use this enum when the observation type is Education level and the participant has attended some college or technical school but does not have a degree.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	Meaning OMOP:45882538 ('Some college, no degree').	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	College or post-high-school technical study without a degree or certificate, including a partial four-year college.	Rules	SDOH-value_enum-SOME_COLLEGE_OR_TECH_NO_DEGREE
 SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE	Worked example, CHS GRADE01: codes 14-19.	Cohort Rules	CHS:SDOH-value_enum-2
-SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
 SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Use this enum when the observation type is Education level and the participant has a degree from a college, university, vocational school or technical school.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Meaning OMOP:45884846 ('Graduated from a college or university').	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Bachelor's or associate degree, and a completed vocational or technical school certificate (e.g. MESA, ARIC, FHS).	Rules	SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
@@ -298,28 +298,28 @@ SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Bachelor's o
 SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Includes 'some post-graduate' without a graduate degree (WHI EDUC 9).	Rules	SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
 SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Includes 'some post-graduate' without a graduate degree (WHI EDUC 9).	Cohort Rules	WHI:SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
 SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE	Worked example, CHS GRADE01: code 20.	Cohort Rules	CHS:SDOH-value_enum-2
-SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
-SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	Education levels, D\definition 1 [Cohort. Visit 1]	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
+SdohObservation Metadata.tsv	value_enum=COLLEGE_OR_TECH_WITH_DEGREE (example)	Education levels, D\definition 1 [Cohort. Visit 1]	Slot Examples	SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE
 SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Use this enum when the observation type is Education level and the participant as a graduate or professional degree.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Meaning OMOP:45880652 ('Graduate degree').	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Master's, doctoral or professional degree (MD, JD).	Rules	SDOH-value_enum-MASTERS_OR_DOCTORAL_DEGREE
 SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	'Graduate or professional school' and 'post-graduate degree' map here; 'some post-graduate' (WHI EDUC 9) is COLLEGE_OR_TECH_WITH_DEGREE.	Rules	SDOH-value_enum-MASTERS_OR_DOCTORAL_DEGREE
 SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	'Graduate or professional school' and 'post-graduate degree' map here; 'some post-graduate' (WHI EDUC 9) is COLLEGE_OR_TECH_WITH_DEGREE.	Cohort Rules	WHI:SDOH-value_enum-COLLEGE_OR_TECH_WITH_DEGREE
 SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE	Worked example, CHS GRADE01: code 21.	Cohort Rules	CHS:SDOH-value_enum-2
-SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=MASTERS_OR_DOCTORAL_DEGREE (example)	EDUCATION: HIGHEST LEVEL COMPLETED	Slot Examples	SdohObservation.observation_type=EDUCATIONAL_ATTAINMENT;SdohObservation.value_enum=SOME_COLLEGE_OR_TECH_NO_DEGREE;SdohObservation.value_enum=COLLEGE_OR_TECH_WITH_DEGREE;SdohObservation.value_enum=MASTERS_OR_DOCTORAL_DEGREE
 SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Use this enum when the observation type is Education level.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Meaning OMOP:37079441 ('More than high school').	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Use only when the source collapses all post-high-school levels into one code (HCHS EDUCATION_C3 = 3).	Rules	SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Use only when the source collapses all post-high-school levels into one code (HCHS EDUCATION_C3 = 3).	Cohort Rules	HCHS_SOL:SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	JHS edu3cat = 2 'Attended vocational school, trade school, or college', which includes degrees, so it is not SOME_COLLEGE_OR_TECH_NO_DEGREE, also maps here.	Rules	SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	JHS edu3cat = 2 'Attended vocational school, trade school, or college', which includes degrees, so it is not SOME_COLLEGE_OR_TECH_NO_DEGREE, also maps here.	Cohort Rules	JHS:SDOH-value_enum-GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
-SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT (example)	Education Status (3 levels)	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT (example)	Education Status (3 levels)	Slot Examples	SdohObservation.value_enum=HIGH_SCHOOL_NO_DIPLOMA;SdohObservation.value_enum=GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT
 SdohObservation Metadata.tsv	value_enum=UNKNOWN	Education level.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=UNKNOWN	Educational attainment is unknown or not reported.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=UNKNOWN	Meaning OMOP:45877986.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_enum=UNKNOWN	Use for refused, do-not-know or asked-but-unanswered values (e.g. CHS GRADE01 99 'REFUSES TO ANSWER') so a researcher knows the question was asked; a missing code gets no row (readMe, Missing vs UNKNOWN).	dropped:duplicate-of-P-MISSING-UNKNOWN	
 SdohObservation Metadata.tsv	value_enum=UNKNOWN	Use for refused, do-not-know or asked-but-unanswered values (e.g. CHS GRADE01 99 'REFUSES TO ANSWER') so a researcher knows the question was asked; a missing code gets no row (readMe, Missing vs UNKNOWN).	Cohort Rules	CHS:SDOH-value_enum-2
-SdohObservation Metadata.tsv	value_enum=UNKNOWN (example)	Highest education level achieved	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=UNKNOWN (example)	Highest education level achieved	Slot Examples	SdohObservation.value_enum=UNKNOWN
 SdohObservation Metadata.tsv	value_enum=OMOP:36311194	Use this enum when the observation type is occupation and the participant's occupation is in Architecture and Engineering Occupations (LOINC answer LA20530-4)	dropped:restates-curie	
 SdohObservation Metadata.tsv	value_enum=OMOP:36309675	Use this enum when the observation type is occupation and the participant's occupation is in Arts, Design, Entertainment, Sports, and Media (LOINC answer LA20544-5)	dropped:restates-curie	
 SdohObservation Metadata.tsv	value_enum=OMOP:36310459	Use this enum when the observation type is occupation and the participant's occupation is in Building and Grounds Cleaning and Maintenance (LOINC answer LA20535-3)	dropped:restates-curie	
@@ -350,25 +350,25 @@ SdohObservation Metadata.tsv	value_enum=OMOP:8552	Broad cohort schemes (ARIC 'Ma
 SdohObservation Metadata.tsv	value_enum=OMOP:8552	Broad cohort schemes (ARIC 'Managerial and professional specialty occupations', CHS 'PROFESSIONAL/TECHNICAL/MANAGERIAL/ADMIN.') span several groups and cannot be mapped without losing meaning.	Cohort Rules	ARIC:SDOH-value_enum-3
 SdohObservation Metadata.tsv	value_enum=OMOP:8552	Broad cohort schemes (ARIC 'Managerial and professional specialty occupations', CHS 'PROFESSIONAL/TECHNICAL/MANAGERIAL/ADMIN.') span several groups and cannot be mapped without losing meaning.	Cohort Rules	CHS:SDOH-value_enum-3
 SdohObservation Metadata.tsv	value_enum=OMOP:8552	Homemaker, retired, unemployed and student are employment status, not occupation: no value.	Rules	SDOH-value_enum-3
-SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	Most recent occupation [Cohort. Visit 1]	dropped:example-column	
-SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	LIFE OCCUPATION	dropped:example-column	
-SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	CURRENT OCCUPATION	dropped:example-column	
+SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	Most recent occupation [Cohort. Visit 1]	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	LIFE OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
+SdohObservation Metadata.tsv	value_enum=OMOP:8552 (example)	CURRENT OCCUPATION	Slot Examples	SdohObservation.observation_type=OCCUPATION;SdohObservation.value_enum=OMOP:8552
 SdohObservation Metadata.tsv	value_quantity	A Quantity.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	value_quantity	Family income uses it (data type decimal or text in the Concepts file): value_concept holds the bracket text, value_decimal an exact amount, unit {USD} in both cases.	Rules	SDOH-value_quantity
 SdohObservation Metadata.tsv	Quantity.value_concept	Family income bracket as text, as the cohort labels it (e.g. '$5,000 - $7,999', '< $5,000', '> $100,000').	Rules	SDOH-value_quantity.value_concept-1
 SdohObservation Metadata.tsv	Quantity.value_concept	Keep the cohort's own boundaries; brackets differ by cohort and year and must not be re-binned or inflation-adjusted.	Rules	SDOH-value_quantity.value_concept-1
 SdohObservation Metadata.tsv	Quantity.value_concept	Do-not-know, no-response, refused and decline-to-answer codes leave the slot empty until BDC-HM issue #284 adds an UNKNOWN form (readMe, Missing vs UNKNOWN).	Rules	SDOH-value_quantity.value_concept-2
 SdohObservation Metadata.tsv	Quantity.value_concept	The range is BaseEnum and BDC-HM has no income bracket enum.	dropped:restates-BDC-HM	
-SdohObservation Metadata.tsv	Quantity.value_concept (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	dropped:example-column	
-SdohObservation Metadata.tsv	Quantity.value_concept (example)	Income	dropped:example-column	
-SdohObservation Metadata.tsv	Quantity.value_concept (example)	FAMILY INCOME. Q 12	dropped:example-column	
+SdohObservation Metadata.tsv	Quantity.value_concept (example)	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS	Slot Examples	SdohObservation.observation_type=FAMILY_INCOME;SdohObservation.value_quantity.value_concept
+SdohObservation Metadata.tsv	Quantity.value_concept (example)	Income	Slot Examples	SdohObservation.value_quantity.value_concept
+SdohObservation Metadata.tsv	Quantity.value_concept (example)	FAMILY INCOME. Q 12	Slot Examples	SdohObservation.value_quantity.value_concept
 SdohObservation Metadata.tsv	Quantity.value_decimal	Family income as an exact dollar amount, when the source records one rather than a bracket.	Rules	SDOH-value_quantity
-SdohObservation Metadata.tsv	Quantity.value_decimal (example)	WHAT IS YOUR CURRENT TOTAL FAMILY INCOME PER YEAR BEFORE TAXES?	dropped:example-column	
+SdohObservation Metadata.tsv	Quantity.value_decimal (example)	WHAT IS YOUR CURRENT TOTAL FAMILY INCOME PER YEAR BEFORE TAXES?	Slot Examples	SdohObservation.value_quantity.value_decimal
 SdohObservation Metadata.tsv	Quantity.unit	Family income: {USD}.	dropped:duplicate-of-SDOH-value_quantity	
 SdohObservation Metadata.tsv	Quantity.unit	'USD' is not valid UCUM.	Rules	SDOH-value_quantity
 SdohObservation Metadata.tsv	Quantity.operator	QuantityOperatorEnum.	dropped:restates-BDC-HM	
-SdohObservation Metadata.tsv	Quantity.operator (example)	Q27b.  You may not be able to give me an exact range for your family income. Did your family received $35K or more? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	dropped:example-column	
-SdohObservation Metadata.tsv	Quantity.operator (example)	Q27c.  You may not be able to give me an exact range for your family income. Did your family receive $ 50K or above? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	dropped:example-column	
+SdohObservation Metadata.tsv	Quantity.operator (example)	Q27b.  You may not be able to give me an exact range for your family income. Did your family received $35K or more? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	Slot Examples	SdohObservation.value_quantity.operator
+SdohObservation Metadata.tsv	Quantity.operator (example)	Q27c.  You may not be able to give me an exact range for your family income. Did your family receive $ 50K or above? [Visit 9] [Personal Data - Socioeconomic Status, PDS]	Slot Examples	SdohObservation.value_quantity.operator
 SdohObservation Metadata.tsv	Quantity.operator=GREATER_THAN_OR_EQUAL_TO	The quantity is greater than or equal to a specified value.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	Quantity.operator=GREATER_THAN_OR_EQUAL_TO	Meaning OMOP:4171755.	dropped:restates-BDC-HM	
 SdohObservation Metadata.tsv	Quantity.operator=LESS_THAN	The quantity is less than a specified value.	dropped:restates-BDC-HM	
@@ -498,7 +498,7 @@ readMe.md	Columns	bdchm value enum -- blank on a slot row; on a value row, the e
 readMe.md	Columns	code -- on a value row of an enum keyed by code, the value's code (for example OMOP:8507 for MALE).	dropped:restates-BDC-HM	_generated/bdchm_slots.tsv
 readMe.md	Columns	Blank for enums keyed by name and on slot rows.	dropped:restates-BDC-HM	_generated/bdchm_slots.tsv
 readMe.md	Columns	description -- how to fill the slot or when to use the value.	_schema/columns.tsv	Rules.tsv rule
-readMe.md	Columns	Example source variable description -- real dbGaP descriptions of variables that fill this slot or value, separated by (pipe).	dropped:example-column	
+readMe.md	Columns	Example source variable description -- real dbGaP descriptions of variables that fill this slot or value, separated by (pipe).	_schema/columns.tsv	Slot Examples.tsv example_descriptions
 readMe.md	Columns	(pipe) appears only in the two Example columns.	_schema/columns.tsv	column dictionary
 readMe.md	Observation sets	Write one set per measurement event: the members measured from the same source table on the same occasion.	Rules	P-SETS
 readMe.md	Observation sets	Spirometry before and after a bronchodilator is two sets in the same file.	Rules	P-SETS

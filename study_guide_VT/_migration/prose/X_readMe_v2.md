@@ -23,6 +23,7 @@ the guides reference but never restate.
 | `Conversions.tsv` | One row per concept and source unit: how a source unit converts to the concept's target unit. |
 | `Rules.tsv` | Principles and slot rules, each stated once and cohort-free. Other files cite a rule by its `rule_id`. |
 | `Cohort Rules.tsv` | Every cohort-specific clause, keyed by cohort and by the rule it is an instance of. |
+| `Slot Examples.tsv` | Real dbGaP variable descriptions that illustrate a slot or one of its values (for example a death-record provenance or a sister as relative), carried over from v1 exactly and frozen. Reference material, kept until review shows whether it is still needed. |
 | `manifest.tsv` | Guide version, the BDC-HM commit (and tag, when there is one) the guides are checked against, and the schema version. |
 | `_schema/columns.tsv` | The column dictionary: every file's columns, which are required, and their allowed values. The checker enforces it. |
 | `_schema/prefixes.tsv` | Approved CURIE prefixes and the pattern each prefix's local ids must match. |

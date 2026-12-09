@@ -191,6 +191,15 @@ def main():
         hits[0][col] = p["new_value"]
         write(f, cols, rows)
 
+    slot_examples = {}
+    for r in read(GUIDE / "Slot Examples.tsv"):
+        key = f"{r['class']}.{r['slot']}" + (f"={r['value']}" if r["value"] else "")
+        slot_examples[key] = {i.strip() for i in r["example_descriptions"].split("|")}
+    for r in ledger:
+        if r["destination"] == "Slot Examples":
+            for k in r["dest_key"].split(";"):
+                if r["sentence"].strip() not in slot_examples.get(k, set()):
+                    errors.append(f"ledger {r['_group']} {r['v1_row_key']}: example not in Slot Examples row {k!r}")
     for i, r in enumerate(read(GUIDE / "Conversions.tsv"), start=2):
         problem = conversion_problem(r)
         if problem:

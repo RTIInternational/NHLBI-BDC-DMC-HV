@@ -734,3 +734,32 @@ _l = [r for r in read("M_ledger.tsv")
               and r["sentence"] == "This concept has only a serum fasting code (OMOP:44791053):")]
 write("M_ledger.tsv", _l, cols_of("M_ledger.tsv"))
 print("round 4 fixes applied")
+
+
+# ---------------------------------------------------------------------------------------------
+# Round 5 (owner 2026-12-08): the v1 Metadata example column is kept, as Slot Examples.tsv, not dropped.
+# ---------------------------------------------------------------------------------------------
+def slot_example_rows():
+    with open(GUIDE / "Slot Examples.tsv", encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE):
+            key = f"{r['class']}.{r['slot']}" + (f"={r['value']}" if r["value"] else "")
+            yield r["class"], key, {i.strip() for i in r["example_descriptions"].split("|")}
+
+
+_se = list(slot_example_rows())
+for _g in ("C", "D", "M", "X"):
+    _name = f"{_g}_ledger.tsv"
+    _rows, _cols = read(_name), cols_of(_name)
+    for r in _rows:
+        if r["destination"] != "dropped:example-column":
+            continue
+        if r["v1_file"] == "readMe.md":
+            r["destination"], r["dest_key"] = "_schema/columns.tsv", "Slot Examples.tsv example_descriptions"
+            continue
+        cls = r["v1_file"].split(" ")[0]
+        keys = [k for c, k, items in _se if c == cls and r["sentence"].strip() in items]
+        if not keys:
+            raise SystemExit(f"{_name}: example {r['sentence'][:60]!r} of {cls} is in no Slot Examples row")
+        r["destination"], r["dest_key"] = "Slot Examples", ";".join(keys)
+    write(_name, _rows, _cols)
+print("round 5 fixes applied")

@@ -10,8 +10,8 @@ Condition Metadata.tsv	affected_body_site [description]	The value is a BodySite 
 Condition Metadata.tsv	age_at_condition_end [description]	Use this slot to specify the age of the Participant when the Condition ended.	Rules	CND-age_at_condition_end
 Condition Metadata.tsv	age_at_condition_end [description]	Only use this slot if the Participant had the Condition at one time, but no longer.	Rules	CND-age_at_condition_end
 Condition Metadata.tsv	age_at_condition_end [description]	The value is an integer number of days (BDC-HM unit d); convert years with years * 365.	dropped:duplicate-of-P-AGE	P-AGE
-Condition Metadata.tsv	age_at_condition_end [example]	AGE WHEN ASTHMA STOPPED	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_end [example]	Asthma: If you no longer have asthma at what age did it stop	dropped:example-column	
+Condition Metadata.tsv	age_at_condition_end [example]	AGE WHEN ASTHMA STOPPED	Slot Examples	Condition.age_at_condition_end
+Condition Metadata.tsv	age_at_condition_end [example]	Asthma: If you no longer have asthma at what age did it stop	Slot Examples	Condition.age_at_condition_end
 Condition Metadata.tsv	age_at_condition_start [description]	Use this slot to specify the age of the Participant when the Condition started or was first diagnosed.	Rules	CND-age_at_condition_start-1
 Condition Metadata.tsv	age_at_condition_start [description]	Only use this if the age at Condition start is different from the age of the Participant at the time of the Condition report.	Rules	CND-age_at_condition_start-1
 Condition Metadata.tsv	age_at_condition_start [description]	Often this will take the form of a separate variable where the Participant is asked how old they were when the Condition started.	Rules	CND-age_at_condition_start-1
@@ -21,20 +21,20 @@ Condition Metadata.tsv	age_at_condition_start [description]	For example, by addi
 Condition Metadata.tsv	age_at_condition_start [description]	WHI: AGE x 365 - F2DAYS + days from enrollment (AGE and F2DAYS are in f2_rel1).	Cohort Rules	WHI:P-AGE
 Condition Metadata.tsv	age_at_condition_start [description]	The value is an integer number of days (BDC-HM unit d); convert years with years * 365.	dropped:duplicate-of-P-AGE	P-AGE
 Condition Metadata.tsv	age_at_condition_start [description]	A relative's age is never written to an age slot; leave the age slots empty for a family-history record.	dropped:duplicate-of-P-AGE	P-AGE
-Condition Metadata.tsv	age_at_condition_start [example]	Q4d1. Stroke or cerebrovascular age at diagnosis [Neurological History Form. NHX]	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN ASTHMA STARTED	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN EMPHYSEMA STARTED	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN CHRONIC BRONCHITIS STARTED	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	Asthma: At about what age did asthma start	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	Q9b. Age first told you had chronic lung disease? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	Age first told had diabetes	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to F33 Pulmonary Embolism	dropped:example-column	
-Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to PAD	dropped:example-column	
+Condition Metadata.tsv	age_at_condition_start [example]	Q4d1. Stroke or cerebrovascular age at diagnosis [Neurological History Form. NHX]	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN ASTHMA STARTED	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN EMPHYSEMA STARTED	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	AGE WHEN CHRONIC BRONCHITIS STARTED	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	Asthma: At about what age did asthma start	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	Q9b. Age first told you had chronic lung disease? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	Age first told had diabetes	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to F33 Pulmonary Embolism	Slot Examples	Condition.age_at_condition_start
+Condition Metadata.tsv	age_at_condition_start [example]	Days enrollment to PAD	Slot Examples	Condition.age_at_condition_start
 Condition Metadata.tsv	age_at_condition_report [description]	This is the slot used to anchor the Condition instance in time.	Rules	CND-age_at_condition_report
 Condition Metadata.tsv	age_at_condition_report [description]	This value is the same as age at visit, age at adjudication, or age at review.	Rules	CND-age_at_condition_report
 Condition Metadata.tsv	age_at_condition_report [description]	This slot was created to accommodate temporal information for Condition instances that are not associated with a Visit (such as those from adjudication).	Rules	CND-age_at_condition_report
 Condition Metadata.tsv	age_at_condition_report [description]	The value is an integer number of days (BDC-HM unit d); convert years with years * 365.	dropped:duplicate-of-P-AGE	P-AGE
-Condition Metadata.tsv	age_at_condition_report [example]	Age at visit 1 [Cohort. Visit 1]	dropped:example-column	
+Condition Metadata.tsv	age_at_condition_report [example]	Age at visit 1 [Cohort. Visit 1]	Slot Examples	Condition.age_at_condition_report
 Condition Metadata.tsv	associated_evidence [description]	Use this slot to link a Procedure, MeasurementObservation, Assay, or File to a Condition that is supported by a study record.	Rules	CND-associated_evidence-1
 Condition Metadata.tsv	associated_evidence [description]	Sometimes there might be a study record mentioned, but the data not provided.	Rules	CND-associated_evidence-1
 Condition Metadata.tsv	associated_evidence [description]	Under these circumstances, this slot should link to a generic instance.	Rules	CND-associated_evidence-1
@@ -42,24 +42,24 @@ Condition Metadata.tsv	associated_evidence [description]	Linking evidence does n
 Condition Metadata.tsv	associated_evidence [description]	Generic forms, questionnaires, and medical history should not be recorded as associated evidence, but a specific, published questionnaire, such as the Rose Questionnaire, should be recorded as associated evidence.	Rules	CND-associated_evidence-2
 Condition Metadata.tsv	associated_evidence [description]	If a variable description indicates that the Condition instance was created based on a study record, then the slot should contain the identifier for that particular Procedure, MeasurementObservation, Assay, File, or QuestionnaireResponse.	Rules	CND-associated_evidence-3
 Condition Metadata.tsv	associated_evidence [description]	This information might be contained in the data set description or the study documentation and not at all in the variable description.	Rules	CND-associated_evidence-3
-Condition Metadata.tsv	associated_evidence [example]	Atrial fibrillation flag [ECG data. Visit 4]	dropped:example-column	
-Condition Metadata.tsv	associated_evidence [example]	BODY MASS INDEX, WHO CATEGORIES: 3=GRADE 2 OVERWEIGHT	dropped:example-column	
-Condition Metadata.tsv	associated_evidence [example]	ECG LEFT VENTRICULAR HYPERTROPHY	dropped:example-column	
-Condition Metadata.tsv	associated_evidence [example]	ANGINA BY ROSE QUESTIONNAIRE	dropped:example-column	
+Condition Metadata.tsv	associated_evidence [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.associated_evidence;Condition.condition_provenance=STUDY_RECORD
+Condition Metadata.tsv	associated_evidence [example]	BODY MASS INDEX, WHO CATEGORIES: 3=GRADE 2 OVERWEIGHT	Slot Examples	Condition.associated_evidence
+Condition Metadata.tsv	associated_evidence [example]	ECG LEFT VENTRICULAR HYPERTROPHY	Slot Examples	Condition.associated_evidence
+Condition Metadata.tsv	associated_evidence [example]	ANGINA BY ROSE QUESTIONNAIRE	Slot Examples	Condition.associated_evidence
 Condition Metadata.tsv	associated_participant [description]	This is the slot that links the Condition instance to a Participant.	dropped:restates-BDC-HM	associated_participant
 Condition Metadata.tsv	associated_participant [description]	This Participant identifier is often in the same table as the Condition variable.	Rules	CND-associated_participant
-Condition Metadata.tsv	associated_participant [example]	De-identified ARIC subject ID	dropped:example-column	
-Condition Metadata.tsv	associated_participant [example]	SHARE ID NUMBER	dropped:example-column	
-Condition Metadata.tsv	associated_participant [example]	WHI dbGaP Subject ID	dropped:example-column	
+Condition Metadata.tsv	associated_participant [example]	De-identified ARIC subject ID	Slot Examples	Condition.associated_participant
+Condition Metadata.tsv	associated_participant [example]	SHARE ID NUMBER	Slot Examples	Condition.associated_participant
+Condition Metadata.tsv	associated_participant [example]	WHI dbGaP Subject ID	Slot Examples	Condition.associated_participant
 Condition Metadata.tsv	associated_visit [description]	This is the slot that links the Condition instance to a specific visit, where applicable.	dropped:restates-BDC-HM	associated_visit
 Condition Metadata.tsv	associated_visit [description]	This is not required.	dropped:restates-BDC-HM	associated_visit
 Condition Metadata.tsv	associated_visit [description]	These are usually described as a Visit or an Exam and they are numbered in chronological order.	Rules	CND-associated_visit
 Condition Metadata.tsv	associated_visit [description]	This information can be contained in the variable description or in a separate variable.	Rules	CND-associated_visit
 Condition Metadata.tsv	associated_visit [description]	Cohort visit rules: see the readMe, Visits.	dropped:duplicate-of-P-VISITS	P-VISITS
-Condition Metadata.tsv	associated_visit [example]	Atrial fibrillation  [Atrial Fibrillation. ATRFIB21. Visit 2]	dropped:example-column	
-Condition Metadata.tsv	associated_visit [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	dropped:example-column	
-Condition Metadata.tsv	associated_visit [example]	Exam number	dropped:example-column	
-Condition Metadata.tsv	associated_visit [example]	VISIT	dropped:example-column	
+Condition Metadata.tsv	associated_visit [example]	Atrial fibrillation  [Atrial Fibrillation. ATRFIB21. Visit 2]	Slot Examples	Condition.associated_visit
+Condition Metadata.tsv	associated_visit [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.associated_visit;Condition.condition_provenance=PATIENT_SELF_REPORT
+Condition Metadata.tsv	associated_visit [example]	Exam number	Slot Examples	Condition.associated_visit
+Condition Metadata.tsv	associated_visit [example]	VISIT	Slot Examples	Condition.associated_visit
 Condition Metadata.tsv	condition_concept [description]	This slot holds a CURIE from Mondo (preferred) or HPO; an OMOP code is used only where neither has a suitable code (Carotid plaque, Interstitial lung abnormality).	Rules	CND-condition_concept
 Condition Metadata.tsv	condition_concept [description]	See the Condition Concepts table for information on how to assign the proper CURIE.	Rules	CND-condition_concept
 Condition Metadata.tsv	condition_provenance [description]	Use this slot to capture the provenance of the Condition instance.	dropped:restates-BDC-HM	condition_provenance
@@ -84,58 +84,58 @@ Condition Metadata.tsv	condition_provenance [description]	A condition inferred f
 Condition Metadata.tsv	condition_provenance [description]	All other self-report is PATIENT_SELF_REPORT.	Rules	CND-condition_provenance-5
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [description]	Use this value in the provenance slot when the Condition instance results from a Participant informing the investigators of their own condition status.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [description]	This information often comes from a medical history form or questionnaire.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	HAS/HAD VALVULAR HEART DISEASE?	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	EMPHYSEMA: SELF-REPORT	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	[Medical care]. Heart attack? Q8i [Personal History Form. PHXA04. Visit 3]	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.associated_visit;Condition.condition_provenance=PATIENT_SELF_REPORT
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	HAS/HAD VALVULAR HEART DISEASE?	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	EMPHYSEMA: SELF-REPORT	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	[Medical care]. Heart attack? Q8i [Personal History Form. PHXA04. Visit 3]	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [description]	Use this value in the provenance slot when the Condition instance results from a Participant informing the investigators that a doctor or other medical professional told them they had the condition.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT_DR_CONFIRMED
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	[Medical history]. Have you ever been told by a physician that you had a stroke, slight stroke, transient ischemic attack or transient ischemic attack [TIA]? Q1 [TIA/Stroke. TIAB03. Visit 1]	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Emphysema diagnosed by a health professional reported	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Cardiovascular disease ever	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	[Medical history]. Have you ever been told by a physician that you had a stroke, slight stroke, transient ischemic attack or transient ischemic attack [TIA]? Q1 [TIA/Stroke. TIAB03. Visit 1]	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Emphysema diagnosed by a health professional reported	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT_DR_CONFIRMED [example]	Cardiovascular disease ever	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT_DR_CONFIRMED
 Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	Use this value in the provenance slot when the Condition instance results from a physician adjudication.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
 Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	A physician adjudication is a group of third party clinican experts that review Participant data and make a determination about Condition status.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
 Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	This is very different from an event review.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
 Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [description]	The information indicating that the Condition was the result of a physician adjudication might be in the data set description rather than in the variable description.	Rules	CND-condition_provenance-PHYSICIAN_ADJUDICATION
-Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	ENDPT - ASTHMA	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	PERIPHERAL ARTERIAL DISEASE ENDPNT	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	ENDPT - ASTHMA	Slot Examples	Condition.condition_provenance=PHYSICIAN_ADJUDICATION
+Condition Metadata.tsv	condition_provenance:PHYSICIAN_ADJUDICATION [example]	PERIPHERAL ARTERIAL DISEASE ENDPNT	Slot Examples	Condition.condition_provenance=PHYSICIAN_ADJUDICATION
 Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [description]	Use this value in the provenance slot when the Condition instance results from information gathered from a third party.	Rules	CND-condition_provenance-INFORMANT_INTERVIEW
 Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [description]	This often happens when the Participant cannot speak for themselves.	Rules	CND-condition_provenance-INFORMANT_INTERVIEW
-Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [example]	A. History. EVER HAD STROKE Q18 [Informant Interview Form, IFI]	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:INFORMANT_INTERVIEW [example]	A. History. EVER HAD STROKE Q18 [Informant Interview Form, IFI]	Slot Examples	Condition.condition_provenance=INFORMANT_INTERVIEW
 Condition Metadata.tsv	condition_provenance:DEATH_RECORD [description]	Use this value in the provenance slot when the Condition instance results from a death certificate, autopsy, or medical examiner report.	Rules	CND-condition_provenance-DEATH_RECORD
-Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	OTHER HEART DISEASE? Q6E [Coroner /Medical Examiner Form]	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	Myocardial infarction IN LAST FOUR WEEKS Q15B [Coroner /Medical Examiner Form]	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	OTHER HEART DISEASE? Q6E [Coroner /Medical Examiner Form]	Slot Examples	Condition.condition_provenance=DEATH_RECORD
+Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	Myocardial infarction IN LAST FOUR WEEKS Q15B [Coroner /Medical Examiner Form]	Slot Examples	Condition.condition_provenance=DEATH_RECORD
 Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	Use this value in the provenance slot when the Condition instance results from data collected by the study.	Rules	CND-condition_provenance-STUDY_RECORD
 Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	This could be a MeasurementObservation or a Procedure.	Rules	CND-condition_provenance-STUDY_RECORD
 Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	We may or may not be able to link to the actual study record in the associated evidence slot.	Rules	CND-condition_provenance-STUDY_RECORD
-Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Atrial fibrillation flag [ECG data. Visit 4]	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Myocardial infarction, by Minnesota code [ECG data. Visit 2]	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.associated_evidence;Condition.condition_provenance=STUDY_RECORD
+Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Myocardial infarction, by Minnesota code [ECG data. Visit 2]	Slot Examples	Condition.condition_provenance=STUDY_RECORD
 Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	Use this value in the provenance slot when the Condition instance results from an investigator review of a Participant's study data to make a determination about the Condition.	Rules	CND-condition_provenance-EVENT_REVIEW
 Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	This is very different from a physician adjudication.	Rules	CND-condition_provenance-EVENT_REVIEW
 Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	The information that indicates that the Condition is the result of an event review could be in the data set description rather than in the variable description.	Rules	CND-condition_provenance-EVENT_REVIEW
 Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [description]	Use this value in the provenance slot when the Condition instance results from a hospital, discharge or other medical record	Rules	CND-condition_provenance-HEALTH_RECORD
-Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PE BASED ON HOSP DISCHARGE SUMMARY DIAGNOSIS	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PAD based on: Amputation of one or more toes or part of the lower extremity because of ischemia or gangrene	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Section 3: Medical History. Respiratory. Asthma [Heart Failure Hospital Record Abstraction Form, HFA]	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Angina based on: 70% or greater obstruction of any coronary artery on angiography on this admission	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PE BASED ON HOSP DISCHARGE SUMMARY DIAGNOSIS	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
+Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	PAD based on: Amputation of one or more toes or part of the lower extremity because of ischemia or gangrene	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
+Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Section 3: Medical History. Respiratory. Asthma [Heart Failure Hospital Record Abstraction Form, HFA]	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
+Condition Metadata.tsv	condition_provenance:HEALTH_RECORD [example]	Angina based on: 70% or greater obstruction of any coronary artery on angiography on this admission	Slot Examples	Condition.condition_provenance=HEALTH_RECORD
 Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [description]	Use this value in the provenance slot when the Condition instance results from a clinical diagnostic impression.	Rules	CND-condition_provenance-WORKING_DIAGNOSIS
 Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [description]	FHS 'CDI:' items are examiner diagnostic impressions.	Cohort Rules	FHS:CND-condition_provenance-WORKING_DIAGNOSIS
-Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CLINICAL DIAGNOSTIC IMPRESSION: OTHER HEART DISEASE: MITRAL VALVE DISEASE	dropped:example-column	
-Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CDI-OTHER PERIPHERAL VASCULAR DISEASE	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CLINICAL DIAGNOSTIC IMPRESSION: OTHER HEART DISEASE: MITRAL VALVE DISEASE	Slot Examples	Condition.condition_provenance=WORKING_DIAGNOSIS
+Condition Metadata.tsv	condition_provenance:WORKING_DIAGNOSIS [example]	CDI-OTHER PERIPHERAL VASCULAR DISEASE	Slot Examples	Condition.condition_provenance=WORKING_DIAGNOSIS
 Condition Metadata.tsv	condition_provenance:PATIENT_MEDICATION_REPORT [description]	Use this value in the provenance slot when the Condition instance results from a Participant taking medications for that Condition	Rules	CND-condition_provenance-PATIENT_MEDICATION_REPORT
-Condition Metadata.tsv	condition_provenance:PATIENT_MEDICATION_REPORT [example]	COPD Med Use - self/scanned (ever COPD by MD diag)	dropped:example-column	
+Condition Metadata.tsv	condition_provenance:PATIENT_MEDICATION_REPORT [example]	COPD Med Use - self/scanned (ever COPD by MD diag)	Slot Examples	Condition.condition_provenance=PATIENT_MEDICATION_REPORT
 Condition Metadata.tsv	condition_severity [description]	Use this slot to capture information about the severity of the Condition, if available.	dropped:restates-BDC-HM	condition_severity
 Condition Metadata.tsv	condition_severity [description]	Either the enum name or its meaning CURIE is accepted in the transform spec, and the ingest is expected to emit the CURIE.	dropped:duplicate-of-P-ENUMS	P-ENUMS
-Condition Metadata.tsv	condition_severity [example]	BODY EXAMINATION: DEGREE OF OBESITY	dropped:example-column	
-Condition Metadata.tsv	condition_severity [example]	F136 TTE LVH	dropped:example-column	
+Condition Metadata.tsv	condition_severity [example]	BODY EXAMINATION: DEGREE OF OBESITY	Slot Examples	Condition.condition_severity
+Condition Metadata.tsv	condition_severity [example]	F136 TTE LVH	Slot Examples	Condition.condition_severity
 Condition Metadata.tsv	condition_severity:MILD [description]	Meaning CURIE: OMOP:4116992.	dropped:restates-BDC-HM	condition_severity:MILD
-Condition Metadata.tsv	condition_severity:MILD [example]	BODY EXAMINATION: DEGREE OF OBESITY: 1=SLIGHT	dropped:example-column	
-Condition Metadata.tsv	condition_severity:MILD [example]	F136 TTE LVH: Mild	dropped:example-column	
+Condition Metadata.tsv	condition_severity:MILD [example]	BODY EXAMINATION: DEGREE OF OBESITY: 1=SLIGHT	Slot Examples	Condition.condition_severity=MILD
+Condition Metadata.tsv	condition_severity:MILD [example]	F136 TTE LVH: Mild	Slot Examples	Condition.condition_severity=MILD
 Condition Metadata.tsv	condition_severity:MODERATE [description]	Meaning CURIE: OMOP:4285732.	dropped:restates-BDC-HM	condition_severity:MODERATE
-Condition Metadata.tsv	condition_severity:MODERATE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 2=MODERATE	dropped:example-column	
-Condition Metadata.tsv	condition_severity:MODERATE [example]	F136 TTE LVH: Moderate	dropped:example-column	
+Condition Metadata.tsv	condition_severity:MODERATE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 2=MODERATE	Slot Examples	Condition.condition_severity=MODERATE
+Condition Metadata.tsv	condition_severity:MODERATE [example]	F136 TTE LVH: Moderate	Slot Examples	Condition.condition_severity=MODERATE
 Condition Metadata.tsv	condition_severity:SEVERE [description]	Meaning CURIE: OMOP:4087703.	dropped:restates-BDC-HM	condition_severity:SEVERE
-Condition Metadata.tsv	condition_severity:SEVERE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 3=MARKED	dropped:example-column	
-Condition Metadata.tsv	condition_severity:SEVERE [example]	F136 TTE LVH: Severe	dropped:example-column	
+Condition Metadata.tsv	condition_severity:SEVERE [example]	BODY EXAMINATION: DEGREE OF OBESITY: 3=MARKED	Slot Examples	Condition.condition_severity=SEVERE
+Condition Metadata.tsv	condition_severity:SEVERE [example]	F136 TTE LVH: Severe	Slot Examples	Condition.condition_severity=SEVERE
 Condition Metadata.tsv	condition_status [description]	Use this slot to record the status of the Condition instance.	dropped:restates-BDC-HM	condition_status
 Condition Metadata.tsv	condition_status [description]	If the participant was asked if they have a condition, this slot is analogous to their Yes/No/I don't know answer.	Rules	CND-condition_status-1
 Condition Metadata.tsv	condition_status [description]	The data will usually have an enumerative value where 0 might equal ABSENT and 1 might equal present.	Rules	CND-condition_status-1
@@ -208,28 +208,28 @@ Condition Metadata.tsv	relationship_to_participant:ONESELF [description]	This sh
 Condition Metadata.tsv	relationship_to_participant:ONESELF [description]	Meaning CURIE: OMOP:45884467.	dropped:restates-BDC-HM	relationship_to_participant:ONESELF
 Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [description]	This value specifies that the Condition instance applies to the Participant's mother.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [description]	Meaning CURIE: OMOP:4277283.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_MOTHER
-Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Did your natural mother ever have any of the following diseases? Stroke? Q15d [Home Interview. HOM. Visit 1]	dropped:example-column	
-Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Q20a. Did your mother have [or does she have] stroke? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
+Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Did your natural mother ever have any of the following diseases? Stroke? Q15d [Home Interview. HOM. Visit 1]	Slot Examples	Condition.relationship_to_participant=NATURAL_MOTHER
+Condition Metadata.tsv	relationship_to_participant:NATURAL_MOTHER [example]	Q20a. Did your mother have [or does she have] stroke? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.relationship_to_participant=NATURAL_MOTHER
 Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [description]	This value specifies that the Condition instance applies to the Participant's father.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [description]	Meaning CURIE: OMOP:4321888.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_FATHER
-Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [example]	Did your natural father ever have any of the following diseases? Stroke? Q23d [Home Interview. HOM. Visit 1]	dropped:example-column	
+Condition Metadata.tsv	relationship_to_participant:NATURAL_FATHER [example]	Did your natural father ever have any of the following diseases? Stroke? Q23d [Home Interview. HOM. Visit 1]	Slot Examples	Condition.relationship_to_participant=NATURAL_FATHER
 Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [description]	This value specifies that the Condition instance applies to one or more of the Participant's children.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [description]	Meaning CURIE: OMOP:4326600.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_CHILD
-Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	Q41a. Have kids been told they had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
-Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	FAMILY HISTORY OF STROKE: CHILDREN	dropped:example-column	
+Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	Q41a. Have kids been told they had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.relationship_to_participant=NATURAL_CHILD
+Condition Metadata.tsv	relationship_to_participant:NATURAL_CHILD [example]	FAMILY HISTORY OF STROKE: CHILDREN	Slot Examples	Condition.relationship_to_participant=NATURAL_CHILD
 Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [description]	This value specifies that the Condition instance applies to one or more of the Participant's blood relatives, but does not specify this one.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [description]	Meaning CURIE: OMOP:4053608.	dropped:restates-BDC-HM	relationship_to_participant:BLOOD_RELATIVE
-Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Family History of heart attack	dropped:example-column	
-Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Have any of your first degree blood relatives (parent, sibling, child) had pulmonary hypertension	dropped:example-column	
+Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Family History of heart attack	Slot Examples	Condition.relationship_to_participant=BLOOD_RELATIVE
+Condition Metadata.tsv	relationship_to_participant:BLOOD_RELATIVE [example]	Have any of your first degree blood relatives (parent, sibling, child) had pulmonary hypertension	Slot Examples	Condition.relationship_to_participant=BLOOD_RELATIVE
 Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [description]	This value specifies that the Condition instance applies to one or more of the Participant's brothers.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [description]	Meaning CURIE: OMOP:4263682.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_BROTHER
-Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [example]	# OF PT'S BROTHERS THAT HAD A STROKE. Q 3	dropped:example-column	
+Condition Metadata.tsv	relationship_to_participant:NATURAL_BROTHER [example]	# OF PT'S BROTHERS THAT HAD A STROKE. Q 3	Slot Examples	Condition.relationship_to_participant=NATURAL_BROTHER
 Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [description]	This value specifies that the Condition instance applies to one or more of the Participant's sisters.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [description]	Meaning CURIE: OMOP:4251326.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_SISTER
-Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [example]	# OF PT'S SISTERS  THAT HAD A STROKE. Q 4c	dropped:example-column	
+Condition Metadata.tsv	relationship_to_participant:NATURAL_SISTER [example]	# OF PT'S SISTERS  THAT HAD A STROKE. Q 4c	Slot Examples	Condition.relationship_to_participant=NATURAL_SISTER
 Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [description]	This value specifies that the Condition instance applies to one or more of the Participant's siblings, but does not specify brother or sister.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [description]	Meaning CURIE: OMOP:4218412.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_SIBLING
-Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [example]	Q35a. Have siblings had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	dropped:example-column	
+Condition Metadata.tsv	relationship_to_participant:NATURAL_SIBLING [example]	Q35a. Have siblings had stroke? [Visit 1] [Personal and Family Health History Form, PFH]	Slot Examples	Condition.relationship_to_participant=NATURAL_SIBLING
 Condition Metadata.tsv	relationship_to_participant:NATURAL_PARENT [description]	This value specifies that the Condition instance applies to one or both of the Participant's parents.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_PARENT [description]	Use when the source says parent or parents without naming the mother or father.	dropped:duplicate-of-CND-relationship_to_participant-2	CND-relationship_to_participant-2
 Condition Metadata.tsv	relationship_to_participant:NATURAL_PARENT [description]	Meaning CURIE: OMOP:4029630.	dropped:restates-BDC-HM	relationship_to_participant:NATURAL_PARENT
