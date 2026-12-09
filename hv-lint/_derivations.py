@@ -100,7 +100,7 @@ class SlotSite:
 def bare_reference_problem(tables, pht):
     """Why a BARE ``{phv}`` / ``populated_from: phv`` of table ``pht`` does not resolve at a class
     whose ``populated_from`` chain (outermost first, as :attr:`SlotSite.tables`) is ``tables``;
-    ``None`` when linkml-map 0.6.1 reads it.
+    ``None`` when linkml-map reads it.
 
     A nested class's row is its parent's merged with its own table's row
     (``_derive_nested_objects`` -> ``_merge_rows``), so a bare column of the class's own table or
@@ -156,7 +156,7 @@ def walk_slot_derivations(block):
             yield from _walk_class(cls_name, cls_def, (), 0, "")
 
 
-# linkml-map 0.6.1 ``ObjectTransformer._derive_slot``: the first source key that is set wins, and
+# linkml-map ``ObjectTransformer._derive_slot``: the first source key that is set wins, and
 # every source after it is never read. ``value`` counts when it is not None, the rest when truthy.
 # ``object_derivations`` is flattened into ``class_derivations`` at spec load. Every rule that asks
 # "which key does linkml-map read" uses this one table (1.11 / 1.13, 1.12 identity, visit ids).
@@ -200,7 +200,7 @@ def winning_source(slot: dict) -> str:
 def missing_values_of(slot) -> set[str]:
     """The source codes ``slot``'s ``missing_values`` nulls, as the strings linkml-map compares.
 
-    linkml-map 0.6.1 (``SlotDerivation.coerce_missing_values``) wraps a single scalar in a
+    linkml-map (``SlotDerivation.coerce_missing_values``) wraps a single scalar in a
     one-item list, and ``ObjectTransformer._nullify_missing_values`` matches ``str(value)``
     against ``str()`` of each entry. So ``missing_values: 9`` nulls ``"9"``, and
     ``missing_values: "99"`` nulls ``"99"`` -- not ``"9"``. Every rule that asks which codes a

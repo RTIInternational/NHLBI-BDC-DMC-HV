@@ -268,7 +268,7 @@ def keyed(values, include_fallback: bool = False) -> dict[tuple, IdValue]:
 # -- Evaluating an expression on known codes ---------------------------------------------------
 #
 # Conditions are evaluated by the shared three-valued evaluator (:func:`_expr.holds`), the one
-# comparison semantics HV-Lint holds for linkml-map 0.6.1: ``==`` coerces a numeric string, ``in``
+# comparison semantics HV-Lint holds for linkml-map: ``==`` coerces a numeric string, ``in``
 # does not. A condition it cannot decide is None; the arm is then both taken and passed, so the
 # outcomes over-approximate what a row can emit and never hide one.
 

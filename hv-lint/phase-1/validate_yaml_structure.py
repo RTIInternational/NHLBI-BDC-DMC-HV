@@ -225,7 +225,7 @@ def walk_expressions(block: dict, block_idx: int, rel_path: str) -> list[Finding
 # Checks 1.11 / 1.13: slot keys linkml-map never reads
 # ---------------------------------------------------------------------------
 
-# Modifiers that linkml-map 0.6.1 applies only on the populated_from branch of
+# Modifiers that linkml-map applies only on the populated_from branch of
 # ``ObjectTransformer._derive_slot``. ``missing_values`` is also applied on the implicit
 # same-name-column branch. Under any other winning source each one is dead.
 _POPULATED_FROM_MODIFIERS = (
@@ -275,7 +275,7 @@ def _dead_keys(slot_def: dict) -> tuple[str, list[str], list[str]]:
 def check_dead_slot_keys(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
     """Checks 1.11 / 1.13: every key on a slot derivation that linkml-map never reads.
 
-    linkml-map 0.6.1 evaluates exactly one source per slot, the first that is set in the order
+    linkml-map evaluates exactly one source per slot, the first that is set in the order
     ``value`` (not None), ``unit_conversion``, ``pivot_operation``, ``expr``, ``populated_from``,
     ``sources``, ``class_derivations`` (each truthy), else the source column of the slot's own
     name (``_derivations.SOURCE_KEYS``). The modifiers ``value_mappings``,
@@ -342,7 +342,7 @@ def check_expr_with_value_mappings(block: dict, block_idx: int, rel_path: str) -
 def check_value_mapping_key_types(block: dict, block_idx: int, rel_path: str) -> list[Finding]:
     """Check 1.15: a ``value_mappings`` key whose parsed YAML type is not ``str`` is an ERROR.
 
-    linkml-map (0.6.1) looks a source value up as ``value_mappings.get(str(v))``, and its
+    linkml-map looks a source value up as ``value_mappings.get(str(v))``, and its
     SlotDerivation model rejects a non-string key: a bare ``0:`` parses as int 0, ``Yes:`` as
     True, ``~:`` as None, so the mapping never matches (or the spec does not load). Rules that
     compare codes (3.9, 3.15) stringify keys first and cannot see this. Quote every key.

@@ -4,7 +4,7 @@
   still linted as text.
 - B7 / C-5: the identity carries the concept slot's own value_mappings and a normalized
   ``filter_rows``; a message never says "identical" when the filters differ.
-- B8 / C-6: one table-driven check follows linkml-map 0.6.1's source precedence.
+- B8 / C-6: one table-driven check follows linkml-map's source precedence.
 
 Run: python -m pytest hv-lint/tests/test_phase1_identity_and_dead_keys.py
 """

@@ -299,7 +299,7 @@ enums:
 
 
 def test_27_accepts_the_spellings_linkml_map_resolves_and_no_others(tmp_path):
-    """linkml-map 0.6.1 writes a title or alias as its key on a closed enum, so the ~1,840
+    """linkml-map writes a title or alias as its key on a closed enum, so the ~1,840
     ONESELF / NATURAL_MOTHER / race UNKNOWN findings on main were false. A title shared by two
     keys does not resolve, and an enum with `inherits` is not resolved at all."""
     schema = tmp_path / "s.yaml"

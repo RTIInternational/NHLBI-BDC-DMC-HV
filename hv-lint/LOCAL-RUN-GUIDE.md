@@ -9,7 +9,7 @@ How to run HV-Lint locally against your branch before submitting a PR.
 | Requirement | Details |
 |---|---|
 | Python 3.12 or 3.13 | On 3.14 Phase 2 uses the frozen key sets and check 2.12 cannot run (see Warnings below) |
-| The CI versions | `pyyaml==6.0.3 yamllint==1.38.0 linkml-runtime==1.12.0 linkml-map==0.6.1` plus `pytest==9.1.1` (`hv-lint/requirements-lint.in`; CI and the setup below install the hashed lock, Reference A12) |
+| The CI versions | pyyaml, yamllint, linkml-runtime, linkml-map and pytest, each pinned in `hv-lint/requirements-lint.in` (the only place they are written; CI and the setup below install the hashed lock, Reference A12) |
 | dbGaP indexes present | `hv-lint/dbgap-cache/*.json.gz` (committed -- no action needed unless updating) |
 
 > **Tip**: Use the HV repo's existing venv if one exists: `.venv/Scripts/Activate.ps1` (Windows) or `source .venv/bin/activate` (Linux/Mac).
@@ -104,7 +104,7 @@ python hv-lint/phase-5/run_phase5.py --cohort ARIC --fail-on error
 | `--cohort <NAME>` | All phases | ARIC, CARDIA, CHS, COPDGene, FHS, HCHS, JHS, MESA, SPIROMICS, WHI, or `all` |
 | `--fail-on <level>` | All phases | Exit code threshold: `critical`, `error`, `high`, `warning`, `info` (default: `error`) |
 | `--skip <component>` | All phases | Skip one or more sub-components by name |
-| `--bdchm-ref <ref>` | Phase 2 | Git ref for BDCHM schema (default: the pinned `BDCHM_REF`, HM 34de32d3 = tag v1.5.0) |
+| `--bdchm-ref <ref>` | Phase 2 | Git ref for BDCHM schema (default: the pinned `BDCHM_REF` in `phase-2/validate_model_conformance.py`) |
 | `--bdchm-schema <path>` | Phase 2 | Local schema file (overrides `--bdchm-ref`) |
 | `--cache-dir <path>` | Phase 1 (1.8 / 1.14 only), 3, 5, run_all | Path to index directory (default: auto-detected from script location) |
 | `--hv-root <path>` | All phases | Override HV repo root detection |
@@ -163,10 +163,10 @@ so accepting one names the issue that tracks it.
 
 ### Phase 2: Frozen key-set warning
 
-On Python 3.14, `linkml_map` fails to import due to a `pint`/`ucumvert` incompatibility. Phase 2 falls back to frozen key constants from linkml-map 0.6.1. The key checks are still reliable, but check 2.12 needs linkml-map and reports one ERROR ("check 2.12 did not run"):
+On Python 3.14, `linkml_map` fails to import due to a `pint`/`ucumvert` incompatibility. Phase 2 falls back to frozen key constants from linkml-map. The key checks are still reliable, but check 2.12 needs linkml-map and reports one ERROR ("check 2.12 did not run"):
 
 ```
-WARNING: linkml_map import failed ... Using frozen key sets from linkml-map 0.6.1.
+WARNING: linkml_map import failed ... Using frozen key sets from linkml-map.
 ```
 
 ### Phase 2: Schema fetch failure

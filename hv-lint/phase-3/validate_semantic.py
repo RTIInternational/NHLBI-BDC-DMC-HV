@@ -413,7 +413,7 @@ def check_value_mappings_completeness(
     follow-up's "No" is a true ABSENT and is reported), a code the race/ethnicity sibling slot
     maps from the same PHV, and a severity code labelled none/no.
 
-    Each unmapped code is read the way linkml-map 0.6.1 reads it:
+    Each unmapped code is read the way linkml-map reads it:
 
     * the enclosing ``filter_rows`` certainly rejects it (``_expr.filter_admits`` is False): no
       record is emitted for those rows, so nothing is dropped from a record. WARNING for an

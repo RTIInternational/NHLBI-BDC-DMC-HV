@@ -27,7 +27,7 @@ keys, both sides of ``expression_to_expression_mappings``, and every class's ``f
 depth. A bare cross-table ``{phv}`` in ``filter_rows`` resolves to None, so the filter drops (or
 keeps) every row.
 
-How linkml-map 0.6.1 resolves references: a dotted ``{pht.phv}`` reaches any table, through a
+How linkml-map resolves references: a dotted ``{pht.phv}`` reaches any table, through a
 join it synthesizes on ``dbGaP_Subject_ID`` or the merged row of an enclosing class, so it
 produces no finding. A bare reference reads the table of the class it sits in or of any class
 enclosing it, unless that table is re-joined below a class on another table (ambiguous: raises);

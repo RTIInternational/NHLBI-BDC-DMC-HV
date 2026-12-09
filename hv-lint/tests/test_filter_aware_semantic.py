@@ -1,4 +1,4 @@
-"""Rules 3.9, 3.17 and 3.18 read a code the way linkml-map 0.6.1 does (#894).
+"""Rules 3.9, 3.17 and 3.18 read a code the way linkml-map does (#894).
 
 * A code the enclosing ``filter_rows`` certainly rejects emits no record: 3.9 says so instead of
   "emit no value", grades it by its label, and leaves it out of the share denominator; 3.17 and

@@ -33,7 +33,7 @@ Checks:
 
 Usage:
     python hv-lint/phase-2/validate_model_conformance.py
-    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref v1.5.0 --cohort ARIC
+    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref <tag-or-sha> --cohort ARIC
     python hv-lint/phase-2/validate_model_conformance.py --bdchm-schema path/to/bdchm.yaml
 
 Extracted from hv-lint/validate_yaml_quality.py (HV branch feature/392-hv-lint).
@@ -90,12 +90,13 @@ TRANSFORM_DIR = find_transform_dir()
 
 # The BDC-HM schema every Phase 2 run checks against, pinned to one commit of
 # RTIInternational/NHLBI-BDC-DMC-HM: Phase 2 is enforced and its WARNINGs are ratcheted, so a live
-# `main` would let an upstream schema commit fail every HV PR. 34de32d3 is the commit of HM tag
-# v1.5.0, the schema dm-bip clones; a SHA rather than the tag name, so a moved tag cannot change
-# the result. To bump it: change this value in an HV PR, run
+# `main` would let an upstream schema commit fail every HV PR. The value is the full SHA of an HM
+# release tag, not the tag name, so a moved tag cannot change the result. This constant is the
+# only place the schema version is written: the workflow and the docs defer to it. To bump it:
+# change this value in an HV PR, run
 # `HVLINT_UPDATE_BASELINE=1 python hv-lint/run_all.py --cohort all`, and review the
 # known_issues.yaml / warning_baseline.json changes in that PR. `--bdchm-ref` overrides it per run.
-BDCHM_REF = "34de32d33e71e41668ee3bf570e6a00f16ecd87c"
+BDCHM_REF = "29e1e8e7f05caea811a2f88afa1417a5fcb911d0"
 
 BDCHM_URL_TEMPLATE = (
     "https://raw.githubusercontent.com/RTIInternational/"
@@ -105,8 +106,8 @@ BDCHM_URL_TEMPLATE = (
 # Valid keys for each linkml-map model level.
 # See HV-Lint-Reference.md Assumption A2 for rationale.
 #
-# The frozen sets below are the model_fields of linkml-map 0.6.1, the version dm-bip pins and
-# hv-lint/requirements-lint.txt locks. _derive_valid_keys() returns them, with the reason, when
+# The frozen sets below are the model_fields of the linkml-map version
+# hv-lint/requirements-lint.in pins. _derive_valid_keys() returns them, with the reason, when
 # linkml_map cannot be imported (not installed, or an import-time crash such as ucumvert/pint's
 # KeyError: 'millimeter_Hg' on Python 3.14). Under GITHUB_ACTIONS that fallback is an ERROR
 # (Assumption A2). hv-lint/tests/test_model_keys.py fails if they fall behind the installed model.
@@ -124,7 +125,7 @@ _CD_FROZEN = frozenset({
     "comments", "copy_directives", "description", "expression_mappings",
     "expression_to_expression_mappings", "expression_to_value_mappings",
     "filter_rows", "implements", "is_a", "joins", "mint_ids", "mirror_source",
-    "mixins", "name", "overrides", "pivot_operation", "populated_from",
+    "mixins", "name", "overrides", "pivot_operation", "populated_from", "required_slots",
     "slot_derivations", "sources", "target_definition", "value_mappings",
 })
 _SD_FROZEN = frozenset({
@@ -144,7 +145,7 @@ def _derive_valid_keys():
     """Derive valid key sets from the installed linkml-map model.
 
     Returns ``(ts_keys, cd_keys, sd_keys, fallback_reason)``. Tries a live import
-    first; when it fails, returns the frozen linkml-map 0.6.1 sets and the real
+    first; when it fails, returns the frozen linkml-map sets and the real
     exception as ``fallback_reason`` (None on a live import -- Assumption A2).
     """
     try:
@@ -162,7 +163,7 @@ def _derive_valid_keys():
     except Exception as exc:  # noqa: BLE001 - any import failure means the fallback
         reason = f"linkml_map import failed: {type(exc).__name__}: {exc}"
         print(
-            f"WARNING: {reason}. Using frozen key sets from linkml-map 0.6.1.",
+            f"WARNING: {reason}. Using frozen key sets from linkml-map.",
             file=sys.stderr,
         )
         return _TS_FROZEN, _CD_FROZEN, _SD_FROZEN, reason
@@ -174,7 +175,7 @@ VALID_TRANSFORMATION_SPEC_KEYS: frozenset = frozenset()
 VALID_CLASS_DERIVATION_KEYS: frozenset = frozenset()
 VALID_SLOT_DERIVATION_KEYS: frozenset = frozenset()
 
-# An enum with any of these is not indexed by linkml-map 0.6.1 (enum_index._DYNAMIC_ENUM_SLOTS):
+# An enum with any of these is not indexed by linkml-map (enum_index._DYNAMIC_ENUM_SLOTS):
 # its output values are not resolved through titles or aliases (rule 2.7).
 _LINKML_MAP_OPEN_ENUM_SLOTS = ("reachable_from", "matches", "concepts", "include", "minus", "inherits")
 
@@ -403,7 +404,7 @@ def load_bdchm_schema(bdchm_ref: str, bdchm_schema: str | None) -> ValidationCon
     for enum_name in enum_names:
         _resolve_enum_pvs(enum_name)
 
-    # linkml-map 0.6.1 resolves an output value to its permissible-value KEY through the
+    # linkml-map resolves an output value to its permissible-value KEY through the
     # target enum's title and aliases as well (utils/enum_index.py, after key and meaning), so
     # `value: ONESELF` is written as OMOP:45884467. It does so only for a closed enum -- one with
     # no reachable_from / matches / concepts / include / minus / inherits; on any other a value
@@ -494,7 +495,7 @@ def load_bdchm_schema(bdchm_ref: str, bdchm_schema: str | None) -> ValidationCon
                     ctx.slot_enum_values[cls_name][s.name] = pvs
 
     # Check 2.15: the identifier slot of each class whose records need one, as linkml-map
-    # 0.6.1 decides it (content_id.ContentIdSynthesizer.identifier_slot): none for an abstract
+    # decides it (content_id.ContentIdSynthesizer.identifier_slot): none for an abstract
     # or mixin class.
     try:
         from linkml_map.transformer.content_id import ContentIdSynthesizer
@@ -790,7 +791,7 @@ def _enum_judge(ctx: ValidationContext, class_name: str, slot_name: str, overrid
     """``(slot label, judge)`` for rule 2.7 on one slot, or None when nothing the slot is given
     can be judged.
 
-    linkml-map 0.6.1 resolves an output value through the index of the spec's ``range:`` when
+    linkml-map resolves an output value through the index of the spec's ``range:`` when
     one is set, else of the schema slot's range (``transformer._target_enum_index``): a closed
     enum's index turns a key, meaning, title or alias into its key, and a value it cannot
     resolve raises in strict mode; any other range, an open enum or a non-enum, writes the value
@@ -878,7 +879,7 @@ _YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
 def _mints_ids(spec_mint_ids, default_mint_ids, class_mint_ids) -> bool:
-    """linkml-map 0.6.1's precedence (content_id.mints_ids): the class derivation's own
+    """linkml-map's precedence (content_id.mints_ids): the class derivation's own
     mint_ids, then its target class's class_defaults entry, then the specification's; off when
     none is set."""
     try:
@@ -1035,7 +1036,7 @@ def check_identifier(
     ctx: ValidationContext, st: IdSettings, path_prefix: str = ""
 ) -> list[Finding]:
     """Check 2.15 on one class derivation: its target class's identifier slot must be derived
-    or minted. linkml-map 0.6.1 checks every class derivation of an entity, nested ones too,
+    or minted. linkml-map checks every class derivation of an entity, nested ones too,
     before it writes anything (cli._require_identifiers), so one gap fails the whole entity."""
     id_slot = ctx.identifier_slots.get(class_name)
     sds = class_def.get("slot_derivations")
@@ -1145,7 +1146,7 @@ def validate_class_derivations(
         slot_derivs = class_def.get("slot_derivations")
         if not isinstance(slot_derivs, dict):
             if "slot_derivations" in class_def and slot_derivs is None:
-                # linkml-map 0.6.1 calls .items() on it while normalizing the spec
+                # linkml-map calls .items() on it while normalizing the spec
                 # (normalize_transform_spec), so no spec of the cohort loads
                 findings.append(Finding(
                     rel_path, block_idx, "2.4", "ERROR",
@@ -1225,7 +1226,7 @@ def validate_class_derivations(
                                 target, class_name, slot_name, block_idx, rel_path, prefixes))
 
             # -- Check 2.14: bare None as a written value --
-            # YAML reads `None` (bare or quoted) as the string "None", and linkml-map 0.6.1
+            # YAML reads `None` (bare or quoted) as the string "None", and linkml-map
             # writes it as such from a mapping target, `value`, `value_if_missing` or
             # `value_if_unmapped`. YAML null (`null`, `~`) writes no string, so it is not 2.14's.
             vm = slot_def.get("value_mappings")
@@ -1384,7 +1385,7 @@ def validate_class_derivations(
         if class_name in ctx.required_slots:
             for req_slot in ctx.required_slots[class_name]:
                 # `id` is 2.15's: it is derived, or minted under the cohort's _ids.yaml
-                # settings (`mint_ids`, linkml-map 0.6.1; #873).
+                # settings (`mint_ids`, linkml-map; #873).
                 if req_slot == "id":
                     continue
                 if req_slot not in present_slots:

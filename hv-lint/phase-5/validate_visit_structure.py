@@ -1328,7 +1328,7 @@ def _expr_names(expr: str) -> set[str] | None:
 
 
 def _expr_at_null(expr: str, nulls: set[str]):
-    """What linkml-map 0.6.1 computes for ``expr`` when every variable in ``nulls`` is null.
+    """What linkml-map computes for ``expr`` when every variable in ``nulls`` is null.
 
     Evaluated as dm-bip runs linkml-map: ``strict=True``, with ``NULL`` bound to None. Only the
     names in ``nulls`` are bound, so an expression that reads any other variable, braced or
@@ -1354,7 +1354,7 @@ def _null_status_impact(class_def: dict, phv: str, uncovered: set[str],
                         detail_index: dict[str, dict], sub) -> tuple[str, str]:
     """(severity, impact) of a Condition row whose data PHV ``phv`` is null at ``uncovered``.
 
-    In linkml-map 0.6.1 a null ``populated_from`` value skips ``value_mappings``; the slot then
+    In linkml-map a null ``populated_from`` value skips ``value_mappings``; the slot then
     takes ``value_if_missing`` when one is set, and is null otherwise. ``value_if_missing`` does
     not apply to an ``expr`` slot, which is evaluated with the null.
 

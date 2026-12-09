@@ -44,6 +44,72 @@ def test_phase2_schema_ref_is_pinned_to_one_commit():
     assert '${BDCHM_REF:+--bdchm-ref "$BDCHM_REF"}' in workflow
 
 
+# -- each version is written in exactly one place ------------------------------------------------
+# BDC-HM lives in BDCHM_REF; every package version in requirements-lint.in (compiled into the
+# hashed lock). A copy anywhere else goes stale on the next bump or, in the workflow, silently
+# overrides the pin.
+
+_REPO = HVLINT.parent
+_WORKFLOW = _REPO / ".github" / "workflows" / "hv_lint.yml"
+
+
+def _locked_pins() -> dict[str, str]:
+    text = (HVLINT / "requirements-lint.in").read_text(encoding="utf-8")
+    return dict(re.findall(r"^([A-Za-z0-9_.-]+)==(\S+)", text, re.M))
+
+
+def _prose_files() -> list[Path]:
+    """Docs, workflow and hv-lint code: everything that might restate a version."""
+    files = [_WORKFLOW, *HVLINT.glob("*.md"), *HVLINT.glob("*.py"), *HVLINT.glob("phase-*/*.py")]
+    return [f for f in files if f.is_file()]
+
+
+def test_the_workflow_never_supplies_a_schema_version():
+    """Any ref the workflow writes, even a correct one, overrides BDCHM_REF and becomes a second pin."""
+    workflow = _WORKFLOW.read_text(encoding="utf-8")
+    inputs = yaml.safe_load(workflow)[True]["workflow_dispatch"]["inputs"]
+    assert inputs["bdchm_ref"].get("default", "") == ""
+    assert not re.search(r"bdchm_ref=[^$\"\s]", workflow), "a literal ref in the config step"
+    assert not re.search(r"bdchm_ref\s*\|\|", workflow), "a fallback ref in an expression"
+
+
+def test_the_workflow_installs_packages_only_from_the_lock():
+    workflow = _WORKFLOW.read_text(encoding="utf-8")
+    installs = re.findall(r"pip install[^\n]*", workflow)
+    assert installs
+    for line in installs:
+        assert "--require-hashes -r hv-lint/requirements-lint.txt" in line, line
+
+
+def test_no_doc_or_code_restates_a_pinned_version():
+    sha = re.search(r'^BDCHM_REF = "([0-9a-f]{40})"$',
+                    (HVLINT / "phase-2" / "validate_model_conformance.py").read_text(encoding="utf-8"),
+                    re.M).group(1)
+    stale = []
+    for path in _prose_files():
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(_REPO)
+        for line_no, line in enumerate(text.splitlines(), 1):
+            if sha[:8] in line and not line.startswith("BDCHM_REF = "):
+                stale.append(f"{rel}:{line_no}: BDC-HM pin {sha[:8]}")
+            for pkg, version in _locked_pins().items():
+                if re.search(rf"\b{re.escape(pkg)}\s*(==|\s){re.escape(version)}\b", line) or \
+                        re.search(rf"\b{re.escape(pkg)}\s+\d+\.\d+", line):
+                    stale.append(f"{rel}:{line_no}: {pkg} version")
+    assert not stale, "write where the pin lives, not its value:\n" + "\n".join(stale)
+
+
+def test_the_repo_wide_linkml_map_range_admits_the_locked_version():
+    """pyproject.toml's range serves the repo's other tools; it must not exclude what hv-lint runs."""
+    from packaging.specifiers import SpecifierSet
+
+    pyproject = (_REPO / "pyproject.toml").read_text(encoding="utf-8")
+    spec = re.search(r'"linkml-map([^"]*)"', pyproject)
+    assert spec, "pyproject.toml no longer names linkml-map; drop this test"
+    locked = _locked_pins()["linkml-map"]
+    assert locked in SpecifierSet(spec.group(1)), f"{locked} is outside pyproject's {spec.group(1)}"
+
+
 # -- the workflow's Detect step ------------------------------------------------------------------
 
 _FAKE_GIT = r'''

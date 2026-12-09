@@ -62,7 +62,7 @@ def _literals(node, member: bool) -> list | None:
 
 
 def _coerce(left, right):
-    """linkml-map 0.6.1 ``eval_utils._maybe_coerce_numeric``: a numeric string meeting a number
+    """linkml-map ``eval_utils._maybe_coerce_numeric``: a numeric string meeting a number
     takes that number's type; anything else compares as it is."""
     if type(left) is type(right):
         return left, right
@@ -97,7 +97,7 @@ _CASTS = {"str": str, "int": int, "float": float}
 
 
 def _compare(node: ast.Compare, bindings: dict, typing: str | None = None) -> bool | None:
-    """One ``<var> <op> <literal(s)>`` comparison, evaluated the way linkml-map 0.6.1 does.
+    """One ``<var> <op> <literal(s)>`` comparison, evaluated the way linkml-map does.
 
     The comparison operators coerce a numeric string to the other side's number type
     (``_coercing``), so ``'1' == 1`` holds and ``'1.0' == 1`` does not; ``in`` is not coerced.

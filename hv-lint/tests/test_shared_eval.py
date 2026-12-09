@@ -1,7 +1,7 @@
 """The shared three-valued filter evaluation (``_expr.holds`` / ``filter_admits``) and the shared
 label classifier (``_labels``): the two helpers rules 3.9, 3.17, 3.18, 5.2, 5.8 and 1.12 read.
 
-The filter evaluation is checked against linkml-map 0.6.1's own evaluator: for every filter and
+The filter evaluation is checked against linkml-map's own evaluator: for every filter and
 code below, under every way the loader may type the column, a definite answer from ``holds``
 must equal linkml-map's. None ("cannot tell") is always allowed; a wrong definite answer is not.
 
