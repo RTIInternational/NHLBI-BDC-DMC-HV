@@ -31,7 +31,8 @@ ERROR_CHECKS = {
     "E-ALLOWED": "a cell is not an allowed value / does not match its regex, or is set where it must be blank",
     "E-CURIE": "bad CURIE syntax, unapproved prefix, or a local id that fails the prefix's id_regex",
     "E-UCUM": "a target_unit is not UCUM-plausible",
-    "E-ID": "a concept_id appears more than once across the Concepts files",
+    "E-ID": "a concept_id appears more than once across the Concepts files, or a Slot Examples class/slot/value "
+            "appears twice",
     "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
     "E-REF": "a cross-file key does not resolve",
     "E-DEFAULT": "a concept has more than one observation_type code with is_default=yes",
@@ -314,6 +315,12 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
     for out, classes in sorted(outputs.items()):
         if len(classes) > 1:
             rep.error("E-OUTPUT", out, f"output_file {out!r} holds classes {sorted(classes)}")
+    seen_examples: dict[tuple, str] = {}
+    for where, row in tables.get("Slot Examples.tsv", []):
+        key = (row["class"], row["slot"], row["value"])
+        if key in seen_examples:
+            rep.error("E-ID", where, f"class/slot/value {'/'.join(key)} already used at {seen_examples[key]}")
+        seen_examples.setdefault(key, where)
     for cid in sorted(baseline - set(concepts)):
         rep.error("E-BASELINE", cid, f"concept_id {cid!r} exists on the base branch; retire it, do not delete it")
 
@@ -441,7 +448,7 @@ def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
 
     activity = model.resolve_path("MeasurementObservation", "context.activity.activity_type")
     for where, row in tables.get("Slot Examples.tsv", []):
-        spec = model.resolve_path(row["class"], row["slot"]) if row["class"] in model.classes else None
+        spec = model.resolve_path(row["class"], row["slot"])
         if not spec:
             rep.error("E-HM", where, f"slot {row['slot']!r} does not resolve on {row['class']}")
         elif row["value"] and not enum_value_ok(model, spec["range"], row["value"]):

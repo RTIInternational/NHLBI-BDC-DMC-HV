@@ -17,6 +17,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 from check_guides import RULE_CITE_RE  # noqa: E402  (one rule-id grammar for migration and checker)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from migrate import example_row_key, slot_example_key  # noqa: E402
+
 GUIDE = Path(__file__).resolve().parent.parent
 PROSE = GUIDE / "_migration" / "prose"
 ARCHIVE = GUIDE / "_migration" / "v1_archive"
@@ -191,15 +194,15 @@ def main():
         hits[0][col] = p["new_value"]
         write(f, cols, rows)
 
-    slot_examples = {}
-    for r in read(GUIDE / "Slot Examples.tsv"):
-        key = f"{r['class']}.{r['slot']}" + (f"={r['value']}" if r["value"] else "")
-        slot_examples[key] = {i.strip() for i in r["example_descriptions"].split("|")}
+    slot_examples = {slot_example_key(r["class"], r["slot"], r["value"]):
+                     {i.strip() for i in r["example_descriptions"].split("|")}
+                     for r in read(GUIDE / "Slot Examples.tsv")}
     for r in ledger:
         if r["destination"] == "Slot Examples":
-            for k in r["dest_key"].split(";"):
-                if r["sentence"].strip() not in slot_examples.get(k, set()):
-                    errors.append(f"ledger {r['_group']} {r['v1_row_key']}: example not in Slot Examples row {k!r}")
+            own = example_row_key(r["v1_file"].split(" ")[0], r["v1_row_key"])
+            if r["dest_key"] != own or r["sentence"].strip() not in slot_examples.get(own, set()):
+                errors.append(f"ledger {r['_group']} {r['v1_row_key']}: names {r['dest_key']!r}; "
+                              f"its example must be in its own row {own!r}")
     for i, r in enumerate(read(GUIDE / "Conversions.tsv"), start=2):
         problem = conversion_problem(r)
         if problem:

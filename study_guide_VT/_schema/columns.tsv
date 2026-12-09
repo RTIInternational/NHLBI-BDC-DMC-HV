@@ -121,4 +121,4 @@ Cohort Rules.tsv	source	no		Where the clause comes from.
 Slot Examples.tsv	class	yes	Condition|DrugExposure|MeasurementObservation|Procedure|Demography|Person|SdohObservation	BDC-HM class the slot belongs to.
 Slot Examples.tsv	slot	yes	re:^[a-z_]+(\.[a-z_]+)*$	Slot path from the class; a nested slot is written as its path (for example cause_of_death.cause).
 Slot Examples.tsv	value	no	re:^[A-Za-z0-9_:]+$	The enum key the examples illustrate; blank when they illustrate the slot itself.
-Slot Examples.tsv	example_descriptions	yes		Legacy, frozen: v1 real dbGaP descriptions of variables that fill this slot or value, |-separated, copied exactly. Not extended; kept until review shows whether they are still needed.
+Slot Examples.tsv	example_descriptions	yes		Legacy, frozen: v1 examples of variables that fill this slot or value, |-separated, copied exactly; mostly real dbGaP descriptions (the condition_status and exposure_status rows hold curator wording). Not extended; kept until review shows whether they are still needed.

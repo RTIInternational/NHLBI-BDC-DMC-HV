@@ -48,12 +48,12 @@ def make_guide(tmp_path: Path, overlay: Path | None = None) -> tuple[Path, list[
             for name in (overlay / "DELETE").read_text().split():
                 (guide / name).unlink()
         if (overlay / "REPLACE").exists():
-            for line in (overlay / "REPLACE").read_text().splitlines():
+            for line in (overlay / "REPLACE").read_text(encoding="utf-8").splitlines():
                 name, before, after = line.split(" ==> ")
                 target = guide / name
-                text = target.read_text()
+                text = target.read_text(encoding="utf-8")
                 assert text.count(before) == 1, (overlay.name, name, before)
-                target.write_text(text.replace(before, after))
+                target.write_text(text.replace(before, after), encoding="utf-8")
         if (overlay / "ARGS").exists():
             args += shlex.split((overlay / "ARGS").read_text())
         if (overlay / "baseline_ids.txt").exists():
@@ -439,3 +439,12 @@ def test_slot_example_must_resolve_in_bdchm(tmp_path, capsys, old, new):
     p.write_text(p.read_text().replace(old, new))
     rc, out = run(args, capsys)
     assert rc == 1 and "E-HM Slot Examples.tsv:2" in out, out
+
+
+def test_duplicate_slot_example_key_is_an_error(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    p = guide / "Slot Examples.tsv"
+    lines = p.read_text().splitlines()
+    p.write_text("\n".join(lines + [lines[1]]) + "\n")
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-ID Slot Examples.tsv:3" in out, out

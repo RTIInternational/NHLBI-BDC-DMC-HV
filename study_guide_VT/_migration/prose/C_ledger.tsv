@@ -42,7 +42,7 @@ Condition Metadata.tsv	associated_evidence [description]	Linking evidence does n
 Condition Metadata.tsv	associated_evidence [description]	Generic forms, questionnaires, and medical history should not be recorded as associated evidence, but a specific, published questionnaire, such as the Rose Questionnaire, should be recorded as associated evidence.	Rules	CND-associated_evidence-2
 Condition Metadata.tsv	associated_evidence [description]	If a variable description indicates that the Condition instance was created based on a study record, then the slot should contain the identifier for that particular Procedure, MeasurementObservation, Assay, File, or QuestionnaireResponse.	Rules	CND-associated_evidence-3
 Condition Metadata.tsv	associated_evidence [description]	This information might be contained in the data set description or the study documentation and not at all in the variable description.	Rules	CND-associated_evidence-3
-Condition Metadata.tsv	associated_evidence [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.associated_evidence;Condition.condition_provenance=STUDY_RECORD
+Condition Metadata.tsv	associated_evidence [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.associated_evidence
 Condition Metadata.tsv	associated_evidence [example]	BODY MASS INDEX, WHO CATEGORIES: 3=GRADE 2 OVERWEIGHT	Slot Examples	Condition.associated_evidence
 Condition Metadata.tsv	associated_evidence [example]	ECG LEFT VENTRICULAR HYPERTROPHY	Slot Examples	Condition.associated_evidence
 Condition Metadata.tsv	associated_evidence [example]	ANGINA BY ROSE QUESTIONNAIRE	Slot Examples	Condition.associated_evidence
@@ -57,7 +57,7 @@ Condition Metadata.tsv	associated_visit [description]	These are usually describe
 Condition Metadata.tsv	associated_visit [description]	This information can be contained in the variable description or in a separate variable.	Rules	CND-associated_visit
 Condition Metadata.tsv	associated_visit [description]	Cohort visit rules: see the readMe, Visits.	dropped:duplicate-of-P-VISITS	P-VISITS
 Condition Metadata.tsv	associated_visit [example]	Atrial fibrillation  [Atrial Fibrillation. ATRFIB21. Visit 2]	Slot Examples	Condition.associated_visit
-Condition Metadata.tsv	associated_visit [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.associated_visit;Condition.condition_provenance=PATIENT_SELF_REPORT
+Condition Metadata.tsv	associated_visit [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.associated_visit
 Condition Metadata.tsv	associated_visit [example]	Exam number	Slot Examples	Condition.associated_visit
 Condition Metadata.tsv	associated_visit [example]	VISIT	Slot Examples	Condition.associated_visit
 Condition Metadata.tsv	condition_concept [description]	This slot holds a CURIE from Mondo (preferred) or HPO; an OMOP code is used only where neither has a suitable code (Carotid plaque, Interstitial lung abnormality).	Rules	CND-condition_concept
@@ -84,7 +84,7 @@ Condition Metadata.tsv	condition_provenance [description]	A condition inferred f
 Condition Metadata.tsv	condition_provenance [description]	All other self-report is PATIENT_SELF_REPORT.	Rules	CND-condition_provenance-5
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [description]	Use this value in the provenance slot when the Condition instance results from a Participant informing the investigators of their own condition status.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [description]	This information often comes from a medical history form or questionnaire.	Rules	CND-condition_provenance-PATIENT_SELF_REPORT
-Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.associated_visit;Condition.condition_provenance=PATIENT_SELF_REPORT
+Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	HAS/HAD VALVULAR HEART DISEASE?	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	EMPHYSEMA: SELF-REPORT	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
 Condition Metadata.tsv	condition_provenance:PATIENT_SELF_REPORT [example]	[Medical care]. Heart attack? Q8i [Personal History Form. PHXA04. Visit 3]	Slot Examples	Condition.condition_provenance=PATIENT_SELF_REPORT
@@ -107,7 +107,7 @@ Condition Metadata.tsv	condition_provenance:DEATH_RECORD [example]	Myocardial in
 Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	Use this value in the provenance slot when the Condition instance results from data collected by the study.	Rules	CND-condition_provenance-STUDY_RECORD
 Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	This could be a MeasurementObservation or a Procedure.	Rules	CND-condition_provenance-STUDY_RECORD
 Condition Metadata.tsv	condition_provenance:STUDY_RECORD [description]	We may or may not be able to link to the actual study record in the associated evidence slot.	Rules	CND-condition_provenance-STUDY_RECORD
-Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.associated_evidence;Condition.condition_provenance=STUDY_RECORD
+Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Atrial fibrillation flag [ECG data. Visit 4]	Slot Examples	Condition.condition_provenance=STUDY_RECORD
 Condition Metadata.tsv	condition_provenance:STUDY_RECORD [example]	Myocardial infarction, by Minnesota code [ECG data. Visit 2]	Slot Examples	Condition.condition_provenance=STUDY_RECORD
 Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	Use this value in the provenance slot when the Condition instance results from an investigator review of a Participant's study data to make a determination about the Condition.	Rules	CND-condition_provenance-EVENT_REVIEW
 Condition Metadata.tsv	condition_provenance:EVENT_REVIEW [description]	This is very different from a physician adjudication.	Rules	CND-condition_provenance-EVENT_REVIEW

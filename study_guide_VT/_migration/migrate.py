@@ -386,8 +386,23 @@ SLOT_EXAMPLE_COLS = ["class", "slot", "value", "example_descriptions"]
 NESTED_SLOT_PATH = {"CauseOfDeath.cause": "cause_of_death.cause", "CauseOfDeath.order": "cause_of_death.order",
                     "Quantity.value_concept": "value_quantity.value_concept",
                     "Quantity.value_decimal": "value_quantity.value_decimal",
-                    "Quantity.operator": "value_quantity.operator",
-                    "Activity.time_duration": "context.activity.time_duration"}
+                    "Quantity.operator": "value_quantity.operator"}
+EXAMPLE_ROW_SUFFIX = re.compile(r"(?: \(example\)| \[example\]|:example)$")
+
+
+def slot_example_key(cls: str, slot: str, value: str) -> str:
+    """The key a sentence-ledger row uses for a Slot Examples row: Class.slot or Class.slot=VALUE."""
+    return f"{cls}.{slot}" + (f"={value}" if value else "")
+
+
+def example_row_key(cls: str, v1_row_key: str) -> str:
+    """The Slot Examples key of a ledger row about a v1 Metadata example cell. The prose groups wrote
+    the row as slot[=|:VALUE] followed by ' (example)', ' [example]' or ':example'."""
+    base = EXAMPLE_ROW_SUFFIX.sub("", v1_row_key.strip())
+    sep = "=" if "=" in base else ":" if ":" in base else None
+    slot, value = base.split(sep, 1) if sep else (base, "")
+    slot = slot.strip()
+    return slot_example_key(cls, NESTED_SLOT_PATH.get(slot, slot), value.strip())
 
 
 def slot_examples(v1: "V1Source") -> list[list[str]]:
@@ -396,7 +411,7 @@ def slot_examples(v1: "V1Source") -> list[list[str]]:
     for cls in CLASSES:
         _, rows = v1.read(f"{cls} Metadata.tsv")
         for r in rows:
-            ex = r.get("Example source variable description", "")
+            ex = r["Example source variable description"]
             if ex.strip():
                 slot = r["bdchm slot"].strip()
                 out.append([cls, NESTED_SLOT_PATH.get(slot, slot), r["bdchm value enum"].strip(), ex])

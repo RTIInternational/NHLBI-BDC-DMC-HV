@@ -4,6 +4,7 @@ Runs only inside run_migration.py, on the Concepts files exactly as migrate.py w
 refuses an edit whose old text is not in that v1 cell.
 """
 import csv
+import sys
 from pathlib import Path
 
 P = Path(__file__).resolve().parent / "prose"
@@ -739,27 +740,24 @@ print("round 4 fixes applied")
 # ---------------------------------------------------------------------------------------------
 # Round 5 (owner 2026-12-08): the v1 Metadata example column is kept, as Slot Examples.tsv, not dropped.
 # ---------------------------------------------------------------------------------------------
-def slot_example_rows():
-    with open(GUIDE / "Slot Examples.tsv", encoding="utf-8", newline="") as fh:
-        for r in csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE):
-            key = f"{r['class']}.{r['slot']}" + (f"={r['value']}" if r["value"] else "")
-            yield r["class"], key, {i.strip() for i in r["example_descriptions"].split("|")}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from migrate import example_row_key, slot_example_key  # noqa: E402
 
-
-_se = list(slot_example_rows())
+with open(GUIDE / "Slot Examples.tsv", encoding="utf-8", newline="") as _fh:
+    _se = {slot_example_key(r["class"], r["slot"], r["value"]): {i.strip() for i in r["example_descriptions"].split("|")}
+           for r in csv.DictReader(_fh, delimiter="\t", quoting=csv.QUOTE_NONE)}
 for _g in ("C", "D", "M", "X"):
     _name = f"{_g}_ledger.tsv"
     _rows, _cols = read(_name), cols_of(_name)
     for r in _rows:
-        if r["destination"] != "dropped:example-column":
+        if r["destination"] not in ("dropped:example-column", "Slot Examples"):
             continue
         if r["v1_file"] == "readMe.md":
             r["destination"], r["dest_key"] = "_schema/columns.tsv", "Slot Examples.tsv example_descriptions"
             continue
-        cls = r["v1_file"].split(" ")[0]
-        keys = [k for c, k, items in _se if c == cls and r["sentence"].strip() in items]
-        if not keys:
-            raise SystemExit(f"{_name}: example {r['sentence'][:60]!r} of {cls} is in no Slot Examples row")
-        r["destination"], r["dest_key"] = "Slot Examples", ";".join(keys)
+        key = example_row_key(r["v1_file"].split(" ")[0], r["v1_row_key"])
+        if r["sentence"].strip() not in _se.get(key, set()):
+            raise SystemExit(f"{_name}: example {r['sentence'][:60]!r} is not in its own Slot Examples row {key!r}")
+        r["destination"], r["dest_key"] = "Slot Examples", key
     write(_name, _rows, _cols)
 print("round 5 fixes applied")
