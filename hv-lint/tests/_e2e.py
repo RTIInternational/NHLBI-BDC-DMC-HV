@@ -44,8 +44,12 @@ class Tree:
         self.cohort = cohort
         self.dir = self.root / "priority_variables_transform" / f"{cohort}-ingest"
         self.dir.mkdir(parents=True)
-        self.ki = tmp_path / "known_issues.yaml"
-        self.baseline = tmp_path / "warning_baseline.json"
+        # The repo layout: known_issues.yaml in <root>/hv-lint/baselines, so the transform root
+        # is the whole set of files the entries name (an absent file reads as removed).
+        baselines = self.root / "hv-lint" / "baselines"
+        baselines.mkdir(parents=True)
+        self.ki = baselines / "known_issues.yaml"
+        self.baseline = baselines / "warning_baseline.json"
         self.ki.write_text("", encoding="utf-8")
 
     def write(self, name: str, blocks: list) -> Path:
@@ -133,10 +137,11 @@ def run_all_stubbed(tree: Tree, stubs: dict[str, int], *args: str,
     """``run_all.py --cohort <cohort>`` with every phase run, the ``stubs`` phases replaced by a
     script that exits with the given code.
 
-    Phases 1 and 2 need yamllint and a network fetch of the BDC-HM schema, which the unit-test
-    job does not have. A stub keeps run_all's own logic -- no phase skipped, the per-phase
-    exit codes, the staged prune -- on the path under test; ``--skip`` would not (a prune
-    refuses a run with a skipped phase)."""
+    These tests are about run_all's own logic -- no phase skipped, the per-phase exit codes, the
+    staged prune -- so a stubbed phase's exit code is set by the test, not by that phase's
+    findings on the tree. Phase 2 also fetches the pinned BDC-HM schema over the network, which
+    an offline run cannot do; a stub keeps these tests independent of it. ``--skip`` would not
+    serve: a prune refuses a run with a skipped phase."""
     driver = tree.tmp / "run_all_driver.py"
     driver.write_text(_DRIVER.format(hvlint=str(HVLINT), stubs=stubs, tmp=str(tree.tmp)),
                       encoding="utf-8")

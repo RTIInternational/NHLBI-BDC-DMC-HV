@@ -242,6 +242,26 @@ def test_319_ignores_who_and_when_slots_and_unknown_variables():
     assert _empty_source(block, nonnull) == []
 
 
+def _cond(phv: str) -> dict:
+    return {"populated_from": PHT, "slot_derivations": {
+        "condition_status": {"populated_from": phv, "value_mappings": {"1": "PRESENT"}}}}
+
+
+def test_319_reads_a_list_form_top_level_class_derivations():
+    """Both arms enter a top-level ``class_derivations`` list; a class the list names twice is
+    judged per item, so one empty Condition beside a populated one is still reported."""
+    nonnull = {"phv00000001": 0, "phv00000002": 40}
+    whole = _empty_source({"class_derivations": [{"Condition": _cond("phv00000001")}]}, nonnull)
+    assert len(whole) == 1 and "of this block" in whole[0], whole
+    one = _empty_source({"class_derivations": [
+        dict(name="Condition", **_cond("phv00000001")), {"Condition": _cond("phv00000002")}]},
+        nonnull)
+    assert len(one) == 1 and "class Condition" in one[0] and "phv00000001" in one[0], one
+    no_value = _empty_source({"class_derivations": [{"MeasurementObservation": {
+        "slot_derivations": {"observation_type": {"value": "OMOP:1"}}}}]}, nonnull)
+    assert len(no_value) == 1 and "has no value" in no_value[0], no_value
+
+
 # -- Known-issue identity of a block that reads no phv -----------------------------------------
 
 def _no_phv_block(name: str | None) -> dict:
@@ -429,7 +449,10 @@ def test_a_spec_that_is_not_utf8_is_a_finding_not_a_crash_through_main(tmp_path)
     r = t.run("phase-1/validate_yaml_structure.py", "--cohort", "FHS")
     assert r.returncode == 1 and "Failed to parse YAML" in r.stdout
     r = t.run("phase-2/check_phv_dedup.py", "--cohort", "FHS")
-    assert r.returncode != 0 and "Traceback" not in r.stderr, r.stderr[-1500:]
+    assert r.returncode == 1 and "Traceback" not in r.stderr, (r.returncode, r.stderr[-1500:])
+    assert "[2.8] YAML parse error, file not checked: 'utf-8' codec can't decode" in r.stdout, (
+        r.stdout[-1500:])
+    assert "[KI] 1 check(s) did not run: [2.8] FHS-ingest/afib.yaml" in r.stdout, r.stdout[-1500:]
 
 
 def test_prune_and_update_together_are_refused_before_anything_is_written(tmp_path):

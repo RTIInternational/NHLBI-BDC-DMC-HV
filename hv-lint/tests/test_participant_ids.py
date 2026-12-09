@@ -197,4 +197,27 @@ def test_511_nested_class_reads_its_own_table_as_35_does(tmp_path):
     """Review round 1 B 9d: a nested populated_from makes that table reachable for the seed."""
     assert _511(tmp_path, _nested("pht000011")) == []
     f = _511(tmp_path / "b", _nested(None))
-    assert len(f) == 1 and "another table than pht000012" in f[0].message
+    assert len(f) == 1 and "pht000011 is another table" in f[0].message
+
+
+def _nested_seed_block(nested_pht, seed: str) -> dict:
+    obs = {"slot_derivations": {
+        "associated_participant": {
+            "expr": f'uuid5("https://w3id.org/bdchm/Participant", str({{{seed}}}) + ":NEW")'},
+        "observation_type": {"value": "OBA:1"}}}
+    if nested_pht:
+        obs["populated_from"] = nested_pht
+    return {"class_derivations": {"MeasurementObservationSet": {
+        "populated_from": "pht000001", "slot_derivations": {
+            "associated_participant": {
+                "expr": 'uuid5("https://w3id.org/bdchm/Participant", str({phv00000001}) + ":NEW")'},
+            "observations": {"class_derivations": [{"MeasurementObservation": obs}]}}}}}
+
+
+def test_511_bare_enclosing_table_seed_in_a_nested_class_on_another_table(tmp_path):
+    """A nested row carries the enclosing table's columns (``_merge_rows``), so the enclosing
+    PARTID read bare in a nested class on another table resolves, as its own table's does and
+    as an inherited table's does (rule shared with 3.5)."""
+    for nested_pht, seed in (("pht000002", "phv00000001"), ("pht000002", "phv00000003"),
+                             (None, "phv00000001")):
+        assert _511_novel(tmp_path, _nested_seed_block(nested_pht, seed), _novel_detail()) == []

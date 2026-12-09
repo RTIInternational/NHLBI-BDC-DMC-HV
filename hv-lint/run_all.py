@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import atexit
 import io
 import os
 import subprocess
@@ -161,10 +162,18 @@ def main() -> int:
     # Default cache-dir
     cache_dir = args.cache_dir or str(SCRIPT_DIR / "dbgap-cache")
 
-    # Both rewriting modes at once: update writes the baseline directly while prune stages, so
-    # one of them would report "nothing written" over a write. Refuse before any phase runs.
+    # Both rewriting modes at once: each stages its own write, and the two would report on one
+    # run that neither may rewrite alone. Refuse before any phase runs.
     if _known_issues.both_modes_set():
         print(f"ERROR: {_known_issues.BOTH_MODES_MESSAGE}", file=sys.stderr)
+        return 2
+    # A rewrite is gated on the phase exit codes, which follow --fail-on: above "error" a stale
+    # entry or an unlisted ERROR would not fail its phase, and the rewrite would land over it.
+    rewriting = [v for v in (_known_issues.PRUNE_ENV, _known_issues.UPDATE_ENV)
+                 if os.environ.get(v) == "1"]
+    if rewriting and args.fail_on == "critical":
+        print(f"ERROR: refusing {rewriting[0]}=1 with --fail-on critical: a rewrite lands only "
+              f"from a run that fails on every ERROR. Drop --fail-on.", file=sys.stderr)
         return 2
 
     # The known-issue prune and baseline update modes run only under this flag: a phase or a
@@ -176,7 +185,23 @@ def main() -> int:
         fd, name = tempfile.mkstemp(prefix="hvlint-prune-", suffix=".jsonl")
         os.close(fd)
         stage = Path(name)
+        atexit.register(stage.unlink, missing_ok=True)
         os.environ[_known_issues.STAGE_ENV] = str(stage)
+    # A baseline update is staged too: the phases rewrite a copy, and the copy replaces the
+    # baseline only when every phase ran and passed. Each phase rewrites only the rows in its
+    # own scope: a skipped phase re-derived none of its rows, and a failed one may have read a
+    # defect it could not parse as absent and dropped its row.
+    baseline: Path | None = None
+    staged_baseline: Path | None = None
+    if os.environ.get(_known_issues.UPDATE_ENV) == "1":
+        baseline = _known_issues.baseline_path()
+        fd, name = tempfile.mkstemp(prefix="hvlint-baseline-", suffix=".json")
+        os.close(fd)
+        staged_baseline = Path(name)
+        atexit.register(staged_baseline.unlink, missing_ok=True)
+        if baseline.is_file():
+            staged_baseline.write_bytes(baseline.read_bytes())
+        os.environ[_known_issues.BASELINE_ENV] = str(staged_baseline)
 
     # Propagate --hv-root
     if args.hv_root:
@@ -241,12 +266,14 @@ def main() -> int:
         skipped = [n for n in PHASES if n in args.skip]
         if skipped:
             refusals.append(f"{len(skipped)} phase(s) skipped ({', '.join(skipped)})")
-        removed = _known_issues.staged_removed(stage)
-        if not refusals:
-            try:
+        removed: list[str] = []
+        try:
+            # a truncated stage line (a component killed mid-append) refuses, never crashes
+            removed = _known_issues.staged_removed(stage)
+            if not refusals:
                 n_entries, n_rows, refusals = _known_issues.apply_staged_prune(stage)
-            except ValueError as exc:   # a staged entry the prune cannot delete
-                refusals = [str(exc)]
+        except ValueError as exc:   # unreadable stage, or a staged entry the prune cannot delete
+            refusals.append(str(exc))
         stage.unlink(missing_ok=True)
         # Every entry or row pruned because its file or block is gone is named in the log: a
         # removal must read as a removal in the PR, never as a fix.
@@ -265,6 +292,29 @@ def main() -> int:
             summary.write(f"\nPrune applied: {n_entries} known-issue entr"
                           f"{'y' if n_entries == 1 else 'ies'} and {n_rows} baseline row(s) "
                           f"removed.\n")
+
+    if staged_baseline is not None and baseline is not None:
+        os.environ[_known_issues.BASELINE_ENV] = str(baseline)
+        update_refusals: list[str] = []
+        if failed:
+            update_refusals.append(f"{len(failed)} phase(s) failed ({', '.join(failed)})")
+        skipped = [n for n in PHASES if n in args.skip]
+        if skipped:
+            update_refusals.append(f"{len(skipped)} phase(s) skipped ({', '.join(skipped)})")
+        if update_refusals:
+            summary.write("\nBaseline update REFUSED, nothing written: "
+                          + "; ".join(update_refusals)
+                          + ". An update rewrites the baseline only from a run where every "
+                          "phase ran and passed.\n")
+            failed = failed or ["update"]
+        else:
+            new = staged_baseline.read_bytes()
+            changed = not baseline.is_file() or baseline.read_bytes() != new
+            if changed:
+                baseline.write_bytes(new)
+            summary.write(f"\nBaseline update applied: {baseline.name} "
+                          f"{'rewritten' if changed else 'unchanged'}.\n")
+        staged_baseline.unlink(missing_ok=True)
 
     summary_text = summary.getvalue()
     print(summary_text, end="")

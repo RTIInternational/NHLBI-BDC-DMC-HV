@@ -353,3 +353,48 @@ def test_detect_cohort_reads_the_innermost_ingest_directory(tmp_path):
     p = tmp_path / "outer-ingest" / "hv" / "priority_variables_transform" / "FHS-ingest" / "x.yaml"
     assert vvs.detect_cohort(p) == "FHS"
     assert vvs.detect_cohort(tmp_path / "x.yaml") == "UNKNOWN"
+
+
+# -- 5.1 / 5.2 compare the exact id linkml-map hashes, not the display label -------------------
+
+def _seeded(suffix):
+    return f'uuid5("{NS}", str({{{P}}}) + "{suffix}")'
+
+
+@pytest.mark.parametrize("suffix", [": ZZZ EXAM 1 ", "ZZZ EXAM 1", ":ZZZ EXAM 1 "])
+def test_52_reference_whose_seed_differs_only_in_spacing_points_at_no_visit(tmp_path, suffix):
+    """linkml-map hashes the seed as written, so ``': ZZZ EXAM 1 '`` is another id than the Visit
+    block's ``':ZZZ EXAM 1'`` although both display as label ``ZZZ EXAM 1``."""
+    out = run_52(tmp_path, [vb("pht000001", _seeded(":ZZZ EXAM 1"))],
+                 [ent("pht000001", _seeded(suffix))], {})
+    assert checks(out) == [("5.2", "WARNING")]
+    assert "label 'ZZZ EXAM 1' emits" in out[0].message
+    assert repr("{id}" + suffix) in out[0].message and "'{id}:ZZZ EXAM 1'" in out[0].message
+
+
+def test_52_reference_with_the_exact_seed_resolves(tmp_path):
+    out = run_52(tmp_path, [vb("pht000001", _seeded(":ZZZ EXAM 1"))],
+                 [ent("pht000002", f'uuid5("{NS}", str({{{Q}}}) + ":ZZZ EXAM 1")')], {})
+    assert out == []
+
+
+def test_52_reference_in_another_namespace_points_at_no_visit(tmp_path):
+    other = 'uuid5("https://w3id.org/bdchm/visit", str({phv00000001}) + ":ZZZ EXAM 1")'
+    out = run_52(tmp_path, [vb("pht000001", _seeded(":ZZZ EXAM 1"))],
+                 [ent("pht000001", other)], {})
+    assert checks(out) == [("5.2", "WARNING")]
+
+
+def test_52_static_reference_does_not_resolve_to_a_uuid5_visit(tmp_path):
+    out = run_52(tmp_path, [vb("pht000001", _seeded(":ZZZ EXAM 1"))],
+                 [ent("pht000001", {"value": "ZZZ EXAM 1"})], {})
+    assert checks(out) == [("5.2", "ERROR")]
+
+
+def test_51_blocks_whose_seeds_differ_only_in_spacing_are_two_ids(tmp_path):
+    reg, _ = setup(tmp_path, [vb("pht000001", _seeded(":E1")), vb("pht000001", _seeded(": E1"))],
+                   [])
+    assert vvs.check_5_1_uniqueness(reg) == []
+    reg2, _ = setup(tmp_path / "b", [vb("pht000001", _seeded(":E1")),
+                                     vb("pht000001", _seeded(":E1"))], [])
+    assert checks(vvs.check_5_1_uniqueness(reg2)) == [("5.1", "ERROR")]

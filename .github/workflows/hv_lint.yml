@@ -36,6 +36,14 @@ on:
         required: false
         default: "50"
 
+# Read-only token: the jobs check out, run Python, upload an artifact, write the step summary and
+# emit ::error annotations, none of which needs write access.
+permissions:
+  contents: read
+
+# Every value a person can set (a workflow_dispatch input, or a step output that carries one)
+# reaches a `run:` script through `env:` and is read as "$VAR": an expression written inside a
+# script is pasted into its text before bash parses it.
 jobs:
   # Unit tests for the linter itself: tmp_path fixtures, the committed cache, known-case
   # fixtures, no network. Some tests read the shipped specs: COPDGene bdy_hgt.yaml and FHS
@@ -61,7 +69,9 @@ jobs:
           python-version: "3.12"
 
       # The lint job's hashed lock, pytest included: the end-to-end tests drive Phase 2's main,
-      # which needs linkml-runtime and linkml-map, and skip without them.
+      # which needs linkml-runtime, linkml-map and the BDC-HM schema fetch. Offline those in
+      # test_gate_hardening.py skip; under GITHUB_ACTIONS a missing package or a failed fetch
+      # fails them.
       - name: Install dependencies
         run: pip install --require-hashes -r hv-lint/requirements-lint.txt
 
@@ -99,10 +109,15 @@ jobs:
           # this workflow can change the result for every cohort, and the known-issue and
           # ratchet state spans all of them, so such a PR lints `all` whatever specs it touches.
           # A diff that fails widens to `all` too, as the spec diff below already does.
-          TOOLING=$(git diff --name-only "$BASE" HEAD -- hv-lint/ .github/workflows/hv_lint.yml) \
+          # Every diff here passes --no-renames: with rename detection git lists only a moved
+          # file's destination, so `git mv ARIC-ingest/x.yaml MESA-ingest/x.yaml` would narrow
+          # the run to MESA and ARIC would never be linted without the file.
+          TOOLING=$(git diff --no-renames --name-only "$BASE" HEAD -- \
+            hv-lint/ .github/workflows/hv_lint.yml) \
             || TOOLING="(git diff failed)"
           # Cohorts whose ingest directory changed.
-          SPECS=$(git diff --name-only "$BASE" HEAD -- priority_variables_transform/ \
+          SPECS=$(git diff --no-renames --name-only "$BASE" HEAD -- \
+            priority_variables_transform/ \
             | { grep -- '-ingest/' || true; } \
             | sed 's|priority_variables_transform/\([^/]*\)-ingest/.*|\1|')
           # A changed `_manifest-<cohort>.yaml` changes that cohort's declared release, so in a
@@ -115,7 +130,8 @@ jobs:
           CANON='import sys; sys.path.insert(0, "hv-lint"); import _cohorts;'
           CANON="$CANON print(_cohorts.canonical_cohort(sys.argv[1]))"
           if [ -n "$SPECS" ]; then
-            DECLS=$(git diff --name-only "$BASE" HEAD -- hv_dataqc/cache_fetcher/manifests/ \
+            DECLS=$(git diff --no-renames --name-only "$BASE" HEAD -- \
+              hv_dataqc/cache_fetcher/manifests/ \
               | sed -n 's|.*/_manifest-\(.*\)\.yaml$|\1|p' \
               | while read -r name; do python -c "$CANON" "$name"; done)
           fi
@@ -135,65 +151,84 @@ jobs:
 
       - name: Set cohort variable
         id: config
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          IN_COHORT: ${{ github.event.inputs.cohort }}
+          IN_FAIL_ON: ${{ github.event.inputs.fail_on }}
+          IN_BDCHM_REF: ${{ github.event.inputs.bdchm_ref }}
+          DETECTED: ${{ steps.detect.outputs.cohort }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "cohort=${{ github.event.inputs.cohort || 'all' }}" >> "$GITHUB_OUTPUT"
-            echo "fail_on=${{ github.event.inputs.fail_on || 'error' }}" >> "$GITHUB_OUTPUT"
-            echo "bdchm_ref=${{ github.event.inputs.bdchm_ref }}" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "cohort=${IN_COHORT:-all}" >> "$GITHUB_OUTPUT"
+            echo "fail_on=${IN_FAIL_ON:-error}" >> "$GITHUB_OUTPUT"
+            echo "bdchm_ref=${IN_BDCHM_REF}" >> "$GITHUB_OUTPUT"
           else
-            echo "cohort=${{ steps.detect.outputs.cohort || 'all' }}" >> "$GITHUB_OUTPUT"
+            echo "cohort=${DETECTED:-all}" >> "$GITHUB_OUTPUT"
             echo "fail_on=error" >> "$GITHUB_OUTPUT"
             echo "bdchm_ref=" >> "$GITHUB_OUTPUT"
           fi
 
       # Every phase is ENFORCED: a finding at or above --fail-on (ERROR on pull requests) fails
-      # the job. Main stays green through hv-lint/baselines/known_issues.yaml -- one entry per known
-      # finding, keyed by fingerprint and naming its issue and status -- not through advisory
-      # steps. An entry that no longer matches fails too (rule KI), and so does any WARNING
-      # fingerprint added to or gone from hv-lint/baselines/warning_baseline.json (rule RATCHET). After a
-      # fix: HVLINT_PRUNE=1 python hv-lint/run_all.py --cohort all.
-      # Each step runs `if: always()` so one failing phase still reports the others, and
-      # `exit "${PIPESTATUS[0]}"` keeps tee from masking the exit code.
+      # the job. Main stays green through hv-lint/baselines/known_issues.yaml -- one entry per
+      # known finding, keyed by fingerprint and naming its issue and status -- not through
+      # advisory steps. An entry that no longer matches fails too (rule KI), and so does any
+      # WARNING fingerprint added to or gone from hv-lint/baselines/warning_baseline.json (rule
+      # RATCHET). After a fix: HVLINT_PRUNE=1 python hv-lint/run_all.py --cohort all.
+      # Each phase after the first runs `if: always()` so one failing phase still reports the
+      # others, and `exit "${PIPESTATUS[0]}"` keeps tee from masking the exit code (Actions runs
+      # `bash -e` without pipefail, so a pipeline's status is its last command's).
       - name: "Phase 1: YAML structural & formatting checks"
         id: phase1
+        env:
+          COHORT: ${{ steps.config.outputs.cohort }}
+          FAIL_ON: ${{ steps.config.outputs.fail_on }}
         run: |
           python hv-lint/phase-1/run_phase1.py \
-            --cohort "${{ steps.config.outputs.cohort }}" \
-            --fail-on "${{ steps.config.outputs.fail_on }}" \
+            --cohort "$COHORT" \
+            --fail-on "$FAIL_ON" \
             2>&1 | tee phase1-output.txt
           exit "${PIPESTATUS[0]}"
 
       - name: "Phase 2: BDC-HM model conformance + PHV deduplication 2.8"
         id: phase2
         if: always()
-        run: |
+        env:
+          COHORT: ${{ steps.config.outputs.cohort }}
+          FAIL_ON: ${{ steps.config.outputs.fail_on }}
           # The schema ref is pinned in phase-2/validate_model_conformance.py (BDCHM_REF);
           # a manual run may override it.
-          BDCHM_REF="${{ steps.config.outputs.bdchm_ref }}"
+          BDCHM_REF: ${{ steps.config.outputs.bdchm_ref }}
+        run: |
           python hv-lint/phase-2/run_phase2.py \
             ${BDCHM_REF:+--bdchm-ref "$BDCHM_REF"} \
-            --cohort "${{ steps.config.outputs.cohort }}" \
-            --fail-on "${{ steps.config.outputs.fail_on }}" \
+            --cohort "$COHORT" \
+            --fail-on "$FAIL_ON" \
             2>&1 | tee phase2-output.txt
           exit "${PIPESTATUS[0]}"
 
       - name: "Phase 3: dbGaP cross-reference + semantic + status checks"
         id: phase3
         if: always()
+        env:
+          COHORT: ${{ steps.config.outputs.cohort }}
+          FAIL_ON: ${{ steps.config.outputs.fail_on }}
         run: |
           python hv-lint/phase-3/run_phase3.py \
-            --cohort "${{ steps.config.outputs.cohort }}" \
-            --fail-on "${{ steps.config.outputs.fail_on }}" \
+            --cohort "$COHORT" \
+            --fail-on "$FAIL_ON" \
             2>&1 | tee phase3-output.txt
           exit "${PIPESTATUS[0]}"
 
       - name: "Phase 5: Visit structure validation"
         id: phase5
         if: always()
+        env:
+          COHORT: ${{ steps.config.outputs.cohort }}
+          FAIL_ON: ${{ steps.config.outputs.fail_on }}
         run: |
           python hv-lint/phase-5/run_phase5.py \
-            --cohort "${{ steps.config.outputs.cohort }}" \
-            --fail-on "${{ steps.config.outputs.fail_on }}" \
+            --cohort "$COHORT" \
+            --fail-on "$FAIL_ON" \
             2>&1 | tee phase5-output.txt
           exit "${PIPESTATUS[0]}"
 
@@ -206,9 +241,10 @@ jobs:
           OUTCOME_2: ${{ steps.phase2.outcome }}
           OUTCOME_3: ${{ steps.phase3.outcome }}
           OUTCOME_5: ${{ steps.phase5.outcome }}
+          COHORT: ${{ steps.config.outputs.cohort }}
+          IN_SUMMARY_LIMIT: ${{ github.event.inputs.summary_limit }}
         run: |
-          COHORT="${{ steps.config.outputs.cohort }}"
-          LIMIT="${{ github.event.inputs.summary_limit || '50' }}"
+          LIMIT="${IN_SUMMARY_LIMIT:-50}"
 
           echo "## HV-Lint Results -- ${COHORT}" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -242,8 +278,10 @@ jobs:
       # above makes origin/<base> and the merge base available.
       - name: Silencing summary
         if: always() && github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          python hv-lint/silencing_summary.py --base "origin/${{ github.base_ref }}" \
+          python hv-lint/silencing_summary.py --base "origin/$BASE_REF" \
             >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload full findings

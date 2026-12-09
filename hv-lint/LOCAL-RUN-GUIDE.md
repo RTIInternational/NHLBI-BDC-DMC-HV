@@ -150,9 +150,9 @@ HVLINT_UPDATE_BASELINE=1 python hv-lint/run_all.py --cohort all
 An unlisted ERROR prints the `known_issues.yaml` line that would list it; fill in `issue` and
 `status` only when the defect is tracked in an issue. The line carries the finding's `severity`,
 the highest severity the entry accepts (ERROR when absent): a matching finding that gets worse
-stays loud and adds a `KI` ERROR printing the entry with the new severity to accept in the PR. Both commands refuse a `--file` run and a
-component run on its own. The prune also refuses a run with `--skip`: it writes only from a run of
-every phase. Neither writes from a run in which a check did not run (a spec that does not parse, a
+stays loud and adds a `KI` ERROR printing the entry with the new severity to accept in the PR. Both commands refuse a `--file` run, a
+component run on its own, and `--fail-on critical` (exit 2 before any phase runs). Both also refuse a run with `--skip` or a failed phase: each writes only from a run in which
+every phase ran and passed. Neither writes from a run in which a check did not run (a spec that does not parse, a
 missing dbGaP index): fix that first. A check that did not run cannot be listed as a known issue.
 
 The baseline update never accepts a new finding of a rule that reports a lost or unlinked record

@@ -78,6 +78,21 @@ def _get_cohort_from_path(file_path: Path) -> str:
 
 
 
+def _slots(class_def) -> dict:
+    """A class derivation's ``slot_derivations`` mapping; ``{}`` when absent or null.
+
+    Any other form (the list form linkml-map also loads) raises instead of reading as no slots:
+    a PHV this check cannot see is not a PHV that is unique. Rule 2.4 names the block.
+    """
+    slots = class_def.get("slot_derivations") if isinstance(class_def, dict) else None
+    if slots is None:
+        return {}
+    if not isinstance(slots, dict):
+        raise TypeError(f"slot_derivations is {type(slots).__name__}; check 2.8 reads only the "
+                        f"mapping form (see rule 2.4)")
+    return slots
+
+
 def _measurement_value_phvs(slots, block_index):
     """Yield (phv, concept, block_index) for one MeasurementObservation's slots.
 
@@ -88,7 +103,7 @@ def _measurement_value_phvs(slots, block_index):
     for qty_name, qty in iter_nested_class_derivs(slots.get("value_quantity")):
         if qty_name != "Quantity":
             continue
-        qty_slots = qty.get("slot_derivations") or {}
+        qty_slots = _slots(qty)
         # value_concept carries the measured value for coded quantities; slots
         # that also declare value_mappings or expr are skipped below, so only
         # raw populated_from concepts are counted.
@@ -113,7 +128,7 @@ def extract_value_phvs(block: dict, block_index: int):
 
     # mapping or list form, as linkml-map loads it
     for class_name, class_def in iter_class_derivations(class_derivs):
-        slots = class_def.get("slot_derivations") or {}
+        slots = _slots(class_def)
 
         if class_name == "Condition":
             concept = (slots.get("condition_concept") or {}).get("value")
@@ -134,9 +149,7 @@ def extract_value_phvs(block: dict, block_index: int):
             for obs_name, obs in iter_nested_class_derivs(slots.get("observations")):
                 if obs_name != "MeasurementObservation":
                     continue
-                yield from _measurement_value_phvs(
-                    obs.get("slot_derivations") or {}, block_index
-                )
+                yield from _measurement_value_phvs(_slots(obs), block_index)
 
 
 # ---------------------------------------------------------------------------
@@ -196,6 +209,7 @@ def main() -> int:
     # Collect PHV -> (concept, file, block, block identity) mappings per cohort
     phv_hits: dict[str, dict[str, list[tuple[str | None, str, int, str]]]] = {}
     parse_errors: list[tuple[str, str]] = []
+    unread_blocks: list[tuple[str, int, str]] = []
 
     for file_path in yaml_files:
         try:
@@ -222,7 +236,12 @@ def main() -> int:
         for i, block in enumerate(blocks):
             if not isinstance(block, dict):
                 continue
-            for phv, concept, block_index in extract_value_phvs(block, i):
+            try:
+                hits = list(extract_value_phvs(block, i))
+            except TypeError as exc:
+                unread_blocks.append((rel_path, i, str(exc)))
+                continue
+            for phv, concept, block_index in hits:
                 phv_hits[cohort][phv].append((concept, rel_path, block_index, ids[i]))
 
     # Identify duplicates: PHVs mapped to multiple distinct concepts
@@ -254,6 +273,9 @@ def main() -> int:
         all_findings.append(_known_issues.mark_unrun(Finding(
             rel_path, -1, "2.8", "ERROR", f"YAML parse error, file not checked: {first_line}"
         )))
+    for rel_path, block_idx, err in unread_blocks:
+        all_findings.append(_known_issues.mark_unrun(Finding(
+            rel_path, block_idx, "2.8", "ERROR", f"block not checked: {err}")))
 
     # -----------------------------------------------------------------------
     # Report

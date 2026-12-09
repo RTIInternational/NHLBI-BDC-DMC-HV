@@ -69,8 +69,27 @@ class IdValue:
 
     @property
     def label(self) -> str:
-        """The literal text of the seed with its leading ``:`` separator removed."""
+        """The literal text of the seed with its leading ``:`` separator removed. For display and
+        for rules about the visit's name; two ids with one label can still differ (:attr:`key`)."""
         return "".join(p for p in self.parts if isinstance(p, str)).lstrip(":").strip()
+
+    @property
+    def key(self) -> tuple:
+        """The identity of the id linkml-map emits: the namespace and the exact seed, every
+        ``str({phv})`` placeholder one :data:`ANY_SEED` whatever column it names (each table
+        seeds a Visit id with its own participant column; 5.11 judges that column). linkml-map
+        hashes the seed text unnormalised, so ``':X'``, ``': X '`` and ``'X'`` are three ids."""
+        return (self.namespace,
+                tuple(ANY_SEED if isinstance(p, Seed) else p for p in self.parts))
+
+    @property
+    def seed_text(self) -> str:
+        """The seed as written, each placeholder shown as ``{id}``: ``{id}:ZZZ EXAM 1``."""
+        return "".join("{id}" if isinstance(p, Seed) else p for p in self.parts)
+
+
+#: The placeholder :attr:`IdValue.key` puts in place of every seed column.
+ANY_SEED = Seed("")
 
 
 def _encode(expr: str) -> tuple[str, dict[str, Seed]]:
@@ -234,6 +253,16 @@ def slot_ids(slot_def) -> list[IdValue]:
 def labels(values, include_fallback: bool = False) -> set[str]:
     """The visit labels of ``values``; fallback arms are dropped unless asked for."""
     return {v.label for v in values if v.label and (include_fallback or not v.fallback)}
+
+
+def keyed(values, include_fallback: bool = False) -> dict[tuple, IdValue]:
+    """``{key: value}`` for the values :func:`labels` keeps: the exact ids (:attr:`IdValue.key`)
+    referential rules compare, each with a value to display."""
+    out: dict[tuple, IdValue] = {}
+    for v in values:
+        if v.label and (include_fallback or not v.fallback):
+            out.setdefault(v.key, v)
+    return out
 
 
 # -- Evaluating an expression on known codes ---------------------------------------------------

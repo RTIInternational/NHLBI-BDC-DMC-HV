@@ -8,6 +8,8 @@ in test_known_issues_e2e.py.
 Run: python -m pytest hv-lint/tests/test_gate_hardening.py
 """
 
+import importlib
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -21,6 +23,32 @@ for sub in ("", "phase-2"):
     sys.path.insert(0, str(HVLINT / sub))
 import _known_issues as K  # noqa: E402
 import validate_model_conformance as vmc  # noqa: E402
+
+#: The through-main Phase 2 tests below are the only ones that drive Phase 2's main(). Offline, a
+#: machine without the linkml packages or the network skips them; CI installs both, so there the
+#: same condition is a failure -- a skip would let the job pass with Phase 2's main untested.
+IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def _cannot_run(reason: str) -> None:
+    if IN_CI:
+        pytest.fail(f"{reason} (a failure under GITHUB_ACTIONS, not a skip)")
+    pytest.skip(reason)
+
+
+def _phase2_deps() -> None:
+    for mod in ("linkml_runtime", "linkml_map"):
+        try:
+            importlib.import_module(mod)
+        except ImportError as exc:
+            _cannot_run(f"{mod} is not installed ({exc})")
+
+
+def _run_phase2(t):
+    res = t.run("phase-2/validate_model_conformance.py", "--cohort", t.cohort)
+    if "Failed to load BDCHM schema" in res.stderr:
+        _cannot_run("the pinned BDC-HM schema could not be fetched: " + res.stderr[-500:])
+    return res
 
 
 @dataclass
@@ -152,15 +180,12 @@ def test_frozen_key_fallback_fails_in_ci_and_names_the_real_exception(tmp_path):
 
 def test_phase2_empty_file_is_a_new_finding_through_main(tmp_path):
     """2.0 was outside Phase 2's checks= set, so its WARNING was never ratcheted."""
-    pytest.importorskip("linkml_runtime")
-    pytest.importorskip("linkml_map")
+    _phase2_deps()
     t = E.Tree(tmp_path, "CHS")
     (t.dir / "diabetes.yaml").write_text(_status("            '0': ABSENT\n"
                                                  "            '1': PRESENT\n"), encoding="utf-8")
     (t.dir / "hdl.yaml").write_text("# every block commented out\n", encoding="utf-8")
-    res = t.run("phase-2/validate_model_conformance.py", "--cohort", "CHS")
-    if "Failed to load BDCHM schema" in res.stderr:
-        pytest.skip("the pinned BDC-HM schema could not be fetched")
+    res = _run_phase2(t)
     assert res.returncode == 1, res.stdout[-1500:]
     assert re.search(r"new WARNING \[2\.0\] in CHS: CHS-ingest/hdl\.yaml \| \S+ \| Empty file",
                      res.stdout)
@@ -192,13 +217,10 @@ def _condition(extra: str) -> str:
 
 
 def _phase2(tmp_path, text: str):
-    pytest.importorskip("linkml_runtime")
-    pytest.importorskip("linkml_map")
+    _phase2_deps()
     t = E.Tree(tmp_path, "CHS")
     (t.dir / "diabetes.yaml").write_text(text, encoding="utf-8")
-    res = t.run("phase-2/validate_model_conformance.py", "--cohort", "CHS")
-    if "Failed to load BDCHM schema" in res.stderr:
-        pytest.skip("the pinned BDC-HM schema could not be fetched")
+    res = _run_phase2(t)
     return res
 
 

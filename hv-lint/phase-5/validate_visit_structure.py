@@ -66,7 +66,8 @@ import _known_issues  # noqa: E402
 import _visit_ids  # noqa: E402
 import _expr  # noqa: E402
 from _derivations import (  # noqa: E402
-    iter_class_derivations, iter_nested_class_derivs, walk_slot_derivations,
+    bare_reference_problem, iter_class_derivations, iter_nested_class_derivs,
+    walk_slot_derivations,
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "phase-3"))
@@ -172,6 +173,8 @@ class VisitReference:
     visit_id: str | None
     visit_labels: set[str]
     is_dynamic: bool
+    # The exact ids the reference emits (:attr:`_visit_ids.IdValue.key`), each with its value.
+    visit_keys: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -201,6 +204,19 @@ def extract_visit_labels_from_expr(expr: str) -> tuple[set[str], bool]:
         return _visit_ids.labels(_visit_ids.enumerate_ids(str(expr))), is_dynamic
     except _visit_ids.Unparsed:
         return set(), is_dynamic
+
+
+def visit_keys_of(source: str, visit_slot: dict) -> dict:
+    """The exact ids (:func:`_visit_ids.keyed`) a ``value`` or ``expr`` visit slot emits: a
+    static value is one plain-string id, an unparsed expression none."""
+    if source == "value":
+        text = str(visit_slot["value"])
+        iv = _visit_ids.IdValue(None, (text,))
+        return {iv.key: iv} if text else {}
+    try:
+        return _visit_ids.keyed(_visit_ids.enumerate_ids(str(visit_slot["expr"])))
+    except _visit_ids.Unparsed:
+        return {}
 
 
 def extract_phvs_from_expr(expr: str) -> set[str]:
@@ -422,12 +438,8 @@ def scan_transform_file(
     for idx, block in enumerate(blocks_data):
         if not isinstance(block, dict):
             continue
-        class_derivs = block.get("class_derivations", {})
-
-        for class_name, class_def in class_derivs.items():
+        for class_name, class_def in iter_class_derivations(block.get("class_derivations")):
             if class_name == "Visit":
-                continue
-            if not isinstance(class_def, dict):
                 continue
 
             pht = class_def.get("populated_from")
@@ -457,6 +469,7 @@ def scan_transform_file(
                         visit_id=visit_id,
                         visit_labels=visit_labels_set,
                         is_dynamic=is_dynamic,
+                        visit_keys=visit_keys_of(source, visit_slot),
                     ))
 
             transform_blocks.append(TransformBlock(
@@ -511,6 +524,7 @@ def _scan_nested_visit_refs(
                     visit_id=visit_id,
                     visit_labels=visit_labels_set,
                     is_dynamic=is_dynamic,
+                    visit_keys=visit_keys_of(source, visit_slot),
                 ))
 
 
@@ -606,11 +620,13 @@ def check_5_1_uniqueness(registry: VisitRegistry, counts_for=None) -> list[Findi
 
     if registry.uses_dynamic_ids:
         findings.extend(_fallback_duplicates(registry, counts_for))
-        by_label: dict[str, list[VisitBlock]] = {}
+        # Grouped by exact id, not label: two blocks whose seeds differ only in spacing or the
+        # ``:`` separator emit two different ids, so they are not duplicates.
+        by_key: dict = {}
         for vb in registry.blocks:
-            for label in sorted(vb.visit_labels):
-                by_label.setdefault(label, []).append(vb)
-        for label, vbs in sorted(by_label.items()):
+            for key, label in _block_keys(vb).items():
+                by_key.setdefault(key, (label, []))[1].append(vb)
+        for _key, (label, vbs) in sorted(by_key.items(), key=lambda kv: (kv[1][0], repr(kv[0]))):
             if len(vbs) < 2:
                 continue
             # Each table's anchor is its block with the smallest known-issue identity, not its
@@ -668,6 +684,18 @@ def check_5_1_uniqueness(registry: VisitRegistry, counts_for=None) -> list[Findi
     return findings
 
 
+def _block_keys(vb: VisitBlock) -> dict:
+    """``{exact id key: label}`` of the ids a Visit block emits through non-fallback arms
+    (:attr:`_visit_ids.IdValue.key`); a static ``value`` id is one plain-string id. A block
+    carrying labels but no enumerated ids is keyed by label."""
+    if vb.id_values is not None:
+        return {k: iv.label for k, iv in _visit_ids.keyed(vb.id_values).items()}
+    if vb.visit_id is not None:
+        iv = _visit_ids.IdValue(None, (vb.visit_id,))
+        return {iv.key: vb.visit_id}
+    return {("label", label): label for label in vb.visit_labels}
+
+
 def _visit_admits(vb: VisitBlock):
     """``vb``'s ``filter_rows`` verdict on a row ``{phv: code}``, or None with no filter."""
     if not vb.filter_rows:
@@ -714,7 +742,7 @@ def _fallback_duplicates(registry: VisitRegistry, counts_for) -> list[Finding]:
                 if b is a:
                     continue
                 for f in fallbacks:
-                    if f.label in a.visit_labels and f.label in b.visit_labels:
+                    if f.key in _block_keys(a) and f.key in _block_keys(b):
                         continue
                     key = _untabled(f)
                     if per_code is None:
@@ -764,10 +792,15 @@ def _may_emit(vb: VisitBlock, phv: str, code: str, key) -> bool:
 
 
 def reachable_fallback_labels(registry: VisitRegistry, counts_for) -> set[str]:
-    """The fallback labels of Visit blocks that observed codes reach, past each block's own
-    ``filter_rows``: those Visits are emitted, so 5.2 counts them as defined. A block whose
-    reach cannot be evaluated adds nothing."""
-    out: set[str] = set()
+    """The labels of :func:`reachable_fallback_keys`."""
+    return set(reachable_fallback_keys(registry, counts_for).values())
+
+
+def reachable_fallback_keys(registry: VisitRegistry, counts_for) -> dict:
+    """``{exact id key: label}`` of the fallback ids of Visit blocks that observed codes reach,
+    past each block's own ``filter_rows``: those Visits are emitted, so 5.2 counts them as
+    defined. A block whose reach cannot be evaluated adds nothing."""
+    out: dict = {}
     if counts_for is None:
         return out
     for vb in registry.blocks:
@@ -778,7 +811,7 @@ def reachable_fallback_labels(registry: VisitRegistry, counts_for) -> set[str]:
         except _visit_ids.Unparsed:
             continue
         for _, ids in per_code.values():
-            out |= {iv.label for iv in ids}
+            out.update({iv.key: iv.label for iv in ids})
     return out
 
 
@@ -789,19 +822,34 @@ def check_5_2_referential_integrity(
 ) -> list[Finding]:
     """5.2: Every associated_visit reference resolves to a Visit block of the cohort.
 
-    A label is defined when a Visit block emits it through a non-fallback arm, or through a
-    fallback arm that observed codes reach (:func:`reachable_fallback_labels`, with
-    ``counts_for``). Every other label an entity's non-fallback arm emits is a WARNING, whatever
-    its wording. Entity fallback labels are judged in :func:`check_5_12_id_coverage`.
+    A reference resolves only to the exact id a Visit block emits (:attr:`_visit_ids.IdValue.key`:
+    the namespace and the seed text linkml-map hashes), through a non-fallback arm or through a
+    fallback arm that observed codes reach (:func:`reachable_fallback_keys`, with ``counts_for``).
+    The label is for the message only: a reference whose label a Visit block emits under another
+    seed (``': X '`` against ``':X'``) points at no Visit. Every unresolved id an entity's
+    non-fallback arm emits is a WARNING. Entity fallback labels are judged in
+    :func:`check_5_12_id_coverage`.
     """
     findings: list[Finding] = []
-    defined = registry.all_labels | reachable_fallback_labels(registry, counts_for)
+    defined: dict = {}
+    for vb in registry.blocks:
+        defined.update(_block_keys(vb))
+    defined.update(reachable_fallback_keys(registry, counts_for))
+    seeds_of: dict[str, set[str]] = {}       # label -> the ids Visit blocks emit under it
+    for vb in registry.blocks:
+        if vb.id_values is not None:
+            for iv in _visit_ids.keyed(vb.id_values).values():
+                seeds_of.setdefault(iv.label, set()).add(_show_id(iv))
+        elif vb.visit_id is not None:
+            seeds_of.setdefault(vb.visit_id, set()).add(repr(vb.visit_id))
+        else:
+            for label in vb.visit_labels:
+                seeds_of.setdefault(label, set())
 
     for ref in all_refs:
         if ref.visit_id and not ref.is_dynamic:
-            # Static reference -- must match a static ID or known label
-            if (ref.visit_id not in registry.static_ids
-                    and ref.visit_id not in defined):
+            iv = _visit_ids.IdValue(None, (ref.visit_id,))
+            if iv.key not in defined and ("label", ref.visit_id) not in defined:
                 findings.append(Finding(
                     file=ref.file,
                     block=ref.block_index,
@@ -812,9 +860,26 @@ def check_5_2_referential_integrity(
                         f"does not match any Visit ID in {registry.file_path}"
                     ),
                 ))
+        elif ref.visit_keys:
+            for key, iv in sorted(ref.visit_keys.items(),
+                                  key=lambda kv: (kv[1].label, repr(kv[0]))):
+                if key in defined or ("label", iv.label) in defined:
+                    continue
+                if iv.label not in seeds_of:
+                    message = (f"{ref.class_name}.associated_visit label '{iv.label}' not found "
+                               f"in {registry.file_path}")
+                else:
+                    message = (f"{ref.class_name}.associated_visit label '{iv.label}' emits "
+                               f"{_show_id(iv)}, but the Visit blocks emit "
+                               f"{', '.join(sorted(seeds_of[iv.label]))} -- linkml-map hashes "
+                               f"the seed as written, so these rows link to a Visit that does "
+                               f"not exist")
+                findings.append(Finding(file=ref.file, block=ref.block_index, check="5.2",
+                                        severity="WARNING", message=message))
         elif ref.visit_labels:
+            labels_defined = set(defined.values())
             for label in sorted(ref.visit_labels):
-                if label not in defined:
+                if label not in labels_defined:
                     findings.append(Finding(
                         file=ref.file,
                         block=ref.block_index,
@@ -827,6 +892,13 @@ def check_5_2_referential_integrity(
                     ))
 
     return findings
+
+
+def _show_id(iv) -> str:
+    """An id as linkml-map computes it: ``uuid5('<namespace>', '{id}:X')``, or the plain string."""
+    if iv.namespace is None:
+        return repr(iv.seed_text)
+    return f"uuid5({iv.namespace!r}, {iv.seed_text!r})"
 
 
 _ID_SLOTS = ("id", "associated_visit", "associated_participant")
@@ -883,11 +955,9 @@ def _id_sites(block: dict):
                     if isinstance(ndef, dict):
                         yield from walk(ncls, ndef, tables, filters, depth + 1)
 
-    cds = block.get("class_derivations") if isinstance(block, dict) else None
-    if isinstance(cds, dict):
-        for cls_name, cls_def in cds.items():
-            if isinstance(cls_def, dict):
-                yield from walk(cls_name, cls_def, (), (), 0)
+    if isinstance(block, dict):
+        for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
+            yield from walk(cls_name, cls_def, (), (), 0)
 
 
 def _id_exprs(block: dict):
@@ -1699,9 +1769,9 @@ def check_5_11_participant_seed(
           :func:`participant_ids` derives it from the same index;
       (b) a visit seed set that differs from the participant seed set at the same level (the
           participant is inherited from the enclosing class when a nested one has none);
-      (c) an unqualified seed in no enclosing table (the class's ``populated_from`` and those of
-          the classes around it, as 3.5 reads reachability): a bare reference to another table
-          is None in linkml-map, so participant and visit are emitted empty.
+      (c) an unqualified seed linkml-map cannot read bare (``bare_reference_problem``, the rule
+          3.5 applies: only the class's own or inherited table), so participant and visit are
+          emitted empty or the row raises.
 
     Name-based on purpose: shareid and idtype are adjacent accessions in FHS tables but the
     distance varies by table, so a distance rule would be wrong. One ERROR per reason, so a
@@ -1726,8 +1796,8 @@ def check_5_11_participant_seed(
         for idx, block in enumerate(blocks):
             if not isinstance(block, dict):
                 continue
-            cds = block.get("class_derivations")
-            if not isinstance(cds, dict):
+            cds = list(iter_class_derivations(block.get("class_derivations")))
+            if not cds:
                 continue
             reasons: list[str] = []
 
@@ -1748,9 +1818,10 @@ def check_5_11_participant_seed(
                         fallback_files.append(rel)
                     if not ids.accepts(name, pht, desc):
                         reasons.append(f"seed {label} is not a participant ID")
-                    if pht and not seed.table and tables and pht not in tables:
-                        reasons.append(f"seed {label} is in another table than "
-                                       f"{', '.join(tables)} and has no join, so it is None")
+                    problem = (bare_reference_problem(tables, pht)
+                               if pht and not seed.table else None)
+                    if problem:
+                        reasons.append(f"seed {label} is read bare but {problem}")
                 if visit and part and {s.phv for s in visit} != {s.phv for s in part}:
                     reasons.append(
                         f"visit seed {sorted({s.phv for s in visit})} differs from participant "
@@ -1762,10 +1833,9 @@ def check_5_11_participant_seed(
                                 npht = ndef.get("populated_from")
                                 level(ncls, ndef, tables + ((npht,) if npht else ()), part)
 
-            for cls_name, cls_def in cds.items():
-                if isinstance(cls_def, dict):
-                    top = cls_def.get("populated_from")
-                    level(cls_name, cls_def, (top,) if top else (), [])
+            for cls_name, cls_def in cds:
+                top = cls_def.get("populated_from")
+                level(cls_name, cls_def, (top,) if top else (), [])
             for reason in dict.fromkeys(reasons):
                 findings.append(Finding(
                     file=rel, block=idx, check="5.11", severity="ERROR",

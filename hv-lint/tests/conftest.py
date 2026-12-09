@@ -34,3 +34,35 @@ def _hermetic_known_issues(tmp_path_factory):
     for name in [k for k in os.environ if k.startswith("HVLINT_")]:
         del os.environ[name]
     os.environ.update(saved)
+
+
+# -- In CI a missing dependency fails, never skips --------------------------------------------
+# The unit-test job installs the full lock, so a test that importorskip()s linkml-map, yamllint or
+# linkml-runtime skipping there means the job ran without the code path it exists to test.
+
+def _import_skip(report) -> bool:
+    return (os.environ.get("GITHUB_ACTIONS") == "true" and report.skipped
+            and "could not import" in str(report.longrepr))
+
+
+def _fail_import_skip(report) -> None:
+    report.outcome = "failed"
+    report.longrepr = (f"skipped in CI on a missing dependency ({report.longrepr}); the "
+                       f"unit-test job installs hv-lint/requirements-lint.txt, so this is a "
+                       f"broken environment, not an optional test")
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if _import_skip(report):
+        _fail_import_skip(report)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_make_collect_report(collector):
+    outcome = yield
+    report = outcome.get_result()
+    if _import_skip(report):
+        _fail_import_skip(report)

@@ -45,7 +45,10 @@ from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
 import _cohorts  # noqa: E402
 import _labels  # noqa: E402
-from _derivations import iter_nested_class_derivs, walk_slot_derivations  # noqa: E402
+from _derivations import (  # noqa: E402
+    IMPLICIT_SOURCE, iter_class_derivations, iter_nested_class_derivs, missing_values_of,
+    walk_slot_derivations, winning_source,
+)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_status_semantic as _css  # noqa: E402  (stats reader and follow-up detector)
 import _value_keys  # noqa: E402  (what a value_mappings key means)
@@ -442,7 +445,7 @@ def check_value_mappings_completeness(
         declared = (detail.codes or {}) if detail else {}
         observed = observed_values(stats, pf)
         keys = {str(k) for k in vm}
-        missing_values = {str(v) for v in (sd.get("missing_values") or [])}
+        missing_values = missing_values_of(sd)
         fill_missing = sd.get("value_if_missing")
         fallback = sd.get("value_if_unmapped")
 
@@ -745,13 +748,7 @@ def check_phv_domain_mismatch(
     if not file_domain:
         return findings
 
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return findings
-
-    for cls_name, cls_def in class_derivs.items():
-        if not isinstance(cls_def, dict):
-            continue
+    for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
         slot_derivs = cls_def.get("slot_derivations")
         if not isinstance(slot_derivs, dict):
             continue
@@ -1077,7 +1074,10 @@ def check_quantity_missing_unit(
 
     Walks every depth (a Quantity inside a MeasurementObservation inside a Set included). The
     value of a Quantity without a unit cannot be interpreted downstream, and a block that
-    converts the value (``* 38.67``) without stating the unit is a silent scale error.
+    converts the value (``* 38.67``) without stating the unit is a silent scale error. A ``unit``
+    slot with no source linkml-map evaluates (``unit:`` null, ``unit: {}``, ``unit: {value:
+    null}``: :func:`winning_source` is the implicit same-name column, which no dbGaP table has)
+    emits no unit, so it is missing too.
     """
     findings: list[Finding] = []
 
@@ -1090,12 +1090,15 @@ def check_quantity_missing_unit(
             obs_type = ot["value"]
         if cls_name == "Quantity":
             numeric = next((n for n in ("value_decimal", "value_integer") if n in slots), None)
-            if numeric and "unit" not in slots and obs_type not in UNITLESS_OBSERVATION_TYPES:
+            no_unit = winning_source(slots.get("unit")) == IMPLICIT_SOURCE
+            if numeric and no_unit and obs_type not in UNITLESS_OBSERVATION_TYPES:
+                what = ("no unit" if "unit" not in slots
+                        else "a unit slot with no source, so no unit")
                 findings.append(Finding(
                     file=rel_path, block=block_idx, check="3.16", severity="ERROR",
                     message=(
                         f"Quantity{(' (in ' + where + ')') if where else ''} has {numeric} but "
-                        f"no unit (observation_type {obs_type or 'none'}) -- the measured value "
+                        f"{what} (observation_type {obs_type or 'none'}) -- the measured value "
                         f"cannot be interpreted. Add the unit, or '1' for a dimensionless value"
                     ),
                 ))
@@ -1106,11 +1109,8 @@ def check_quantity_missing_unit(
                         visit(ncls, ndef, f"{where + '.' if where else ''}{cls_name}.{slot_name}",
                               obs_type)
 
-    class_derivs = block.get("class_derivations")
-    if isinstance(class_derivs, dict):
-        for cls_name, cls_def in class_derivs.items():
-            if isinstance(cls_def, dict):
-                visit(cls_name, cls_def, "", None)
+    for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
+        visit(cls_name, cls_def, "", None)
     return findings
 
 
@@ -1167,8 +1167,9 @@ def check_empty_source(
       first arm cannot see it. The outermost such class is reported; its nested classes are not.
     """
     class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
+    if not isinstance(class_derivs, (dict, list)):
         return []
+    classes = list(iter_class_derivations(class_derivs))
 
     def empty(node) -> list[str] | None:
         phvs = sorted(_known_issues.value_phvs(node))
@@ -1231,11 +1232,11 @@ def check_empty_source(
                     f"value. Remove it, or repoint it to a variable that has data",
                 ))
 
-    for cls_name, cls_def in class_derivs.items():
-        if not isinstance(cls_def, dict) or no_value(cls_name, cls_def, cls_name):
+    for cls_name, cls_def in classes:
+        if no_value(cls_name, cls_def, cls_name):
             continue
         # One top-level class of several can be empty while the block as a whole is not.
-        phvs = empty(cls_def) if len(class_derivs) > 1 else None
+        phvs = empty(cls_def) if len(classes) > 1 else None
         if phvs:
             findings.append(Finding(
                 rel_path, block_idx, "3.19", "ERROR",

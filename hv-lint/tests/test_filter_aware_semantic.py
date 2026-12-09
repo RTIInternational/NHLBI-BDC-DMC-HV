@@ -173,6 +173,20 @@ def test_39_missing_values_discarding_a_real_answer_is_a_warning():
                for x in f)
 
 
+def test_39_scalar_missing_values_is_one_code_as_linkml_map_wraps_it():
+    """linkml-map's ``coerce_missing_values`` wraps a scalar in a one-item list: ``-9`` nulls
+    ``'-9'`` (no crash on an int), and ``'10'`` nulls ``'10'``, not ``'1'`` and ``'0'``."""
+    codes = {"1": "Yes", "0": "No", "-9": "Missing", "10": "Other"}
+    counts = {"1": 40, "0": 60, "-9": 30, "10": 5}
+    mapped = {"1": "PRESENT", "0": "ABSENT", "10": "UNKNOWN"}
+    assert _39(_block(mapped, missing_values=-9), counts, codes) == []
+    assert _39(_block(mapped, missing_values="-9"), counts, codes) == []
+    f = _39(_block(mapped, missing_values="10"), counts, codes)
+    by_code = {x.message.split("'")[1]: x.message for x in f}
+    assert sorted(by_code) == ["-9", "10"], list(by_code.values())
+    assert "missing_values" in by_code["10"] and "missing_values" not in by_code["-9"]
+
+
 def test_39_value_if_unmapped_substantive_answer_keeps_the_tier():
     codes = {"0": "Rarely or none of the time", "1": "Some", "2": "Most"}
     f = _39(_block({"1": "a", "2": "b"}, slot="value", cls="QuestionnaireResponseValue",

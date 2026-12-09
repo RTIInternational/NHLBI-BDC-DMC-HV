@@ -13,19 +13,26 @@ Usage:
 
 Checks implemented:
     3.1  PHV/PHT accession format -- malformed accessions flagged
-    3.2  PHT existence -- referenced PHTs must exist in dbGaP index
+    3.2  PHT existence -- every class table (top-level and nested ``populated_from``) must exist
+         in dbGaP index
     3.3  PHV existence -- referenced PHVs must exist in dbGaP index
     3.4  Qualified reference -- a dotted ``{pht.phv}`` must name the table the PHV is in (ERROR)
     3.5  Cross-table reference without a join -- a BARE ``{phv}`` (or bare ``populated_from``)
-         whose table is neither the block's class table, the ``populated_from`` of an enclosing
-         nested derivation, nor a declared join (ERROR, every slot)
+         whose table is not the table of the class it sits in (its own ``populated_from``, or the
+         one it inherits): not an enclosing class's table, not a declared join (ERROR, every slot)
 
-How linkml-map resolves references (measured on 0.5.3 with dm-bip's own schema step and map
-call; 0.6.1 synthesizes the same joins): a dotted ``{pht.phv}`` and a nested derivation's
-``populated_from`` table are reached through a join it synthesizes on ``dbGaP_Subject_ID``, so
-they produce no finding. A bare reference to another
-table's column makes no join: the value is None on every row (exit 0, one pre-flight log line),
-or, for a ``populated_from`` whose column is in no loaded table, the entity run aborts.
+A reference is read wherever linkml-map evaluates one (``utils/expression_locations.py``): a slot's
+``populated_from`` and ``expr``, ``expression_mappings`` values, ``expression_to_value_mappings``
+keys, both sides of ``expression_to_expression_mappings``, and every class's ``filter_rows`` at any
+depth. A bare cross-table ``{phv}`` in ``filter_rows`` resolves to None, so the filter drops (or
+keeps) every row.
+
+How linkml-map 0.6.1 resolves references: a dotted ``{pht.phv}`` reaches any table, through a
+join it synthesizes on ``dbGaP_Subject_ID`` or the merged row of an enclosing class, so it
+produces no finding. A bare reference reads the table of the class it sits in or of any class
+enclosing it, unless that table is re-joined below a class on another table (ambiguous: raises);
+any other table's column is not in the row (``_derivations.bare_reference_problem`` has the rule
+and its source lines). A declared ``joins`` entry adds no bare column.
 """
 
 from __future__ import annotations
@@ -42,7 +49,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
 import _cohorts  # noqa: E402
-from _derivations import iter_nested_class_derivs, walk_slot_derivations  # noqa: E402
+from _derivations import (  # noqa: E402
+    bare_reference_problem, iter_class_derivations, iter_nested_class_derivs,
+    walk_slot_derivations,
+)
 
 import yaml
 
@@ -171,13 +181,79 @@ def _slot_references(block: dict):
         if isinstance(expr, str):
             for m in REF_RE.finditer(expr):
                 out += _emit(m.group(2), m.group(1), f"expr in {context}")
-        for key_name in ("value_mappings", "expression_to_value_mappings"):
-            mapping = sd.get(key_name)
-            if isinstance(mapping, dict):
-                for k in mapping:
-                    for m in PHV_STRICT_RE.finditer(str(k)):
-                        out += _emit(m.group(), None, f"{key_name} key in {context}")
+        # value_mappings keys are literal codes; the expression fields are read with their
+        # {pht.phv} qualifier, as linkml-map evaluates them
+        mapping = sd.get("value_mappings")
+        if isinstance(mapping, dict):
+            for k in mapping:
+                for m in PHV_STRICT_RE.finditer(str(k)):
+                    out += _emit(m.group(), None, f"value_mappings key in {context}")
+        for key_name, where, text in _mapping_expressions(sd):
+            for m in REF_RE.finditer(text):
+                out += _emit(m.group(2), m.group(1), f"{key_name} {where} in {context}")
         yield from out
+
+
+#: The mapping fields whose entries linkml-map evaluates as expressions, and which side
+#: (``utils/expression_locations.MAPPING_EXPR_FIELDS``).
+_MAPPING_EXPR_FIELDS = {
+    "expression_mappings": ("value",),
+    "expression_to_value_mappings": ("key",),
+    "expression_to_expression_mappings": ("key", "value"),
+}
+
+
+def _mapping_expressions(sd: dict):
+    """Yield ``(field, 'key' | 'value', expression)`` for every expression a slot's mapping
+    fields carry. An entry's value is the string itself or a ``{value: ...}`` mapping."""
+    for key_name, sides in _MAPPING_EXPR_FIELDS.items():
+        mapping = sd.get(key_name)
+        if not isinstance(mapping, dict):
+            continue
+        for k, v in mapping.items():
+            if "key" in sides and isinstance(k, str):
+                yield key_name, "key", k
+            if "value" in sides:
+                if isinstance(v, dict):
+                    v = v.get("value")
+                if isinstance(v, str):
+                    yield key_name, "value", v
+
+
+def _class_sites(block: dict):
+    """Yield ``(class name, class def, tables, path)`` for every class derivation at any depth;
+    ``tables`` are the ``populated_from`` of it and every enclosing class, outermost first (as
+    :class:`_derivations.SlotSite` holds them)."""
+    def walk(cls_name, cls_def, tables, path):
+        pf = cls_def.get("populated_from")
+        if isinstance(pf, str) and pf:
+            tables = tables + (pf,)
+        yield cls_name, cls_def, tables, path
+        slots = cls_def.get("slot_derivations")
+        if isinstance(slots, dict):
+            for slot_name, sd in slots.items():
+                if isinstance(sd, dict):
+                    for ncls, ndef in iter_nested_class_derivs(sd):
+                        if isinstance(ndef, dict):
+                            yield from walk(ncls, ndef, tables, f"{path}{cls_name}.{slot_name}>")
+
+    for cls_name, cls_def in iter_class_derivations(block.get("class_derivations")):
+        yield from walk(cls_name, cls_def, (), "")
+
+
+def _filter_references(block: dict):
+    """Yield ``(tables, phv, qualifier_pht_or_None, context)`` for every PHV a ``filter_rows`` at
+    any depth reads; ``tables`` as :func:`_class_sites` gives them."""
+    for cls_name, cls_def, tables, path in _class_sites(block):
+        flt = cls_def.get("filter_rows")
+        if not isinstance(flt, str):
+            continue
+        seen: set = set()
+        for m in REF_RE.finditer(flt):
+            if (m.group(2), m.group(1)) not in seen:
+                seen.add((m.group(2), m.group(1)))
+                where = f"{path}{cls_name}" if path else cls_name
+                yield tables, m.group(2), m.group(1), f"filter_rows on {where}"
 
 
 # ---------------------------------------------------------------------------
@@ -192,14 +268,7 @@ def _collect_accession_strings(block: dict) -> list[tuple[str, str]]:
     regex would silently skip.
     """
     results: list[tuple[str, str]] = []
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return results
-
-    for class_name, class_def in class_derivs.items():
-        if not isinstance(class_def, dict):
-            continue
-
+    for class_name, class_def in iter_class_derivations(block.get("class_derivations")):
         # Class populated_from (PHT)
         pf = class_def.get("populated_from")
         if isinstance(pf, str):
@@ -207,6 +276,7 @@ def _collect_accession_strings(block: dict) -> list[tuple[str, str]]:
                 results.append((m.group(), f"populated_from on {class_name}"))
             for m in PHV_LOOSE_RE.finditer(pf):
                 results.append((m.group(), f"populated_from on {class_name}"))
+        results.extend(_filter_accessions(class_def, class_name))
 
         # Joins -- linkml-map defines `joins` as Dict[str, AliasedClass]
         # where the key is the alias of the joined class (the PHT in this
@@ -273,6 +343,13 @@ def _collect_slot_accessions(
                     if isinstance(k, str):
                         for m in PHV_LOOSE_RE.finditer(k):
                             results.append((m.group(), f"{key_name} in {slot_name} on {class_name}"))
+        for key_name, where, text in _mapping_expressions(slot_def):
+            if key_name == "expression_to_value_mappings":
+                continue
+            for rx in (PHV_LOOSE_RE, PHT_LOOSE_RE):
+                for m in rx.finditer(text):
+                    results.append(
+                        (m.group(), f"{key_name} {where} in {slot_name} on {class_name}"))
 
         # Recurse into nested class derivations (list-based or legacy
         # object_derivations)
@@ -282,10 +359,20 @@ def _collect_slot_accessions(
                 if isinstance(npf, str):
                     for m in PHT_LOOSE_RE.finditer(npf):
                         results.append((m.group(), f"nested populated_from on {nested_cls}"))
+                results.extend(_filter_accessions(nested_def, nested_cls))
                 nested_slots = nested_def.get("slot_derivations")
                 if isinstance(nested_slots, dict):
                     results.extend(_collect_slot_accessions(nested_slots, nested_cls))
     return results
+
+
+def _filter_accessions(class_def: dict, class_name: str) -> list[tuple[str, str]]:
+    """The accession-like strings of a class's ``filter_rows``."""
+    flt = class_def.get("filter_rows")
+    if not isinstance(flt, str):
+        return []
+    return [(m.group(), f"filter_rows on {class_name}")
+            for rx in (PHV_LOOSE_RE, PHT_LOOSE_RE) for m in rx.finditer(flt)]
 
 
 def check_accession_format(
@@ -329,14 +416,7 @@ def check_block(
 ) -> list[Finding]:
     """Run checks 3.2-3.5 on a single block."""
     findings: list[Finding] = []
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return findings
-
-    for class_name, class_def in class_derivs.items():
-        if not isinstance(class_def, dict):
-            continue
-
+    for class_name, class_def in iter_class_derivations(block.get("class_derivations")):
         raw_pht = class_def.get("populated_from", "")
         class_pht = raw_pht if isinstance(raw_pht, str) and PHT_STRICT_RE.fullmatch(raw_pht) else ""
         raw_joins = class_def.get("joins")
@@ -356,20 +436,12 @@ def check_block(
                 ))
             slot_derivs = {}
 
-        # Collect join PHTs for cross-table detection. linkml-map's
-        # canonical form is Dict[str, AliasedClass] keyed by the joined
-        # class alias (the PHT in this repo). The list form carries the
-        # PHT in each item's populated_from.
-        join_phts: set[str] = set()
+        # Join key PHVs (3.3). A declared join makes no BARE column readable, so its table is
+        # not collected for 3.5 (``_derivations.bare_reference_problem``).
         join_phvs: list[tuple[str, str]] = []
         if isinstance(raw_joins, dict):
-            for k, v in raw_joins.items():
-                if isinstance(k, str) and PHT_STRICT_RE.fullmatch(k):
-                    join_phts.add(k)
+            for v in raw_joins.values():
                 if isinstance(v, dict):
-                    jpht = v.get("populated_from", "")
-                    if isinstance(jpht, str) and PHT_STRICT_RE.fullmatch(jpht):
-                        join_phts.add(jpht)
                     for key_field in ("source_key", "lookup_key"):
                         kv = v.get(key_field)
                         if isinstance(kv, str):
@@ -377,12 +449,6 @@ def check_block(
                                 join_phvs.append(
                                     (m.group(), f"{key_field} in joins on {class_name}")
                                 )
-        elif isinstance(raw_joins, list):
-            for j in raw_joins:
-                if isinstance(j, dict):
-                    jpht = j.get("populated_from", "")
-                    if isinstance(jpht, str) and PHT_STRICT_RE.fullmatch(jpht):
-                        join_phts.add(jpht)
 
         # -- Check 3.2: PHT existence --
         if class_pht and class_pht not in dbgap.valid_phts:
@@ -400,9 +466,26 @@ def check_block(
                     f"PHV '{phv}' ({context}) not found in dbGaP index"
                 ))
 
-        # -- Checks 3.3 / 3.4 / 3.5 over every slot at every depth --
         block_view = {"class_derivations": {class_name: class_def}}
-        for site, phv, qualifier, context in _slot_references(block_view):
+
+        # -- Check 3.2 for a nested derivation's table: linkml-map joins it on the subject ID --
+        for ncls, _ndef, tables, path in _class_sites(block_view):
+            if not path:
+                continue
+            npht = tables[-1] if tables else ""
+            if (isinstance(_ndef.get("populated_from"), str) and npht
+                    and PHT_STRICT_RE.fullmatch(npht) and npht not in dbgap.valid_phts):
+                findings.append(Finding(
+                    rel_path, block_idx, "3.2", "ERROR",
+                    f"PHT '{npht}' on nested {ncls} (in {path.rstrip('>')}) not found in "
+                    f"dbGaP variable index"
+                ))
+
+        # -- Checks 3.3 / 3.4 / 3.5 over every slot and every filter_rows at every depth --
+        refs = [(site.tables, phv, qualifier, context)
+                for site, phv, qualifier, context in _slot_references(block_view)]
+        refs += list(_filter_references(block_view))
+        for site_tables, phv, qualifier, context in refs:
             if phv not in dbgap.phv_to_pht:
                 findings.append(Finding(
                     rel_path, block_idx, "3.3", "ERROR",
@@ -420,17 +503,13 @@ def check_block(
                 continue
             if not class_pht:
                 continue
-            reachable = set(site.tables) | join_phts
-            if actual_pht in reachable:
+            problem = bare_reference_problem(site_tables, actual_pht)
+            if problem is None:
                 continue
             findings.append(Finding(
                 rel_path, block_idx, "3.5", "ERROR",
-                f"PHV '{phv}' ({context}) belongs to {actual_pht}, which is not the class table "
-                f"{class_pht}"
-                + (f", an enclosing nested table ({', '.join(site.tables[1:])})"
-                   if len(site.tables) > 1 else "")
-                + " or a declared join -- a bare cross-table reference resolves to None in "
-                f"linkml-map (write {{{actual_pht}.{phv}}} or use the block's own table's variable)"
+                f"PHV '{phv}' ({context}) belongs to {actual_pht}: {problem} (write "
+                f"{{{actual_pht}.{phv}}} or use a variable of the class's own table)"
             ))
 
     return findings

@@ -28,7 +28,7 @@ import random
 import re
 from dataclasses import dataclass
 
-from _derivations import IMPLICIT_SOURCE, iter_nested_class_derivs, winning_source
+from _derivations import IMPLICIT_SOURCE, iter_nested_class_derivs, missing_values_of, winning_source
 from linkml_map.utils.dynamic_object import DynObj
 from linkml_map.utils.eval_utils import eval_expr_with_mapping
 
@@ -124,18 +124,10 @@ class _Vars:
 
 
 def _nested_items(sd: dict) -> list[tuple[str, dict]]:
-    """(class name, class derivation) for each nested derivation on a slot: the list-form
-    ``class_derivations`` and the ``object_derivations`` form, read by the shared
-    ``_derivations.iter_nested_class_derivs``. A malformed container is rule 2.5's and is
-    left out here."""
-    cds, ods = sd.get("class_derivations"), sd.get("object_derivations")
-    well_formed = {
-        "class_derivations": [cd for cd in cds if isinstance(cd, dict)] if isinstance(cds, list) else [],
-        "object_derivations": [od for od in ods if isinstance(od, dict)
-                               and isinstance(od.get("class_derivations"), dict)]
-        if isinstance(ods, list) else [],
-    }
-    return [(name, spec) for name, spec in iter_nested_class_derivs(well_formed)
+    """(class name, class derivation) for each nested derivation on a slot, in every form
+    linkml-map loads, read by the shared ``_derivations.iter_nested_class_derivs``. A malformed
+    container or item is rule 2.5's and is left out here."""
+    return [(name, spec) for name, spec in iter_nested_class_derivs(sd)
             if isinstance(name, str) and isinstance(spec, dict)]
 
 
@@ -156,7 +148,7 @@ def _collect(class_def: dict, slots: list[str] | None, v: _Vars) -> None:
                 v.add_expr(sd["expr"])
             elif src == "populated_from" and isinstance(sd.get("populated_from"), str):
                 keys = [str(k) for k in (sd.get("value_mappings") or {})] if isinstance(sd.get("value_mappings"), dict) else []
-                v.add_source(sd["populated_from"], keys + [str(m) for m in (sd.get("missing_values") or [])])
+                v.add_source(sd["populated_from"], keys + sorted(missing_values_of(sd)))
 
 
 def _bindings(order: list[str], combo: tuple, unmatched: frozenset) -> dict:
@@ -198,6 +190,9 @@ class _Run:
             return UNKNOWN
 
     def slot_value(self, cls: str, slot: str, sd, b: dict, path: str):
+        if sd is None:
+            # a null body loads as a slot with no source: always null (see IMPLICIT_SOURCE below)
+            return None
         if not isinstance(sd, dict):
             return UNKNOWN
         # the source linkml-map reads is the first one set (_derivations.SOURCE_KEYS)
@@ -214,8 +209,10 @@ class _Run:
             return None if _null(sd["value"]) else sd["value"]
         if key == "expr":
             return self.ev(sd["expr"], b, path, cls, slot)
-        if key == IMPLICIT_SOURCE and "value" in sd:
-            # `value: null` with no other source: reported as null, never assumed to fill
+        if key == IMPLICIT_SOURCE:
+            # No source is set (`value: null`, `expr: ""`, `populated_from: ""`, `{}`, only
+            # modifiers): linkml-map reads the source column named like the slot. A dbGaP table's
+            # columns are phv accessions, never a BDC-HM slot name, so the slot is always null.
             return None
         src = sd.get("populated_from") if key == "populated_from" else None
         if isinstance(src, str):
@@ -224,7 +221,7 @@ class _Run:
                 v = getattr(b.get(t), col, None)
             else:
                 v = b.get(src)
-            if _null(v) or str(v) in {str(m) for m in (sd.get("missing_values") or [])}:
+            if _null(v) or str(v) in missing_values_of(sd):
                 return sd.get("value_if_missing")
             vm = sd.get("value_mappings")
             if isinstance(vm, dict):

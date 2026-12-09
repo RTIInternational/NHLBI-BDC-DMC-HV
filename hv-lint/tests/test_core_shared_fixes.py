@@ -231,3 +231,54 @@ def test_shared_precedence_table_matches_linkml_map_derive_slot():
     assert _derivations.winning_source({"value": 0, "expr": "{x}"}) == "value"
     assert _derivations.winning_source({"expr": "", "populated_from": PHV}) == "populated_from"
     assert _derivations.winning_source({}) == _derivations.IMPLICIT_SOURCE
+
+
+def test_empty_model_blocks_and_an_empty_sentinel_are_set_as_linkml_map_loads_them():
+    """An empty ``unit_conversion`` loads as a model object, which is truthy, so it wins over
+    ``expr``; ``missing_values: ""`` is wrapped as ``[""]``, which is set."""
+    tm = pytest.importorskip("linkml_map.datamodel.transformer_model")
+    assert bool(tm.SlotDerivation(name="a", unit_conversion={}).unit_conversion)
+    assert tm.SlotDerivation(name="a", missing_values="").missing_values == [""]
+    assert _derivations.winning_source({"unit_conversion": {}, "expr": "{x}"}) == "unit_conversion"
+    assert _derivations.key_is_set({"missing_values": ""}, "missing_values")
+    assert not _derivations.key_is_set({"missing_values": []}, "missing_values")
+
+
+# -- nested class derivations in every form linkml-map loads ----------------------------------------
+
+def test_iter_nested_class_derivs_reads_a_slot_level_mapping():
+    q = {"slot_derivations": {"value_decimal": {"populated_from": PHV}}}
+    assert list(_derivations.iter_nested_class_derivs({"class_derivations": {"Quantity": q}})) == [
+        ("Quantity", q)]
+    assert list(_derivations.iter_nested_class_derivs({"class_derivations": [{"Quantity": q}]})) == [
+        ("Quantity", q)]
+    # walked to the slot inside it
+    block = {"class_derivations": {"MeasurementObservation": {"slot_derivations": {
+        "value_quantity": {"class_derivations": {"Quantity": q}}}}}}
+    assert "MeasurementObservation.value_quantity>Quantity.value_decimal" in [
+        s.path for s in _derivations.walk_slot_derivations(block)]
+
+
+@pytest.mark.parametrize("item", [{"Quantity": "pht1"}, {"Quantity": ["a"]}, {"Quantity": 1}])
+def test_class_body_neither_mapping_nor_null_is_unrecognized(item):
+    assert _derivations.classify_derivation_item(item)[0] is None
+    assert list(_derivations.iter_class_derivations([item])) == []
+    assert list(_derivations.iter_class_derivations(dict(item))) == []
+    # a null body is a class with no slots
+    assert _derivations.classify_derivation_item({"Quantity": None}) == ("Quantity", {})
+    assert list(_derivations.iter_class_derivations({"Quantity": None})) == [("Quantity", {})]
+
+
+@pytest.mark.parametrize("mv, codes", [
+    (None, set()), ([], set()), (9, {"9"}), ("99", {"99"}), (0, {"0"}), ([9, "M"], {"9", "M"})])
+def test_missing_values_of_reads_a_scalar_as_one_code(mv, codes):
+    assert _derivations.missing_values_of({"missing_values": mv}) == codes
+    assert _derivations.missing_values_of(None) == set()
+
+
+def test_missing_values_of_matches_linkml_map_coercion():
+    tm = pytest.importorskip("linkml_map.datamodel.transformer_model")
+    for mv in (9, "99", [9, "M"]):
+        sd = tm.SlotDerivation(name="s", missing_values=mv)
+        assert {str(m) for m in sd.missing_values} == _derivations.missing_values_of(
+            {"missing_values": mv})

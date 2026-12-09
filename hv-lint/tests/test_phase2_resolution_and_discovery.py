@@ -378,3 +378,141 @@ def test_215_unparseable_settings_file_is_a_cohort_error_marked_unrun(monkeypatc
     cohort = [f for f in found if f.check == "2.15" and f.block == -1]
     assert len(cohort) == 1 and "_ids.yaml: does not parse" in cohort[0].message
     assert getattr(cohort[0], "unrun", False) and rc == 1
+
+# -- structure linkml-map loads or rejects (2.4, 2.5, 2.12 on a slot with no source) -------------
+
+def _linkml_map_loads(cds) -> bool:
+    """Whether linkml-map loads a cohort directory holding these class derivations (the way dm-bip
+    reads a cohort: every spec merged, then loaded once)."""
+    pytest.importorskip("linkml_map")
+    import tempfile
+    import warnings
+
+    from linkml_map.utils.loaders import load_specification
+    from linkml_map.utils.spec_merge import load_and_merge_specs
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "a.yaml").write_text(yaml.safe_dump([{"class_derivations": cds}]), encoding="utf-8")
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                load_specification(load_and_merge_specs((d,)))
+        except Exception:  # noqa: BLE001 - any refusal to load is the answer
+            return False
+    return True
+
+
+@pytest.mark.parametrize("body", [None, {}, {"value": None}, {"expr": ""}, {"populated_from": ""},
+                                  {"missing_values": ["9"]}])
+def test_212_required_slot_with_no_source_is_null(ctx, body):
+    """linkml-map loads each body and reads the same-name column, which a dbGaP table never has:
+    the slot is always null, exactly as `value: null` is."""
+    pytest.importorskip("linkml_map")
+    cds = _condition(condition_status=body)
+    assert _linkml_map_loads(cds)
+    found = _found(cds, ctx, "2.12")
+    assert [f.message.split(" -- ")[0] for f in found] == [
+        "Condition.condition_status is required but comes out null for a row the block emits"]
+    # negative control: a source is set
+    assert _found(_condition(condition_status={"value": "OMOP:4100001"}), ctx, "2.12") == []
+
+
+def test_212_nested_required_slot_with_null_body_is_null(ctx):
+    pytest.importorskip("linkml_map")
+    q = {"populated_from": "pht000001", "slot_derivations": {
+        "value_decimal": {"populated_from": "phv2"}, "unit": None}}
+    found = _found(_measurement({"class_derivations": [{"Quantity": q}]}), ctx, "2.12")
+    assert any("value_quantity -> Quantity.unit is required but comes out null" in f.message
+               for f in found), [f.message for f in found]
+
+
+def test_24_null_slot_derivations_is_a_load_failure(ctx):
+    top = {"Condition": {"populated_from": "pht000001", "slot_derivations": None}}
+    nested = _measurement({"class_derivations": [{"Quantity": {"slot_derivations": None}}]})
+    for cds, where in ((top, "Condition"), (nested, "MeasurementObservation.value_quantity.Quantity")):
+        assert not _linkml_map_loads(cds)
+        msgs = [(f.severity, f.message) for f in _found(cds, ctx, "2.4")]
+        expected = (f"{where} slot_derivations is null: linkml-map fails to load the cohort; "
+                    f"list the slots or delete the key")
+        assert ("ERROR", expected) in msgs, msgs
+    # negative control: the key absent is the "no slot_derivations" WARNING, and loads
+    absent = {"Condition": {"populated_from": "pht000001"}}
+    assert _linkml_map_loads(absent)
+    assert [f.severity for f in _found(absent, ctx, "2.4")
+            if "slot_derivations" in f.message] == ["WARNING"]
+
+
+@pytest.mark.parametrize("cds, where", [
+    ({"Condition": "pht1"}, "Condition class derivation body is str"),
+    ([{"Condition": "pht1"}], "class_derivations item 0 is not a recognized derivation"),
+    (_measurement({"class_derivations": [{"Quantity": ["a"]}]}),
+     ("class_derivation item 0 on MeasurementObservation.value_quantity is not a recognized "
+      "derivation: expected `- name: X` or a single class-keyed mapping `- X: {...}`, class body "
+      "is list, expected a mapping")),
+    (_measurement({"class_derivations": {"Quantity": "pht1"}}),
+     "class_derivations entry 'Quantity' on MeasurementObservation.value_quantity is str"),
+    (_measurement({"class_derivations": {"Quantity": None}}),
+     "class_derivations entry 'Quantity' on MeasurementObservation.value_quantity is NoneType"),
+])
+def test_25_class_body_linkml_map_rejects_is_reported_not_linted_as_empty(ctx, cds, where):
+    assert not _linkml_map_loads(cds)
+    found = vmc.validate_class_derivations(cds, 0, "CHS-ingest/x.yaml", ctx)
+    assert [f.check for f in found if where in f.message] == ["2.5"], [f.message for f in found]
+    # read as an empty class it would also say the class misses its slots
+    assert not [f for f in found if "has no slot_derivations" in f.message]
+
+
+def test_25_null_class_body_loads_and_stays_an_empty_class(ctx):
+    for cds in ({"Condition": None}, [{"Condition": None}]):
+        assert _linkml_map_loads(cds)
+        found = vmc.validate_class_derivations(cds, 0, "CHS-ingest/x.yaml", ctx)
+        assert not [f for f in found if f.check == "2.5"]
+        assert "Condition missing required slot 'condition_status'" in [f.message for f in found]
+
+
+def test_25_slot_level_class_derivations_mapping_is_read(ctx):
+    """linkml-map loads `value_quantity: {class_derivations: {Quantity: {...}}}`; the rules reach
+    inside it as they do the list form."""
+    q = _quantity({"populated_from": "phv3", "value_mappings": {"1": "mg"}})
+    cds = _measurement({"class_derivations": {"Quantity": q}})
+    assert _linkml_map_loads(cds)
+    found = vmc.validate_class_derivations(cds, 0, "CHS-ingest/x.yaml", ctx)
+    assert not [f for f in found if f.check == "2.5"], [f.message for f in found]
+    assert any("value_quantity -> Quantity.unit is required but comes out null" in f.message
+               for f in found if f.check == "2.12")
+    wrong = _measurement({"class_derivations": {"Condition": {"slot_derivations": {}}}})
+    assert [f.check for f in vmc.validate_class_derivations(wrong, 0, "CHS-ingest/x.yaml", ctx)
+            if "does not match expected range" in f.message] == ["2.5b"]
+
+
+def test_24_list_form_slot_derivations_is_an_error_naming_the_form(ctx):
+    cds = {"Condition": {"populated_from": "pht000001", "slot_derivations": [
+        {"name": "condition_status", "value": "OMOP:4100001"}]}}
+    assert _linkml_map_loads(cds)
+    (f,) = [f for f in _found(cds, ctx, "2.4") if "slot_derivations is" in f.message]
+    assert f.severity == "ERROR" and "HV-Lint reads only the mapping form" in f.message
+
+
+def test_24_slot_body_linkml_map_rejects_is_reported(ctx):
+    cds = _condition(description="phv1")
+    assert not _linkml_map_loads(cds)
+    assert [f.message for f in _found(cds, ctx, "2.4")] == [
+        ("Condition.description slot derivation is str, expected a mapping: linkml-map fails to "
+         "load the cohort")]
+
+
+# -- 2.7 reads every literal an expression returns -------------------------------------------------
+
+@pytest.mark.parametrize("expr", [
+    "None if {phv1} == 'M' else 'PRESNT'",
+    "'PRESNT' if {phv1} == '1' else None",
+    "'OMOP:4100001' if {phv1} == '1' else ('PRESNT' if {phv1} == '2' else None)",
+    "'PRESNT'",
+])
+def test_27_conditional_and_constant_results_are_checked(ctx, expr):
+    (f,) = _found(_condition(condition_status={"expr": expr}), ctx, "2.7")
+    assert f.message.startswith("expr result 'PRESNT' is not a valid member"), f.message
+
+
+def test_27_conditional_test_operands_are_not_results(ctx):
+    expr = "'OMOP:4100001' if {phv1} == 'PRESNT' else None"
+    assert _found(_condition(condition_status={"expr": expr}), ctx, "2.7") == []

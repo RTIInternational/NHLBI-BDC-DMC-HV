@@ -46,7 +46,11 @@ def tree(tmp_path, monkeypatch):
                                     _block("phv00000003")]), encoding="utf-8")
     other = d / "other.yaml"
     other.write_text(yaml.safe_dump([_block("phv00000009")]), encoding="utf-8")
-    ki, bl = tmp_path / "ki.yaml", tmp_path / "bl.json"
+    # The repo layout (hv-lint/baselines beside priority_variables_transform): an absent file
+    # reads as removed only in the repo that holds known_issues.yaml.
+    baselines = tmp_path / "hv-lint" / "baselines"
+    baselines.mkdir(parents=True)
+    ki, bl = baselines / "known_issues.yaml", baselines / "warning_baseline.json"
     ki.write_text("", encoding="utf-8")
     monkeypatch.setenv("HVLINT_KNOWN_ISSUES", str(ki))
     monkeypatch.setenv("HVLINT_WARNING_BASELINE", str(bl))
@@ -112,6 +116,70 @@ def test_identical_blocks_get_an_ordinal():
     a = _block("phv00000001")
     assert K.file_identities([a, a]) == ["Condition@pht000012:phv00000001",
                                          "Condition@pht000012:phv00000001#2"]
+
+
+# A top-level class_derivations written as a list, in both item forms linkml-map loads.
+def _keyed_list(block: dict) -> dict:
+    return {"class_derivations": [{c: d} for c, d in block["class_derivations"].items()]}
+
+
+def _named_list(block: dict) -> dict:
+    return {"class_derivations": [dict(name=c, **d)
+                                  for c, d in block["class_derivations"].items()]}
+
+
+@pytest.mark.parametrize("form", [_keyed_list, _named_list])
+def test_block_identity_reads_list_form_class_derivations(form):
+    """A list-form block is keyed on its classes, table and phvs, as the mapping form is -- not
+    on a digest of its body, which any unrelated edit would change."""
+    a = form(_block("phv00000001"))
+    assert K.block_identity(a) == "Condition@pht000012:phv00000001"
+    edited = form(_block("phv00000001"))
+    body = edited["class_derivations"][0]
+    (body if "name" in body else body["Condition"])["slot_derivations"]["condition_provenance"] = {
+        "value": "STUDY_RECORD"}
+    assert K.block_identity(edited) == K.block_identity(a)
+
+
+def test_block_identity_keeps_repeated_list_classes_distinct():
+    two = {"class_derivations": [{"Condition": _block("phv00000001")["class_derivations"]
+                                  ["Condition"]},
+                                 dict(name="Condition", **_block("phv00000002")
+                                      ["class_derivations"]["Condition"])]}
+    assert K.block_identity(two) == "Condition+Condition@pht000012:phv00000001,phv00000002"
+
+
+VISIT_ID = 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002000}) + ":EXAM 1")'
+
+
+def _visit_block() -> dict:
+    return {"class_derivations": {"Visit": {"populated_from": "pht000012", "slot_derivations": {
+        "id": {"expr": VISIT_ID}}}}}
+
+
+def test_block_identity_of_a_mapping_form_block_is_unchanged():
+    """Existing known_issues.yaml / warning_baseline.json rows key on these exact strings."""
+    two = {"class_derivations": {**_block("phv00000001")["class_derivations"],
+                                 "Observation": {"slot_derivations": {
+                                     "value_string": {"populated_from": "phv00000005"}}}}}
+    assert K.block_identity(two) == "Condition+Observation@pht000012:phv00000001,phv00000005"
+    assert K.block_identity(_visit_block()) == "Visit@pht000012:EXAM 1"
+    assert K.block_identity({"class_derivations": {}}).startswith("block:")
+
+
+@pytest.mark.parametrize("form", [_keyed_list, _named_list])
+def test_list_form_visit_block_is_keyed_on_its_labels(form):
+    assert K.block_identity(form(_visit_block())) == "Visit@pht000012:EXAM 1"
+
+
+def test_list_form_blocks_tie_break_on_their_filter_phvs():
+    def filtered(phv):
+        b = _block("phv00000001")
+        b["class_derivations"]["Condition"]["filter_rows"] = f"{{{phv}}} == 1"
+        return _keyed_list(b)
+    assert K.file_identities([filtered("phv00000007"), filtered("phv00000008")]) == [
+        "Condition@pht000012:phv00000001~filter:phv00000007",
+        "Condition@pht000012:phv00000001~filter:phv00000008"]
 
 
 def test_cohort_level_paths():

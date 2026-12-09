@@ -263,3 +263,26 @@ def test_cli_gate_passes_once_filtered(tmp_path):
 def test_cli_rejects_an_unknown_check_id(tmp_path):
     r = run_cli(tmp_path, "", "--check", "2.99")
     assert r.returncode == 2 and "unknown check ID" in r.stderr
+
+
+# -- a slot with no source, and scalar missing_values ------------------------------------------
+
+
+def test_slot_with_no_source_is_null_like_value_null():
+    """linkml-map reads the same-name column for each body, and a dbGaP table has none."""
+    for body in (None, {}, {"value": None}, {"expr": ""}, {"populated_from": ""},
+                 {"missing_values": ["9"]}):
+        assert slots(block(condition_status=body)) == ["condition_status"], body
+
+
+def test_scalar_missing_values_is_one_code():
+    """linkml-map wraps a scalar missing_values in a one-item list and compares str() of it."""
+    for mv in (9, "9"):
+        sd = {"populated_from": "phv1", "missing_values": mv, "value_if_missing": "ABSENT",
+              "value_mappings": {"1": "PRESENT", "9": "PRESENT"}}
+        # 9 is nulled and filled, never mapped; every other code maps or falls back to null
+        assert slots(block("str({phv1}) in ['1', '9']", condition_status=sd)) == [], mv
+    # a string is one code, not its characters: "19" does not null "1" or "9"
+    sd = {"populated_from": "phv1", "missing_values": "19",
+          "value_mappings": {"1": "PRESENT", "9": "ABSENT"}}
+    assert slots(block("str({phv1}) in ['1', '9']", condition_status=sd)) == []

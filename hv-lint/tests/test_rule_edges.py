@@ -118,10 +118,137 @@ def test_34_qualifier_naming_the_wrong_table_is_an_error():
     assert _xr(right, idx) == []
 
 
+def _listed(block: dict) -> dict:
+    return {"class_derivations": [{c: d} for c, d in block["class_derivations"].items()]}
+
+
+def test_34_and_accession_scan_read_a_list_form_top_level_class_derivations():
+    idx = _index(phv00000001=PHT, phv00000002="pht000002")
+    wrong = _listed(_measure({"populated_from": "phv00000001"}, top_slots={
+        "age_at_observation": {"expr": "{pht000003.phv00000002} * 365"}}))
+    assert _xr(wrong, idx) == [("3.4", "ERROR")]
+    assert ("pht000001", "populated_from on MeasurementObservation") in (
+        xref._collect_accession_strings(wrong))
+
+
+def test_enclosing_filters_read_a_list_form_top_level_class_derivations():
+    block = _listed(_status_block({"1": "PRESENT"}))
+    block["class_derivations"][0]["Condition"]["filter_rows"] = "{phv00000009} == 1"
+    assert list(css.enclosing_filters(block).values()) == [["{phv00000009} == 1"]]
+
+
 def test_35_nested_populated_from_makes_its_table_reachable():
     idx = _index(phv00000001=PHT, phv00000002="pht000002")
     assert _xr(_measure({"populated_from": "phv00000002"}, nested_pht="pht000002"), idx) == []
     assert _xr(_measure({"populated_from": "phv00000002"}), idx) == [("3.5", "ERROR")]
+
+
+def test_35_a_nested_class_reads_its_own_and_its_enclosing_tables_bare():
+    """A nested row is the parent's merged with the nested table's (``_merge_rows``), and a
+    production source schema declares every column as a global slot, so a bare column of the
+    enclosing table resolves inside a nested class on another table. A third table's does not."""
+    idx = _index(phv00000001=PHT, phv00000002="pht000002", phv00000003="pht000003")
+    for read in ({"populated_from": "phv00000001"}, {"expr": "{phv00000001} * 2"}):
+        assert _xr(_measure(read, nested_pht="pht000002"), idx) == [], read   # enclosing
+        assert _xr(_measure(read), idx) == [], read                    # inherits pht000001
+        assert _xr(_measure(read, nested_pht=PHT), idx) == [], read    # same table
+    for read in ({"populated_from": "phv00000003"}, {"expr": "{phv00000003} * 2"}):
+        assert _xr(_measure(read, nested_pht="pht000002"), idx) == [("3.5", "ERROR")], read
+    # A nested class's filter_rows reads by the same rule.
+    block = _measure({"populated_from": "phv00000002"}, nested_pht="pht000002")
+    quantity = block["class_derivations"]["MeasurementObservation"]["slot_derivations"][
+        "value_quantity"]["class_derivations"][0]["Quantity"]
+    quantity["filter_rows"] = "{phv00000001} == 1"
+    assert _xr(block, idx) == []
+    quantity["filter_rows"] = "{phv00000003} == 1"
+    assert _xr(block, idx) == [("3.5", "ERROR")]
+
+
+def test_35_declared_join_makes_no_bare_column_readable():
+    """A ``joins`` entry is read only through ``{pht.phv}``: bare, an ``expr`` gets None and a
+    ``populated_from`` raises."""
+    idx = _index(phv00000001=PHT, phv00000002="pht000002")
+    for read in ({"populated_from": "phv00000002"}, {"expr": "{phv00000002} * 365"}):
+        block = _measure({"populated_from": "phv00000001"},
+                         top_slots={"age_at_observation": read})
+        block["class_derivations"]["MeasurementObservation"]["joins"] = {
+            "pht000002": {"source_key": "dbGaP_Subject_ID", "lookup_key": "dbGaP_Subject_ID"}}
+        assert _xr(block, idx) == [("3.5", "ERROR")], read
+    block["class_derivations"]["MeasurementObservation"]["slot_derivations"][
+        "age_at_observation"] = {"expr": "{pht000002.phv00000002} * 365"}
+    assert _xr(block, idx) == []
+
+
+def test_35_nested_class_rejoining_an_outer_table_makes_its_columns_ambiguous():
+    """Outer A > middle B > inner A: the inner merge finds A's columns already in the row, so a
+    bare A column there raises "ambiguous" even though A is the inner class's own table."""
+    idx = _index(phv00000001=PHT, phv00000002="pht000002")
+
+    def chain(inner_pht, read):
+        quantity = {"populated_from": inner_pht, "slot_derivations": {"value_decimal": read}}
+        obs = {"populated_from": "pht000002", "slot_derivations": {
+            "value_quantity": {"class_derivations": [{"Quantity": quantity}]}}}
+        return {"class_derivations": {"MeasurementObservationSet": {
+            "populated_from": PHT, "slot_derivations": {
+                "observations": {"class_derivations": [{"MeasurementObservation": obs}]}}}}}
+
+    assert _xr(chain(PHT, {"populated_from": "phv00000001"}), idx) == [("3.5", "ERROR")]
+    assert _xr(chain(PHT, {"expr": "{pht000001.phv00000001}"}), idx) == []
+    assert _xr(chain("pht000002", {"populated_from": "phv00000002"}), idx) == []
+
+
+def _all_xr(block, idx):
+    return sorted((x.check, x.message.split("'")[1])
+                  for x in xref.check_block(block, 0, "X-ingest/x.yaml", idx))
+
+
+def test_filter_rows_and_expression_mappings_references_are_cross_referenced():
+    """linkml-map evaluates ``filter_rows`` (at any depth) and ``expression_mappings`` values with
+    the slot bindings: a bare cross-table ``{phv}`` there is None on every row."""
+    idx = _index(phv00000001=PHT, phv00000002="pht000002")
+    block = _measure({"populated_from": "phv00000001"}, top_slots={"value_text": {
+        "populated_from": "phv00000001",
+        "expression_mappings": {"1": "{phv00000002} + {phv00000077}"}}})
+    mo = block["class_derivations"]["MeasurementObservation"]
+    mo["filter_rows"] = "{phv00000002} == 1 and {pht000002.phv00000001} == 2"
+    quantity = mo["slot_derivations"]["value_quantity"]["class_derivations"][0]["Quantity"]
+    quantity["filter_rows"] = "{phv00000088} == 1"
+    assert _all_xr(block, idx) == [
+        ("3.3", "phv00000077"), ("3.3", "phv00000088"),
+        ("3.4", "{pht000002.phv00000001}"),
+        ("3.5", "phv00000002"), ("3.5", "phv00000002")]
+    # Control: the same references on the block's own table, or qualified, are quiet.
+    mo["filter_rows"] = "{phv00000001} == 1 and {pht000002.phv00000002} == 2"
+    quantity["filter_rows"] = "{phv00000001} == 1"
+    mo["slot_derivations"]["value_text"]["expression_mappings"] = {"1": "{phv00000001}"}
+    assert _all_xr(block, idx) == []
+
+
+def test_expression_to_value_mappings_keys_are_read_with_their_qualifier():
+    """An ``expression_to_value_mappings`` key is an expression: a qualified ``{pht.phv}`` on
+    another table is a join reference (3.4), not a bare cross-table read (3.5)."""
+    idx = _index(phv00000001=PHT, phv00000002="pht000002")
+    block = _measure({"populated_from": "phv00000001"}, top_slots={"value_text": {
+        "populated_from": "phv00000001",
+        "expression_to_value_mappings": {"{pht000002.phv00000002} == 1": "X"}}})
+    assert ("3.5", "phv00000002") not in _all_xr(block, idx)
+    block["class_derivations"]["MeasurementObservation"]["slot_derivations"]["value_text"][
+        "expression_to_value_mappings"] = {"{phv00000002} == 1": "X"}
+    assert ("3.5", "phv00000002") in _all_xr(block, idx)
+
+
+def test_32_and_31_read_nested_tables_filters_and_mapping_expressions():
+    idx = _index(phv00000001=PHT)
+    block = _measure({"populated_from": "phv00000001"}, nested_pht="pht000999")
+    mo = block["class_derivations"]["MeasurementObservation"]
+    mo["filter_rows"] = "{phv0000001} == 1"
+    mo["slot_derivations"]["value_text"] = {"populated_from": "phv00000001",
+                                            "expression_mappings": {"1": "{phv123}"}}
+    # The Quantity on pht000999 reads the enclosing table's phv00000001 bare, which resolves.
+    assert [x.check for x in xref.check_block(block, 0, "x", idx)] == ["3.2"]
+    assert "pht000999" in xref.check_block(block, 0, "x", idx)[0].message
+    assert sorted(x.message.split("'")[1] for x in xref.check_accession_format(block, 0, "x")) \
+        == ["phv0000001", "phv123"]
 
 
 # -- 2.7 ---------------------------------------------------------------------------------------

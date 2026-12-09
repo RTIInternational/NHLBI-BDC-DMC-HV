@@ -53,7 +53,9 @@ import _cohorts  # noqa: E402
 import _expr  # noqa: E402
 import _known_issues  # noqa: E402
 import _labels  # noqa: E402
-from _derivations import iter_nested_class_derivs, walk_slot_derivations  # noqa: E402
+from _derivations import (  # noqa: E402
+    iter_class_derivations, iter_nested_class_derivs, walk_slot_derivations,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_value_semantic as _cvs  # noqa: E402
@@ -417,11 +419,9 @@ def enclosing_filters(block: dict) -> dict[int, list[str]]:
     nested class's filter drops that nested object. Each class's subtree is read with the shared
     walker, so a slot is matched to its enclosing classes by identity, not by path text.
     """
-    classes: list[tuple[str, dict]] = []
-    class_derivs = block.get("class_derivations") if isinstance(block, dict) else None
-    if not isinstance(class_derivs, dict):
+    if not isinstance(block, dict):
         return {}
-    classes.extend((n, d) for n, d in class_derivs.items() if isinstance(d, dict))
+    classes: list[tuple[str, dict]] = list(iter_class_derivations(block.get("class_derivations")))
     for site in walk_slot_derivations(block):
         classes.extend((n, d) for n, d in iter_nested_class_derivs(site.slot_def)
                        if isinstance(d, dict))

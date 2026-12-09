@@ -83,6 +83,7 @@ from typing import Callable, Iterable
 import yaml
 
 import _paths
+from _derivations import classify_derivation_item
 
 _Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
@@ -150,8 +151,12 @@ def known_issues_path() -> Path:
     return Path(os.environ.get("HVLINT_KNOWN_ISSUES") or KNOWN_ISSUES_FILE)
 
 
+#: Overrides the baseline path. run_all.py points it at a staged copy during an update.
+BASELINE_ENV = "HVLINT_WARNING_BASELINE"
+
+
 def baseline_path() -> Path:
-    return Path(os.environ.get("HVLINT_WARNING_BASELINE") or BASELINE_FILE)
+    return Path(os.environ.get(BASELINE_ENV) or BASELINE_FILE)
 
 
 def removed_path() -> Path:
@@ -317,34 +322,60 @@ def block_identity(block) -> str:
     its body: adding a slot (a principal_investigator) or a filter must not re-key the block's
     other findings.
     """
-    cds = block.get("class_derivations") if isinstance(block, dict) else None
-    if not isinstance(cds, dict) or not cds:
+    items = _class_items(block)
+    if not items:
         body = json.dumps(block, sort_keys=True, default=str)
         return "block:" + hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]
-    classes = "+".join(str(c) for c in cds)
-    pht = next((str(d["populated_from"]) for d in cds.values()
+    classes = "+".join(str(c) for c, _ in items)
+    specs = [d for _, d in items]
+    pht = next((str(d["populated_from"]) for d in specs
                 if isinstance(d, dict) and d.get("populated_from")), "")
-    items: list[str] = []
-    if isinstance(cds.get("Visit"), dict):
+    keys: list[str] = []
+    visits = [d for c, d in items if c == "Visit" and isinstance(d, dict)]
+    if visits:
         import _visit_ids  # noqa: PLC0415 - only Visit blocks need the enumerator
-        slots = cds["Visit"].get("slot_derivations") or {}
-        items = sorted(_visit_ids.labels(_visit_ids.slot_ids(slots.get("id")),
-                                         include_fallback=True))
-    if not items:
-        items = sorted(_identity_phvs(cds)[0])
-    if not items:
-        items = [_literal_name(cds)]
-    return f"{classes}@{pht}:{_short(items)}"
+        labels: set[str] = set()
+        for d in visits:
+            slots = d.get("slot_derivations") or {}
+            labels |= set(_visit_ids.labels(_visit_ids.slot_ids(slots.get("id")),
+                                            include_fallback=True))
+        keys = sorted(labels)
+    if not keys:
+        keys = sorted(_identity_phvs(specs)[0])
+    if not keys:
+        keys = [_literal_name(specs)]
+    return f"{classes}@{pht}:{_short(keys)}"
+
+
+def _class_items(block) -> list[tuple]:
+    """``(class name, spec)`` for each top-level class derivation of ``block``, in file order.
+
+    Both forms linkml-map loads are read: a mapping ``{Class: spec}`` and a list of items in the
+    forms :func:`classify_derivation_item` reads. A class the list names twice stays two entries,
+    so ``Condition+Condition`` never collapses to ``Condition``. A mapping's spec is passed
+    through as written, which keeps every mapping-form identity unchanged; an unrecognized list
+    item is dropped."""
+    cds = block.get("class_derivations") if isinstance(block, dict) else None
+    if isinstance(cds, dict):
+        return list(cds.items())
+    if isinstance(cds, list):
+        out = []
+        for cd in cds:
+            name, spec = classify_derivation_item(cd)
+            if name is not None:
+                out.append((name, spec))
+        return out
+    return []
 
 
 def _filter_only(block) -> list[str]:
-    cds = block.get("class_derivations") if isinstance(block, dict) else None
-    return sorted(_identity_phvs(cds)[1]) if isinstance(cds, dict) else []
+    items = _class_items(block)
+    return sorted(_identity_phvs([d for _, d in items])[1]) if items else []
 
 
-def _literal_name(cds: dict) -> str:
+def _literal_name(specs: list) -> str:
     """``name~<value>`` of the first class's literal ``name`` slot, or ``-``."""
-    for d in cds.values():
+    for d in specs:
         slots = d.get("slot_derivations") if isinstance(d, dict) else None
         name = slots.get("name") if isinstance(slots, dict) else None
         if isinstance(name, dict) and isinstance(name.get("value"), str):
@@ -356,9 +387,34 @@ _TIE_OPEN = "~filter:"
 _ORDINAL_RE = re.compile(r"#\d+$")
 
 
+def _has_specs(cohort_dir: Path) -> bool:
+    """A cohort directory with a spec file in it. An empty directory (git tracks none, so it
+    exists only locally) holds nothing a run scans, the same as a deleted one."""
+    return cohort_dir.is_dir() and any(not f.name.startswith("_")
+                                       for f in cohort_dir.glob("*.yaml"))
+
+
 def _untied(identity: str) -> str:
     """A block identity without its ``#k`` ordinal and its ``~filter:`` tie-break."""
     return _ORDINAL_RE.sub("", identity).split(_TIE_OPEN, 1)[0]
+
+
+_SHORT_TAIL_RE = re.compile(r"^\+\d+~[0-9a-f]{6}$")
+
+
+def _visit_labels(identity: str) -> set[str]:
+    """The labels a ``Visit@pht:<labels>`` identity spells out. ``_short`` hashes all but two of
+    a longer list; the hashed tail is dropped, so the set may be a subset of the real labels.
+
+    ``_short`` joins with a bare ``,``; a label's own comma is followed by a space ("FHS PSIP
+    INITIAL, ORIGINAL/OFFSPRING"), so only a comma with no space after it separates labels.
+    Splitting inside a label would leave fragments a sibling shares, and a deletion would read
+    as a fix."""
+    items = _untied(identity).partition(":")[2]
+    return {x for x in _LABEL_SEP_RE.split(items) if x and not _SHORT_TAIL_RE.match(x)}
+
+
+_LABEL_SEP_RE = re.compile(r",(?! )")
 
 
 def file_identities(blocks: list) -> list[str]:
@@ -485,6 +541,17 @@ def block_removed_why(rel: str, block: str, ids: list[str],
         return (f"block removed: {rel} has no {head} block any more (deleted, moved to "
                 f"another file, or its class or table changed)")
     named = set(_PHV_RE.findall(items))
+    if cls == "Visit" and not named:
+        # A Visit identity names labels, not phvs: a sibling on the same table keeps the head,
+        # so the block is gone unless some Visit block of the file still emits one of them.
+        want = _visit_labels(block)
+        have: set[str] = set()
+        for i in ids:
+            if i.split(":", 1)[0] == head:
+                have |= _visit_labels(i)
+        if want and not want & have:
+            return (f"block removed: no {head} block of {rel} emits "
+                    f"{', '.join(sorted(want))} any more (deleted; a fix keeps the visit id)")
     if named and file_phvs is not None and not named & file_phvs:
         return (f"block removed: no block of {rel} reads {', '.join(sorted(named))} any more "
                 f"(deleted; a fix keeps the variable it fixes)")
@@ -814,22 +881,37 @@ def finalize(
     roots = {Path(str(p)[: -len(rel)]) for rel, p in scanned_abs.items()
              if str(p).replace("\\", "/").endswith(rel)}
 
+    # Only a transform root inside the repo that holds known_issues.yaml holds every file the
+    # entries name. A staged tree (the AI repo's lint stage copies some files of one cohort)
+    # lacks the rest by design: reading an absent file or cohort there as deleted would fail
+    # every run and let a prune remove their entries. Under any other root an absent file is
+    # unknown, not removed, and its entries stay out of scope.
+    repo = known_issues_path().resolve().parent.parent.parent
+    whole_roots = [root for root in roots if root.resolve().parent == repo]
+
+    def cohort_gone(rel: str) -> bool:
+        """The cohort directory of ``rel`` is absent from the repo's own transform root: no run
+        scans it again, so its entries and rows are in scope -- as REMOVED, never as fixed."""
+        return bool(whole_roots) and not any(_has_specs(root / rel.split("/", 1)[0])
+                                             for root in whole_roots)
+
     def in_scope(rule: str, rel: str) -> bool:
         if rule not in checks:
             return False
         if rel.endswith("/"):
-            return not partial and cohort_of(rel) in cohorts
+            return not partial and (cohort_of(rel) in cohorts or cohort_gone(rel))
         if rel in scanned:
             return True
-        return (not partial and cohort_of(rel) in cohorts and bool(roots)
-                and not any((root / rel).exists() for root in roots))
+        return (not partial and bool(whole_roots)
+                and (cohort_of(rel) in cohorts or cohort_gone(rel))
+                and not any((root / rel).exists() for root in whole_roots))
 
     def removed_why(rel: str, block: str) -> str | None:
         """Why an in-scope entry or row that matches nothing is not a fix: its file or its block
         is gone. Deleting data must not read as fixing it, so these prune only when
         acknowledged (PRUNE_REMOVED_ENV)."""
         if rel.endswith("/"):
-            return None
+            return f"cohort removed: {rel} no longer exists" if cohort_gone(rel) else None
         if rel not in scanned:
             return f"file removed: {rel} no longer exists"
         if block in ("file", "cohort") or block.startswith("index:"):
@@ -1004,7 +1086,12 @@ def finalize(
                 text = (f"stale known-issue entry {e.describe()} (#{e.issue}): it matches no "
                         f"finding any more, so the issue is fixed here. Remove it (and every "
                         f"other fixed entry or WARNING row) with: {PRUNE_CMD}")
-            extra.append(make_finding(meta, -1, "KI", "ERROR", text))
+            # An update never touches known_issues.yaml, and a phase it fails refuses the
+            # staged update. A stale entry failing it would deadlock a PR that fixes an entry
+            # and adds a WARNING: the prune refuses the new WARNING, the update the stale entry.
+            # The update reports it; the next check run fails on it until the prune removes it.
+            extra.append(make_finding(meta, -1, "KI", "INFO" if mode == "update" else "ERROR",
+                                      text))
 
     # A new row of a lost-or-unlinked rule is never baselined, in any mode.
     unbaselinable = {g for g in new if g[0] in NO_BASELINE_RULES}
@@ -1016,9 +1103,9 @@ def finalize(
 
     if mode == "update":
         # An update rewrites in-scope rows from this run, but a row whose file or block was
-        # removed stays: dropping it is a prune of removed data, which needs PRUNE_REMOVED_ENV.
-        rows = {r: {c: [t for t in v if not row_in_scope(r, t)
-                        or ((r, c, t) in gone_removed and not ack_removed)]
+        # removed always stays: only the prune drops removed data, and it logs each one to
+        # removed.yaml (PRUNE_REMOVED_CMD), so a removal never reads as a fix in the diff.
+        rows = {r: {c: [t for t in v if not row_in_scope(r, t) or (r, c, t) in gone_removed]
                     for c, v in by_c.items()}
                 for r, by_c in base.items()}
         for r, by_c in current.items():
@@ -1026,6 +1113,11 @@ def finalize(
                 rows.setdefault(r, {}).setdefault(c, []).extend(
                     t for t in ts if (r, c, t) not in unbaselinable)
         write_baseline(rows)
+        for (r, c, t), why in sorted(gone_removed.items()):
+            extra.append(make_finding(
+                "hv-lint/baselines/warning_baseline.json", -1, "RATCHET", "INFO",
+                f"kept WARNING [{r}] in {c} ({why}): an update never drops removed data; "
+                f"restore it, or prune it with {PRUNE_REMOVED_CMD}: {t}"))
         for r, c, t in sorted(unbaselinable):
             extra.append(make_finding(
                 "hv-lint/baselines/warning_baseline.json", -1, "RATCHET", "ERROR",

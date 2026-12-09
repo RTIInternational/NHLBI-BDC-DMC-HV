@@ -352,3 +352,15 @@ def test_dump_records_the_filter_identity(tree, tmp_path, monkeypatch):
     _run([_at(tree["spec"], 1, msg="m")], tree)
     rec = json.loads(dump.read_text(encoding="utf-8").splitlines()[0])
     assert re.search(r"~filter:phv00000072 \| m$", rec["key"])
+
+
+def test_phv_dedup_reports_a_block_it_cannot_read(tmp_path):
+    """A list-form slot_derivations (linkml-map loads it) is a block 2.8 cannot read: the run
+    fails naming it, instead of reading it as a block with no PHVs."""
+    t = E.Tree(tmp_path, "FHS")
+    bad = {"class_derivations": {"Condition": {"populated_from": "pht000012", "slot_derivations": [
+        {"name": "condition_status", "populated_from": "phv00000001"}]}}}
+    t.write("good.yaml", [_cond("phv00000001"), bad])
+    res = _phv_dedup(t, "critical")
+    assert res.returncode == 1, res.stdout[-3000:]
+    assert "block not checked: slot_derivations is list" in res.stdout, res.stdout[-3000:]

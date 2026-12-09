@@ -99,6 +99,34 @@ def test_316_measured_value_without_unit_at_any_depth():
     assert vs.check_quantity_missing_unit(_quantity(unit=True), 0, "x.yaml") == []
 
 
+@pytest.mark.parametrize("named", [False, True])
+def test_316_reads_a_list_form_top_level_class_derivations(named):
+    """``- MeasurementObservationSet: {...}`` / ``- name: MeasurementObservationSet`` load as the
+    mapping form does, so the rule enters them."""
+    def listed(unit):
+        (cls, body), = _quantity(unit)["class_derivations"].items()
+        return {"class_derivations": [dict(name=cls, **body) if named else {cls: body}]}
+    f = vs.check_quantity_missing_unit(listed(unit=False), 0, "x.yaml")
+    assert [(x.check, x.severity) for x in f] == [("3.16", "ERROR")]
+    assert vs.check_quantity_missing_unit(listed(unit=True), 0, "x.yaml") == []
+
+
+@pytest.mark.parametrize("unit", [None, {}, {"value": None}, {"expr": ""}])
+def test_316_unit_slot_with_no_source_is_no_unit(unit):
+    """linkml-map reads a ``unit`` slot with no set source from the same-name column, which no
+    dbGaP table has, so the Quantity carries no unit."""
+    block = _quantity(unit=True)
+    q = (block["class_derivations"]["MeasurementObservationSet"]["slot_derivations"]
+         ["observations"]["class_derivations"][0]["MeasurementObservation"]["slot_derivations"]
+         ["value_quantity"]["class_derivations"][0]["Quantity"]["slot_derivations"])
+    q["unit"] = unit
+    f = vs.check_quantity_missing_unit(block, 0, "x.yaml")
+    assert [(x.check, x.severity) for x in f] == [("3.16", "ERROR")]
+    assert "unit slot with no source" in f[0].message
+    q["unit"] = {"populated_from": "phv00000002"}
+    assert vs.check_quantity_missing_unit(block, 0, "x.yaml") == []
+
+
 # -- 1.13 ----------------------------------------------------------------------------------------
 
 def test_113_populated_from_and_expr():

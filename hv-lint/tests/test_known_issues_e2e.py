@@ -142,18 +142,24 @@ def test_prune_refuses_when_a_phase_fails_outside_the_known_issue_step(tmp_path)
     assert _files(t) == before
 
 
-def test_prune_refuses_a_staged_refusal_when_every_phase_passes(tmp_path):
-    """Review round 3 B D1: apply_staged_prune's refusal alone. At --fail-on critical an
-    unlisted ERROR does not fail Phase 5, so every phase passes; the component's staged refusal
-    is what keeps the fixed entries from being removed while another ERROR is unlisted."""
+def test_prune_refuses_a_staged_refusal_when_the_component_passes(tmp_path, monkeypatch):
+    """apply_staged_prune's refusal alone. run_all refuses --fail-on critical before any phase
+    runs, so the component is driven directly: at --fail-on critical an unlisted ERROR does not
+    fail Phase 5, and the staged refusal is what keeps the fixed entries from being removed
+    while another ERROR is unlisted."""
     t = _fixed_afib_tree(tmp_path)
     t.write("afib2.yaml", [E.fixture_block("fhs_afib_b0.yaml")])     # a new, unlisted 5.11
     before = _files(t)
-    res = E.run_all_stubbed(t, {"phase1": 0, "phase2": 0, "phase3": 0}, "--fail-on",
-                            "critical", mode="prune")
-    assert "All phases passed." in res.stdout, res.stdout[-1500:]
-    assert res.returncode == 1 and "Prune REFUSED, nothing written" in res.stdout
+    stage = tmp_path / "stage.jsonl"
+    res = t.run("phase-5/validate_visit_structure.py", "--cohort", t.cohort, "--cache-dir",
+                str(E.CACHE), "--fail-on", "critical", mode="prune",
+                extra_env={K.STAGE_ENV: str(stage)})
+    assert res.returncode == 0, res.stdout[-1500:]
     assert "refusing to prune" in res.stdout
+    monkeypatch.setenv("HVLINT_KNOWN_ISSUES", str(t.ki))         # never the committed files
+    monkeypatch.setenv(K.BASELINE_ENV, str(t.baseline))
+    n_entries, n_rows, refusals = K.apply_staged_prune(stage)
+    assert refusals and (n_entries, n_rows) == (0, 0)
     assert _files(t) == before
 
 
@@ -171,6 +177,165 @@ def test_prune_refuses_a_run_with_a_skipped_phase(tmp_path):
     assert "Prune REFUSED" in res.stdout and "skipped (phase1, phase2, phase3)" in res.stdout
     assert "phase(s) failed" not in res.stdout                  # the skip alone refused it
     assert (t.ki.read_text(encoding="utf-8"), t.baseline.read_text(encoding="utf-8")) == before
+
+
+def _tree_with_a_fixed_row(tmp_path):
+    """A clean FHS tree whose baseline lists one in-scope Phase 5 row that no finding has: an
+    update that writes drops it."""
+    t = _fhs_tree(tmp_path)
+    t.write("afib.yaml", [_clean_block()])
+    ident = K.block_identity(_clean_block())
+    K.write_baseline({"5.11": {"FHS": [f"FHS-ingest/afib.yaml | {ident} | a fixed warning"]}},
+                     t.baseline)
+    return t
+
+
+_ALL_STUBBED = {"phase1": 0, "phase2": 0, "phase3": 0}
+
+
+def test_update_through_run_all_writes_when_every_phase_passes(tmp_path):
+    """The staged update reaches the real baseline from a clean run of every phase."""
+    t = _tree_with_a_fixed_row(tmp_path)
+    res = E.run_all_stubbed(t, _ALL_STUBBED, mode="update")
+    assert res.returncode == 0, res.stdout[-1500:]
+    assert "Baseline update applied" in res.stdout and "rewritten" in res.stdout
+    assert "a fixed warning" not in t.baseline.read_text(encoding="utf-8")
+
+
+def test_update_through_run_all_refuses_when_a_phase_fails(tmp_path):
+    """Phase 5 runs clean and rewrites its rows, but Phase 1 fails: the real baseline is
+    untouched, because the run did not pass."""
+    t = _tree_with_a_fixed_row(tmp_path)
+    before = t.baseline.read_text(encoding="utf-8")
+    res = E.run_all_stubbed(t, {**_ALL_STUBBED, "phase1": 1}, mode="update")
+    assert res.returncode == 1, res.stdout[-1500:]
+    assert "Baseline update REFUSED, nothing written: 1 phase(s) failed (phase1)" in res.stdout
+    assert t.baseline.read_text(encoding="utf-8") == before
+
+
+def test_update_through_run_all_refuses_a_skipped_phase(tmp_path):
+    """A skipped phase re-derived none of its rows, so an update from that run writes nothing,
+    even when the phases that ran are clean."""
+    t = _tree_with_a_fixed_row(tmp_path)
+    before = t.baseline.read_text(encoding="utf-8")
+    res = t.run(*_run_all(t, "phase1", "phase2", "phase3"), mode="update", run_all=False)
+    assert res.returncode == 1, res.stdout[-1500:]
+    assert "Baseline update REFUSED" in res.stdout
+    assert "skipped (phase1, phase2, phase3)" in res.stdout
+    assert "phase(s) failed" not in res.stdout
+    assert t.baseline.read_text(encoding="utf-8") == before
+
+
+def test_a_stale_entry_does_not_block_the_update_and_the_prune_then_removes_it(tmp_path):
+    """A PR that fixes a listed ERROR and adds a WARNING needs the update first (the prune
+    refuses a new WARNING). The stale entry is reported by the update, not failed on, so the
+    update lands and the prune that follows removes the entry."""
+    t = _tree_with_a_fixed_row(tmp_path)
+    stale = K.entry_line(K.Key("5.11", "FHS-ingest/afib.yaml",
+                               K.block_identity(_clean_block()), "a fixed error"))
+    t.ki.write_text(stale.replace("<issue>", "1").replace("<status>", "defect") + "\n",
+                    encoding="utf-8")
+    upd = E.run_all_stubbed(t, _ALL_STUBBED, mode="update")
+    assert upd.returncode == 0, upd.stdout[-2000:]
+    assert "Baseline update applied" in upd.stdout and "stale known-issue entry" in upd.stdout
+    assert E.phase5(t).returncode == 1                       # the check run still fails on it
+    pr = E.run_all_stubbed(t, _ALL_STUBBED, mode="prune")
+    assert pr.returncode == 0 and "Prune applied: 1 known-issue entry" in pr.stdout, \
+        pr.stdout[-2000:]
+    assert E.phase5(t).returncode == 0
+
+
+@pytest.mark.parametrize("mode", ["update", "prune"])
+def test_rewrites_refuse_fail_on_critical(tmp_path, mode):
+    """Above --fail-on error a stale entry or an unlisted ERROR does not fail its phase, so a
+    rewrite gated on the phase exit codes would land over it: both modes refuse to start."""
+    t = _tree_with_a_fixed_row(tmp_path)
+    before = _files(t)
+    res = E.run_all_stubbed(t, _ALL_STUBBED, "--fail-on", "critical", mode=mode)
+    assert res.returncode == 2, res.stdout[-1500:] + res.stderr[-1500:]
+    assert "refusing" in res.stderr and "--fail-on critical" in res.stderr
+    assert _files(t) == before
+
+
+def test_update_keeps_a_removed_files_row_even_when_acknowledged(tmp_path):
+    """Only the prune drops removed data, logging it to removed.yaml. An update run with
+    HVLINT_PRUNE_REMOVED=1 keeps the row of a deleted file and says so."""
+    t = _tree_with_a_fixed_row(tmp_path)
+    gone = "FHS-ingest/gone.yaml | Condition@pht000012:phv00001339 | a deleted file's warning"
+    K.write_baseline({"5.11": {"FHS": [gone]}}, t.baseline)
+    res = E.run_all_stubbed(t, _ALL_STUBBED, mode="update",
+                            extra_env={"HVLINT_PRUNE_REMOVED": "1"})
+    assert res.returncode == 0, res.stdout[-1500:]
+    assert "kept WARNING [5.11]" in res.stdout and "file removed" in res.stdout
+    assert gone in t.baseline.read_text(encoding="utf-8")
+    assert not t.ki.with_name("removed.yaml").exists()
+
+
+def _zzz_entries(ki: Path, baseline: Path) -> None:
+    K.write_baseline({"5.11": {"ZZZ": ["ZZZ-ingest/a.yaml | Condition@pht1:phv00000001 | w"]}},
+                     baseline)
+    ki.write_text('- {rule: "5.11", file: ZZZ-ingest/, block: cohort, message: "m", '
+                  'issue: 1, status: defect}\n', encoding="utf-8")
+
+
+@pytest.mark.parametrize("how", ["deleted", "emptied"])
+def test_a_deleted_cohort_directory_reads_as_removed_not_fixed(tmp_path, how):
+    """In the repo that holds known_issues.yaml, no file of a deleted cohort is scanned again;
+    its rows and cohort-level entries are REMOVED, so a check run fails on them instead of
+    passing with dead entries. An emptied directory (git tracks none) is the same."""
+    t = _fhs_tree(tmp_path)
+    t.write("afib.yaml", [_clean_block()])
+    if how == "emptied":
+        (t.root / "priority_variables_transform" / "ZZZ-ingest").mkdir()
+    _zzz_entries(t.ki, t.baseline)
+    res = E.phase5(t)
+    assert res.returncode == 1, res.stdout[-1500:]
+    assert "cohort removed: ZZZ-ingest/ no longer exists" in res.stdout
+    assert "file removed: ZZZ-ingest/a.yaml no longer exists" in res.stdout
+
+
+def _staged(t, tmp_path):
+    """The AI repo's lint stage: some files of one cohort under a transform root outside the
+    repo that holds known_issues.yaml."""
+    outside = tmp_path / "hv-repo" / "hv-lint" / "baselines"
+    outside.mkdir(parents=True)
+    ki, bl = outside / "known_issues.yaml", outside / "warning_baseline.json"
+    return ki, bl, {"HVLINT_KNOWN_ISSUES": str(ki), K.BASELINE_ENV: str(bl)}
+
+
+def test_a_staged_tree_does_not_read_absent_cohorts_or_files_as_removed(tmp_path):
+    """A staged tree lacks the other cohorts and the cohort's unstaged files by design: their
+    entries and rows stay out of scope. The same entries in the repo itself read as removed."""
+    t = _fhs_tree(tmp_path)
+    t.write("afib.yaml", [_clean_block()])
+    ki, bl, env = _staged(t, tmp_path)
+    _zzz_entries(ki, bl)
+    ki.write_text(ki.read_text(encoding="utf-8")
+                  + '- {rule: "5.11", file: FHS-ingest/unstaged.yaml, block: "Condition@pht1:'
+                    'phv00000001", message: "m", issue: 1, status: defect}\n', encoding="utf-8")
+    res = E.phase5(t, extra_env=env)
+    assert res.returncode == 0, res.stdout[-1500:]
+    assert "ZZZ-ingest" not in res.stdout and "unstaged.yaml" not in res.stdout
+    t.ki.write_text(ki.read_text(encoding="utf-8"), encoding="utf-8")
+    t.baseline.write_text(bl.read_text(encoding="utf-8"), encoding="utf-8")
+    repo = E.phase5(t)
+    assert repo.returncode == 1 and "file removed: FHS-ingest/unstaged.yaml" in repo.stdout
+
+
+def test_a_deleted_visit_block_sharing_its_table_reads_as_removed():
+    """A Visit identity names labels, not phvs: a sibling on the same table keeps the head,
+    so the label decides. A sibling that still emits one of the labels is a fix."""
+    rel = "X-ingest/visit.yaml"
+    assert "block removed" in K.block_removed_why(rel, "Visit@pht1:EXAM 1", ["Visit@pht1:EXAM 2"],
+                                                  set())
+    assert K.block_removed_why(rel, "Visit@pht1:EXAM 1,EXAM 2", ["Visit@pht1:EXAM 2"],
+                               set()) is None
+    comma = "PSIP INITIAL, ORIGINAL/OFFSPRING"            # a label's own comma, not a separator
+    assert "block removed" in K.block_removed_why(rel, f"Visit@pht1:{comma}",
+                                                  ["Visit@pht1:PSIP RECURRENT, ORIGINAL/OFFSPRING"],
+                                                  set())
+    assert K.block_removed_why(rel, "Visit@pht1:EXAM 1#2", ["Visit@pht1:EXAM 1",
+                                                            "Visit@pht1:EXAM 1#2"], set()) is None
 
 
 def test_phase5_new_warning_fails_even_when_another_is_fixed(tmp_path):
@@ -264,8 +429,12 @@ def test_missing_stats_index_fails_both_status_components(tmp_path):
         assert E.phase3(t, script).returncode == 0, script
         res = t.run(f"phase-3/{script}", "--cohort", "ARIC", "--cache-dir", str(cache),
                     "--fail-on", "error")
-        assert res.returncode != 0, (script, res.stdout[-800:])
-        assert "_stats.json.gz" in res.stdout + res.stderr, script
+        assert res.returncode == 1, (script, res.returncode, res.stderr[-800:])
+        assert "Traceback" not in res.stderr, (script, res.stderr[-1500:])
+        # The cache guard's own message, naming the missing index: an argparse or import exit
+        # names none.
+        assert re.search(r"ERROR: no phs000280\.v8_stats\.json\.gz for ARIC\b.*cannot run",
+                         res.stderr), (script, res.stderr[-800:])
 
 
 def test_missing_detail_index_fails_the_status_component(tmp_path):
@@ -487,12 +656,12 @@ def _real_subset(tmp_path, cohort: str, names: list[str]):
     for name in names:
         shutil.copy(HVLINT.parent / "priority_variables_transform" / f"{cohort}-ingest" / name,
                     t.dir / name)
-    # Entries for this cohort's other files would be stale here (a file not in the tree is a
-    # deleted one), so only the copied files' entries are kept.
+    # The tree has the repo layout, so any other file's entry -- this cohort's or another
+    # cohort's -- would read as deleted here. Only the copied files' entries are kept.
     keep = {f"file: {cohort}-ingest/{name}," for name in names}
     lines = (HVLINT / "baselines" / "known_issues.yaml").read_text(encoding="utf-8").splitlines()
     t.ki.write_text("".join(x + "\n" for x in lines
-                            if f"file: {cohort}-ingest/" not in x or any(k in x for k in keep)),
+                            if "-ingest/" not in x or any(k in x for k in keep)),
                     encoding="utf-8")
     return t
 

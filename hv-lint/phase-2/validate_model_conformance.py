@@ -44,6 +44,7 @@ Phase 3 checks (PHV/PHT accession format, dbGaP cross-ref) are in validate_dbgap
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 import re
 import sys
@@ -702,7 +703,8 @@ def check_enum_membership(
       1. value: "STATIC_VALUE"
       2. value_mappings: {source_code: "TARGET_VALUE", ...}
       3. value_if_missing / value_if_unmapped: "TARGET_VALUE"
-      4. expr: "case((..., 'VALUE1'), (..., 'VALUE2'))"
+      4. expr: "case((..., 'VALUE1'), (..., 'VALUE2'))", a conditional
+         "'VALUE1' if ... else 'VALUE2'", or a bare constant "'VALUE1'"
 
     ``judge`` returns None for a value linkml-map writes as a valid member, else the message
     tail that says why not (:func:`_enum_judge`).
@@ -747,12 +749,16 @@ def check_enum_membership(
         if isinstance(fallback, str) and fallback and fallback != "None":
             _add(key, fallback)
 
-    # 4. Case expression result values: element [1] of each case() arm, read from the parse
-    # tree, so a membership tuple such as `in ("1", "2")` is never taken for a result.
+    # 4. Expression results: element [1] of each case() arm, both branches of a conditional
+    # and a bare constant, read from the parse tree, so a membership tuple such as
+    # `in ("1", "2")` or a comparison operand is never taken for a result.
     expr = slot_def.get("expr")
-    if isinstance(expr, str) and "case(" in expr:
-        for result_val in _expr.case_result_literals(expr) or []:
-            _add("case() result", result_val)
+    if isinstance(expr, str):
+        if "case(" in expr:
+            for result_val in _expr.case_result_literals(expr) or []:
+                _add("case() result", result_val)
+        for result_val in _returned_literals(_expr.parse(expr)):
+            _add("expr result", result_val)
 
     for val, (form, sources, forms) in written.items():
         tail = judge(val)
@@ -766,6 +772,17 @@ def check_enum_membership(
                 f"{form} '{val}' is not a valid member of the enum for {fqname}{tail}",
                 example)))
     return findings
+
+
+def _returned_literals(node) -> list[str]:
+    """The string constants an expression returns as its whole value: the expression itself, or
+    either branch of a conditional (``'A' if ... else 'B'``), recursively. A ``case()`` arm is
+    :func:`_expr.case_result_literals`'s; the test of a conditional is never a result."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return [node.value]
+    if isinstance(node, ast.IfExp):
+        return _returned_literals(node.body) + _returned_literals(node.orelse)
+    return []
 
 
 def _enum_judge(ctx: ValidationContext, class_name: str, slot_name: str, override
@@ -1080,7 +1097,17 @@ def validate_class_derivations(
     # linkml-map loads class_derivations as a mapping or as a list; a list item it cannot read
     # is reported, never skipped silently
     if isinstance(class_derivs, dict):
-        items = list(class_derivs.items())
+        items = []
+        for class_name, class_def in class_derivs.items():
+            if class_def is None or isinstance(class_def, dict):
+                # a null body loads as a class with no slots, so it is checked like one
+                items.append((class_name, class_def or {}))
+            else:
+                findings.append(Finding(
+                    rel_path, block_idx, "2.5", "ERROR",
+                    f"{path_prefix}{class_name} class derivation body is "
+                    f"{type(class_def).__name__}, expected a mapping: linkml-map fails to load "
+                    f"the cohort"))
     elif isinstance(class_derivs, list):
         for cd_idx, cd in enumerate(class_derivs):
             if not isinstance(cd, dict) or classify_derivation_item(cd)[0] is None:
@@ -1117,7 +1144,20 @@ def validate_class_derivations(
         # -- Slot derivations --
         slot_derivs = class_def.get("slot_derivations")
         if not isinstance(slot_derivs, dict):
-            if slot_derivs is not None:
+            if "slot_derivations" in class_def and slot_derivs is None:
+                # linkml-map 0.6.1 calls .items() on it while normalizing the spec
+                # (normalize_transform_spec), so no spec of the cohort loads
+                findings.append(Finding(
+                    rel_path, block_idx, "2.4", "ERROR",
+                    f"{path_prefix}{class_name} slot_derivations is null: linkml-map fails to "
+                    f"load the cohort; list the slots or delete the key"))
+            elif isinstance(slot_derivs, list):
+                findings.append(Finding(
+                    rel_path, block_idx, "2.4", "ERROR",
+                    f"{path_prefix}{class_name} slot_derivations is a list: HV-Lint reads only "
+                    f"the mapping form `slot_name: {{...}}`, so none of these slots is checked; "
+                    f"write it as a mapping"))
+            elif slot_derivs is not None:
                 # Key exists but wrong type -- structural error
                 findings.append(Finding(
                     rel_path, block_idx, "2.4", "ERROR",
@@ -1145,7 +1185,16 @@ def validate_class_derivations(
                         f"{path_prefix}{class_name}"
                     ))
 
-            if not isinstance(slot_def, dict):
+            if slot_def is None:
+                # linkml-map loads a null body as a slot with no source; 2.12 reports it on a
+                # required slot, and the rules below see an empty derivation
+                slot_def = {}
+            elif not isinstance(slot_def, dict):
+                findings.append(Finding(
+                    rel_path, block_idx, "2.4", "ERROR",
+                    f"{path_prefix}{class_name}.{slot_name} slot derivation is "
+                    f"{type(slot_def).__name__}, expected a mapping: linkml-map fails to load "
+                    f"the cohort"))
                 continue
 
             # -- Check 2.1: SlotDerivation keys --
@@ -1249,21 +1298,20 @@ def validate_class_derivations(
                         ).get(slot_name)
                         if expected_range:
                             nested_cd = od["class_derivations"]
-                            if isinstance(nested_cd, dict):
-                                for nested_cls in nested_cd:
-                                    # Accept the exact range or any subclass
-                                    ancestors = ctx.class_ancestors.get(
-                                        nested_cls, set()
-                                    )
-                                    if expected_range not in ancestors:
-                                        findings.append(Finding(
-                                            rel_path, block_idx, "2.5b",
-                                            "ERROR",
-                                            f"Nested class '{nested_cls}' in "
-                                            f"{path_prefix}{class_name}."
-                                            f"{slot_name} does not match "
-                                            f"expected range '{expected_range}'"
-                                        ))
+                            for nested_cls, _ in iter_class_derivations(nested_cd):
+                                # Accept the exact range or any subclass
+                                ancestors = ctx.class_ancestors.get(
+                                    nested_cls, set()
+                                )
+                                if expected_range not in ancestors:
+                                    findings.append(Finding(
+                                        rel_path, block_idx, "2.5b",
+                                        "ERROR",
+                                        f"Nested class '{nested_cls}' in "
+                                        f"{path_prefix}{class_name}."
+                                        f"{slot_name} does not match "
+                                        f"expected range '{expected_range}'"
+                                    ))
 
                         # Recurse into nested class_derivations
                         nested_path = f"{path_prefix}{class_name}.{slot_name}."
@@ -1272,61 +1320,65 @@ def validate_class_derivations(
                             ctx, nested_path, id_settings
                         ))
 
-            # -- Check 2.5: nested class_derivations structure (list-based) --
+            # -- Check 2.5: nested class_derivations structure --
+            # linkml-map loads a slot's class_derivations as a list of `- name: X` / `- X: {...}`
+            # items or as a mapping `{X: {...}}`. A mapping entry's body must be a mapping: a null
+            # one loads at the top level but not here (_normalize_slot_class_derivations).
             slot_cds = slot_def.get("class_derivations")
             if slot_cds is not None:
-                if not isinstance(slot_cds, list):
-                    findings.append(Finding(
-                        rel_path, block_idx, "2.5", "ERROR",
-                        f"class_derivations must be a list on "
-                        f"{path_prefix}{class_name}.{slot_name}"
-                    ))
-                else:
-                    nested_path = f"{path_prefix}{class_name}.{slot_name}."
+                where = f"{path_prefix}{class_name}.{slot_name}"
+                nested_path = f"{where}."
+                nested: list[tuple[str, dict]] = []
+                if isinstance(slot_cds, dict):
+                    for nested_cls, nested_spec in slot_cds.items():
+                        if isinstance(nested_spec, dict):
+                            nested.append((nested_cls, nested_spec))
+                        else:
+                            findings.append(Finding(
+                                rel_path, block_idx, "2.5", "ERROR",
+                                f"class_derivations entry '{nested_cls}' on {where} is "
+                                f"{type(nested_spec).__name__}, expected a mapping: linkml-map "
+                                f"fails to load the cohort"))
+                elif isinstance(slot_cds, list):
                     for cd_idx, cd in enumerate(slot_cds):
                         if not isinstance(cd, dict):
                             findings.append(Finding(
                                 rel_path, block_idx, "2.5", "ERROR",
-                                f"class_derivation item {cd_idx} is not a dict "
-                                f"on {path_prefix}{class_name}.{slot_name}"
-                            ))
+                                f"class_derivation item {cd_idx} is not a dict on {where}"))
                             continue
                         nested_cls, nested_spec = classify_derivation_item(cd)
                         if nested_cls is None:
-                            # Neither `- name: X` nor a single class-keyed
-                            # mapping. Report it: falling through would skip
-                            # both 2.5b and the recursion with no finding.
+                            # falling through would skip both 2.5b and the recursion unseen
+                            body = next(iter(cd.values())) if len(cd) == 1 else None
+                            got = (f"class body is {type(body).__name__}, expected a mapping"
+                                   if len(cd) == 1 else f"got keys {sorted(cd)}")
                             findings.append(Finding(
                                 rel_path, block_idx, "2.5", "ERROR",
-                                f"class_derivation item {cd_idx} on "
-                                f"{path_prefix}{class_name}.{slot_name} is not a "
-                                f"recognized derivation: expected `- name: X` or "
-                                f"a single class-keyed mapping `- X: {{...}}`, "
-                                f"got keys {sorted(cd)}"
-                            ))
+                                f"class_derivation item {cd_idx} on {where} is not a "
+                                f"recognized derivation: expected `- name: X` or a single "
+                                f"class-keyed mapping `- X: {{...}}`, {got}"))
                             continue
-                        # -- Check 2.5b: nested class matches slot range --
-                        expected_range = ctx.slot_ranges.get(
-                            class_name, {}
-                        ).get(slot_name)
-                        if expected_range and nested_cls:
-                            ancestors = ctx.class_ancestors.get(nested_cls, set())
-                            if expected_range not in ancestors:
-                                findings.append(Finding(
-                                    rel_path, block_idx, "2.5b", "ERROR",
-                                    f"Nested class '{nested_cls}' in "
-                                    f"{path_prefix}{class_name}.{slot_name} does "
-                                    f"not match expected range '{expected_range}'"
-                                ))
-                        # Recurse per entry -- a slot may hold several
-                        # derivations of the same class (e.g. multiple
-                        # MeasurementObservation under 'observations'), which a
-                        # name-keyed dict would collapse.
-                        if nested_cls:
-                            findings.extend(validate_class_derivations(
-                                {nested_cls: nested_spec}, block_idx, rel_path,
-                                ctx, nested_path, id_settings
-                            ))
+                        nested.append((nested_cls, nested_spec))
+                else:
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.5", "ERROR",
+                        f"class_derivations on {where} is {type(slot_cds).__name__}, "
+                        f"expected a list or a mapping"))
+                expected_range = ctx.slot_ranges.get(class_name, {}).get(slot_name)
+                for nested_cls, nested_spec in nested:
+                    # -- Check 2.5b: nested class matches slot range (or a subclass of it) --
+                    if expected_range and expected_range not in ctx.class_ancestors.get(
+                            nested_cls, set()):
+                        findings.append(Finding(
+                            rel_path, block_idx, "2.5b", "ERROR",
+                            f"Nested class '{nested_cls}' in {where} does not match expected "
+                            f"range '{expected_range}'"))
+                    # Recurse per entry: a slot may hold several derivations of the same class
+                    # (several MeasurementObservation under `observations`), which one
+                    # name-keyed mapping would collapse.
+                    findings.extend(validate_class_derivations(
+                        {nested_cls: nested_spec}, block_idx, rel_path,
+                        ctx, nested_path, id_settings))
 
         # -- Check 2.4: Required/recommended slots --
         if class_name in ctx.required_slots:
