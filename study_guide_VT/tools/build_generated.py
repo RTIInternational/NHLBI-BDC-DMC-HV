@@ -200,9 +200,9 @@ def build(model: Model, ref_label: str) -> dict[str, str]:
         "- Ontology-backed enums (MONDO, HP and the other `reachable_from` enums) are checked by CURIE\n"
         "  prefix only: `check_guides.py` accepts any code with the enum's source prefix, without checking\n"
         "  that it lies in the enum's subtree.\n"
-        "- `hm_gaps.tsv` -- written by `check_guides.py` on each run (git-ignored; CI attaches it to the\n"
-        "  run): guide codes that are not a permissible value of their slot's range at the pinned ref\n"
-        "  (BDC-HM conformance gaps, WARN).\n"
+        "- Conformance gaps are not stored here: `check_guides.py --gaps-out <file outside study_guide_VT>`\n"
+        "  lists the guide codes that are not a permissible value of their slot's range at the pinned ref\n"
+        "  (WARN; CI attaches the file to each run).\n"
     )
     return {"bdchm_slots.tsv": "\n".join(rows) + "\n", "README.md": readme}
 

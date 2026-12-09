@@ -68,7 +68,8 @@ when it merges into another concept).
 4. Do not add an answer a BDC-HM enum already defines: find it in
    `_generated/bdchm_slots.tsv`. `role` `answer` is only for an answer code the guide chooses
    that no enum defines.
-5. Run the checker with `--gaps-out hm_gaps.tsv` to list any code BDC-HM does not have yet.
+5. Run the checker. To list any code BDC-HM does not have yet, add `--gaps-out <file>` with a
+   file outside `study_guide_VT/`: the checker rejects any unexpected file inside it.
 
 ## How changes are approved
 

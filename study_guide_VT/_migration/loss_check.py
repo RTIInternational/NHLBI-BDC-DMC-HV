@@ -138,6 +138,9 @@ def main(argv=None) -> int:
                         losses.append(f"{fname} | {key} | {col}: v2 {e['dest_column']} differs from v1")
                     elif disp == "fragment" and frag not in val:
                         losses.append(f"{fname} | {key} | {col}: {frag[:60]!r} not in v2 {e['dest_column']}")
+                    elif disp == "fragment" and e["dest_column"] == "synonyms" and \
+                            not set(frag.split("; ")) <= set(val.split("; ")):
+                        losses.append(f"{fname} | {key} | {col}: {frag[:60]!r} is not a whole synonym in v2")
                     elif disp == "fragment_cleaned" and e["dest_value"] not in val:
                         losses.append(f"{fname} | {key} | {col}: cleaned text not in v2 {e['dest_column']}")
                     elif disp == "structured" and val != e["dest_value"]:

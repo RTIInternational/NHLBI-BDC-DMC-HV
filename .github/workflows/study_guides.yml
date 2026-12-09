@@ -29,14 +29,19 @@ jobs:
       - name: Run checker unit tests
         run: python -m pytest -q study_guide_VT/tools/
 
-      # The BDC-HM ref is the one the guides pin in manifest.tsv, never a workflow default, so a PR
-      # that moves the pin is checked against the ref it moves to.
-      - name: Read pinned BDC-HM ref
-        id: pin
+      # While _migration/ exists the guides are built from v1 by its pipeline, never edited by hand: a
+      # rebuild must reproduce the committed tree (loss check included). Remove this step with _migration/.
+      - name: Rebuild guides from v1 (migration in progress)
+        if: hashFiles('study_guide_VT/_migration/run_migration.py') != ''
         run: |
           REF=$(awk -F'\t' '$1=="bdchm_ref"{print $2}' study_guide_VT/manifest.tsv | tr -d '\r')
-          if [ -z "$REF" ]; then echo "manifest.tsv has no bdchm_ref" >&2; exit 1; fi
-          echo "bdchm_ref=$REF" >> "$GITHUB_OUTPUT"
+          curl -fsSL "https://raw.githubusercontent.com/RTIInternational/NHLBI-BDC-DMC-HM/$REF/src/bdchm/schema/bdchm.yaml" \
+            -o "$RUNNER_TEMP/bdchm.yaml"
+          python study_guide_VT/_migration/run_migration.py --bdchm "$RUNNER_TEMP/bdchm.yaml"
+          python study_guide_VT/tools/build_generated.py --bdchm-path "$RUNNER_TEMP/bdchm.yaml"
+          git status --porcelain -- study_guide_VT
+          git diff --exit-code -- study_guide_VT
+          test -z "$(git status --porcelain --untracked-files=all -- study_guide_VT)"
 
       # concept_ids on the PR base are the immutability baseline: each must still exist (retired is fine).
       # A base without concept_id columns (the v1 format) yields an empty baseline, which is warned about:
@@ -45,7 +50,9 @@ jobs:
         run: |
           BASE="${{ github.event.pull_request.base.sha }}"
           : > base_ids.txt
-          if [ -n "$BASE" ]; then
+          if [ -z "$BASE" ]; then
+            echo "::warning::no pull-request base (manual run): the immutability baseline is empty, so a deleted concept_id is not caught"
+          else
             git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
             python study_guide_VT/tools/check_guides.py --emit-ids \
               --guides "$RUNNER_TEMP/base/study_guide_VT" > base_ids.txt
@@ -55,11 +62,13 @@ jobs:
           fi
           echo "$(grep -c . base_ids.txt || true) baseline concept_ids"
 
+      # BDC-HM is the commit manifest.tsv pins (the checker's default), so a PR that moves the pin is
+      # checked against the commit it moves to.
       - name: Check study guides
         run: |
           python study_guide_VT/tools/check_guides.py \
-            --bdchm-ref "${{ steps.pin.outputs.bdchm_ref }}" \
-            --baseline-ids base_ids.txt             --gaps-out hm_gaps.tsv \
+            --baseline-ids base_ids.txt \
+            --gaps-out hm_gaps.tsv \
             2>&1 | tee check-guides-output.txt
           STATUS="${PIPESTATUS[0]}"
           {

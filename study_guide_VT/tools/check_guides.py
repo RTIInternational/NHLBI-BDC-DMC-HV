@@ -23,7 +23,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_generated as bg
 
 ERROR_CHECKS = {
-    "E-FILES": "a file named in _schema/columns.tsv is missing, or an unexpected .tsv is in the guide directory",
+    "E-FILES": "a file named in _schema/columns.tsv is missing or not UTF-8 text, or an unexpected .tsv is in the "
+               "guide directory or an unexpected file in _generated/",
+    "E-SCHEMA": "a _schema/columns.tsv row has an unknown required or allowed form, or a regex that does not compile",
     "E-HEADER": "header differs from _schema/columns.tsv (names or order), or a row has more cells than the header",
     "E-REQUIRED": "a required cell is blank",
     "E-ALLOWED": "a cell is not an allowed value / does not match its regex, or is set where it must be blank",
@@ -40,15 +42,14 @@ ERROR_CHECKS = {
             "value a BDC-HM enum already defines (read it from _generated/bdchm_slots.tsv)",
     "E-CONV": "a Conversions row does not parse (zero factor, duplicate row)",
     "E-COHORT": "cohort-free text names a cohort",
-    "E-RULE": "a rule_id is duplicated or disagrees with its kind",
-    "E-MANIFEST": "manifest.tsv lacks a required key or value, or repeats a key",
+    "E-RULE": "a rule_id is duplicated, is not of a known rule family, or disagrees with its kind",
+    "E-MANIFEST": "manifest.tsv lacks a required key or value, repeats a key, or bdchm_ref is not a full commit SHA",
     "E-BDCHM": "the pinned BDC-HM schema could not be loaded",
     "E-GENERATED": "_generated/ differs from a fresh tools/build_generated.py build",
 }
 WARN_CHECKS = {
     "W-LEGACY": "codes (Codes.tsv rows and Concepts curies) still verified=legacy",
     "W-NODEFAULT": "a concept has observation_type codes but none is_default=yes",
-    "W-PARTIAL": "--partial: Rules.tsv / Cohort Rules.tsv absent and not checked",
     "W-HMGAP": "codes that are not a permissible value of their slot's range (listed by --gaps-out)",
     "W-PREFIX": "codes using an advisory prefix BDC-HM does not declare",
     "W-DRIFT": "a sentence of 12+ words appears in two files",
@@ -58,14 +59,20 @@ WARN_CHECKS = {
     "W-STALEREF": "prose cites a v1 location (a Metadata or Variables file, the readMe, a numbered rule) "
                   "instead of a rule_id or a v2 file",
 }
-# A rule_id cited inside prose (the same shape apply_prose.py resolves at migration time).
-RULE_CITE_RE = re.compile(r"\b(P-[A-Z0-9-]+|(?:CND|DRG|PRC|MO|DEM|PER|SDOH)-[A-Za-z0-9_.-]+)")
+# Rule families. A rule_id is P-<TOPIC> (principle) or <FAMILY>-<slot>[-<n|VALUE>]; the same grammar finds
+# rule_ids cited inside prose, so a new family must be added here (and in _schema/columns.tsv) or its
+# citations go unchecked. A principle topic has 2+ characters, so ECG wording such as "P-R interval" is not
+# read as a citation.
+RULE_FAMILIES = ("CND", "DRG", "PRC", "MO", "DEM", "PER", "SDOH")
+RULE_ID_RE = re.compile(r"P-[A-Z0-9_]{2,}(?:-[A-Z0-9_]+)*|(?:" + "|".join(RULE_FAMILIES)
+                        + r")-[A-Za-z0-9_.]+(?:-[A-Za-z0-9_:]+)*")
+RULE_CITE_RE = re.compile(r"(?<![A-Za-z0-9_-])(" + RULE_ID_RE.pattern + r")")
 STALE_REF_RE = re.compile(r"\b(Metadata|Variables)\b|readMe,|rule \d")
 # Cohort abbreviations and full study names, matched as whole words in any case.
 COHORT_RE = re.compile(
-    r"\b(ARIC|CARDIA|CHS|COPDGene|FHS|HCHS(?:[_/ -]?SOL)?|JHS|LTRC|MESA|SPIROMICS|WHI|Framingham|Jackson Heart"
+    r"(?<![A-Za-z])(ARIC|CARDIA|CHS|COPDGene|FHS|HCHS(?:[_/ -]?SOL)?|JHS|LTRC|MESA|SPIROMICS|WHI|Framingham|Jackson Heart"
     r"|Multi-?\s?Ethnic Study|Women.?s Health Initiative|Hispanic Community Health|Study of Latinos"
-    r"|Atherosclerosis Risk|Cardiovascular Health Study|Coronary Artery Risk Development|Lung Tissue Research)\b",
+    r"|Atherosclerosis Risk|Cardiovascular Health Study|Coronary Artery Risk Development|Lung Tissue Research)(?![A-Za-z])",
     re.IGNORECASE)
 COHORT_FREE = {"Concepts": ["description", "vt_notes"], "Codes.tsv": ["label", "synonyms", "use_when", "notes"],
                "Conversions.tsv": ["from_unit", "applies_when", "source"], "Rules.tsv": ["rule"]}
@@ -78,7 +85,6 @@ IDENTITY_ROLES = {"observation_type", "identifies", "alternate_concept"}
 CURIE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*):(\S+)$")
 NUMBER_RE = re.compile(r"^-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?$")
 ENUM_KEY_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
-PARTIAL_OPTIONAL = {"Rules.tsv", "Cohort Rules.tsv"}
 MANIFEST_REQUIRED = ["guide_version", "bdchm_ref", "schema_version"]
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?;])\s+")
 
@@ -112,6 +118,31 @@ def load_schema(schema_dir: Path) -> tuple[dict[str, list[dict]], dict[str, dict
     header, rows = read_tsv(schema_dir / "prefixes.tsv")
     prefixes = {c[0]: dict(zip(header, c)) for _, c in rows}
     return dict(columns), prefixes
+
+
+ALLOWED_CHECKS = {"@blank", "@curie", "@curie_or_key", "@ucum"}
+
+
+def check_schema(rep: Report, columns: dict[str, list[dict]]) -> None:
+    """A malformed _schema/columns.tsv row would silently weaken every check that reads it."""
+    for fname, cols in columns.items():
+        names = {c["column"] for c in cols}
+        for c in cols:
+            where = f"_schema/columns.tsv {fname}.{c['column']}"
+            req, allowed = c.get("required", ""), c.get("allowed", "")
+            if req.startswith("if "):
+                col, eq, vals = req[3:].partition("=")
+                if not eq or col.strip() not in names or not vals:
+                    rep.error("E-SCHEMA", where, f"required {req!r} is not 'if <column in this file>=v1|v2'")
+            elif req not in ("yes", "no"):
+                rep.error("E-SCHEMA", where, f"required {req!r} is not yes, no or 'if <column>=...'")
+            if allowed.startswith("re:"):
+                try:
+                    re.compile(allowed[3:])
+                except re.error as exc:
+                    rep.error("E-SCHEMA", where, f"allowed regex does not compile: {exc}")
+            elif allowed.startswith("@") and allowed not in ALLOWED_CHECKS:
+                rep.error("E-SCHEMA", where, f"allowed {allowed!r} is not one of {', '.join(sorted(ALLOWED_CHECKS))}")
 
 
 def condition_holds(required: str, row: dict) -> bool | None:
@@ -155,6 +186,11 @@ def ucum_plausible(unit: str) -> bool:
 def check_cell(rep: Report, where: str, col: dict, row: dict, prefixes: dict) -> None:
     name, value, allowed = col["column"], row.get(col["column"], ""), col["allowed"]
     req = condition_holds(col["required"], row)
+    if value and not value.strip():
+        rep.error("E-ALLOWED", where, f"{name} holds only spaces; leave it empty")
+        return
+    if value.startswith('"') or '""' in value:
+        rep.error("E-ALLOWED", where, f"{name} carries spreadsheet quoting ({value[:40]!r}); save without quotes")
     if not value.strip():
         if req:
             rep.error("E-REQUIRED", where, f"{name} is required")
@@ -183,8 +219,7 @@ def check_cell(rep: Report, where: str, col: dict, row: dict, prefixes: dict) ->
                   f"{name}: {col['description']}")
 
 
-def load_tables(rep: Report, guides: Path, columns: dict, prefixes: dict,
-                partial: bool = False) -> dict[str, list[tuple[str, dict]]]:
+def load_tables(rep: Report, guides: Path, columns: dict, prefixes: dict) -> dict[str, list[tuple[str, dict]]]:
     """Header, shape and per-cell checks. Returns {file: [(where, row)]} for well-shaped rows."""
     tables: dict[str, list[tuple[str, dict]]] = {}
     present = {p.name for p in guides.glob("*.tsv")}
@@ -192,13 +227,15 @@ def load_tables(rep: Report, guides: Path, columns: dict, prefixes: dict,
         rep.error("E-FILES", extra, "unexpected file (not in _schema/columns.tsv)")
     for fname, cols in columns.items():
         if fname not in present:
-            if partial and fname in PARTIAL_OPTIONAL:
-                rep.warn("W-PARTIAL", fname, "absent; skipped because of --partial")
-            else:
-                rep.error("E-FILES", fname, "missing")
+            rep.error("E-FILES", fname, "missing")
             tables[fname] = []
             continue
-        header, rows = read_tsv(guides / fname)
+        try:
+            header, rows = read_tsv(guides / fname)
+        except UnicodeDecodeError as exc:
+            rep.error("E-FILES", fname, f"not UTF-8 text (byte {exc.start}); save it as UTF-8 tab-separated text")
+            tables[fname] = []
+            continue
         expected = [c["column"] for c in cols]
         if header != expected:
             rep.error("E-HEADER", f"{fname}:1", f"header {header} != {expected}")
@@ -250,10 +287,20 @@ def check_manifest(rep: Report, tables: dict) -> dict[str, str]:
     for k in MANIFEST_REQUIRED:
         if not values.get(k, "").strip():
             rep.error("E-MANIFEST", "manifest.tsv", f"key {k!r} is missing or blank")
+    ref = values.get("bdchm_ref", "")
+    if ref and not re.fullmatch(r"[0-9a-f]{40}", ref):
+        rep.error("E-MANIFEST", "manifest.tsv", f"bdchm_ref {ref!r} is not a full 40-character commit SHA")
     return values
 
 
-def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str]) -> dict[str, tuple]:
+def canonical_curie(curie: str, prefixes: dict[str, dict]) -> str:
+    prefix, sep, local = curie.partition(":")
+    spelling = prefixes.get(prefix, {}).get("bdchm_spelling", "") if sep else ""
+    return f"{spelling}:{local}" if spelling else curie
+
+
+def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str],
+                     prefixes: dict[str, dict]) -> dict[str, tuple]:
     concepts: dict[str, tuple] = {}  # concept_id -> (class, where, row)
     outputs: dict[str, set] = defaultdict(set)
     for fname, cls in concept_files(tables).items():
@@ -295,6 +342,8 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
                 problem = column_test_problem(concept_columns.get(col), value)
                 if problem:
                     rep.error("E-REF", where, f"applies_to {test!r}: {problem}")
+                elif not any(r.get(col) == value for _, _, r in concepts.values()):
+                    rep.error("E-REF", where, f"applies_to {test!r} selects no concept")
         elif target != "*":
             for cid in target.split(";"):
                 resolve(where, "applies_to", cid)
@@ -302,6 +351,9 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
             rep.error("E-REF", where, f"enforced_by names unknown column {row['enforced_by'][7:]!r}")
         if rule_ids[row["rule_id"]] > 1:
             rep.error("E-RULE", where, f"rule_id {row['rule_id']!r} is not unique")
+        if not RULE_ID_RE.fullmatch(row["rule_id"]):
+            rep.error("E-RULE", where, f"rule_id {row['rule_id']!r} is not P-<TOPIC> or one of the families "
+                      f"{', '.join(RULE_FAMILIES)}")
         if (row["kind"] == "principle") != row["rule_id"].startswith("P-"):
             rep.error("E-RULE", where, f"rule_id {row['rule_id']!r} does not fit kind {row['kind']!r}")
         if len(row["rule"]) > 500:
@@ -310,7 +362,7 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
         for col in text_fields(fname, PROSE):
             for where, row in rows:
                 for ref in RULE_CITE_RE.findall(row.get(col, "")):
-                    ref = ref.rstrip(".-")
+                    ref = ref.rstrip(".-:")
                     if ref not in rule_ids:
                         rep.error("E-REF", where, f"{col} cites rule {ref!r}, which is not in Rules.tsv")
     for where, row in tables.get("Cohort Rules.tsv", []):
@@ -329,7 +381,7 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
     seen_rows: dict[tuple, str] = {}
     for _, where, row in concepts.values():
         if row["curie"] and row["lifecycle"] == "active":
-            places[row["curie"]].append(where)
+            places[canonical_curie(row["curie"], prefixes)].append(where)
     for where, row in tables.get("Codes.tsv", []):
         cid = row["concept_id"]
         if row["role"] == "observation_type":
@@ -338,7 +390,7 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
                 defaults[cid].append(where)
         retired = cid in concepts and concepts[cid][2]["lifecycle"] == "retired"
         if row["role"] in IDENTITY_ROLES and not retired:
-            places[row["curie"]].append(where)
+            places[canonical_curie(row["curie"], prefixes)].append(where)
         key = (cid, row["role"], row["curie"], row["qualifier"])
         if key in seen_rows:
             rep.error("E-DUPCODE", where, f"repeats {seen_rows[key]}")
@@ -508,7 +560,11 @@ def check_text(rep: Report, tables: dict, prefixes: dict) -> None:
 
 
 def check_generated(rep: Report, guides: Path, model: bg.Model, ref_label: str) -> None:
-    for name, text in bg.build(model, ref_label).items():
+    built = bg.build(model, ref_label)
+    gen = guides / "_generated"
+    for extra in sorted(p.name for p in gen.iterdir() if p.is_file() and p.name not in built) if gen.is_dir() else []:
+        rep.error("E-FILES", f"_generated/{extra}", "unexpected file; _generated/ holds only build_generated.py output")
+    for name, text in built.items():
         path = guides / "_generated" / name
         if not path.exists():
             rep.error("E-GENERATED", f"_generated/{name}", "missing; run tools/build_generated.py")
@@ -530,13 +586,14 @@ def run(args: argparse.Namespace) -> Report:
     rep = Report()
     guides = args.guides
     columns, prefixes = load_schema(args.schema_dir or guides / "_schema")
-    tables = load_tables(rep, guides, columns, prefixes, args.partial)
+    check_schema(rep, columns)
+    tables = load_tables(rep, guides, columns, prefixes)
     manifest = check_manifest(rep, tables)
     baseline: set[str] = set()
     if args.baseline_ids:
         baseline = {ln.strip() for ln in args.baseline_ids.read_text(encoding="utf-8").splitlines()
                     if ln.strip() and not ln.startswith("#")}
-    concepts = check_cross_file(rep, tables, columns, baseline)
+    concepts = check_cross_file(rep, tables, columns, baseline, prefixes)
     check_text(rep, tables, prefixes)
     ref = args.bdchm_ref or manifest.get("bdchm_ref", "")
     # _generated/ is built from the pinned ref, so it is compared only when that ref is the one checked
@@ -572,8 +629,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--baseline-ids", type=Path, help="file of concept_ids on the base branch, one per line")
     ap.add_argument("--guides", type=Path, default=bg.GUIDES_DIR, help="study guide directory")
     ap.add_argument("--schema-dir", type=Path, help="column dictionary directory (default: <guides>/_schema)")
-    ap.add_argument("--partial", action="store_true",
-                    help="tolerate a missing Rules.tsv / Cohort Rules.tsv (migration in progress; WARN, not ERROR)")
     ap.add_argument("--gaps-out", type=Path, help="write the codes that are not permissible values to this TSV")
     ap.add_argument("--emit-ids", action="store_true", help="print the concept_ids and exit")
     args = ap.parse_args(argv)

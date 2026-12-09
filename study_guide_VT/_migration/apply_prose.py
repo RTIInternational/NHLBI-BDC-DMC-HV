@@ -14,6 +14,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from check_guides import RULE_CITE_RE  # noqa: E402  (one rule-id grammar for migration and checker)
+
 GUIDE = Path(__file__).resolve().parent.parent
 PROSE = GUIDE / "_migration" / "prose"
 ARCHIVE = GUIDE / "_migration" / "v1_archive"
@@ -81,7 +84,32 @@ def v1_source(source, concept_files):
 
 def read(path):
     with open(path, encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
+        rows = list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
+    for i, r in enumerate(rows, start=2):
+        if None in r or None in r.values():
+            raise SystemExit(f"{path.name}:{i}: cell count differs from the header (stray or missing tab)")
+    return rows
+
+
+def words(text):
+    """Lower-cased word and code tokens (ATC:C09BA -> atc, c09ba)."""
+    return set(re.findall(r"[a-z0-9_]+", (text or "").lower()))
+
+
+def conversion_problem(row):
+    """Why a Conversions row's numbers disagree with the v1 text it carries in `source`, or None."""
+    seg = row["source"].split("v1: ", 1)[-1]
+    op, factor, offset = row["operation"], row["factor"], row["offset"]
+    steps = set(re.findall(r"(x|/)\s?([0-9]+(?:\.[0-9]+)?)", seg))
+    if op in ("none", "manual"):
+        return "a none/manual row has a factor or offset" if factor or offset else None
+    if op == "multiply" and ("x", factor) not in steps and not (factor == "1" and "no value changes scale" in seg):
+        return f"multiply {factor} but the v1 text has no x{factor}"
+    if op == "divide" and ("/", factor) not in steps:
+        return f"divide {factor} but the v1 text has no /{factor}"
+    if op == "affine" and (("x", factor) not in steps or offset not in re.findall(r"[0-9]+(?:\.[0-9]+)?", seg)):
+        return f"affine {factor} + {offset} is not the v1 formula"
+    return None
 
 
 def write(path, cols, rows):
@@ -111,10 +139,9 @@ def main():
             errors.append(f"duplicate rule_id {rid} ({seen[rid]} and {r['_group']})")
         seen[rid] = r["_group"]
     ids = set(seen)
-    cited = re.compile(r"\b(P-[A-Z0-9-]+|(?:CND|DRG|PRC|MO|DEM|PER|SDOH)-[A-Za-z0-9_.-]+)")
     for r in rules + cohort:
-        for ref in cited.findall(r.get("rule", "") or ""):
-            ref = ref.rstrip(".-")
+        for ref in RULE_CITE_RE.findall(r.get("rule", "") or ""):
+            ref = ref.rstrip(".-:")
             if ref not in ids:
                 errors.append(f"{r.get('rule_id') or r.get('cohort')}: cites unknown rule {ref}")
     for r in cohort:
@@ -150,8 +177,24 @@ def main():
         if col not in cols or len(hits) != 1:
             errors.append(f"patch {p['file']}:{p['concept_id']}:{col} -> {len(hits)} rows / column ok={col in cols}")
             continue
+        # Every sentence a patch removes is accounted for in a ledger row of that concept.
+        cid = p["concept_id"].strip()
+        # Every word a patch removes appears in a ledger row of that concept (moved, dropped with a reason,
+        # or the old side of a rewording). Ledger keys: cid, cid.col, cid@curie, cid [col], cid/col.
+        ledgered = set()
+        for r in ledger:
+            if re.match(re.escape(cid) + r"(?:$|[ .@/\[:])", r["v1_row_key"]):
+                ledgered |= words(r["sentence"])
+        lost = words(hits[0][col]) - words(p["new_value"]) - ledgered
+        if lost:
+            errors.append(f"patch {p['file']}:{cid}:{col} removes {sorted(lost)[:8]} with no ledger row for {cid}")
         hits[0][col] = p["new_value"]
         write(f, cols, rows)
+
+    for i, r in enumerate(read(GUIDE / "Conversions.tsv"), start=2):
+        problem = conversion_problem(r)
+        if problem:
+            errors.append(f"Conversions.tsv:{i} {r['concept_id']} {r['from_unit']}: {problem}")
 
     if errors:
         print("\n".join(errors))

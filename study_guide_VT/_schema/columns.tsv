@@ -102,7 +102,7 @@ Conversions.tsv	factor	if operation=multiply|divide|affine	re:^-?[0-9]+(\.[0-9]+
 Conversions.tsv	offset	if operation=affine	re:^-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?$	Numeric offset; affine only.
 Conversions.tsv	applies_when	no		Condition under which the row applies. A row with applies_when set is never applied automatically. Cohort-free.
 Conversions.tsv	source	no		Where the unit or factor was checked. Cohort-free.
-Rules.tsv	rule_id	yes	re:^(P-[A-Z0-9_-]+|[A-Za-z]+-[A-Za-z0-9_.]+(-[A-Za-z0-9_:]+)*)$	Unique. P-<TOPIC> for principles, <CLASS>-<slot>[-<n>] for slot rules, <CLASS>-<slot>-<VALUE> for value rules.
+Rules.tsv	rule_id	yes	re:^(P-[A-Z0-9_]{2,}(-[A-Z0-9_]+)*|(CND|DRG|PRC|MO|DEM|PER|SDOH)-[A-Za-z0-9_.]+(-[A-Za-z0-9_:]+)*)$	Unique and permanent. P-<TOPIC> for principles; <FAMILY>-<slot>[-<n>] for slot rules and <FAMILY>-<slot>-<VALUE> for value rules, FAMILY one of CND, DRG, PRC, MO, DEM, PER, SDOH (tools/check_guides.py RULE_FAMILIES).
 Rules.tsv	kind	yes	principle|slot|value	principle rule_ids start P-; a value rule names its value.
 Rules.tsv	class	yes	re:^(\*|[A-Z][A-Za-z]+(;[A-Z][A-Za-z]+)*)$	A BDC-HM class, a ; list of BDC-HM classes the rule is scoped to (Condition;Procedure), or *.
 Rules.tsv	slot	yes	re:^(\*|[a-z_]+(\.[a-z_]+)*)$	A BDC-HM slot of class, a dotted lower-case path from the class through nested slots (context.activity.time_duration, value_quantity.operator), or *. Never Class.slot.
@@ -112,7 +112,7 @@ Rules.tsv	rule	yes		Plain present-tense prose, about 500 characters at most, nev
 Rules.tsv	enforced_by	yes	re:^(column:[a-z_]+|code|judgment)$	column:<name>, code, or judgment.
 Rules.tsv	ruling	no		Where the rule was decided (e.g. Anne 2026-10-15, BDC-HM definition); v1 (HV #842) when it was carried over from the v1 guides.
 Cohort Rules.tsv	cohort	yes	ARIC|CARDIA|CHS|COPDGene|FHS|HCHS_SOL|JHS|LTRC|MESA|SPIROMICS|WHI	Cohort the clause applies to.
-Cohort Rules.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version the clause depends on (ARIC is always v8). Blank where the source recorded none; fill it when the clause is next edited.
+Cohort Rules.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version, set only when the clause depends on a version (it names a variable, table or code list that can change between releases; ARIC is always v8). Blank means the clause holds for every version. The cohort column already identifies the study, so no bare phs number is recorded.
 Cohort Rules.tsv	rule_id	no		The Rules.tsv rule this row is a cohort instance of; must resolve when set. Blank for a concept-level cohort note (applies_to is a concept_id).
 Cohort Rules.tsv	applies_to	yes	re:^(\*|[A-Z][A-Za-z]+\.[a-z_]+(\.[a-z_]+)*(;[A-Z][A-Za-z]+\.[a-z_]+(\.[a-z_]+)*)*|[a-z0-9_]+(;[a-z0-9_]+)*)$	concept_id(s) (; list), Class.slot path(s) (; list), or *.
 Cohort Rules.tsv	variables	no	re:^[^;\s]+(;[^;\s]+)*$	; -separated source variable names the clause names.

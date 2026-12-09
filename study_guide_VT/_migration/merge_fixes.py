@@ -1,14 +1,27 @@
-"""Lead's adjudication fixes to the prose-split outputs, applied before apply_prose.py. Idempotent."""
+"""Lead's adjudication fixes to the prose-split outputs, applied before apply_prose.py. Idempotent.
+
+Runs only inside run_migration.py, on the Concepts files exactly as migrate.py wrote them: edit_cell
+refuses an edit whose old text is not in that v1 cell.
+"""
 import csv
 from pathlib import Path
 
 P = Path(__file__).resolve().parent / "prose"
 
 
-def rw(name, fn):
-    path = P / name
+def strict_rows(path):
+    """Rows of a prose TSV; a row with more cells than the header (a stray tab) is refused, never truncated."""
     with open(path, encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
+    for i, r in enumerate(rows, start=2):
+        if None in r or None in r.values():
+            raise SystemExit(f"{path.name}:{i}: cell count differs from the header (stray or missing tab)")
+    return rows
+
+
+def rw(name, fn):
+    path = P / name
+    rows = strict_rows(path)
     cols = list(rows[0].keys())
     rows = [r for r in (fn(r) for r in rows) if r is not None]
     with open(path, "w", encoding="utf-8", newline="") as fh:
@@ -55,8 +68,7 @@ GROUP_OF_CLASS = {"Condition": "C", "MeasurementObservation": "M", "DrugExposure
 
 
 def read(name):
-    with open(P / name, encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
+    return strict_rows(P / name)
 
 
 def write(name, rows, cols):
@@ -93,6 +105,9 @@ def concept_cell(file, cid, col):
     raise SystemExit(f"{file}: no concept {cid}")
 
 
+_REPLAYED: dict = {}
+
+
 def edit_cell(file, cid, col, edits, why=None):
     """Apply (old, new) substring edits to a Concepts cell through its concept patch (one patch per
     cell; an existing patch in any group is edited in place, else the class's group gets one).
@@ -107,13 +122,17 @@ def edit_cell(file, cid, col, edits, why=None):
         cls = file[: -len(" Concepts.tsv")]
         target = (f"{GROUP_OF_CLASS[cls]}_concept_patches.tsv", None)
     name, value = target
-    first = value is None
-    value = concept_cell(file, cid, col) if first else value
+    # `replayed` is the v1 cell with this run's earlier edits applied, so an edit may act on text an
+    # earlier edit wrote; an old text found in neither it nor the v1 cell is a typo and is refused.
+    original = concept_cell(file, cid, col)
+    replayed = _REPLAYED.setdefault((file, cid, col), original)
+    value = original if value is None else value
     for old, new in edits:
-        if old in value:
-            value = value.replace(old, new)
-        elif first or (new and new not in value):
-            raise SystemExit(f"edit_cell {cid}.{col}: {old[:60]!r} not found")
+        if old not in original and old not in replayed:
+            raise SystemExit(f"edit_cell {cid}.{col}: {old[:60]!r} is not in the v1 cell")
+        replayed = replayed.replace(old, new)
+        value = value.replace(old, new)
+    _REPLAYED[(file, cid, col)] = replayed
     rows, cols = read(name), cols_of(name)
     hit = [r for r in rows if (r["file"], r["concept_id"], r["column"]) == (file, cid, col)]
     if hit:
@@ -404,15 +423,13 @@ for cid, codes in (("fev1", "measured, before bronchodilator or status not state
                     "bronchodilator, OMOP:4248526; predicted, OMOP:3002094."),
                    ("fev1_fvc", "measured, before bronchodilator or status not stated, CMO:0000241; measured "
                     "after bronchodilator, OMOP:42868459; predicted, OMOP:3024594.")):
-    edit_cell(MOC, cid, "description", [(" Codes (one per Codes.tsv row): " + codes, "")])
+    edit_cell(MOC, cid, "description", [(" Codes (one per Variables row): " + codes, "")])
     rows = [r for r in read("M_ledger.tsv") if r["v1_row_key"] == cid and r["sentence"].startswith("Codes (one per ")]
     for r in rows:
         ledger("M", r["v1_file"], cid, r["sentence"], "dropped:restates-Codes", f"{cid} (Codes.tsv rows)")
 edit_cell(MOC, "insulin_in_blood_fasting", "description", [
     ("takes the generic fasting code OBA:2090001 plus Context FASTING",
      "takes the is_default=yes row in Codes.tsv plus Context FASTING")], why=("dropped:restates-Codes", "insulin_in_blood_fasting"))
-edit_cell(MOC, "total_cholesterol_in_blood_fasting", "description", [
-    ("This concept has only a serum fasting code (OMOP:44791053):", "This concept has only a serum fasting code:")], why=("dropped:restates-Codes", "total_cholesterol_in_blood_fasting"))
 edit_cell(MOC, "bnp_in_blood", "description", [("BNP here means BNP-32 (OBA:2100274),", "BNP here means BNP-32,")], why=("dropped:restates-Codes", "bnp_in_blood"))
 edit_cell(MOC, "nt_pro_bnp", "description", [
     ("means NT pro BNP (OBA:2045349; serum OMOP:44812008, plasma OMOP:44812009), never BNP",
@@ -710,4 +727,10 @@ _p, _pc = read("X_concept_patches.tsv"), cols_of("X_concept_patches.tsv")
 if not any((r["file"], r["concept_id"], r["column"]) == ("Codes.tsv", "occupation", "notes") for r in _p):
     _p.append({"file": "Codes.tsv", "concept_id": "occupation", "column": "notes", "new_value": "LOINC 85658-3"})
     write("X_concept_patches.tsv", _p, _pc)
+# The total_cholesterol_in_blood_fasting sentence on its serum code moved whole to Rules (ledger rows of
+# the full sentence); a fragment row claiming a rewording that never landed in the cell is removed.
+_l = [r for r in read("M_ledger.tsv")
+      if not (r["v1_row_key"] == "total_cholesterol_in_blood_fasting"
+              and r["sentence"] == "This concept has only a serum fasting code (OMOP:44791053):")]
+write("M_ledger.tsv", _l, cols_of("M_ledger.tsv"))
 print("round 4 fixes applied")

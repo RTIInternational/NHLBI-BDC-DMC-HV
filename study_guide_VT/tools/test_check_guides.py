@@ -135,11 +135,14 @@ def test_prefixes_cover_v1_usage():
 
 def test_real_bdchm_builds_seven_classes():
     """Network: the pinned BDC-HM parses and yields every guide class. Skipped offline."""
+    ref = bg.read_manifest(bg.GUIDES_DIR)["bdchm_ref"]
     try:
-        model = bg.load_model("fba4a52")
+        model = bg.load_model(ref)
+    except urllib.error.HTTPError:
+        raise  # the pinned ref does not resolve: a failure, not an offline skip
     except (urllib.error.URLError, OSError) as exc:
         pytest.skip(f"BDC-HM not reachable: {exc}")
-    text = bg.build(model, "fba4a52")["bdchm_slots.tsv"]
+    text = bg.build(model, ref)["bdchm_slots.tsv"]
     classes = {ln.split("\t")[0] for ln in text.splitlines()[1:]}
     assert set(bg.GUIDE_CLASSES) <= classes and {"Quantity", "Context", "Activity", "CauseOfDeath"} <= classes
     assert model.resolve_path("MeasurementObservation", "context.activity.activity_type")["range"] == "ActivityTypeEnum"
@@ -156,14 +159,12 @@ def test_no_default_warns(tmp_path, capsys):
     assert rc == 0 and "W-NODEFAULT" in codes(out, "WARN"), out
 
 
-def test_partial_tolerates_missing_rules_files(tmp_path, capsys):
+def test_missing_rules_files_fail(tmp_path, capsys):
     guide, args = make_guide(tmp_path)
     (guide / "Rules.tsv").unlink()
     (guide / "Cohort Rules.tsv").unlink()
     rc, out = run(args, capsys)
     assert rc == 1 and "E-FILES" in codes(out, "ERROR")
-    rc, out = run(args + ["--partial"], capsys)
-    assert rc == 0 and "W-PARTIAL" in codes(out, "WARN"), out
 
 
 def test_stale_reference_warns(tmp_path, capsys):
@@ -224,7 +225,7 @@ def test_other_ref_skips_generated_freshness(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(cg.bg, "load_model", lambda *_, **__: mini)
     rc, out = run(["--guides", str(guide), "--bdchm-ref", "v9.9.9"], capsys)
     assert rc == 0 and "W-REF" in codes(out, "WARN") and "freshness not checked" in out, out
-    rc, out = run(["--guides", str(guide), "--bdchm-ref", "fba4a52"], capsys)
+    rc, out = run(["--guides", str(guide), "--bdchm-ref", "fba4a521211baee71eeb62d24d2bdf951b87b47c"], capsys)
     assert "E-GENERATED" in codes(out, "ERROR"), out
 
 
@@ -304,7 +305,7 @@ def test_build_readme_names_the_ref_built(tmp_path, monkeypatch):
     bg.main(["--guides", str(guide), "--bdchm-ref", "v9.9.9"])
     assert "BDC-HM `v9.9.9`" in (guide / "_generated" / "README.md").read_text()
     bg.main(["--guides", str(guide)])
-    assert "BDC-HM `fba4a52`" in (guide / "_generated" / "README.md").read_text()
+    assert "BDC-HM `fba4a521211baee71eeb62d24d2bdf951b87b47c`" in (guide / "_generated" / "README.md").read_text()
 
 
 def test_prose_rule_citation_must_resolve(tmp_path, capsys):
@@ -317,3 +318,104 @@ def test_prose_rule_citation_must_resolve(tmp_path, capsys):
     rules.write_text("\n".join([lines[0], "\t".join(row)] + lines[2:]) + "\n")
     rc, out = run(args, capsys)
     assert rc == 1 and "cites rule 'P-NO-SUCH-RULE'" in out, out
+
+
+@pytest.mark.parametrize("cited, bad", [
+    ("P-NO-SUCH-RULE", True), ("CND-nope", True), ("MO-context-9", True), ("SDOH-x", True),
+    ("P-MISSING", False), ("CND-condition_status-HISTORICAL", False),
+    ("the P-R interval", False), ("MESA-style", False),
+])
+def test_prose_citation_families(tmp_path, capsys, cited, bad):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    lines = rules.read_text().splitlines()
+    head, row = lines[0].split("\t"), lines[1].split("\t")
+    row[head.index("rule")] += f" See {cited}."
+    rules.write_text("\n".join([lines[0], "\t".join(row)] + lines[2:]) + "\n")
+    _, out = run(args, capsys)
+    assert ("cites rule" in out) == bad, out
+
+
+def test_rule_id_outside_families_is_an_error(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    rules.write_text(rules.read_text().replace("CND-condition_status-HISTORICAL", "Condition-status-HISTORICAL", 1))
+    rc, out = run(args, capsys)
+    assert rc == 1 and "is not P-<TOPIC> or one of the families" in out, out
+
+
+def test_non_utf8_file_is_reported_not_raised(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    p = guide / "Condition Concepts.tsv"
+    p.write_bytes(p.read_bytes().replace(b"a", b"\xe9", 1))
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-FILES Condition Concepts.tsv: not UTF-8" in out, out
+
+
+def test_applies_to_test_selecting_nothing_is_an_error(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    rules = guide / "Rules.tsv"
+    rules.write_text(rules.read_text().replace("status_class=episodic", "output_file=no_such_file", 1))
+    rc, out = run(args, capsys)
+    assert rc == 1 and "selects no concept" in out, out
+
+
+def test_malformed_schema_row_is_an_error(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    cols = guide / "_schema" / "columns.tsv"
+    cols.write_text(cols.read_text().replace("Condition Concepts.tsv\tdescription\tyes", "Condition Concepts.tsv\tdescription\tYes", 1))
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-SCHEMA" in codes(out, "ERROR"), out
+
+
+def test_dupcode_across_prefix_spellings(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    drugs = guide / "DrugExposure Concepts.tsv"
+    curie = next(c for c in drugs.read_text().split() if c.startswith("rxnorm:"))
+    drugs.write_text(drugs.read_text().replace(curie, "RxCUI:" + curie.split(":")[1], 1))
+    codes_tsv = guide / "Codes.tsv"
+    head = codes_tsv.read_text().splitlines()[0].split("\t")
+    row = dict.fromkeys(head, "")
+    cid = next(ln.split("\t")[0] for ln in drugs.read_text().splitlines()[1:] if "RxCUI:" in ln)
+    row.update(concept_id=cid, curie=curie, role="alternate_concept", label="x", verified="legacy")
+    codes_tsv.write_text(codes_tsv.read_text().rstrip("\n") + "\n" + "\t".join(row[h] for h in head) + "\n")
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-DUPCODE" in codes(out, "ERROR"), out
+
+
+def test_branch_name_bdchm_ref_is_an_error(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    m = guide / "manifest.tsv"
+    m.write_text(m.read_text().replace("fba4a521211baee71eeb62d24d2bdf951b87b47c", "main"))
+    rc, out = run(args + ["--bdchm-path", str(MINI)], capsys)
+    assert rc == 1 and "not a full 40-character commit SHA" in out, out
+
+
+def test_unexpected_generated_file_is_an_error(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    (guide / "_generated" / "hm_gaps.tsv").write_text("x\n")
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-FILES _generated/hm_gaps.tsv" in out, out
+
+
+@pytest.mark.parametrize("cell", ["   ", '"Quoted text"'])
+def test_spaces_only_or_quoted_cell_is_an_error(tmp_path, capsys, cell):
+    guide, args = make_guide(tmp_path)
+    p = guide / "Condition Concepts.tsv"
+    lines = p.read_text().splitlines()
+    head, row = lines[0].split("\t"), lines[1].split("\t")
+    row[head.index("vt_notes")] = cell
+    p.write_text("\n".join([lines[0], "\t".join(row)] + lines[2:]) + "\n")
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-ALLOWED" in codes(out, "ERROR"), out
+
+
+def test_cohort_name_joined_to_digit_or_underscore(tmp_path, capsys):
+    guide, args = make_guide(tmp_path)
+    p = guide / "Condition Concepts.tsv"
+    lines = p.read_text().splitlines()
+    head, row = lines[1 - 1].split("\t"), lines[1].split("\t")
+    row[head.index("vt_notes")] = "Seen on ARIC_V1 forms."
+    p.write_text("\n".join([lines[0], "\t".join(row)] + lines[2:]) + "\n")
+    rc, out = run(args, capsys)
+    assert rc == 1 and "E-COHORT" in codes(out, "ERROR"), out
