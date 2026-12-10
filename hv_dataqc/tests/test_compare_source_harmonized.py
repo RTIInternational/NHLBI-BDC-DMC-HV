@@ -2371,6 +2371,16 @@ class FilterRowsTests(unittest.TestCase):
         self.assertEqual(result.status, "INFO")
         self.assertIn("removed 5 rows: 5 blank", result.message)
 
+    def test_c17_empty_string_value_counts_as_blank(self) -> None:
+        summary = dict(self.STATUS_SUMMARY, distribution={"0": {"n": 60}, "1": {"n": 30}, "": {"n": 5}})
+        entry = self._entry("str({phv00000001}) in ['0', '1']", _source_summary=summary)
+        expected = build_expected_summary([entry], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
+
+        self.assertEqual(result.status, "INFO")
+        self.assertIn("removed 10 rows: 10 blank", result.message)
+
     def test_c17_removed_value_warns_by_default(self) -> None:
         expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
 

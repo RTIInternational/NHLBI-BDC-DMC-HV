@@ -74,6 +74,10 @@ def check_c17_filter_rows_removed(
     unexpected: dict[str, int] = {}
     for r in evaluated:
         for code, n in (r.get("removed_values") or {}).items():
+            # A blank cell read as an empty string is still a blank row.
+            if not str(code).strip():
+                removed_missing += int(n)
+                continue
             bucket = expected if _key(code) in expected_keys else unexpected
             bucket[str(code)] = bucket.get(str(code), 0) + int(n)
 
