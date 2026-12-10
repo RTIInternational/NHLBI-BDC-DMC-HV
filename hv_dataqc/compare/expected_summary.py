@@ -625,6 +625,118 @@ def _expected_summary_from_case_entry(
     )
 
 
+# ---------------------------------------------------------------------------
+# filter_rows
+# ---------------------------------------------------------------------------
+
+# One clause of a filter the aggregate comparison can apply exactly: a test of
+# a single PHV against literal values, e.g. ``str({phv}) in ['0', '1']`` or
+# ``{phv} == 1``.
+_FILTER_CLAUSE_RE = re.compile(
+    r"^(?:str\(\{(?P<str_phv>phv\d+)\}\)|\{(?P<phv>phv\d+)\})\s*"
+    r"(?:in\s*[\[(](?P<values>[^\[\]()]*)[\])]"
+    r"|==\s*(?P<value>'[^']*'|\"[^\"]*\"|-?\d+(?:\.\d+)?))$",
+    re.IGNORECASE,
+)
+
+
+def _strip_outer_parens(text: str) -> str:
+    """Drop parentheses that wrap the whole of *text*."""
+    text = text.strip()
+    while text.startswith("(") and text.endswith(")"):
+        depth = 0
+        for i, ch in enumerate(text):
+            depth += ch == "("
+            depth -= ch == ")"
+            if depth == 0 and i < len(text) - 1:
+                return text
+        text = text[1:-1].strip()
+    return text
+
+
+def _parse_simple_filter(filter_rows: str) -> tuple[str, list[str]] | None:
+    """Parse a filter_rows that only tests one PHV against literal values.
+
+    Returns ``(canonical_phv_id, allowed_values)`` for an ``or``-joined list of
+    membership/equality clauses on a single PHV.  Returns ``None`` for anything
+    else (``and``, several PHVs, joined-table references, function calls):
+    those need row-level data to evaluate.
+    """
+    phvs: set[str] = set()
+    allowed: list[str] = []
+    for clause in re.split(r"\s+or\s+", _strip_outer_parens(filter_rows)):
+        m = _FILTER_CLAUSE_RE.match(_strip_outer_parens(clause))
+        if not m:
+            return None
+        phvs.add(_canonical_phv_id(m.group("str_phv") or m.group("phv")))
+        if m.group("values") is not None:
+            allowed.extend(
+                _strip_expr_literal(v.strip()) for v in m.group("values").split(",") if v.strip()
+            )
+        else:
+            allowed.append(_strip_expr_literal(m.group("value")))
+    if len(phvs) != 1:
+        return None
+    return phvs.pop(), allowed
+
+
+def _apply_filter_rows(entry: dict, src_summary: dict) -> tuple[dict, str | None]:
+    """Restrict *src_summary* to the rows the block's ``filter_rows`` keeps.
+
+    A row that fails the filter emits no harmonized record at all, so it must
+    not count toward the expected N, missing rate or distribution.
+
+    Returns ``(summary, limitation)``.  When the filter tests only the block's
+    own source PHV against literal values and that PHV has a categorical
+    distribution, the summary is restricted exactly and ``limitation`` is
+    ``None``.  Otherwise the summary is returned unchanged with a limitation
+    string, and the caller marks the comparison partial.
+    """
+    filter_rows = entry.get("filter_rows")
+    if not isinstance(filter_rows, str) or not filter_rows.strip():
+        return src_summary, None
+
+    yaml_file = entry.get("yaml_file", "?")
+    parsed = _parse_simple_filter(filter_rows)
+    if parsed is None:
+        return src_summary, (
+            f"filter_rows in {yaml_file} needs row-level data to evaluate; "
+            "expected counts include rows the filter drops"
+        )
+    filter_phv, allowed = parsed
+    if filter_phv != _canonical_phv_id(entry.get("phv_id", "")):
+        return src_summary, (
+            f"filter_rows in {yaml_file} tests {filter_phv}, not the compared variable; "
+            "expected counts include rows the filter drops"
+        )
+    dist = src_summary.get("distribution") or src_summary.get("values")
+    if src_summary.get("type") != "categorical" or not isinstance(dist, dict) or not dist:
+        return src_summary, (
+            f"filter_rows in {yaml_file} cannot be applied without a source distribution; "
+            "expected counts include rows the filter drops"
+        )
+
+    allowed_keys = {normalize_category_key(_normalize_code(v)) for v in allowed}
+    kept: dict[str, dict] = {}
+    for code, info in dist.items():
+        if normalize_category_key(_normalize_code(code)) not in allowed_keys:
+            continue
+        count = int(info.get("n", info.get("count", 0)) or 0) if isinstance(info, dict) else int(info or 0)
+        kept[code] = {"n": count}
+    total = sum(v["n"] for v in kept.values())
+    for v in kept.values():
+        v["pct"] = round(v["n"] / total * 100, 2) if total else 0.0
+
+    filtered = dict(src_summary)
+    filtered.pop("values", None)
+    filtered["distribution"] = kept
+    filtered["n_total"] = total
+    filtered["n_valid"] = total
+    filtered["n_missing"] = 0
+    filtered["pct_missing"] = 0.0
+    return filtered, None
+
+
 def _apply_conversion_factor_to_summary(src_summary: dict, factor: float | None) -> dict:
     """Return a continuous summary in expected harmonized units."""
     if not factor or src_summary.get("type") != "continuous":
@@ -649,6 +761,24 @@ def _expected_summary_for_entry(
     src_summary = entry.get("_source_summary") or summaries_by_phv.get(_canonical_phv_id(entry.get("phv_id", "")))
     if not src_summary:
         return None
+
+    src_summary, filter_limitation = _apply_filter_rows(entry, src_summary)
+    part = _expected_summary_from_transform(entry, src_summary, summaries_by_phv, joint_dists_by_pht)
+    if part and filter_limitation and part.get("_comparison_confidence") != "unsupported":
+        part["_comparison_confidence"] = "partial"
+        part["_comparison_limitations"] = [
+            *(part.get("_comparison_limitations") or []), filter_limitation,
+        ]
+    return part
+
+
+def _expected_summary_from_transform(
+    entry: dict,
+    src_summary: dict,
+    summaries_by_phv: dict[str, dict],
+    joint_dists_by_pht: dict[str, dict] | None = None,
+) -> dict | None:
+    """Expected summary for one block, given the source rows that reach it."""
 
     if entry.get("concept_exprs") and len(entry.get("concept_codes") or []) > 1:
         return _unsupported_joint_summary(

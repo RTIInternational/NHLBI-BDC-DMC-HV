@@ -2204,6 +2204,135 @@ class CrosswalkConceptExtractionTests(unittest.TestCase):
         self.assertIn("condition_MONDO:0006920", hkeys)
 
 
+class FilterRowsTests(unittest.TestCase):
+    """A row that fails a block's filter_rows emits no harmonized record."""
+
+    STATUS_SUMMARY = {
+        "type": "categorical",
+        "n_total": 100,
+        "n_valid": 95,
+        "n_missing": 5,
+        "pct_missing": 5.0,
+        "distribution": {
+            "0": {"n": 60, "pct": 63.16},
+            "1": {"n": 30, "pct": 31.58},
+            "8": {"n": 5, "pct": 5.26},
+        },
+    }
+
+    def _entry(self, filter_rows: str | None, **extra) -> dict:
+        return {
+            "yaml_file": "asthma.yaml",
+            "phv_id": "phv00000001",
+            "value_map": {"0": "ABSENT", "1": "PRESENT"},
+            "filter_rows": filter_rows,
+            "_source_summary": dict(self.STATUS_SUMMARY),
+            **extra,
+        }
+
+    def test_crosswalk_carries_filter_rows(self) -> None:
+        cd = {
+            "Condition": {
+                "populated_from": "pht000001",
+                "filter_rows": "str({phv00000001}) in ['0', '1']",
+                "slot_derivations": {
+                    "condition_concept": {"value": "MONDO:0004979"},
+                    "condition_status": {
+                        "populated_from": "phv00000001",
+                        "value_mappings": {"0": "ABSENT", "1": "PRESENT"},
+                    },
+                },
+            }
+        }
+        cw: list[dict] = []
+        _extract_crosswalk_from_class_derivations(cd, "asthma.yaml", {"phv00000001": "ASTHMA"}, cw)
+        self.assertEqual([e["filter_rows"] for e in cw], ["str({phv00000001}) in ['0', '1']"])
+
+    def test_measurement_set_filter_reaches_inner_observations(self) -> None:
+        cd = {
+            "MeasurementObservationSet": {
+                "populated_from": "pht000001",
+                "filter_rows": "{phv00000002} == 1",
+                "slot_derivations": {
+                    "observations": {
+                        "class_derivations": [
+                            {
+                                "MeasurementObservation": {
+                                    "populated_from": "pht000001",
+                                    "slot_derivations": {
+                                        "observation_type": {"value": "OBA:1"},
+                                        "value_quantity": {
+                                            "class_derivations": [
+                                                {
+                                                    "Quantity": {
+                                                        "slot_derivations": {
+                                                            "value_decimal": {"populated_from": "phv00000001"}
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                    },
+                                }
+                            }
+                        ]
+                    }
+                },
+            }
+        }
+        cw: list[dict] = []
+        _extract_crosswalk_from_class_derivations(cd, "fev1.yaml", {"phv00000001": "FEV1"}, cw)
+        self.assertEqual([e["filter_rows"] for e in cw], ["{phv00000002} == 1"])
+
+    def test_membership_filter_drops_unanswered_rows(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+
+        self.assertEqual(expected["n_total"], 90)
+        self.assertEqual(expected["n_valid"], 90)
+        self.assertEqual(expected["pct_missing"], 0.0)
+        self.assertEqual(expected["distribution"]["ABSENT"]["n"], 60)
+        self.assertEqual(expected["distribution"]["PRESENT"]["n"], 30)
+        self.assertEqual(expected["_comparison_confidence"], "exact")
+
+    def test_without_filter_unanswered_rows_stay_in_denominator(self) -> None:
+        expected = build_expected_summary([self._entry(None)], {})
+
+        self.assertEqual(expected["n_total"], 100)
+        self.assertEqual(expected["n_valid"], 90)
+        self.assertEqual(expected["pct_missing"], 10.0)
+
+    def test_or_joined_equality_filter(self) -> None:
+        expected = build_expected_summary([self._entry("{phv00000001} == 0 or {phv00000001} == 1")], {})
+
+        self.assertEqual(expected["n_total"], 90)
+        self.assertEqual(expected["_comparison_confidence"], "exact")
+
+    def test_filter_keeps_rows_the_value_map_does_not_map(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1', '8']")], {})
+
+        self.assertEqual(expected["n_total"], 95)
+        self.assertEqual(expected["n_valid"], 90)
+
+    def test_filter_on_other_columns_is_partial(self) -> None:
+        compound = "{phv00000002} == 1 and str({phv00000001}) in ['0', '1']"
+        expected = build_expected_summary([self._entry(compound)], {})
+
+        self.assertEqual(expected["n_total"], 100)
+        self.assertEqual(expected["_comparison_confidence"], "partial")
+        self.assertIn("filter_rows in asthma.yaml", expected["_comparison_limitations"][0])
+
+    def test_filter_on_continuous_source_is_partial(self) -> None:
+        entry = self._entry(
+            "{phv00000001} == 0",
+            value_map=None,
+            _source_summary={"type": "continuous", "n_total": 10, "n_valid": 10, "mean": 1.0, "sd": 0.5},
+        )
+        expected = build_expected_summary([entry], {})
+
+        self.assertEqual(expected["n_total"], 10)
+        self.assertEqual(expected["_comparison_confidence"], "partial")
+
+
 # ---------------------------------------------------------------------------
 # Harmonized key normalization and crosswalk resolution fallbacks
 # ---------------------------------------------------------------------------
