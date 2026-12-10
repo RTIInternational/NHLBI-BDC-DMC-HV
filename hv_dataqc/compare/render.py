@@ -169,6 +169,7 @@ def generate_markdown_report(
         "C14": "Duplicate Row Detection",
         "C15": "Entity Column Schema Consistency",
         "C16": "id/identity Slot Pattern",
+        "C17": "Rows Removed by filter_rows",
     }
 
     def _render_c2_detail(r: CheckResult) -> list[str]:
@@ -398,6 +399,14 @@ def generate_markdown_report(
             "rather than a UUID. Misuse of ``identity`` for uuid5() silently produces "
             "incompatible IDs in the harmonized output."
         ),
+        "C17": (
+            "Reports how many source rows each variable's ``filter_rows`` removed. Filters are "
+            "meant to drop rows that carry no data, so INFO means every removed row was blank or "
+            "held a code the dbGaP dictionary labels as no-data (unknown, refused, not applicable). "
+            "WARN means some removed rows held another value; they are listed by code so a reviewer "
+            "can confirm the spec means to drop them. The expected counts in C2, C3 and C7 already "
+            "exclude the rows a filter removes."
+        ),
     }
 
     def _render_unmatched_source(r: CheckResult) -> list[str]:
@@ -415,7 +424,7 @@ def generate_markdown_report(
         sub.append("</details>")
         return sub
 
-    for check_id in ["CROSSWALK", "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16"]:
+    for check_id in ["CROSSWALK", "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17"]:
         check_results = [r for r in results if r.check_id == check_id]
         if not check_results:
             continue

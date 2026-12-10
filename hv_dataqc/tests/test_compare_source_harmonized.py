@@ -71,6 +71,8 @@ from hv_dataqc.compare.crosswalk import (  # noqa: E402
 )
 from hv_dataqc.compare.yaml_crosswalk import build_yaml_crosswalk  # noqa: E402
 from hv_dataqc.compare.checks.visit_n import _synthesize_source_visit_counts  # noqa: E402
+from hv_dataqc.compare.checks.filter_rows import check_c17_filter_rows_removed  # noqa: E402
+from hv_dataqc.compare.cache_maps import load_phv_value_labels_map  # noqa: E402
 from hv_dataqc.extract_harmonized.extract_harmonized_summaries import (  # noqa: E402
     merge_variable_summaries,
     process_measurements,
@@ -2334,6 +2336,83 @@ class FilterRowsTests(unittest.TestCase):
         self.assertEqual(expected["pct_missing"], 0.0)
         self.assertEqual(expected["_comparison_confidence"], "partial")
         self.assertIn("missing rows only", expected["_comparison_limitations"][0])
+
+    def test_filter_uses_value_counts_of_a_numeric_source(self) -> None:
+        entry = self._entry(
+            "str({phv00000001}) in ['0', '1']",
+            _source_summary={
+                "type": "continuous", "n_total": 100, "n_valid": 95, "n_missing": 5,
+                "pct_missing": 5.0, "mean": 0.4, "sd": 0.5,
+                "value_counts": {"0": 60, "1": 30, "8": 5},
+            },
+        )
+        expected = build_expected_summary([entry], {})
+
+        self.assertEqual(expected["n_total"], 90)
+        self.assertEqual(expected["pct_missing"], 0.0)
+        self.assertEqual(expected["_comparison_confidence"], "exact")
+        self.assertEqual(expected["_filter_rows_removed"][0]["removed_values"], {"8": 5})
+
+    def test_removed_rows_are_recorded(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+
+        (removed,) = expected["_filter_rows_removed"]
+        self.assertEqual(removed["basis"], "exact")
+        self.assertEqual(removed["removed_missing"], 5)
+        self.assertEqual(removed["removed_values"], {"8": 5})
+
+    def test_c17_blank_and_no_data_codes_are_info(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+        labels = {"phv00000001": {"0": "No", "1": "Yes", "8": "Don't know"}}
+
+        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", labels)
+
+        self.assertEqual(result.status, "INFO")
+        self.assertIn("removed 10 rows", result.message)
+        self.assertIn("8 (Don't know): 5", result.message)
+
+    def test_c17_removed_value_that_looks_like_data_warns(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+        labels = {"phv00000001": {"0": "No", "1": "Yes", "8": "Yes, in the past"}}
+
+        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", labels)
+
+        self.assertEqual(result.status, "WARN")
+        self.assertEqual(result.detail["removed_values"], {"8 (Yes, in the past)": 5})
+
+    def test_c17_unlabelled_removed_value_warns(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", {})
+
+        self.assertEqual(result.status, "WARN")
+        self.assertEqual(result.detail["removed_values"], {"8": 5})
+
+    def test_c17_skips_filters_it_cannot_evaluate(self) -> None:
+        compound = "{phv00000002} == 1 and str({phv00000001}) in ['0', '1']"
+        expected = build_expected_summary([self._entry(compound)], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", {})
+
+        self.assertEqual(result.status, "SKIP")
+
+    def test_c17_silent_without_a_filter(self) -> None:
+        expected = build_expected_summary([self._entry(None)], {})
+
+        self.assertEqual(check_c17_filter_rows_removed(expected, "asthma [phv00000001]", {}), [])
+
+    def test_value_labels_are_read_from_the_data_dictionary(self) -> None:
+        xml = (
+            '<data_table><variable id="phv00000001.v1.p1"><name>ASTHMA</name>'
+            '<value code="0">No</value><value code="8">Don\'t know</value></variable></data_table>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            dd = Path(tmp) / "pheno_variable_summaries"
+            dd.mkdir()
+            (dd / "pht000001.data_dict.xml").write_text(xml, encoding="utf-8")
+            labels = load_phv_value_labels_map(Path(tmp))
+
+        self.assertEqual(labels, {"phv00000001": {"0": "No", "8": "Don't know"}})
 
     def test_filter_listing_a_missing_token_leaves_counts_alone(self) -> None:
         entry = self._entry(

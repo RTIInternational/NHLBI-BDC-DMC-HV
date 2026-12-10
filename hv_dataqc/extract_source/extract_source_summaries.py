@@ -367,6 +367,10 @@ def apply_quasi_identifier_suppression(summary: dict[str, Any], col: str) -> dic
         summary = dict(summary)
         summary["distribution"] = {}
         summary["distribution_suppressed"] = "quasi_identifier"
+    if summary.get("value_counts") and is_quasi_identifier_column(col):
+        summary = dict(summary)
+        summary.pop("value_counts")
+        summary["distribution_suppressed"] = "quasi_identifier"
     return summary
 
 
@@ -590,7 +594,14 @@ def compute_variable_summary(
     var_type = forced_type or infer_variable_type(series, n_distinct_threshold)
     if var_type == "categorical":
         return categorical_stats(series)
-    return continuous_stats(series)
+    summary = continuous_stats(series)
+    # A numerically typed variable with few distinct values is usually a coded
+    # answer (0/1/9).  Keep its per-value counts so the compare can tell which
+    # values a spec's filter_rows removes.
+    by_value = categorical_stats(series)
+    if 0 < by_value["n_distinct"] <= n_distinct_threshold:
+        summary["value_counts"] = {code: info["n"] for code, info in by_value["distribution"].items()}
+    return summary
 
 
 # ---------------------------------------------------------------------------

@@ -684,77 +684,119 @@ def _parse_simple_filter(filter_rows: str) -> tuple[str, list[str]] | None:
     return phvs.pop(), allowed
 
 
-def _apply_filter_rows(entry: dict, src_summary: dict) -> tuple[dict, str | None]:
+def _source_value_counts(src_summary: dict) -> dict[str, int] | None:
+    """Per-value row counts for a source variable, or ``None`` when it has none.
+
+    Categorical summaries carry them as ``distribution``; numerically typed
+    variables with few distinct values carry them as ``value_counts``.
+    """
+    dist = src_summary.get("distribution") or src_summary.get("values")
+    if src_summary.get("type") != "categorical" or not isinstance(dist, dict) or not dist:
+        dist = src_summary.get("value_counts")
+    if not isinstance(dist, dict) or not dist:
+        return None
+    counts: dict[str, int] = {}
+    for code, info in dist.items():
+        n = info.get("n", info.get("count", 0)) if isinstance(info, dict) else info
+        counts[str(code)] = int(n or 0)
+    return counts
+
+
+def _apply_filter_rows(entry: dict, src_summary: dict) -> tuple[dict, str | None, dict | None]:
     """Restrict *src_summary* to the rows the block's ``filter_rows`` keeps.
 
     A row that fails the filter emits no harmonized record at all, so it must
     not count toward the expected N, missing rate or distribution.
 
-    Returns ``(summary, limitation)``.  When the filter tests only the block's
-    own source PHV against literal values and that PHV has a categorical
-    distribution, the summary is restricted exactly and ``limitation`` is
-    ``None``.  Without a distribution only the rows where that PHV is missing
-    are removed, and a limitation says so.  For any other filter the summary
-    is returned unchanged with a limitation.  The caller marks a comparison
-    that carries a limitation partial.
+    Returns ``(summary, limitation, removed)``.
+
+    * The filter tests only the block's own source PHV against literal values
+      and that PHV has per-value counts: the summary is restricted exactly and
+      ``limitation`` is ``None``.
+    * Same filter, no per-value counts: only the rows where that PHV is missing
+      are removed, and a limitation says so.
+    * Any other filter: the summary is returned unchanged with a limitation.
+
+    The caller marks a comparison that carries a limitation partial.
+    ``removed`` records what the filter dropped, for the C17 report; it is
+    ``None`` when the block has no filter.
     """
     filter_rows = entry.get("filter_rows")
     if not isinstance(filter_rows, str) or not filter_rows.strip():
-        return src_summary, None
+        return src_summary, None, None
 
     yaml_file = entry.get("yaml_file", "?")
+    removed: dict = {
+        "yaml_file": yaml_file,
+        "phv_id": _canonical_phv_id(entry.get("phv_id", "")),
+        "filter_rows": filter_rows,
+        "basis": "not_evaluated",
+        "removed_missing": None,
+        "removed_values": None,
+    }
     parsed = _parse_simple_filter(filter_rows)
     if parsed is None:
         return src_summary, (
             f"filter_rows in {yaml_file} needs row-level data to evaluate; "
             "expected counts include rows the filter drops"
-        )
+        ), removed
     filter_phv, allowed = parsed
-    if filter_phv != _canonical_phv_id(entry.get("phv_id", "")):
+    if filter_phv != removed["phv_id"]:
         return src_summary, (
             f"filter_rows in {yaml_file} tests {filter_phv}, not the compared variable; "
             "expected counts include rows the filter drops"
-        )
-    dist = src_summary.get("distribution") or src_summary.get("values")
-    if src_summary.get("type") != "categorical" or not isinstance(dist, dict) or not dist:
+        ), removed
+
+    n_total = int(src_summary.get("n_total", 0) or 0)
+    counts = _source_value_counts(src_summary)
+    if counts is None:
         # No per-value counts, so rows holding a value the filter does not list
         # cannot be subtracted.  Rows where the variable is missing can: a
         # missing value never equals a listed literal, so none of them emit a
         # record.  That holds unless the filter lists a missing-value token.
         if any(str(v).strip().lower() in _MISSING_TOKENS for v in allowed):
             return src_summary, (
-                f"filter_rows in {yaml_file} cannot be applied without a source distribution; "
+                f"filter_rows in {yaml_file} cannot be applied without per-value source counts; "
                 "expected counts include rows the filter drops"
-            )
+            ), removed
         n_valid = int(src_summary.get("n_valid", 0) or 0)
         filtered = dict(src_summary)
         filtered["n_total"] = n_valid
         filtered["n_missing"] = 0
         filtered["pct_missing"] = 0.0
+        removed.update(basis="missing_only", removed_missing=max(n_total - n_valid, 0))
         return filtered, (
-            f"filter_rows in {yaml_file} applied to missing rows only (no source distribution); "
+            f"filter_rows in {yaml_file} applied to missing rows only (no per-value source counts); "
             "expected counts include rows holding a value the filter does not list"
-        )
+        ), removed
 
     allowed_keys = {normalize_category_key(_normalize_code(v)) for v in allowed}
-    kept: dict[str, dict] = {}
-    for code, info in dist.items():
-        if normalize_category_key(_normalize_code(code)) not in allowed_keys:
-            continue
-        count = int(info.get("n", info.get("count", 0)) or 0) if isinstance(info, dict) else int(info or 0)
-        kept[code] = {"n": count}
-    total = sum(v["n"] for v in kept.values())
-    for v in kept.values():
-        v["pct"] = round(v["n"] / total * 100, 2) if total else 0.0
+    kept = {
+        code: n for code, n in counts.items()
+        if normalize_category_key(_normalize_code(code)) in allowed_keys
+    }
+    dropped = {code: n for code, n in counts.items() if code not in kept and n > 0}
+    total = sum(kept.values())
 
     filtered = dict(src_summary)
     filtered.pop("values", None)
-    filtered["distribution"] = kept
+    if src_summary.get("type") == "categorical":
+        filtered["distribution"] = {
+            code: {"n": n, "pct": round(n / total * 100, 2) if total else 0.0}
+            for code, n in kept.items()
+        }
+    else:
+        filtered["value_counts"] = kept
     filtered["n_total"] = total
     filtered["n_valid"] = total
     filtered["n_missing"] = 0
     filtered["pct_missing"] = 0.0
-    return filtered, None
+    removed.update(
+        basis="exact",
+        removed_missing=max(n_total - sum(counts.values()), 0),
+        removed_values=dropped,
+    )
+    return filtered, None, removed
 
 
 def _apply_conversion_factor_to_summary(src_summary: dict, factor: float | None) -> dict:
@@ -782,13 +824,15 @@ def _expected_summary_for_entry(
     if not src_summary:
         return None
 
-    src_summary, filter_limitation = _apply_filter_rows(entry, src_summary)
+    src_summary, filter_limitation, removed = _apply_filter_rows(entry, src_summary)
     part = _expected_summary_from_transform(entry, src_summary, summaries_by_phv, joint_dists_by_pht)
     if part and filter_limitation and part.get("_comparison_confidence") != "unsupported":
         part["_comparison_confidence"] = "partial"
         part["_comparison_limitations"] = [
             *(part.get("_comparison_limitations") or []), filter_limitation,
         ]
+    if part and removed:
+        part["_filter_rows_removed"] = [removed]
     return part
 
 
@@ -891,6 +935,10 @@ def build_expected_summary(
     expected["_comparison_confidence"] = confidence
     expected["_comparison_limitations"] = limitations
     expected = _normalize_status_distribution(expected, entries)
+    removed = [r for p in all_parts for r in (p.get("_filter_rows_removed") or [])]
+    expected.pop("_filter_rows_removed", None)
+    if removed:
+        expected["_filter_rows_removed"] = removed
     return expected
 
 

@@ -310,3 +310,29 @@ def load_phv_value_codes_map(cache_dir: Path) -> dict[str, set[str]]:
 
     print(f"  PHV coded-value map: {len(phv_codes)} entries")
     return phv_codes
+
+
+def load_phv_value_labels_map(cache_dir: Path) -> dict[str, dict[str, str]]:
+    """Build PHV-accession -> {coded value: label} from dbGaP data-dict XML files."""
+    phv_labels: dict[str, dict[str, str]] = {}
+    pheno_dir = cache_dir / "pheno_variable_summaries"
+    if not pheno_dir.exists():
+        return phv_labels
+
+    for dd_file in sorted(pheno_dir.glob("*.data_dict.xml")):
+        try:
+            tree = ET.parse(dd_file)
+            for var in tree.getroot().findall(".//variable"):
+                phv_id = _canonical_phv_id(var.get("id", ""))
+                if not phv_id.startswith("phv"):
+                    continue
+                labels = {
+                    normalize_category_key(_normalize_code(value.get("code", ""))): (value.text or "").strip()
+                    for value in var.findall("value")
+                    if value.get("code") is not None
+                }
+                if labels:
+                    phv_labels[phv_id] = labels
+        except ET.ParseError as exc:
+            print(f"  WARNING: Could not parse PHV labels XML {dd_file.name}: {exc}")
+    return phv_labels
