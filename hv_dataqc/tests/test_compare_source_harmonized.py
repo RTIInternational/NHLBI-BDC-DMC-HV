@@ -2321,15 +2321,30 @@ class FilterRowsTests(unittest.TestCase):
         self.assertEqual(expected["_comparison_confidence"], "partial")
         self.assertIn("filter_rows in asthma.yaml", expected["_comparison_limitations"][0])
 
-    def test_filter_on_continuous_source_is_partial(self) -> None:
+    def test_filter_without_distribution_drops_missing_rows_only(self) -> None:
         entry = self._entry(
-            "{phv00000001} == 0",
+            "str({phv00000001}) in ['0', '1']",
             value_map=None,
-            _source_summary={"type": "continuous", "n_total": 10, "n_valid": 10, "mean": 1.0, "sd": 0.5},
+            _source_summary={"type": "unknown", "n_total": 100, "n_valid": 92, "n_missing": 8, "pct_missing": 8.0},
         )
         expected = build_expected_summary([entry], {})
 
-        self.assertEqual(expected["n_total"], 10)
+        self.assertEqual(expected["n_total"], 92)
+        self.assertEqual(expected["n_valid"], 92)
+        self.assertEqual(expected["pct_missing"], 0.0)
+        self.assertEqual(expected["_comparison_confidence"], "partial")
+        self.assertIn("missing rows only", expected["_comparison_limitations"][0])
+
+    def test_filter_listing_a_missing_token_leaves_counts_alone(self) -> None:
+        entry = self._entry(
+            "str({phv00000001}) in ['0', '1', '.']",
+            value_map=None,
+            _source_summary={"type": "unknown", "n_total": 100, "n_valid": 92, "n_missing": 8, "pct_missing": 8.0},
+        )
+        expected = build_expected_summary([entry], {})
+
+        self.assertEqual(expected["n_total"], 100)
+        self.assertEqual(expected["pct_missing"], 8.0)
         self.assertEqual(expected["_comparison_confidence"], "partial")
 
 

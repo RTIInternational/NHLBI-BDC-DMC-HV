@@ -640,6 +640,10 @@ _FILTER_CLAUSE_RE = re.compile(
 )
 
 
+# Literals a filter might list that stand for "no value" in a source table.
+_MISSING_TOKENS = {"", ".", "na", "nan", "none", "null"}
+
+
 def _strip_outer_parens(text: str) -> str:
     """Drop parentheses that wrap the whole of *text*."""
     text = text.strip()
@@ -689,8 +693,10 @@ def _apply_filter_rows(entry: dict, src_summary: dict) -> tuple[dict, str | None
     Returns ``(summary, limitation)``.  When the filter tests only the block's
     own source PHV against literal values and that PHV has a categorical
     distribution, the summary is restricted exactly and ``limitation`` is
-    ``None``.  Otherwise the summary is returned unchanged with a limitation
-    string, and the caller marks the comparison partial.
+    ``None``.  Without a distribution only the rows where that PHV is missing
+    are removed, and a limitation says so.  For any other filter the summary
+    is returned unchanged with a limitation.  The caller marks a comparison
+    that carries a limitation partial.
     """
     filter_rows = entry.get("filter_rows")
     if not isinstance(filter_rows, str) or not filter_rows.strip():
@@ -711,9 +717,23 @@ def _apply_filter_rows(entry: dict, src_summary: dict) -> tuple[dict, str | None
         )
     dist = src_summary.get("distribution") or src_summary.get("values")
     if src_summary.get("type") != "categorical" or not isinstance(dist, dict) or not dist:
-        return src_summary, (
-            f"filter_rows in {yaml_file} cannot be applied without a source distribution; "
-            "expected counts include rows the filter drops"
+        # No per-value counts, so rows holding a value the filter does not list
+        # cannot be subtracted.  Rows where the variable is missing can: a
+        # missing value never equals a listed literal, so none of them emit a
+        # record.  That holds unless the filter lists a missing-value token.
+        if any(str(v).strip().lower() in _MISSING_TOKENS for v in allowed):
+            return src_summary, (
+                f"filter_rows in {yaml_file} cannot be applied without a source distribution; "
+                "expected counts include rows the filter drops"
+            )
+        n_valid = int(src_summary.get("n_valid", 0) or 0)
+        filtered = dict(src_summary)
+        filtered["n_total"] = n_valid
+        filtered["n_missing"] = 0
+        filtered["pct_missing"] = 0.0
+        return filtered, (
+            f"filter_rows in {yaml_file} applied to missing rows only (no source distribution); "
+            "expected counts include rows holding a value the filter does not list"
         )
 
     allowed_keys = {normalize_category_key(_normalize_code(v)) for v in allowed}
