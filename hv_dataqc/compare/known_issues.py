@@ -173,6 +173,11 @@ def apply_known_issues(
 
         match: dict | None = None
         for entry in known_issues:
+            # A C17 entry that lists expected_removed_values has already been
+            # applied by the check itself; what is left is a value it does not
+            # list, which must stay visible.
+            if r.check_id == "C17" and entry.get("expected_removed_values"):
+                continue
             if _entry_matches(entry, r.check_id, r.variable):
                 match = entry
                 break

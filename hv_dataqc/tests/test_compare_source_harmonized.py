@@ -72,7 +72,7 @@ from hv_dataqc.compare.crosswalk import (  # noqa: E402
 from hv_dataqc.compare.yaml_crosswalk import build_yaml_crosswalk  # noqa: E402
 from hv_dataqc.compare.checks.visit_n import _synthesize_source_visit_counts  # noqa: E402
 from hv_dataqc.compare.checks.filter_rows import check_c17_filter_rows_removed  # noqa: E402
-from hv_dataqc.compare.cache_maps import load_phv_value_labels_map  # noqa: E402
+from hv_dataqc.compare.known_issues import apply_known_issues  # noqa: E402
 from hv_dataqc.extract_harmonized.extract_harmonized_summaries import (  # noqa: E402
     merge_variable_summaries,
     process_measurements,
@@ -2361,58 +2361,75 @@ class FilterRowsTests(unittest.TestCase):
         self.assertEqual(removed["removed_missing"], 5)
         self.assertEqual(removed["removed_values"], {"8": 5})
 
-    def test_c17_blank_and_no_data_codes_are_info(self) -> None:
-        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
-        labels = {"phv00000001": {"0": "No", "1": "Yes", "8": "Don't know"}}
+    C17_VAR = "asthma1+asthma2 [phv00000001 / pht000001]"
 
-        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", labels)
+    def test_c17_only_blank_rows_removed_is_info(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1', '8']")], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
 
         self.assertEqual(result.status, "INFO")
-        self.assertIn("removed 10 rows", result.message)
-        self.assertIn("8 (Don't know): 5", result.message)
+        self.assertIn("removed 5 rows: 5 blank", result.message)
 
-    def test_c17_removed_value_that_looks_like_data_warns(self) -> None:
-        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
-        labels = {"phv00000001": {"0": "No", "1": "Yes", "8": "Yes, in the past"}}
-
-        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", labels)
-
-        self.assertEqual(result.status, "WARN")
-        self.assertEqual(result.detail["removed_values"], {"8 (Yes, in the past)": 5})
-
-    def test_c17_unlabelled_removed_value_warns(self) -> None:
+    def test_c17_removed_value_warns_by_default(self) -> None:
         expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
 
-        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", {})
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
 
         self.assertEqual(result.status, "WARN")
         self.assertEqual(result.detail["removed_values"], {"8": 5})
+
+    def test_c17_value_listed_in_known_issues_is_expected(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+        known = [{"checks": ["C17"], "variable_key": "asthma1", "expected_removed_values": [8]}]
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        self.assertEqual(result.status, "INFO")
+        self.assertEqual(result.detail["removed_expected_values"], {"8": 5})
+        self.assertIn("5 expected values [8: 5]", result.message)
+
+    def test_c17_value_not_listed_still_warns(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) == '0'")], {})
+        known = [{"checks": ["C17"], "variable_key": "asthma1", "expected_removed_values": ["8"]}]
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        self.assertEqual(result.status, "WARN")
+        self.assertEqual(result.detail["removed_values"], {"1": 30})
+        self.assertEqual(result.detail["removed_expected_values"], {"8": 5})
+
+    def test_c17_expected_values_entry_does_not_silence_the_warn(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) == '0'")], {})
+        known = [{"checks": ["C17"], "variable_key": "asthma1", "expected_removed_values": ["8"],
+                  "summary": "8 = don't know is not captured"}]
+        results = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        kept, suppressed = apply_known_issues(results, known)
+
+        self.assertEqual(suppressed, 0)
+        self.assertEqual(kept[0].status, "WARN")
+
+    def test_c17_entry_for_another_variable_does_not_apply(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+        known = [{"checks": ["C17"], "variable_key": "copd1", "expected_removed_values": ["8"]}]
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        self.assertEqual(result.status, "WARN")
 
     def test_c17_skips_filters_it_cannot_evaluate(self) -> None:
         compound = "{phv00000002} == 1 and str({phv00000001}) in ['0', '1']"
         expected = build_expected_summary([self._entry(compound)], {})
 
-        (result,) = check_c17_filter_rows_removed(expected, "asthma [phv00000001]", {})
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
 
         self.assertEqual(result.status, "SKIP")
 
     def test_c17_silent_without_a_filter(self) -> None:
         expected = build_expected_summary([self._entry(None)], {})
 
-        self.assertEqual(check_c17_filter_rows_removed(expected, "asthma [phv00000001]", {}), [])
-
-    def test_value_labels_are_read_from_the_data_dictionary(self) -> None:
-        xml = (
-            '<data_table><variable id="phv00000001.v1.p1"><name>ASTHMA</name>'
-            '<value code="0">No</value><value code="8">Don\'t know</value></variable></data_table>'
-        )
-        with tempfile.TemporaryDirectory() as tmp:
-            dd = Path(tmp) / "pheno_variable_summaries"
-            dd.mkdir()
-            (dd / "pht000001.data_dict.xml").write_text(xml, encoding="utf-8")
-            labels = load_phv_value_labels_map(Path(tmp))
-
-        self.assertEqual(labels, {"phv00000001": {"0": "No", "8": "Don't know"}})
+        self.assertEqual(check_c17_filter_rows_removed(expected, self.C17_VAR), [])
 
     def test_filter_listing_a_missing_token_leaves_counts_alone(self) -> None:
         entry = self._entry(

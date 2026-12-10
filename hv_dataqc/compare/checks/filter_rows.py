@@ -1,43 +1,53 @@
 """Rows removed by filter_rows: C17.
 
 A block's ``filter_rows`` is generally there to drop source rows that carry no
-data: the variable is blank, or holds a code that means "unknown" or "not
-applicable".  This check reports how many rows each variable's filters removed
-and whether any of them held a value that does look like data.
+data: the variable is blank, or holds a code or sentinel the harmonized output
+should not carry.  This check reports how many rows each variable's filters
+removed and which values those rows held.
+
+Which values a variable is *meant* to drop is a per-variable decision, so it is
+recorded in the cohort's known_issues file rather than guessed::
+
+    - checks: [C17]
+      variable_key: "asthma1"
+      status: expected_behavior
+      expected_removed_values: ["8", "9"]
+      summary: 8 = refused and 9 = don't know are not captured for asthma.
+
+Values listed there are reported as expected.  Any other removed value is a
+WARN, so a filter that starts dropping something new is still surfaced.
 """
 
 from __future__ import annotations
 
-import re
-
 from hv_dataqc.compare._common import CheckResult, fmt_n as _n
 from hv_dataqc.compare.helpers import _normalize_code
+from hv_dataqc.compare.known_issues import _entry_matches
 from hv_dataqc.hv_dataqc_common import normalize_category_key
 
-# dbGaP value labels that mark a code as carrying no data.  A filter that drops
-# such a code is doing what filters are for.
-_NO_DATA_LABEL_RE = re.compile(
-    r"\b(unknown|unk|missing|refused|declined|not applicable|n/a|not asked|not answered|"
-    r"no answer|not done|not available|not recorded|not reported|not sure|unsure|"
-    r"skipped|don'?t know|do not know|inapplicable)\b",
-    re.IGNORECASE,
-)
+
+def _key(code) -> str:
+    return normalize_category_key(_normalize_code(str(code)))
 
 
-def _is_no_data(code: str, label: str | None) -> bool:
-    if str(code).strip().lower() in {"", ".", "na", "nan", "none", "null"}:
-        return True
-    return bool(label and _NO_DATA_LABEL_RE.search(label))
+def expected_removed_values(known_issues: list[dict] | None, var_name: str) -> set[str]:
+    """Values the cohort's known_issues declare *var_name*'s filters should drop."""
+    expected: set[str] = set()
+    for entry in known_issues or []:
+        values = entry.get("expected_removed_values")
+        if values and _entry_matches(entry, "C17", var_name):
+            expected.update(_key(v) for v in values)
+    return expected
 
 
 def check_c17_filter_rows_removed(
     src_var: dict, var_name: str,
-    phv_value_labels: dict[str, dict[str, str]] | None = None,
+    known_issues: list[dict] | None = None,
 ) -> list[CheckResult]:
     """C17: what the variable's ``filter_rows`` removed.
 
-    * INFO — every removed row was blank or held a code the dbGaP dictionary
-      labels as no-data (unknown, refused, not applicable, ...).
+    * INFO — every removed row was blank or held a value the cohort's
+      known_issues list under ``expected_removed_values``.
     * WARN — some removed rows held another value; they are listed by code.
     * SKIP — none of the variable's filters could be evaluated from aggregate
       summaries.
@@ -47,7 +57,6 @@ def check_c17_filter_rows_removed(
     records = src_var.get("_filter_rows_removed") or []
     if not records:
         return []
-    phv_value_labels = phv_value_labels or {}
 
     evaluated = [r for r in records if r.get("basis") != "not_evaluated"]
     not_evaluated = len(records) - len(evaluated)
@@ -59,26 +68,24 @@ def check_c17_filter_rows_removed(
             f"{len(records)} filter(s) need row-level data; removed rows not counted", detail,
         )]
 
+    expected_keys = expected_removed_values(known_issues, var_name)
     removed_missing = sum(int(r.get("removed_missing") or 0) for r in evaluated)
-    no_data: dict[str, int] = {}
+    expected: dict[str, int] = {}
     unexpected: dict[str, int] = {}
     for r in evaluated:
-        labels = phv_value_labels.get(r.get("phv_id", ""), {})
         for code, n in (r.get("removed_values") or {}).items():
-            label = labels.get(normalize_category_key(_normalize_code(code)))
-            shown = f"{code} ({label})" if label else str(code)
-            bucket = no_data if _is_no_data(code, label) else unexpected
-            bucket[shown] = bucket.get(shown, 0) + int(n)
+            bucket = expected if _key(code) in expected_keys else unexpected
+            bucket[str(code)] = bucket.get(str(code), 0) + int(n)
 
     def _listing(bucket: dict[str, int]) -> str:
         return ", ".join(f"{code}: {_n(n)}" for code, n in sorted(bucket.items(), key=lambda kv: -kv[1]))
 
-    total = removed_missing + sum(no_data.values()) + sum(unexpected.values())
+    total = removed_missing + sum(expected.values()) + sum(unexpected.values())
     parts = [f"{_n(removed_missing)} blank"]
-    if no_data:
-        parts.append(f"{_n(sum(no_data.values()))} no-data codes [{_listing(no_data)}]")
+    if expected:
+        parts.append(f"{_n(sum(expected.values()))} expected values [{_listing(expected)}]")
     if unexpected:
-        parts.append(f"{_n(sum(unexpected.values()))} holding a value [{_listing(unexpected)}]")
+        parts.append(f"{_n(sum(unexpected.values()))} holding another value [{_listing(unexpected)}]")
     message = f"filter_rows removed {_n(total)} rows: " + "; ".join(parts)
     notes = []
     if values_unseen:
@@ -91,7 +98,7 @@ def check_c17_filter_rows_removed(
     detail.update({
         "removed_total": total,
         "removed_missing": removed_missing,
-        "removed_no_data_codes": no_data,
+        "removed_expected_values": expected,
         "removed_values": unexpected,
     })
     return [CheckResult("C17", var_name, "WARN" if unexpected else "INFO", message, detail)]

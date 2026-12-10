@@ -402,10 +402,10 @@ def generate_markdown_report(
         "C17": (
             "Reports how many source rows each variable's ``filter_rows`` removed. Filters are "
             "meant to drop rows that carry no data, so INFO means every removed row was blank or "
-            "held a code the dbGaP dictionary labels as no-data (unknown, refused, not applicable). "
+            "held a value the cohort's known_issues file lists under ``expected_removed_values``. "
             "WARN means some removed rows held another value; they are listed by code so a reviewer "
-            "can confirm the spec means to drop them. The expected counts in C2, C3 and C7 already "
-            "exclude the rows a filter removes."
+            "can confirm the spec means to drop them and record it. The expected counts in C2, C3 "
+            "and C7 already exclude the rows a filter removes."
         ),
     }
 
