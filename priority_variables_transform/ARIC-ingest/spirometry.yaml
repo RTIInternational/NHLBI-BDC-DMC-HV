@@ -381,7 +381,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht006468
-              filter_rows: "is_numeric({phv00297614}) and {phv00297614} > 0"
+              filter_rows: "is_numeric({phv00297614}) and {phv00297614} > 1"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00297599}) + ":ARIC")'
