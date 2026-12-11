@@ -16,7 +16,7 @@
         condition_status:
           expr: case(({phv00226387} == 0, 'ABSENT'), ({phv00226387} == 1 and {phv00226389} == 0, 'HISTORICAL'), ({phv00226387} == 1, 'PRESENT'), (True, 'UNKNOWN'))
         condition_provenance:
-          value: PATIENT_SELF_REPORT_DR_CONFIRMED
+          expr: "case(({phv00226387} == 1 and {phv00226388} == 1, 'PATIENT_SELF_REPORT_DR_CONFIRMED'), (True, 'PATIENT_SELF_REPORT'))"
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
