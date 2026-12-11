@@ -66,6 +66,33 @@ def _fold_enum_titles(src_dist: dict, harmonized_dist: dict) -> dict:
     return folded
 
 
+# Well-known unit conversion factors, matched to an observed mean ratio within
+# _FACTOR_TOL. A match explains a mean (C4) and an SD (C6) mismatch alike: a
+# linear conversion scales both by the same factor.
+_KNOWN_FACTORS = [
+    (0.001, "×0.001"), (0.01, "×0.01"), (0.1, "×0.1"),
+    (10.0, "×10"), (100.0, "×100"), (1000.0, "×1000"),
+    (0.453592, "lbs→kg"), (2.20462, "kg→lbs"),
+    (2.54, "in→cm"), (0.393701, "cm→in"),
+    (0.02586, "mg/dL→mmol/L cholesterol"), (38.67, "mmol/L→mg/dL cholesterol"),
+    (0.0555, "mg/dL→mmol/L glucose"), (18.018, "mmol/L→mg/dL glucose"),
+    (0.01129, "mg/dL→mmol/L triglycerides"), (88.57, "mmol/L→mg/dL triglycerides"),
+    (6.0, "μIU→pmol/L insulin (approx)"), (0.1667, "pmol/L→μIU insulin (approx)"),
+]
+_FACTOR_TOL = 0.02  # ±2 % tolerance
+
+
+def _suspected_conversion(src_mean: Any, harmonized_mean: Any) -> tuple[float, str] | None:
+    """(factor, label) when the harmonized/source mean ratio matches a known unit conversion."""
+    if not src_mean or harmonized_mean is None:
+        return None
+    ratio = harmonized_mean / src_mean
+    for factor, label in _KNOWN_FACTORS:
+        if abs(ratio - factor) / factor <= _FACTOR_TOL:
+            return factor, label
+    return None
+
+
 def _moments_reason(src_var: dict) -> str:
     reason = src_var.get("_moments_unsupported")
     text = reason if isinstance(reason, str) else "a pooled YAML block computes its value from several source columns"
@@ -115,27 +142,18 @@ def _check_c4_mean_preservation(
     # demote to WARN and annotate rather than FAIL.  The comparison cannot be
     # done accurately without knowing the expected factor; a C5 entry with an
     # explicit conversion_factor will give a definitive verdict.
-    _KNOWN_FACTORS = [
-        (0.001, "×0.001"), (0.01, "×0.01"), (0.1, "×0.1"),
-        (10.0, "×10"), (100.0, "×100"), (1000.0, "×1000"),
-        (0.453592, "lbs→kg"), (2.20462, "kg→lbs"),
-        (2.54, "in→cm"), (0.393701, "cm→in"),
-        (0.02586, "mg/dL→mmol/L cholesterol"), (38.67, "mmol/L→mg/dL cholesterol"),
-        (0.0555, "mg/dL→mmol/L glucose"), (18.018, "mmol/L→mg/dL glucose"),
-        (0.01129, "mg/dL→mmol/L triglycerides"), (88.57, "mmol/L→mg/dL triglycerides"),
-        (6.0, "μIU→pmol/L insulin (approx)"), (0.1667, "pmol/L→μIU insulin (approx)"),
-    ]
-    _FACTOR_TOL = 0.02  # ±2 % tolerance
+    suspected = _suspected_conversion(src_mean, harmonized_mean)
+    if suspected:
+        factor, label = suspected
+        ratio = harmonized_mean / src_mean
+        return CheckResult(
+            "C4", var_name, "WARN",
+            f"Mean mismatch likely due to unit conversion ({label}, ratio={ratio:.4f}): "
+            f"{_n(src_mean)} -> {_n(harmonized_mean)} (d={rel_diff:.4f}) — add conversion_factor to C5 for precise check",
+            {"source_mean": src_mean, "harmonized_mean": harmonized_mean,
+             "observed_ratio": ratio, "suspected_conversion": label},
+        )
     ratio = harmonized_mean / src_mean
-    for factor, label in _KNOWN_FACTORS:
-        if abs(ratio - factor) / factor <= _FACTOR_TOL:
-            return CheckResult(
-                "C4", var_name, "WARN",
-                f"Mean mismatch likely due to unit conversion ({label}, ratio={ratio:.4f}): "
-                f"{_n(src_mean)} -> {_n(harmonized_mean)} (d={rel_diff:.4f}) — add conversion_factor to C5 for precise check",
-                {"source_mean": src_mean, "harmonized_mean": harmonized_mean,
-                 "observed_ratio": ratio, "suspected_conversion": label},
-            )
     return CheckResult("C4", var_name, "FAIL",
                        f"Mean mismatch: {_n(src_mean)} -> {_n(harmonized_mean)} (d={rel_diff:.4f}, ratio={ratio:.4f})",
                        {"source_mean": src_mean, "harmonized_mean": harmonized_mean,
@@ -233,6 +251,23 @@ def _check_c6_sd_preservation(
     if rel_diff <= warn_rel:
         return CheckResult("C6", var_name, "WARN",
                            _cmp_stat("SD shifted", src_sd, harmonized_sd, rel_diff))
+    # An undeclared unit conversion that C4 recognises from the means scales
+    # the SD by the same factor (#706): compare against the scaled SD, and
+    # WARN rather than PASS because the factor is inferred, not declared.
+    suspected = _suspected_conversion(src_var.get("mean"), harmonized_var.get("mean"))
+    if suspected:
+        factor, label = suspected
+        expected_sd = src_sd * factor
+        scaled_diff = abs(harmonized_sd - expected_sd) / abs(expected_sd)
+        if scaled_diff <= warn_rel:
+            return CheckResult(
+                "C6", var_name, "WARN",
+                f"SD consistent with the unit conversion C4 suspects ({label}): "
+                f"{_n(src_sd)} x {factor:g} = {_n(expected_sd)} -> {_n(harmonized_sd)} "
+                f"(d={scaled_diff:.4f}) — add conversion_factor to C5 for precise check",
+                {"source_sd": src_sd, "harmonized_sd": harmonized_sd,
+                 "suspected_conversion": label, "scaled_rel_diff": scaled_diff},
+            )
     return CheckResult("C6", var_name, "FAIL",
                        f"SD mismatch: {_n(src_sd)} -> {_n(harmonized_sd)} (d={rel_diff:.4f})",
                        {"source_sd": src_sd, "harmonized_sd": harmonized_sd})

@@ -809,3 +809,30 @@ class Dec11RunTests(unittest.TestCase):
         ])
         self.assertEqual((pooled["min"], pooled["max"]), (10.0, 168.0))
         self.assertNotIn("_range_incomplete", pooled)
+
+
+
+
+class Issue706SdAfterSuspectedConversionTests(unittest.TestCase):
+    """C6 scales the source SD by the unit conversion C4 recognises from the means."""
+
+    def _vars(self, src_sd: float, out_sd: float) -> tuple[dict, dict]:
+        # COPDGene resting_sao2: ×0.01 not declared in the spec.
+        return ({"type": "continuous", "mean": 9614.74, "sd": src_sd},
+                {"type": "continuous", "mean": 96.1474, "sd": out_sd})
+
+    def test_sd_scaled_by_the_suspected_factor_warns(self) -> None:
+        src, out = self._vars(286.73, 2.8673)
+        result = check_c6_sd_preservation(src, out, "resting_sao2")
+        self.assertEqual(result.status, "WARN")
+        self.assertIn("×0.01", result.message)
+
+    def test_sd_that_does_not_scale_still_fails(self) -> None:
+        src, out = self._vars(286.73, 5.0)
+        self.assertEqual(check_c6_sd_preservation(src, out, "resting_sao2").status, "FAIL")
+
+    def test_c4_still_names_the_suspected_conversion(self) -> None:
+        src, out = self._vars(286.73, 2.8673)
+        result = check_c4_mean_preservation(src, out, "resting_sao2")
+        self.assertEqual(result.status, "WARN")
+        self.assertIn("×0.01", result.message)

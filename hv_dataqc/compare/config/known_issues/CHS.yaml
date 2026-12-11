@@ -5,30 +5,23 @@ known_issues:
   # built from the all-consent subject file and every subject appears in every
   # consent group (linkml/dm-bip#393). See C18.
 
-  # -- C2/C3/C11: splt9069 N loss and type mismatch (wrong crosswalk PHVs) --
+  # -- C2/C3/C11: SpO2 pool mixes a value_concept flag with two value_decimal measures --
   - checks: [C2, C3, C11]
     variable_key: "splt9069+blspo269+exspo269"
-    yaml_file: spirometry.yaml
+    yaml_file: spo2.yaml
     status: false_positive
-    root_cause: crosswalk_wrong_phv_attribution
+    root_cause: value_concept_block_pooled_with_value_decimal_blocks
     summary: >
-      The source crosswalk attributed SPLT9069 (phv00110401, encoded YES/NO
-      flag -- "Did FEV1 fall below 69% of predicted?") and BLSPO269/EXSPO269
-      (phv00110402/phv00110418, integer percentages 70-100) to the harmonized
-      spirometry output simply because they reside in pht001495. The YAML
-      spirometry.yaml uses entirely different PHVs from pht001495: phv00110364
-      (FVC, L), phv00110365 (FEV1, L), phv00110359 (predicted FVC, L),
-      phv00110360 (FEV1/FVC %). The N loss (6,144 -> 4,190) and C11 type
-      mismatch (expected=categorical because SPLT9069 is encoded YES/NO,
-      harmonized=continuous because the YAML outputs decimal measurements)
-      are both artifacts of the crosswalk attributing the wrong PHVs.
-      Confirmed from dbGaP data dict: phv00110401 type=encoded, codes
-      0=NO/1=YES/9=DON'T KNOW; phv00110402 type=integer, range 81-100;
-      phv00110418 type=integer, range 70-100.
-      Root cause is a known hv-dataqc tooling gap: the crosswalk attributes
-      all PHVs from a table to a harmonized concept rather than only the PHVs
-      declared in the YAML block's value_decimal slots. Filed as hv-dataqc
-      enhancement issue #707 (or similar).
-    related_issues: []
-    confirmed_date: "2026-07-17"
+      spo2.yaml maps three pht001495 columns to OBA:2045443 (SpO2): SPLT9069
+      (phv00110401, encoded 0=NO/1=YES/9=DON'T KNOW, "SpO2 less than 90%")
+      into value_concept, and BLSPO269 / EXSPO269 (phv00110402 / phv00110418,
+      integer %) into value_decimal. The crosswalk attribution is correct (all
+      three are declared in spo2.yaml; HV #709's spirometry premise does not
+      hold). The harmonized measurement N counts value_decimal only (4,190 =
+      2,111 + 2,079), while the expected N also counts the 2,223 SPLT9069
+      rows, so C2/C3 report a loss that is not one; SPLT9069's code list makes
+      C11 expect categorical. Separately, a real spec defect this entry does not cover: the
+      mapping is inverted ('0' (NO, not below 90%) -> '<90', '1' -> '>90').
+    related_issues: [709]
+    confirmed_date: "2026-12-11"
 
