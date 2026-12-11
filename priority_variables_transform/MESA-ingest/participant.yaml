@@ -10,3 +10,27 @@
           value: phs000209
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+- class_derivations:
+    Participant:
+      populated_from: pht001111
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
+        identity:
+          expr: 'str({phv00082638})'
+        member_of_research_study:
+          value: phs000209
+        associated_person:
+          expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+- class_derivations:
+    Participant:
+      populated_from: pht001121
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
+        identity:
+          expr: 'str({phv00087070})'
+        member_of_research_study:
+          value: phs000209
+        associated_person:
+          expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
