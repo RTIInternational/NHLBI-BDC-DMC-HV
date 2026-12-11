@@ -630,6 +630,16 @@ def load_source_data(
 # Statistics
 # ---------------------------------------------------------------------------
 
+def _spec_number(value: Any) -> int | float:
+    """*value* as dm-bip hands a number to an expression: an integer stays an int.
+
+    ``str({x}) in ['0', '1']`` must see ``'1'``, not ``'1.0'``, as the code
+    keys of the aggregate filter path do.
+    """
+    number = float(value)
+    return int(number) if number.is_integer() else number
+
+
 def summarize_after_spec(
     series: pd.Series, apply: Any, keep_unchanged: bool = False,
 ) -> dict[str, Any] | None:
@@ -650,7 +660,7 @@ def summarize_after_spec(
     mapping: dict[Any, Any] = {}
     for value in numeric.unique():
         try:
-            mapping[value] = apply(float(value))
+            mapping[value] = apply(_spec_number(value))
         except Exception:  # an evaluator failure means the rule does not describe this column
             return None
     emitted = numeric.map(mapping)
@@ -708,7 +718,7 @@ def _rows_kept_by_filter(series: pd.Series, keeps_row: Any) -> int | None:
             kept += int(blank.sum())
         for value, n in raw[~blank].astype(str).str.strip().value_counts().items():
             try:
-                typed: Any = float(value)
+                typed: Any = _spec_number(value)
             except ValueError:
                 typed = value
             if keeps_row(typed):

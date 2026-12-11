@@ -4,14 +4,12 @@ Each consent group is released separately, so a participant must appear in
 exactly one consent group's Participant and Person output. A subject emitted
 into a second group is released under a consent it did not give.
 
-The harmonized extractor pools every consent group before computing
-``duplicate_stats``, and Participant/Person rows are one per subject within a
-group, so exact duplicate Participant rows in the pooled output are subjects
-present in more than one group. Per-group row counts come from
-``consent_group_file_status``.
-
+The harmonized extractor counts the ids found in more than one consent group
+(``n_ids_in_several_groups``), which is exact. Extracts without that count
+fall back to pooled exact-duplicate rows less each group's own duplicates;
 Person rows can differ between groups where vital status is joined from a
-per-consent table, so exact duplicates give a lower bound for Person.
+per-consent table, so that fallback is a lower bound for Person. Per-group row
+counts come from ``consent_group_file_status``.
 
 C18 results are never suppressed by known_issues: the condition is a release
 defect, not a comparison artifact.
@@ -54,19 +52,30 @@ def check_c18_consent_boundary(harmonized: dict) -> list[CheckResult]:
             ))
             continue
         n_total = int(stats.get("n_total_rows", 0) or 0)
-        n_dup_rows = int(stats.get("n_duplicate_rows", 0) or 0)
-        n_dup_groups = int(stats.get("n_duplicate_groups", 0) or 0)
-        # duplicate_stats counts every member of a duplicate group.
-        n_distinct = n_total - n_dup_rows + n_dup_groups
-        extra_copies = n_total - n_distinct
+        if "n_ids_in_several_groups" in stats:
+            n_subjects = int(stats["n_ids_in_several_groups"] or 0)
+            extra_copies = int(stats.get("n_extra_group_copies_by_id", 0) or 0)
+            basis, lower_bound = "id", False
+        else:
+            # Exact copies inside one group are not boundary crossings.
+            within = sum(
+                int(g.get("n_excess_rows", 0) or 0)
+                for g in (stats.get("per_consent_group") or {}).values() if isinstance(g, dict)
+            )
+            excess = stats.get("n_excess_rows")
+            if excess is None:
+                excess = int(stats.get("n_duplicate_rows", 0) or 0) - int(stats.get("n_duplicate_groups", 0) or 0)
+            extra_copies = max(int(excess or 0) - within, 0)
+            n_subjects = min(int(stats.get("n_duplicate_groups", 0) or 0), extra_copies)
+            basis, lower_bound = "row_content", entity == "Person"
         group_bits = "; ".join(f"{g} {_n(n)}" for g, n in rows_by_group.items())
         detail = {
             "entity": entity,
             "rows_by_consent_group": rows_by_group,
             "n_total_rows": n_total,
-            "n_distinct_rows": n_distinct,
-            "n_subjects_in_more_than_one_group": n_dup_groups,
+            "n_subjects_in_more_than_one_group": n_subjects,
             "n_extra_copies": extra_copies,
+            "basis": basis,
         }
         if extra_copies <= 0:
             results.append(CheckResult(
@@ -75,10 +84,10 @@ def check_c18_consent_boundary(harmonized: dict) -> list[CheckResult]:
                 detail,
             ))
             continue
-        bound = "at least " if entity == "Person" else ""
+        bound = "at least " if lower_bound else ""
         results.append(CheckResult(
             "C18", f"{entity}_consent_boundary", "FAIL",
-            f"{entity}: {bound}{_n(n_dup_groups)} subject(s) appear in more than one consent "
+            f"{entity}: {bound}{_n(n_subjects)} subject(s) appear in more than one consent "
             f"group ({_n(extra_copies)} extra copies; rows per group: {group_bits}). "
             "Each group's release carries subjects outside its consent.",
             detail,

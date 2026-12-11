@@ -273,5 +273,67 @@ class JointDistributionCompletenessTests(unittest.TestCase):
         self.assertIn("phv6+phv7", joints["pht3"])  # no row count: kept
 
 
+class ReviewFindingsPR1006Tests(unittest.TestCase):
+    """Copilot review of PR #1006."""
+
+    def test_id_only_participant_in_two_groups_fails_c18(self) -> None:
+        import pandas as pd
+        from hv_dataqc.compare.checks.consent_boundary import check_c18_consent_boundary
+
+        df = pd.DataFrame({"id": ["p1", "p2", "p1", "p3"]})
+        groups = pd.Series(["c1", "c1", "c2", "c2"])
+        stats = harm.compute_duplicate_stats(df, "Participant", groups=groups)
+        self.assertEqual(stats["n_ids_in_several_groups"], 1)
+        harmonized = {
+            "consent_group_file_status": {
+                g: {"Participant": {"status": "loaded", "rows": 2}} for g in ("c1", "c2")
+            },
+            "duplicate_stats": {"Participant": stats},
+        }
+        [result] = check_c18_consent_boundary(harmonized)
+        self.assertEqual(result.status, "FAIL")
+        self.assertEqual(result.detail["n_extra_copies"], 1)
+
+    def test_duplicate_inside_one_group_is_not_a_boundary_crossing(self) -> None:
+        import pandas as pd
+        from hv_dataqc.compare.checks.consent_boundary import check_c18_consent_boundary
+
+        df = pd.DataFrame({"id": ["p1", "p1", "p2"], "identity": ["a", "a", "b"]})
+        groups = pd.Series(["c1", "c1", "c2"])
+        stats = harm.compute_duplicate_stats(df, "Participant", groups=groups)
+        rows = {"c1": 2, "c2": 1}
+        status = {g: {"Participant": {"status": "loaded", "rows": n}} for g, n in rows.items()}
+        [by_id] = check_c18_consent_boundary(
+            {"consent_group_file_status": status, "duplicate_stats": {"Participant": stats}}
+        )
+        self.assertEqual(by_id.status, "PASS")
+        # An extract without the id counts: the in-group copy is subtracted.
+        legacy = {k: v for k, v in stats.items() if k not in ("n_ids_in_several_groups", "n_extra_group_copies_by_id")}
+        [by_content] = check_c18_consent_boundary(
+            {"consent_group_file_status": status, "duplicate_stats": {"Participant": legacy}}
+        )
+        self.assertEqual(by_content.status, "PASS")
+
+    def test_sdoh_participants_counted_only_from_a_participant_column(self) -> None:
+        from hv_dataqc.compare.checks.n_preservation import _check_c1_participant_references
+
+        counts = {"Participant": 10, "Demography": 10, "SdohObservation": 12}
+        new = {"metadata": {"participant_count_candidates": counts,
+                            "participant_count_columns": {"SdohObservation": "associated_participant"}}}
+        self.assertEqual(_check_c1_participant_references(new).status, "FAIL")
+        # Older extracts counted SdohObservation record ids: not comparable.
+        old = {"metadata": {"participant_count_candidates": counts}}
+        self.assertEqual(_check_c1_participant_references(old).status, "PASS")
+
+    def test_integer_codes_reach_a_string_filter_as_integers(self) -> None:
+        import pandas as pd
+        from hv_dataqc.compare.expr_eval import source_value_after_spec
+
+        apply = source_value_after_spec(None, "str({phv00000001}) in ['0', '1']", "phv00000001")
+        summary = src.summarize_after_spec(pd.Series(["0", "1", "1", "2", ""]), apply, keep_unchanged=True)
+        self.assertEqual(summary["n_valid"], 3)
+        self.assertEqual(summary["n_rows_kept"], 3)
+
+
 if __name__ == "__main__":
     unittest.main()

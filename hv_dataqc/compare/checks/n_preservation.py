@@ -12,10 +12,14 @@ from __future__ import annotations
 from hv_dataqc.compare._common import CheckResult, fmt_n as _n
 
 
-# Entities whose participant count the harmonized extractor takes from a
-# participant column (DrugExposure / Procedure counts can fall back to rows).
+# Entities whose participant count the harmonized extractor always takes from a
+# participant column.
 _DATA_ENTITIES = ("Demography", "MeasurementObservation", "MeasurementObservationSet",
                   "Condition", "Observation")
+# Entities counted from a participant column only by extracts that record
+# ``participant_count_columns``; older extracts counted their record ids.
+_COUNTED_ENTITIES = ("DrugExposure", "Procedure", "SdohObservation")
+_PARTICIPANT_COLUMNS = ("associated_participant", "participant", "participant_id")
 
 
 def check_c1_n_preservation(
@@ -33,9 +37,12 @@ def check_c1_n_preservation(
 
 
 def _registry_and_data_counts(harmonized: dict) -> tuple[int | None, dict[str, int]]:
-    candidates = (harmonized.get("metadata") or {}).get("participant_count_candidates") or {}
+    metadata = harmonized.get("metadata") or {}
+    candidates = metadata.get("participant_count_candidates") or {}
+    columns = metadata.get("participant_count_columns") or {}
     registry = candidates.get("Participant")
-    data = {e: int(candidates[e]) for e in _DATA_ENTITIES if candidates.get(e)}
+    entities = (*_DATA_ENTITIES, *(e for e in _COUNTED_ENTITIES if columns.get(e) in _PARTICIPANT_COLUMNS))
+    data = {e: int(candidates[e]) for e in entities if candidates.get(e)}
     return (int(registry) if registry else None), data
 
 

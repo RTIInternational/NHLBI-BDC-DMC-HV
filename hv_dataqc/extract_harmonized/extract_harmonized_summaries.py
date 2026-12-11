@@ -444,6 +444,7 @@ def compute_duplicate_stats(df: pd.DataFrame, entity: str, groups: pd.Series | N
         "top_duplicate_concepts": [],
         "visit_breakdown": {},
     }
+    empty.update(_ids_across_groups(df, groups))
     if not cols or n_total == 0:
         return empty
     sub = df[cols]
@@ -507,6 +508,28 @@ def compute_duplicate_stats(df: pd.DataFrame, entity: str, groups: pd.Series | N
         )
 
     return stats
+
+
+def _ids_across_groups(df: pd.DataFrame, groups: pd.Series | None) -> dict:
+    """Ids found in more than one consent group (C18), from the id column alone.
+
+    Row content cannot answer this: an entity whose only column is ``id`` has
+    no content, rows can differ between groups (Person vital status), and an
+    exact copy inside one group is not a boundary crossing. Empty without an
+    id column or with fewer than two groups.
+    """
+    id_col = next((c for c in df.columns if c.lower() == "id"), None)
+    if id_col is None or groups is None or len(groups) != len(df) or groups.nunique() <= 1:
+        return {}
+    frame = pd.DataFrame({
+        "id": df[id_col].reset_index(drop=True), "group": groups.reset_index(drop=True),
+    }).dropna(subset=["id"])
+    groups_per_id = frame.groupby("id")["group"].nunique()
+    crossing = groups_per_id[groups_per_id > 1]
+    return {
+        "n_ids_in_several_groups": int(len(crossing)),
+        "n_extra_group_copies_by_id": int((crossing - 1).sum()),
+    }
 
 
 _SUMMED_DUPLICATE_KEYS = (
@@ -1331,6 +1354,7 @@ def _run_extract(
     rows_per_visit: dict[str, int] = {}
     distinct_visits_per_visit: dict[str, int] = {}
     participant_count_candidates: dict[str, int] = {}
+    participant_count_columns: dict[str, str] = {}
     extraction_warnings: dict[str, Any] = {}
     # Per-consent-group file status: {cg_label: {entity_name: {status, rows?, error?}}}
     consent_group_file_status: dict[str, dict[str, dict]] = {}
@@ -1510,9 +1534,17 @@ def _run_extract(
             entity_counts[entity] = len(ent_df)
             if entity in PER_RELEASE_ENTITIES:
                 continue
-            participant_count_candidates[entity] = participant_count_from_entity(
-                ent_df, ("id", "associated_participant", "participant", "participant_id")
-            ) or len(ent_df)
+            # A Participant or Person id is the participant; any other
+            # entity's id is a record, so it is counted by its participant
+            # column or not at all.
+            count_cols = (
+                ("id", *_PARTICIPANT_COL_CANDIDATES) if entity in ("Participant", "Person")
+                else _PARTICIPANT_COL_CANDIDATES
+            )
+            count_col = next((c for c in count_cols if c in ent_df.columns), None)
+            if count_col is not None:
+                participant_count_candidates[entity] = participant_count_from_entity(ent_df, (count_col,))
+                participant_count_columns[entity] = count_col
 
     if n_participants == 0:
         for source in ("Participant", "Person", "MeasurementObservation", "MeasurementObservationSet", "Condition", "Observation"):
@@ -1534,6 +1566,7 @@ def _run_extract(
             "by_visit": args.by_visit,
             "uuid_map_size": len(visit_id_to_label),
             "participant_count_candidates": participant_count_candidates,
+            "participant_count_columns": participant_count_columns,
             "extraction_warnings": extraction_warnings,
             "extract_config": {
                 "entity_files": ENTITY_FILES,
