@@ -614,7 +614,8 @@ def summarize_after_spec(series: pd.Series, apply: Any) -> dict[str, Any] | None
     or None (see ``expr_eval.source_value_after_spec``). Returns None when the
     spec changes no value, so the plain summary already describes it.
     """
-    numeric = pd.to_numeric(series, errors="coerce").dropna()
+    numeric_all = pd.to_numeric(series, errors="coerce")
+    numeric = numeric_all.dropna()
     if numeric.empty:
         return None
     mapping: dict[Any, Any] = {}
@@ -625,9 +626,26 @@ def summarize_after_spec(series: pd.Series, apply: Any) -> dict[str, Any] | None
             return None
     emitted = numeric.map(mapping)
     changed = int((emitted.isna() | (emitted != numeric)).sum())
+    # A text code the spec turns into a number (ARIC troponin 'U' -> 0.003, a
+    # below-detection substitute) enters the harmonized moments, so it must
+    # enter these too; text the spec drops is already outside the plain summary.
+    text = series[numeric_all.isna() & series.notna()].astype(str).str.strip()
+    text = text[text != ""]
+    substituted: list[pd.Series] = []
+    for code in text.unique():
+        try:
+            value = apply(code)
+        except Exception:
+            continue
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            n = int((text == code).sum())
+            substituted.append(pd.Series([float(value)] * n))
+            changed += n
     if not changed:
         return None
     kept = pd.to_numeric(emitted, errors="coerce").dropna()
+    if substituted:
+        kept = pd.concat([kept, *substituted], ignore_index=True)
     stats = continuous_stats(kept)
     return {
         "n_valid": int(len(kept)),

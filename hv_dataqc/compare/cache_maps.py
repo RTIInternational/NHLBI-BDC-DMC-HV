@@ -20,6 +20,7 @@ from hv_dataqc.hv_dataqc_common import (
     DBGAP_CONTINUOUS_KEYWORDS,
     DBGAP_CONTINUOUS_TYPES,
     dbgap_variable_type,
+    declares_only_sentinels,
     normalize_category_key,
 )
 
@@ -231,7 +232,13 @@ def determine_comparison_type(
 
 
 def load_phv_value_codes_map(cache_dir: Path) -> dict[str, set[str]]:
-    """Build PHV-accession -> coded value set from dbGaP data-dict XML files."""
+    """Build PHV-accession -> coded value set from dbGaP data-dict XML files.
+
+    A variable whose code list names only missing-value sentinels
+    (``declares_only_sentinels``) has no entry: its codes say nothing about
+    categories, and an entry here would make the measured value categorical
+    for C11 (T9; FHS declares ``. = Unknown`` on most lab values).
+    """
     phv_codes: dict[str, set[str]] = {}
     pheno_dir = cache_dir / "pheno_variable_summaries"
     if not pheno_dir.exists():
@@ -242,7 +249,7 @@ def load_phv_value_codes_map(cache_dir: Path) -> dict[str, set[str]]:
             tree = ET.parse(dd_file)
             for var in tree.getroot().findall(".//variable"):
                 phv_id = _canonical_phv_id(var.get("id", ""))
-                if not phv_id.startswith("phv"):
+                if not phv_id.startswith("phv") or declares_only_sentinels(var):
                     continue
                 codes = {
                     normalize_category_key(_normalize_code(value.get("code", "")))

@@ -591,7 +591,8 @@ from hv_dataqc.compare.checks.duplicate_rows import (  # noqa: E402
     check_c14_duplicate_rows,
     check_c14_repeated_mappings,
 )
-from hv_dataqc.compare.expr_eval import source_value_after_spec  # noqa: E402
+from hv_dataqc.compare.cache_maps import determine_comparison_type, load_phv_value_codes_map  # noqa: E402
+from hv_dataqc.compare.expr_eval import scalar_factor, source_value_after_spec  # noqa: E402
 from hv_dataqc.extract_harmonized.extract_harmonized_summaries import compute_duplicate_stats  # noqa: E402
 from hv_dataqc.extract_source.extract_source_summaries import (  # noqa: E402
     infer_variable_type,
@@ -631,6 +632,25 @@ class T9TypeTests(unittest.TestCase):
     def test_sentinel_only_code_list_is_not_authoritative(self) -> None:
         var = self._var('<variable><type>encoded value</type><value code="999">Missing</value></variable>')
         self.assertIsNone(dbgap_variable_type(var))
+
+    def test_sentinel_only_code_list_does_not_make_c11_expect_categorical(self) -> None:
+        # FHS lab values declare only '. = Unknown' (BA_NUM, phv00172197).
+        with tempfile.TemporaryDirectory() as tmp:
+            pheno = Path(tmp) / "pheno_variable_summaries"
+            pheno.mkdir()
+            (pheno / "phs1.v1.pht000001.v1.lab.data_dict.xml").write_text(
+                '<data_table><variable id="phv00000001.v1"><name>BA_NUM</name>'
+                '<value code=".">Unknown</value></variable>'
+                '<variable id="phv00000002.v1"><name>FLAG</name>'
+                '<value code="1">Yes</value><value code="9">Unknown</value></variable></data_table>',
+                encoding="utf-8",
+            )
+            codes = load_phv_value_codes_map(Path(tmp))
+        self.assertEqual(set(codes), {"phv00000002"})
+        detail = determine_comparison_type(
+            {"phv_id": "phv00000001", "_yaml_entries": [{"entity_class": "MeasurementObservation"}]},
+            {"type": "continuous"}, {}, codes)
+        self.assertEqual(detail["expected_type"], "continuous")
 
     def test_real_code_list_stays_categorical(self) -> None:
         var = self._var('<variable><type>encoded value</type><value code="1">Yes</value><value code="0">No</value></variable>')
@@ -672,6 +692,25 @@ class T11AfterSpecTests(unittest.TestCase):
     def test_scaling_alone_changes_nothing(self) -> None:
         apply = source_value_after_spec("{phv1} * 10", None, "phv1")
         self.assertIsNone(summarize_after_spec(pd.Series([1.0, 2.0]), apply))
+
+    def test_ternary_range_guard_drops_sentinels(self) -> None:
+        # ARIC QT interval (qt_ekg.yaml): seconds -> ms with a range guard.
+        expr = ('None if {phv1} is None or str({phv1}) == "" or not (0 < float({phv1}) < 9.99) '
+                'else round(float({phv1}) * 1000)')
+        self.assertEqual(scalar_factor(expr, "phv1"), 1000.0)
+        apply = source_value_after_spec(expr, None, "phv1")
+        summary = summarize_after_spec(pd.Series([0.38, 0.40, 9.999]), apply)
+        self.assertEqual(summary["n_valid"], 2)
+        self.assertAlmostEqual(summary["mean"], 0.39, places=6)
+
+    def test_text_code_substituted_by_a_number_enters_the_moments(self) -> None:
+        # ARIC troponin (troponin.yaml): 'U' (below detection) -> 0.003 ng/mL.
+        apply = source_value_after_spec(
+            "case(({phv1} == 'U', 0.003), (is_numeric({phv1}), {phv1}))",
+            "is_numeric({phv1}) or str({phv1}) == 'U'", "phv1")
+        summary = summarize_after_spec(pd.Series(["1.0", "U", "2.0", "U", None]), apply)
+        self.assertEqual(summary["n_valid"], 4)
+        self.assertAlmostEqual(summary["mean"], 3.006 / 4, places=6)
 
     def test_scanner_keeps_single_rule_columns(self) -> None:
         spec = """
@@ -725,3 +764,48 @@ class T10DuplicateTests(unittest.TestCase):
         ]}]
         [result] = check_c14_repeated_mappings(crosswalk)
         self.assertIn("2 spec files", result.message)
+
+
+from hv_dataqc.compare.expected_summary import (  # noqa: E402
+    _aggregate_source_summaries,
+    _expected_summary_for_entry,
+)
+from hv_dataqc.compare.expr_eval import case_outputs_by_cell  # noqa: E402
+
+
+class Dec11RunTests(unittest.TestCase):
+    """Defects the 2026-12-11 SBG run exposed once source summaries had means and per-value counts."""
+
+    def test_passthrough_arm_is_not_dropped_from_the_count(self) -> None:
+        # ARIC troponin: ('U' -> 0.003) then (is_numeric(x), x); the passthrough arm emits rows too.
+        entry = {
+            "phv_id": "phv1",
+            "value_exprs": ["case(({phv1} == 'U', 0.003), (is_numeric({phv1}), {phv1}))"],
+            "_source_summary": _cat({"0.01": 50, "0.02": 30, "U": 20}),
+        }
+        self.assertIsNone(_expected_summary_from_case_entry(entry, entry["_source_summary"], {}))
+
+    def test_nested_case_arm_is_evaluated_by_cell(self) -> None:
+        # CHS asthma: 0 -> ABSENT, 1 -> (onset 0 -> HISTORICAL, else PRESENT), else UNKNOWN.
+        expr = ('case(({phv1} == 0, "ABSENT"), ({phv1} == 1, case(({phv2} == 0, "HISTORICAL"), '
+                '(True, "PRESENT"))), (True, "UNKNOWN"))')
+        cells = {("0", "nan"): 10, ("1", "0"): 4, ("1", "1"): 6, ("8", "nan"): 2}
+        out = case_outputs_by_cell(expr, ["phv1", "phv2"], cells)
+        self.assertEqual(out, {"ABSENT": 10, "HISTORICAL": 4, "PRESENT": 6, "UNKNOWN": 2})
+
+    def test_after_spec_count_replaces_the_raw_count(self) -> None:
+        # FHS NT-proBNP: values set to the assay floor (4) are nulled by the spec.
+        src = {"type": "continuous", "n_total": 5000, "n_valid": 4025, "n_missing": 975, "mean": 90.0,
+               "after_spec": {"n_valid": 3706, "rows_changed": 319, "mean": 97.4, "sd": 1.0, "min": 5.0,
+                              "max": 900.0, "median": 50.0}}
+        expected = _expected_summary_for_entry({"phv_id": "phv1", "_source_summary": src}, {})
+        self.assertEqual((expected["n_valid"], expected["mean"]), (3706, 97.4))
+
+    def test_range_pooled_when_largest_contributor_is_categorical(self) -> None:
+        # ARIC diastolic BP: the largest column is typed categorical with a text code ('A').
+        pooled = _aggregate_source_summaries([
+            _cat({"10": 1, "80": 300, "A": 2}),
+            {"type": "continuous", "n_total": 100, "n_valid": 100, "mean": 75.0, "sd": 9.0, "min": 40.0, "max": 168.0},
+        ])
+        self.assertEqual((pooled["min"], pooled["max"]), (10.0, 168.0))
+        self.assertNotIn("_range_incomplete", pooled)

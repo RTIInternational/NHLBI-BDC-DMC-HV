@@ -17,7 +17,13 @@ from hv_dataqc.compare.helpers import (
     _distribution_count_map,
     _normalize_code,
 )
-from hv_dataqc.compare.expr_eval import OTHER_BUCKET, case_outputs_by_cell, codes_passing, parse_filters
+from hv_dataqc.compare.expr_eval import (
+    OTHER_BUCKET,
+    case_arm_count,
+    case_outputs_by_cell,
+    codes_passing,
+    parse_filters,
+)
 from hv_dataqc.hv_dataqc_common import normalize_category_key
 
 
@@ -639,7 +645,14 @@ def _expected_summary_from_case_entry(
         claimed[(phv, code)] = claimed.get((phv, code), 0) + n
 
     for expr in entry.get("value_exprs") or []:
-        for condition, output in _case_branches(expr):
+        branches = _case_branches(expr)
+        arm_count = case_arm_count(expr) if branches else None
+        if arm_count is not None and arm_count != len(branches):
+            # An arm the scalar-output parser skips (``(is_numeric(x), {x})``
+            # passes the column through) still emits rows; counting only the
+            # parsed arms drops them (ARIC troponin: 183 of 5,833 rows kept).
+            return None
+        for condition, output in branches:
             output_key = normalize_category_key(output)
             is_null_branch = output_key in {"", "None"}
             if not is_null_branch:
@@ -967,16 +980,25 @@ def _expected_summary_for_entry(
     if not src_summary:
         return None
     after = src_summary.get("after_spec")
-    if isinstance(after, dict) and src_summary.get("type") == "continuous":
+    if isinstance(after, dict) and src_summary.get("type") == "continuous" and after.get("n_valid") is not None:
         # The extractor applied this column's filter, null guards and constant
-        # remaps before computing moments (T11): compare against those.
-        src_summary = {
+        # remaps row by row (T11), so its count and moments are exact: the
+        # aggregate filter below must not subtract the same rows a second time,
+        # and its "needs row-level data" limitation does not apply.
+        n_valid = int(after["n_valid"])
+        n_total = int(src_summary.get("n_total", 0) or 0)
+        filtered_view = {
             **src_summary,
             **{k: after[k] for k in ("mean", "sd", "min", "max", "median") if after.get(k) is not None},
+            "n_valid": n_valid,
+            "n_missing": max(n_total - n_valid, 0),
+            "pct_missing": round((n_total - n_valid) / n_total * 100, 2) if n_total else 0.0,
             "_moments_basis": "after_spec",
         }
-
-    src_summary, filter_limitation, removed = _apply_filter_rows(entry, src_summary)
+        _, _, removed = _apply_filter_rows(entry, src_summary)
+        src_summary, filter_limitation = filtered_view, None
+    else:
+        src_summary, filter_limitation, removed = _apply_filter_rows(entry, src_summary)
     part = _expected_summary_from_transform(entry, src_summary, summaries_by_phv, joint_dists_by_pht)
     if part and filter_limitation and part.get("_comparison_confidence") != "unsupported":
         part["_comparison_confidence"] = "partial"
@@ -1135,7 +1157,7 @@ def build_expected_summary(
 # ---------------------------------------------------------------------------
 
 def _numeric_code_range(summary: dict) -> tuple[float, float] | None:
-    """(min, max) of a summary's numeric codes, or None if any code is folded away or non-numeric."""
+    """(min, max) of a summary's numeric codes, or None if any code is folded away or none is numeric."""
     if summary.get("distribution_truncated"):
         return None
     dist = summary.get("distribution") or summary.get("value_counts")
@@ -1146,7 +1168,7 @@ def _numeric_code_range(summary: dict) -> tuple[float, float] | None:
         try:
             values.append(float(code))
         except (TypeError, ValueError):
-            return None
+            continue  # a declared text code ('A', 'O') is not a value; it bounds nothing
     return (min(values), max(values)) if values else None
 
 
@@ -1286,25 +1308,6 @@ def _aggregate_source_summaries(per_pht: list[dict]) -> dict:
         else:
             pooled["sd"] = None
 
-        # Min-of-mins, max-of-maxes over every contributor, including parts
-        # typed categorical whose codes are numeric values (C9 compares the
-        # harmonized range against this; a missing contributor makes a source
-        # extreme look introduced by the transform).
-        mins = [p.get("min") for p in per_pht if p.get("min") is not None]
-        maxs = [p.get("max") for p in per_pht if p.get("max") is not None]
-        for p in per_pht:
-            if p.get("min") is None and p.get("max") is None:
-                lo_hi = _numeric_code_range(p)
-                if lo_hi:
-                    mins.append(lo_hi[0])
-                    maxs.append(lo_hi[1])
-                elif int(p.get("n_valid", 0) or 0) > 0:
-                    pooled["_range_incomplete"] = True
-        if mins:
-            pooled["min"] = min(float(x) for x in mins)
-        if maxs:
-            pooled["max"] = max(float(x) for x in maxs)
-
     elif pooled_type == "categorical":
         # Sum per-value counts across PHTs, then recompute pct.  The source
         # extractor emits distribution: {code: {n, pct}}; accept legacy
@@ -1326,5 +1329,26 @@ def _aggregate_source_summaries(per_pht: list[dict]) -> dict:
                 round(slot["n"] / n_valid * 100, 2) if n_valid > 0 else 0.0
             )
         pooled["distribution"] = merged_distribution
+
+    # The range is pooled whatever the pooled type: a pool whose largest
+    # contributor is typed categorical still holds measured values, and C9
+    # (its only reader) needs it to tell a source extreme from an introduced one.
+    # Min-of-mins, max-of-maxes over every contributor, including the numeric
+    # codes of parts typed categorical; a contributor with no known range marks
+    # it incomplete rather than letting a source extreme look introduced.
+    mins = [p.get("min") for p in per_pht if p.get("min") is not None]
+    maxs = [p.get("max") for p in per_pht if p.get("max") is not None]
+    for p in per_pht:
+        if p.get("min") is None and p.get("max") is None:
+            lo_hi = _numeric_code_range(p)
+            if lo_hi:
+                mins.append(lo_hi[0])
+                maxs.append(lo_hi[1])
+            elif int(p.get("n_valid", 0) or 0) > 0:
+                pooled["_range_incomplete"] = True
+    if mins:
+        pooled["min"] = min(float(x) for x in mins)
+    if maxs:
+        pooled["max"] = max(float(x) for x in maxs)
 
     return pooled

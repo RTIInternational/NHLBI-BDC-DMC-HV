@@ -149,6 +149,13 @@ def _eval(node: ast.AST, env: dict[str, Any]) -> Any:
     if isinstance(node, ast.Call):
         if isinstance(node.func, ast.Name) and node.func.id in _FUNCS and len(node.args) == 1:
             return _FUNCS[node.func.id](_eval(node.args[0], env))
+        if isinstance(node.func, ast.Name) and node.func.id == "round" and len(node.args) in (1, 2):
+            value = _eval(node.args[0], env)
+            if value is None:
+                return None
+            if len(node.args) == 1:
+                return round(value)
+            return round(value, _eval(node.args[1], env))
         if (isinstance(node.func, ast.Attribute) and node.func.attr in _STR_METHODS):
             target = _eval(node.func.value, env)
             if not isinstance(target, str):
@@ -164,6 +171,18 @@ def _eval(node: ast.AST, env: dict[str, Any]) -> Any:
 # ---------------------------------------------------------------------------
 
 _FACTOR_PROBES = (2.0, 50.0, 500.0)
+
+
+def case_arm_count(expr: str) -> int | None:
+    """Number of arms in a top-level ``case()`` expression, or None if it is not one."""
+    py, _, _ = _to_python(expr)
+    try:
+        node = ast.parse(py, mode="eval").body
+    except SyntaxError:
+        return None
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "case"):
+        return None
+    return len(node.args)
 
 
 def _value_arms(node: ast.expr) -> list[ast.expr]:
@@ -354,6 +373,36 @@ def rows_passing(parsed: ParsedFilter | None, counts_by_cell: dict[tuple[str, ..
 _BLANK_CODES = {"nan", "", "None", "NaN"}
 
 
+def _constant_case_arms(node: ast.expr) -> list[tuple[ast.expr, Any]] | None:
+    """Arms of a ``case()`` whose values are constants, None, or a nested such case()."""
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "case"):
+        return None
+    arms: list[tuple[ast.expr, Any]] = []
+    for arm in node.args:
+        if not isinstance(arm, ast.Tuple) or len(arm.elts) != 2:
+            return None
+        cond, value = arm.elts
+        if isinstance(value, ast.Constant):
+            arms.append((cond, value.value))
+        elif isinstance(value, ast.Name) and value.id == "None":
+            arms.append((cond, None))
+        else:
+            nested = _constant_case_arms(value)
+            if nested is None:
+                return None
+            arms.append((cond, nested))
+    return arms
+
+
+def _first_match(arms: list[tuple[ast.expr, Any]], env: dict[str, Any]) -> str | None:
+    for cond, value in arms:
+        if _eval(cond, env):
+            if isinstance(value, list):
+                return _first_match(value, env)
+            return None if value is None else str(value)
+    return None
+
+
 def case_outputs_by_cell(
     expr: str,
     phvs: list[str],
@@ -381,19 +430,9 @@ def case_outputs_by_cell(
         node = ast.parse(py, mode="eval").body
     except SyntaxError:
         return None
-    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "case"):
+    arms = _constant_case_arms(node)
+    if arms is None:
         return None
-    arms: list[tuple[ast.expr, Any]] = []
-    for arm in node.args:
-        if not isinstance(arm, ast.Tuple) or len(arm.elts) != 2:
-            return None
-        cond, value = arm.elts
-        if isinstance(value, ast.Constant):
-            arms.append((cond, value.value))
-        elif isinstance(value, ast.Name) and value.id == "None":
-            arms.append((cond, None))
-        else:
-            return None
     out: dict[str | None, int] = {}
     try:
         for cell, n in counts_by_cell.items():
@@ -404,11 +443,7 @@ def case_outputs_by_cell(
             if parsed_filter is not None and not _eval(parsed_filter.tree, env):
                 out[None] = out.get(None, 0) + int(n)
                 continue
-            result = None
-            for cond, value in arms:
-                if _eval(cond, env):
-                    result = None if value is None else str(value)
-                    break
+            result = _first_match(arms, env)
             out[result] = out.get(result, 0) + int(n)
     except (UnsupportedFilter, TypeError, ValueError, ZeroDivisionError):
         return None
@@ -447,6 +482,12 @@ def source_value_after_spec(expr: str | None, filter_rows: str | None, phv: str)
                     return None
                 arms.append((arm.elts[0], arm.elts[1]))
         else:
+            # ``a if c1 else b if c2 else d`` is a first-match chain like case().
+            # Taken whole, the ternary reads as "computes from the column" and
+            # keeps every raw value, hiding its null guards.
+            while isinstance(node, ast.IfExp):
+                arms.append((node.test, node.body))
+                node = node.orelse
             arms.append((None, node))
 
     def _apply(raw: Any) -> Any:

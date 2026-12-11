@@ -259,13 +259,24 @@ def normalize_dbgap_type(raw: str) -> str | None:
     return None
 
 
+def declares_only_sentinels(variable: ET.Element) -> bool:
+    """Whether a data-dict <variable>'s <value> list names only missing-value sentinels.
+
+    ``. = Unknown`` or ``999 = missing`` on a measured value is not a code list:
+    it does not make the variable categorical. Every reader of dbGaP code lists
+    as a type signal goes through this predicate, so they agree.
+    """
+    values = variable.findall("value")
+    return bool(values) and all(_SENTINEL_LABEL_RE.search(v.text or "") for v in values)
+
+
 def dbgap_variable_type(variable: ET.Element) -> str | None:
     """Authoritative type of a data-dict <variable>, or None to let the data decide (T9).
 
     A "string"/"text" type with no declared <value> codes is not evidence of a
     categorical variable (ARIC hematology values are typed string), and a code
-    list that declares only missing-value sentinels (e.g. 999 = missing) does
-    not make a measured value categorical.
+    list that declares only missing-value sentinels (``declares_only_sentinels``)
+    does not make a measured value categorical.
     """
     raw = (variable.findtext("type") or "").strip().lower()
     base = normalize_dbgap_type(raw)
@@ -274,7 +285,7 @@ def dbgap_variable_type(variable: ET.Element) -> str | None:
     values = variable.findall("value")
     if not values and not any(kw in raw for kw in ("encoded", "enumerated")):
         return None
-    if values and all(_SENTINEL_LABEL_RE.search(v.text or "") for v in values):
+    if declares_only_sentinels(variable):
         return None
     return base
 
