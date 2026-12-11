@@ -2,6 +2,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht002239
+      filter_rows: "({phv00159853} is not None and str({phv00159853}) != '') or ({phv00159854} is not None and str({phv00159854}) != '') or ({phv00159855} is not None and str({phv00159855}) != '') or ({phv00569175} is not None and str({phv00569175}) != '') or ({phv00569177} is not None and str({phv00569177}) != '') or ({phv00569179} is not None and str({phv00569179}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -16,6 +17,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159853} is not None and str({phv00159853}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -57,6 +59,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159854} is not None and str({phv00159854}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -98,6 +101,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159855} is not None and str({phv00159855}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -139,6 +143,7 @@
                           value: '{ratio}'
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00569175} is not None and str({phv00569175}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -168,6 +173,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00569177} is not None and str({phv00569177}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -197,6 +203,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00569179} is not None and str({phv00569179}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -228,6 +235,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht002239
+      filter_rows: "({phv00159851} is not None and str({phv00159851}) != '') or ({phv00159852} is not None and str({phv00159852}) != '') or ({phv00159850} is not None and str({phv00159850}) != '') or ({phv00159848} is not None and str({phv00159848}) != '') or ({phv00159849} is not None and str({phv00159849}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -242,6 +250,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159851} is not None and str({phv00159851}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -283,6 +292,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159852} is not None and str({phv00159852}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -324,6 +334,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159850} is not None and str({phv00159850}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -365,6 +376,7 @@
                           value: '{ratio}'
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159848} is not None and str({phv00159848}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -406,6 +418,7 @@
                           value: '%'
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159849} is not None and str({phv00159849}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
