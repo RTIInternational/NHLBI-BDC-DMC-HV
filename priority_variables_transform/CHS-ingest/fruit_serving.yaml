@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001451
+      filter_rows: "str({phv00099897}) == '0' or (str({phv00099897}) in ['1', '2'] and is_numeric({phv00099896}))"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00099663}) + ":CHS")'
@@ -16,12 +17,13 @@
               populated_from: pht001451
               slot_derivations:
                 value_decimal:
-                  expr: '{phv00099896} * 7'
+                  expr: 'case(({phv00099897} == 1, {phv00099896} * 7), ({phv00099897} == 2, {phv00099896}), ({phv00099897} == 0, 0))'
                 unit:
                   value: '{#}/wk'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001490
+      filter_rows: "str({phv00105774}) == '0' or (str({phv00105774}) in ['1', '2'] and is_numeric({phv00105773}))"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00105099}) + ":CHS")'
@@ -39,6 +41,6 @@
               populated_from: pht001490
               slot_derivations:
                 value_decimal:
-                  expr: '{phv00105773} * 7'
+                  expr: 'case(({phv00105774} == 1, {phv00105773} * 7), ({phv00105774} == 2, {phv00105773}), ({phv00105774} == 0, 0))'
                 unit:
                   value: '{#}/wk'
