@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012881
+      filter_rows: "{phv00520385} is not None and str({phv00520385}) != '' and str({phv00520385}) not in ['.']"
       joins:
         pht003099:
           source_key: phv00520376
