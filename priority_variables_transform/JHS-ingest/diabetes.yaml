@@ -71,16 +71,16 @@
 - class_derivations:
     Condition:
       populated_from: pht008729
-      filter_rows: "{phv00401131} == 0 or {phv00401131} == 1 or {phv00401131} == 2"
+      filter_rows: "{phv00401131} == 1"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401078}) + ":JHS Exam 1")'
         condition_concept:
-          expr: "case(({phv00401131} == 0, 'MONDO:0005015'), ({phv00401131} == 1, 'MONDO:0006920'), ({phv00401131} == 2, 'MONDO:0005015'))"
+          value: MONDO:0006920
         condition_status:
-          expr: "case(({phv00401131} == 0, 'ABSENT'), ({phv00401131} == 1, 'PRESENT'), ({phv00401131} == 2, 'PRESENT'))"
+          value: PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -112,16 +112,16 @@
 - class_derivations:
     Condition:
       populated_from: pht008730
-      filter_rows: "{phv00401319} == 0 or {phv00401319} == 1 or {phv00401319} == 2"
+      filter_rows: "{phv00401319} == 1"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401273}) + ":JHS Exam 2")'
         condition_concept:
-          expr: "case(({phv00401319} == 0, 'MONDO:0005015'), ({phv00401319} == 1, 'MONDO:0006920'), ({phv00401319} == 2, 'MONDO:0005015'))"
+          value: MONDO:0006920
         condition_status:
-          expr: "case(({phv00401319} == 0, 'ABSENT'), ({phv00401319} == 1, 'PRESENT'), ({phv00401319} == 2, 'PRESENT'))"
+          value: PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -153,16 +153,16 @@
 - class_derivations:
     Condition:
       populated_from: pht008731
-      filter_rows: "{phv00401422} == 0 or {phv00401422} == 1 or {phv00401422} == 2"
+      filter_rows: "{phv00401422} == 1"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401370}) + ":JHS Exam 3")'
         condition_concept:
-          expr: "case(({phv00401422} == 0, 'MONDO:0005015'), ({phv00401422} == 1, 'MONDO:0006920'), ({phv00401422} == 2, 'MONDO:0005015'))"
+          value: MONDO:0006920
         condition_status:
-          expr: "case(({phv00401422} == 0, 'ABSENT'), ({phv00401422} == 1, 'PRESENT'), ({phv00401422} == 2, 'PRESENT'))"
+          value: PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
