@@ -386,30 +386,6 @@
 - class_derivations:
     Condition:
       populated_from: pht001490
-      filter_rows: "str({phv00106022}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00105099}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00105099}) + ":CHS YEAR 5 NEW")'
-        condition_concept:
-          value: MONDO:0004979
-        condition_status:
-          populated_from: phv00106022
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-        condition_provenance:
-          expr: case(({phv00105885} == 1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), ({phv00106407} ==
-            1, "PATIENT_SELF_REPORT_DR_CONFIRMED"), (True, "PATIENT_SELF_REPORT"))
-        relationship_to_participant:
-          value: ONESELF
-        # associated_evidence:
-        #   value: "self-report questionnaire"
-        #   range: string
-- class_derivations:
-    Condition:
-      populated_from: pht001490
       filter_rows: '{phv00106022} == 0 or {phv00106022} == 1 or {phv00106022} == 9'
       slot_derivations:
         associated_participant:
