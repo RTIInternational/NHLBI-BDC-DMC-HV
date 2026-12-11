@@ -19,7 +19,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
-      filter_rows: "str({phv00100438}) in ['0', '1', '.']"
+      filter_rows: "str({phv00100438}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -34,11 +34,10 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
-      filter_rows: "str({phv00100548}) in ['0', '1', '.']"
+      filter_rows: "str({phv00100548}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -53,11 +52,10 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
-      filter_rows: "str({phv00100549}) in ['0', '1', '.']"
+      filter_rows: "str({phv00100549}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -72,11 +70,10 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
-      filter_rows: "str({phv00100557}) in ['0', '1', '.']"
+      filter_rows: "str({phv00100557}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -91,11 +88,10 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
-      filter_rows: "str({phv00100593}) in ['0', '1', '.']"
+      filter_rows: "str({phv00100593}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -110,7 +106,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht001474
