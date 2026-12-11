@@ -444,5 +444,14 @@ class AuditFindingsTests(unittest.TestCase):
         self.assertNotIn("Participant_duplicates", variables)
 
 
+class ScalarFactorOtherColumnTests(unittest.TestCase):
+    def test_a_branch_reading_another_column_has_no_global_factor(self) -> None:
+        from hv_dataqc.compare.expr_eval import scalar_factor
+
+        self.assertIsNone(scalar_factor("case(({phv1} == 1, {phv1} * 2), (True, {phv2} * 2))", "phv1"))
+        # A condition on another column with a constant value is still a substitute.
+        self.assertEqual(scalar_factor("case(({phv2} == 1, 136.0), (True, {phv1} * 2))", "phv1"), 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()

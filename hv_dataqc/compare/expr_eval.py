@@ -221,6 +221,13 @@ def scalar_factor(expr: str, phv: str) -> float | None:
     if not arms:
         return None
     name = f"__{_canonical_phv_id(phv)}__"
+    # Only a branch that reads no column at all is a constant substitute; a
+    # branch reading another column makes the value depend on it.
+    if any(
+        isinstance(n, ast.Name) and n.id.startswith("__phv") and n.id != name
+        for a in arms for n in ast.walk(a)
+    ):
+        return None
     arms = [a for a in arms
             if any(isinstance(n, ast.Name) and n.id == name for n in ast.walk(a))]
     factor: float | None = None
