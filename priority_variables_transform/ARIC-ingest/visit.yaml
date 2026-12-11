@@ -159,6 +159,7 @@
 - class_derivations:
     Visit:
       populated_from: pht012853
+      filter_rows: "{phv00519796} is not None and str({phv00519796}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519789}) + ":ARIC EXAM 2")'
