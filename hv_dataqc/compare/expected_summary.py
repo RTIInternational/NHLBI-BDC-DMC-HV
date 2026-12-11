@@ -23,6 +23,7 @@ from hv_dataqc.compare.expr_eval import (
     OTHER_BUCKET,
     ParsedFilter,
     case_arm_count,
+    FILTERED_OUT,
     case_outputs_by_cell,
     codes_passing,
     parse_filters,
@@ -745,9 +746,13 @@ def _case_summary_from_cells(
     if not cells:
         return None
     filter_rows = entry.get("filter_rows")
-    outputs = case_outputs_by_cell(exprs[0], phvs, cells, filter_rows if isinstance(filter_rows, str) else None)
+    outputs = case_outputs_by_cell(
+        exprs[0], phvs, cells, filter_rows if isinstance(filter_rows, str) else None,
+        separate_filtered=True,
+    )
     if outputs is None:
         return None
+    filtered_out = int(outputs.pop(FILTERED_OUT, 0) or 0)
     counts_out = {normalize_category_key(k): n for k, n in outputs.items() if k is not None and n > 0}
     if not counts_out:
         return None
@@ -755,7 +760,7 @@ def _case_summary_from_cells(
         counts_out,
         basis="yaml_case_cells",
         confidence="exact",
-        raw={**src_summary, "n_total": sum(cells.values())},
+        raw={**src_summary, "n_total": sum(cells.values()) - filtered_out},
     )
 
 

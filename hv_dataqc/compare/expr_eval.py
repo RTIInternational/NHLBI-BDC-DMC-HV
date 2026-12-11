@@ -403,17 +403,25 @@ def _first_match(arms: list[tuple[ast.expr, Any]], env: dict[str, Any]) -> str |
     return None
 
 
+FILTERED_OUT = "__filtered_out__"
+
+
 def case_outputs_by_cell(
     expr: str,
     phvs: list[str],
     counts_by_cell: dict[tuple[str, ...], int],
     filter_rows: str | None = None,
+    *,
+    separate_filtered: bool = False,
 ) -> dict[str | None, int] | None:
     """Evaluate a ``case()`` first-match over every cell of a distribution or crosstab.
 
     *counts_by_cell* maps a tuple of codes (one per PHV in *phvs*; a blank
     cell is ``"nan"``) to its row count. Returns {output: rows}, with rows no
-    arm matches (or that *filter_rows* drops) under ``None``. Returns None when
+    arm matches under ``None``. Rows *filter_rows* drops are under ``None``
+    too, or under ``FILTERED_OUT`` with *separate_filtered*: a dropped row
+    emits no record, so a caller sizing the emitted rows needs them apart.
+    Returns None when
     the expression references another PHV or table, an arm's value is not a
     constant, or the syntax is outside the evaluator.
     """
@@ -441,7 +449,8 @@ def case_outputs_by_cell(
                 for phv, code in zip(canon, cell)
             }
             if parsed_filter is not None and not _eval(parsed_filter.tree, env):
-                out[None] = out.get(None, 0) + int(n)
+                key = FILTERED_OUT if separate_filtered else None
+                out[key] = out.get(key, 0) + int(n)
                 continue
             result = _first_match(arms, env)
             out[result] = out.get(result, 0) + int(n)
@@ -450,8 +459,15 @@ def case_outputs_by_cell(
     return out
 
 
-def source_value_after_spec(expr: str | None, filter_rows: str | None, phv: str):
+def source_value_after_spec(
+    expr: str | None, filter_rows: str | None, phv: str, missing_values: Any = None,
+):
     """Return f(raw) -> raw-unit value the spec emits for one column, None if it emits none.
+
+    *missing_values* is the slot's ``missing_values``. linkml-map nulls a value
+    whose string form is listed: the raw value of a ``populated_from`` slot,
+    the computed value of an ``expr`` slot. Dictionary-declared codes the
+    slot does not list are emitted like any other value.
 
     Applies the block's ``filter_rows`` and its value ``case()``: an arm that
     yields None drops the value, an arm that yields a constant substitutes it
@@ -490,12 +506,18 @@ def source_value_after_spec(expr: str | None, filter_rows: str | None, phv: str)
                 node = node.orelse
             arms.append((None, node))
 
+    if missing_values is None:
+        missing_values = []
+    elif not isinstance(missing_values, (list, tuple, set)):
+        missing_values = [missing_values]
+    missing = {str(v) for v in missing_values}
+
     def _apply(raw: Any) -> Any:
         env = {name: raw}
         if parsed_filter is not None and not _eval(parsed_filter.tree, env):
             return None
         if not arms:
-            return raw
+            return None if str(raw) in missing else raw
         for cond, value in arms:
             if cond is not None and not _eval(cond, env):
                 continue
@@ -503,8 +525,11 @@ def source_value_after_spec(expr: str | None, filter_rows: str | None, phv: str)
                 return None
             if not any(isinstance(n, ast.Name) and n.id == name for n in ast.walk(value)):
                 constant = _eval(value, env)
+                if str(constant) in missing:
+                    return None
                 return constant / factor if isinstance(constant, (int, float)) and factor else constant
-            return raw
+            emitted = raw if factor == 1.0 else raw * factor
+            return None if str(emitted) in missing else raw
         return None
 
     def _keeps_row(raw: Any) -> bool:

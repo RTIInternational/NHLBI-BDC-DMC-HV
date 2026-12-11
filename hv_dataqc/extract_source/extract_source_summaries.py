@@ -1009,8 +1009,8 @@ def main(argv: list[str] | None = None) -> None:
             yaml_dir_path = Path(args.yaml_dir)
             if yaml_dir_path.is_dir():
                 yaml_phvs = scan_yaml_for_phvs(yaml_dir_path)
-                for phv, (rule_expr, rule_filter) in scan_yaml_for_value_rules(yaml_dir_path).items():
-                    apply = source_value_after_spec(rule_expr, rule_filter, phv)
+                for phv, (rule_expr, rule_filter, rule_missing) in scan_yaml_for_value_rules(yaml_dir_path).items():
+                    apply = source_value_after_spec(rule_expr, rule_filter, phv, rule_missing)
                     name = phv_name_map.get(phv, "").lower()
                     if apply and name and phv in phv_to_pht:
                         after_spec_rules[(phv_to_pht[phv], name)] = apply

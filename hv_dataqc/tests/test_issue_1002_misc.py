@@ -335,5 +335,58 @@ class ReviewFindingsPR1006Tests(unittest.TestCase):
         self.assertEqual(summary["n_rows_kept"], 3)
 
 
+class ReviewFindingsPR1006SecondPassTests(unittest.TestCase):
+    """Copilot's second review of PR #1006."""
+
+    def test_rows_a_filter_drops_leave_the_case_cell_total(self) -> None:
+        from hv_dataqc.compare.expected_summary import _case_summary_from_cells
+
+        entry = {
+            "phv_id": "phv00000001",
+            "value_exprs": ["case(({phv00000001} == 1, 'PRESENT'), ({phv00000001} == 0, 'ABSENT'))"],
+            "filter_rows": "{phv00000001} != 9",
+        }
+        summary = {"type": "categorical", "n_total": 10, "n_valid": 10, "distribution": {
+            "1": {"n": 4}, "0": {"n": 3}, "9": {"n": 3},
+        }}
+        expected = _case_summary_from_cells(entry, summary, {"phv00000001": summary}, None)
+        self.assertEqual(expected["n_total"], 7)
+        self.assertEqual(expected["n_valid"], 7)
+
+    def test_slot_missing_values_are_nulled_in_after_spec(self) -> None:
+        import pandas as pd
+        from hv_dataqc.compare.expr_eval import source_value_after_spec
+
+        apply = source_value_after_spec(None, None, "phv00000001", ["-99"])
+        summary = src.summarize_after_spec(pd.Series(["10", "20", "-99", ""]), apply)
+        self.assertEqual(summary["n_valid"], 2)
+        self.assertEqual(summary["mean"], 15.0)
+        # A dictionary-declared code the slot does not list is emitted.
+        self.assertIsNone(src.summarize_after_spec(pd.Series(["10", "-99"]), source_value_after_spec(None, None, "phv00000001")))
+
+    def test_scanner_records_slot_missing_values(self) -> None:
+        from hv_dataqc.extract_source.scan_yaml_phv_pairs import scan_yaml_for_value_rules
+
+        spec = """\
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht000001
+      slot_derivations:
+        value_quantity:
+          object_derivations:
+          - class_derivations:
+              Quantity:
+                populated_from: pht000001
+                slot_derivations:
+                  value_decimal:
+                    populated_from: phv00000001
+                    missing_values: [-99, -98]
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "k.yaml").write_text(spec, encoding="utf-8")
+            rules = scan_yaml_for_value_rules(Path(tmp))
+        self.assertEqual(rules["phv00000001"], (None, None, ("-98", "-99")))
+
+
 if __name__ == "__main__":
     unittest.main()

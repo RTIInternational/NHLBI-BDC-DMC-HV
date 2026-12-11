@@ -729,7 +729,7 @@ class T11AfterSpecTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "k.yaml").write_text(spec, encoding="utf-8")
             rules = scan_yaml_for_value_rules(Path(tmp))
-        self.assertEqual(rules["phv00000001"], (None, "(is_numeric({phv00000001}) and {phv00000001} > 0)"))
+        self.assertEqual(rules["phv00000001"], (None, "(is_numeric({phv00000001}) and {phv00000001} > 0)", ()))
 
 
 class T10DuplicateTests(unittest.TestCase):

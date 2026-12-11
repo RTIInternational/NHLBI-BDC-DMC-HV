@@ -175,15 +175,17 @@ def scan_yaml_for_routing_pairs(yaml_dir: Path) -> set[tuple[str, str]]:
 _VALUE_SLOTS = ("value_decimal", "value_integer", "value_quantity_value")
 
 
-def scan_yaml_for_value_rules(yaml_dir: Path) -> dict[str, tuple[str | None, str | None]]:
-    """{phv: (value expr, filter_rows)} for columns every spec block emits the same way (T11).
+def scan_yaml_for_value_rules(
+    yaml_dir: Path,
+) -> dict[str, tuple[str | None, str | None, tuple[str, ...]]]:
+    """{phv: (value expr, filter_rows, missing_values)} for columns every spec block emits the same way (T11).
 
     Collects each numeric value slot that reads one column (``populated_from``
     or an ``expr`` on that column alone) with the ``filter_rows`` of its
     enclosing blocks. A column emitted by blocks with different rules is left
     out: no single adjusted summary describes it.
     """
-    rules: dict[str, set[tuple[str | None, str | None]]] = {}
+    rules: dict[str, set[tuple[str | None, str | None, tuple[str, ...]]]] = {}
 
     def _walk(value: Any, filters: tuple[str, ...]) -> None:
         if isinstance(value, list):
@@ -204,7 +206,13 @@ def scan_yaml_for_value_rules(yaml_dir: Path) -> dict[str, tuple[str | None, str
                 if len(phvs) == 1:
                     phv = next(iter(phvs))
                     flt = " and ".join(f"({f})" for f in filters) if filters else None
-                    rules.setdefault(phv, set()).add((expr, flt))
+                    raw_mv = slot.get("missing_values")
+                    if raw_mv is None:
+                        raw_mv = []
+                    elif not isinstance(raw_mv, list):
+                        raw_mv = [raw_mv]
+                    missing = tuple(sorted(str(v) for v in raw_mv))
+                    rules.setdefault(phv, set()).add((expr, flt, missing))
             else:
                 _walk(slot, filters)
 
