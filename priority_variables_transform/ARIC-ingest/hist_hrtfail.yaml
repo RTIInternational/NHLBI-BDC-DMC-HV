@@ -353,29 +353,6 @@
           value: ONESELF
 - class_derivations:
     Condition:
-      populated_from: pht012825
-      filter_rows: "str({phv00515915}) in ['1', '0']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00515894}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00515894}) + ":ARIC Cohort")'
-        condition_concept:
-          value: MONDO:0005252
-        condition_status:
-          populated_from: phv00515915
-          value_mappings:
-            '1': PRESENT
-            '0': ABSENT
-        condition_provenance:
-          value: PATIENT_SELF_REPORT
-        # associated_evidence:
-        #   value: self-report questionnaire
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
-    Condition:
       populated_from: pht012839
       filter_rows: "str({phv00516818}) in ['1', '0']"
       slot_derivations:

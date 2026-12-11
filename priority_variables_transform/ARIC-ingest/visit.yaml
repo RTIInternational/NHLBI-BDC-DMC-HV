@@ -274,7 +274,7 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00506928}) + ":ARIC")'
         visit_provenance:
           value: STUDY_RECORD
-# --- Lab Form visits (sitting BP, UBMF, D-dimer, eGFR) ---
+# --- Lab Form visits (sitting BP, UBMF, D-dimer) ---
 - class_derivations:
     Visit:
       populated_from: pht006480
@@ -287,20 +287,6 @@
           value: STUDY_SITE_VISIT
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht012505
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00507453}) + ":ARIC Lab Form")'
-        name:
-          value: ARIC Lab Form
-        visit_category:
-          value: STUDY_SITE_VISIT
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507453}) + ":ARIC")'
         visit_provenance:
           value: STUDY_RECORD
 - class_derivations:
