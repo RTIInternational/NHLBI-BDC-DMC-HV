@@ -45,21 +45,6 @@ known_issues:
     related_issues: [661]
     confirmed_date: "2026-07-06"
 
-  # ── mcv5 C4/C6 SD FAIL ───────────────────────────────────────────────────
-  - checks: [C4, C6]
-    variable_key: "mcv5"
-    yaml_file: mcv.yaml
-    status: false_positive
-    root_cause: sentinel_value_clipping
-    summary: >
-      mcv.yaml clips values outside [50, 130] fL to None. Source SD of
-      32.70 fL indicates sentinel/flag values (e.g. -333, 999) in the raw
-      data that inflate the source distribution. After clipping, harmonized
-      SD of 5.93 fL is clinically realistic for MCV. Mean difference is
-      only 1.4%. The SD mismatch correctly reflects removal of non-physiologic
-      outliers; it is not a data loss issue.
-    confirmed_date: "2026-06-28"
-
   # ── dm032c–dm035c C2/C3 FAIL (multi_concept_attribution, Exams 2–5) ───────
   - checks: [C2, C3]
     variable_key: "dm032c"
@@ -76,17 +61,3 @@ known_issues:
     related_issues: [661]
     confirmed_date: "2026-07-06"
 
-  # ── afibcd C2/C3 FAIL (atrial flutter block emits one ICD code only) ─────
-  - checks: [C2, C3]
-    variable_key: "afibcd"
-    yaml_file: afib.yaml
-    status: expected_behavior
-    root_cause: sparse_variable
-    summary: >
-      The atrial flutter block in afib.yaml emits a Condition only when the
-      adjudicated ICD code (phv00090305) is 427.32, through a case() with no
-      catchall. Rows with any other code emit no record, so the harmonized N
-      is the count of 427.32 rows rather than every row with a code. The
-      source variable is numeric, so the compare cannot count rows per code
-      and reports the whole source N as expected.
-    confirmed_date: "2026-12-10"

@@ -1,23 +1,6 @@
 cohort: FHS
 known_issues:
 
-  # -- C1: 17.4% participant loss (anchor table gap) -------------------------
-  - checks: [C1]
-    variable_key: "_total"
-    yaml_file: null
-    status: known_issue
-    root_cause: anchor_table_coverage
-    summary: >
-      FHS has 18,260 participants across 6 sub-cohorts (Original, Offspring,
-      New Offspring Spouse, Gen3, Omni1, Omni2), but the pipeline anchor table
-      pht003099 (ExamData / Offspring+Omni1 exam data) covers only 15,089
-      participants. The ~3,171-participant gap reflects Original Cohort members
-      (Exams 1-32) and Gen3/Omni2 participants who appear in other source PHTs
-      but have no corresponding row in pht003099. These participants generate
-      source-side PHV counts but no harmonized entity rows. The 17.4% gap is
-      structural and stable across runs.
-    confirmed_date: "2026-07-20"
-
   # -- C2/C3: CRP N gain 52.7% (multi-generation FHS pooling) ---------------
   - checks: [C2, C3]
     variable_key: "crp+crp_1+crp_7+crp_8"
@@ -164,27 +147,5 @@ known_issues:
       increasing the apparent missing rate. The actual ALT values are correct
       (C2 PASS confirms ~same valid count). Re-investigate if anchor table
       coverage is expanded.
-    confirmed_date: "2026-07-20"
-
-  # -- C6: glucose SD d=0.0205 (multi-exam pool composition) -----------------
-  - checks: [C6]
-    variable_key: "fl523+fm543+fn510+fo733+fp597+fs533+ft543+a31+b737+c434"
-    yaml_file: glucose_bld.yaml
-    status: false_positive
-    root_cause: crosswalk_source_scope_mismatch
-    summary: >
-      Glucose/blood sugar pool from glucose_bld.yaml across 28 PHTs spanning
-      all FHS generations (Original exams pht000021-036, Offspring exams,
-      Gen3, CHF table pht006018). glucose_bld.yaml has 73 pht003099 joins.
-      C4 is WARN only (d=0.0032, mean essentially preserved). C6 SD mismatch
-      d=0.0205 (source SD 30.51 -> harmonized 31.13): SD slightly HIGHER in
-      harmonized. Without a corresponding mean shift, this indicates outlier
-      composition change: some high-glucose diabetic participants from
-      restricted consent groups (DS-CVD c3 or other) appear in source but
-      not in harmonized, slightly reducing source SD. When these high-glucose
-      outliers are absent, the harmonized SD shifts slightly relative to
-      source. The difference (2.1%) is small. C9 FAIL for this pool
-      (min=0.6017 [out only]) is a separate, lower-priority issue to
-      investigate independently. Re-investigate if all consent groups run.
     confirmed_date: "2026-07-20"
 

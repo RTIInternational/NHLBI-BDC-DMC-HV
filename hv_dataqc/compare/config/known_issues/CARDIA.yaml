@@ -41,39 +41,3 @@ known_issues:
       extreme MCH values from low RBC outliers.
     confirmed_date: "2026-06-28"
 
-  # ── Sleep duration: borderline SD mismatch ────────────────────────────────
-  - checks: [C4, C6]
-    variable_key: "c42chour+f67slphr"
-    yaml_file: sleep_duration_daily.yaml
-    status: false_positive
-    root_cause: borderline_sd_mismatch
-    summary: >
-      C6 SD mismatch d=0.035 (source 8.294 vs harmonized 8.000) and
-      C4 mean shift d=0.0021 (source 6.897 vs harmonized 6.911). Both are
-      below actionable thresholds. The pooled key c42chour+f67slphr reflects
-      that the harmonized pool includes f67slphr (Year 15 sleep duration)
-      in addition to c42chour (Year 5). Likely reflects minor rounding or
-      pooling differences between CARDIA sleep duration variables across
-      exam years.
-    confirmed_date: "2026-07-07"
-
-  # ── BMI: source pool uses wrong-form PHTs for Years 10 and 15 ───────────
-  - checks: [C1, C2, C3, C4, C6]
-    variable_key: "a20bmi"
-    yaml_file: bmi.yaml
-    status: false_positive
-    root_cause: crosswalk_source_scope_mismatch
-    summary: >
-      bmi.yaml correctly uses the F20 (Form 20 = anthropometry) tables, which
-      are the only ones that contain BMI variables: pht001583 (A4F20/Yr0
-      A20BMI), pht001632 (B2F20/Yr2 B20BMI), pht001671 (C1F20/Yr5 C20BMI),
-      pht001720 (D1F20A/Yr7 D20BMI), pht001785 (E1F20/Yr10 E20BMI), pht001857
-      (F2F20/Yr15 F20BMI), pht003298 (HeartGO baseline). The source crosswalk
-      has three errors: (1) uses pht001779 (E1F11/Yr10) and pht001818
-      (F1F10/Yr15) — non-anthropometry forms with NO BMI variable (confirmed
-      against data dict XML); (2) includes pht001669 (C1F17/Yr5) which also
-      has no BMI; (3) omits Year 2 entirely (pht001632 missing from pool).
-      N gain = Years 2, 10, 15 BMI records present in harmonized but missing
-      from source pool. YAML is more complete and correct than source extraction.
-    confirmed_date: "2026-07-05"
-

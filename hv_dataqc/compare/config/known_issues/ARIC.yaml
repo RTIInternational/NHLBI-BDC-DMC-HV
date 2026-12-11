@@ -114,42 +114,6 @@ known_issues:
   # =========================================================================
 
   - checks: [C2, C3, C9]
-    variable_key: "ppfvc51"
-    yaml_file: spirometry.yaml
-    status: false_positive_dataqc_tool
-    root_cause: per_consent_group_accounting
-    summary: >
-      ppfvc51 (also ppfev151, ppfev1fvc51) from pht012814 shows source
-      n=4,250 vs harmonized=200 (95.3% loss) in the compare report, but
-      the harmonized MOS extractor log lists BOTH `OMOP:3005600: n_valid=
-      4,250` and `OMOP:3005600: n_valid=200` as separate entries. Root
-      cause: pht012814 (DERIVE53) is available in both consent groups but
-      with skewed subject distribution -- c1 has 5,475 rows and c2 has 427
-      rows. The harmonized JSON aggregates rows per consent-group TSV, and
-      the compare tool assigns the harmonized side to only one of the two
-      buckets when calculating per-variable N. Data preservation is
-      actually 4,450 rows (4,250 + 200) against 4,250 source non-nulls,
-      i.e., >100% survival (some c2 rows are also present in c1). Not a
-      pipeline defect. The C9 min=0, max=370.6 outliers in this variable
-      are secondary artifacts: (a) 0 = spirometry test not performed
-      sentinel, (b) the max=370 comes from a small 200-row subset which
-      includes extreme values. Not a real range violation.
-    evidence:
-      - Source log: pht012814 = 5,475 rows c1 + 427 rows c2 = 5,902 total
-      - Harmonized log: OMOP:3005600 twice - n_valid=4,250 and n_valid=200
-    confirmed_date: "2026-07-23"
-
-  - checks: [C2, C3, C9]
-    variable_key: "ppfev151"
-    yaml_file: spirometry.yaml
-    status: false_positive_dataqc_tool
-    root_cause: per_consent_group_accounting
-    summary: >
-      See ppfvc51 entry above -- same per-consent-group accounting artifact.
-      Applies to phv00512108 (percent-predicted FEV1) as well.
-    confirmed_date: "2026-07-23"
-
-  - checks: [C2, C3, C9]
     variable_key: "ppfev1fvc51"
     yaml_file: spirometry.yaml
     status: false_positive_dataqc_tool
@@ -195,20 +159,5 @@ known_issues:
       SBP reading pool max=304 mmHg exceeds red_flag 300. Extreme but
       plausible in raw ARIC data (hypertensive crisis or entry error).
       Value faithfully preserved. No harmonization-scope action.
-    confirmed_date: "2026-07-23"
-
-  - checks: [C9]
-    variable_key: "anta04+antb01+antc2+antd2+pulb22+pulp22"
-    yaml_file: bdy_wgt.yaml
-    status: known_source_data_property
-    root_cause: pre_existing_source_outlier
-    summary: >
-      Body weight pool max=415 lbs exceeds red_flag 350. Plausible for an
-      extremely obese participant, entry error, or unit-encoded value
-      (verify). The bdy_wgt.yaml sentinel guards (recent commits
-      b64be6fe/c958ccef/c6534ae6) protect against 'A'/'O'/isdigit sentinels
-      but do not truncate valid numerics. Not a fix scope from this
-      review. Flag for domain expert if 415 lbs is out-of-scope for the
-      cohort.
     confirmed_date: "2026-07-23"
 
