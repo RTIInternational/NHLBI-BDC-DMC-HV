@@ -88,7 +88,7 @@ known_issues:
 
   # -- C4/C6: sleep duration unit conversion crosswalk artifact --------------
   - checks: [C4, C6]
-    variable_key: "hrswd02+hrswe02+hwlghr10+slp_time+slpprdp"
+    variable_key: "hrswd02+hrswe02+hwlghr10+slp_time"
     yaml_file: sleep_duration_daily.yaml
     status: false_positive
     root_cause: unit_conversion_mean_crosswalk
