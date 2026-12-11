@@ -408,7 +408,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001489
-      filter_rows: "str({phv00105095}) in ['0', '1']"
+      filter_rows: "str({phv00105095}) in ['0', '1'] and {phv00104783} is not None and str({phv00104783}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00104468}) + ":CHS")'
