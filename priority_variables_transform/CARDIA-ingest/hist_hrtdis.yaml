@@ -28,33 +28,6 @@
 - class_derivations:
     Condition:
       populated_from: pht001570
-      filter_rows: "str({phv00113038}) in ['1', '2', '8', 'M']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113019}) + ":CARDIA")'
-        age_at_condition_start:
-          expr: case(({phv00113038} == 2, {phv00113039} * 365))
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00113019}) + ":CARDIA YEAR 0")'
-        condition_concept:
-          value: MONDO:0002869
-        condition_status:
-          populated_from: phv00113038
-          value_mappings:
-            '1': ABSENT
-            '2': HISTORICAL
-            '8': UNKNOWN
-            M: UNKNOWN
-        condition_provenance:
-          value: PATIENT_SELF_REPORT
-        # associated_evidence:
-        #   value: "self-report questionnaire"
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
-    Condition:
-      populated_from: pht001570
       filter_rows: "str({phv00113042}) in ['1', '2', '8', 'M']"
       slot_derivations:
         associated_participant:
@@ -96,33 +69,6 @@
             '1': ABSENT
             '2': HISTORICAL
             '8': UNKNOWN
-        condition_provenance:
-          value: PATIENT_SELF_REPORT
-        # associated_evidence:
-        #   value: "self-report questionnaire"
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
-    Condition:
-      populated_from: pht001607
-      filter_rows: "str({phv00114404}) in ['1', '2', '8', 'M']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00114388}) + ":CARDIA")'
-        age_at_condition_start:
-          expr: case(({phv00114404} == 2, {phv00114406} * 365))
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00114388}) + ":CARDIA YEAR 2")'
-        condition_concept:
-          value: MONDO:0002869
-        condition_status:
-          populated_from: phv00114404
-          value_mappings:
-            '1': ABSENT
-            '2': HISTORICAL
-            '8': UNKNOWN
-            M: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
