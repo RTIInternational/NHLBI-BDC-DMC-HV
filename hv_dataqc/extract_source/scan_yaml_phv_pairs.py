@@ -19,6 +19,8 @@ from typing import Any
 
 import yaml
 
+from hv_dataqc.hv_dataqc_common import canonical_phv_id
+
 # Matches PHV references (case-insensitive, no version suffix).  Braced
 # references are used in expressions; plain PHVs appear in populated_from.
 _PHV_REF_RE = re.compile(r"\{(phv\d+)\}", re.IGNORECASE)
@@ -108,3 +110,51 @@ def scan_yaml_for_phv_pairs(yaml_dir: Path) -> list[tuple[str, str]]:
                     pairs.add(frozenset({distinct[i], distinct[j]}))
 
     return sorted(tuple(sorted(p)) for p in pairs)
+
+
+_VALUE_SLOTS = ("value_decimal", "value_integer", "value_quantity_value")
+
+
+def scan_yaml_for_value_rules(yaml_dir: Path) -> dict[str, tuple[str | None, str | None]]:
+    """{phv: (value expr, filter_rows)} for columns every spec block emits the same way (T11).
+
+    Collects each numeric value slot that reads one column (``populated_from``
+    or an ``expr`` on that column alone) with the ``filter_rows`` of its
+    enclosing blocks. A column emitted by blocks with different rules is left
+    out: no single adjusted summary describes it.
+    """
+    rules: dict[str, set[tuple[str | None, str | None]]] = {}
+
+    def _walk(value: Any, filters: tuple[str, ...]) -> None:
+        if isinstance(value, list):
+            for v in value:
+                _walk(v, filters)
+            return
+        if not isinstance(value, dict):
+            return
+        own = value.get("filter_rows")
+        if isinstance(own, str) and own.strip():
+            filters = (*filters, own.strip())
+        for key, slot in value.items():
+            if key in _VALUE_SLOTS and isinstance(slot, dict):
+                expr = slot.get("expr") if isinstance(slot.get("expr"), str) else None
+                source = slot.get("populated_from") if isinstance(slot.get("populated_from"), str) else None
+                phvs = set(_PHV_REF_RE.findall(expr)) if expr else ({source} if source and source.startswith("phv") else set())
+                phvs = {canonical_phv_id(p if isinstance(p, str) else p[-1]) for p in phvs}
+                if len(phvs) == 1:
+                    phv = next(iter(phvs))
+                    flt = " and ".join(f"({f})" for f in filters) if filters else None
+                    rules.setdefault(phv, set()).add((expr, flt))
+            else:
+                _walk(slot, filters)
+
+    for path in sorted(yaml_dir.glob("*.yaml")):
+        try:
+            for doc in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+                _walk(doc, ())
+        except yaml.YAMLError:
+            continue
+    return {
+        phv: next(iter(variants)) for phv, variants in rules.items()
+        if len(variants) == 1 and any(next(iter(variants)))
+    }

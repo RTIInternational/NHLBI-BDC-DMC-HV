@@ -50,6 +50,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import yaml
 
@@ -216,6 +217,7 @@ def load_entity(
     mapped_data_dirs: list[Path],
     entity: str,
     cg_status: dict[str, dict] | None = None,
+    row_groups: list[tuple[str, int]] | None = None,
 ) -> pd.DataFrame | None:
     """Load and concatenate a specific entity TSV from all mapped-data dirs.
 
@@ -264,6 +266,8 @@ def load_entity(
     if not frames:
         return None
 
+    if row_groups is not None:
+        row_groups.extend(found_files)
     print(f"    Found {len(found_files)} file(s) for '{filename}':")
     for label, n in found_files:
         print(f"      [{label}] {n:,} rows")
@@ -392,57 +396,98 @@ def compute_uuid_validity_stats(df: pd.DataFrame, entity: str) -> dict:
     return result
 
 
-def compute_duplicate_stats(df: pd.DataFrame, entity: str) -> dict:
-    """Count exact duplicate rows across all non-id columns.
+_DUPLICATE_CONCEPT_COLS = (
+    "condition_concept", "observation_concept", "observation_type",
+    "drug_concept", "procedure_concept",
+)
 
-    A row is a duplicate if every non-id column value is identical to another
-    row in the same DataFrame. Returns only aggregate counts.
+
+def compute_duplicate_stats(df: pd.DataFrame, entity: str, groups: pd.Series | None = None) -> dict:
+    """Aggregate duplicate-row and id-uniqueness counts for one entity (C14, T10).
+
+    A row is a duplicate if every non-id column equals another row's.
+    ``n_duplicate_rows`` counts every member of a duplicate group;
+    ``n_excess_rows`` counts the copies beyond the first, which is what a
+    fix would remove. *groups* (one consent-group label per row, in row
+    order) adds per-group counts and the rows whose content appears in more
+    than one group. Returns only aggregate counts.
     """
     cols = [c for c in df.columns if c.lower() != "id"]
     n_total = len(df)
+    empty = {
+        "entity": entity,
+        "n_total_rows": n_total,
+        "n_duplicate_rows": 0,
+        "n_duplicate_groups": 0,
+        "n_excess_rows": 0,
+        "pct_duplicated": 0.0,
+        "pct_excess": 0.0,
+        "top_duplicate_concepts": [],
+        "visit_breakdown": {},
+    }
     if not cols or n_total == 0:
-        return {
-            "entity": entity,
-            "n_total_rows": n_total,
-            "n_duplicate_rows": 0,
-            "n_duplicate_groups": 0,
-            "pct_duplicated": 0.0,
-            "top_duplicate_concepts": [],
-            "visit_breakdown": {},
-        }
+        return empty
     sub = df[cols]
     dup_mask = sub.duplicated(keep=False)
     n_dup_rows = int(dup_mask.sum())
     n_dup_groups = int(sub[dup_mask].drop_duplicates().shape[0]) if n_dup_rows > 0 else 0
-    pct = round(100.0 * n_dup_rows / n_total, 2)
+    n_excess = n_dup_rows - n_dup_groups
+    stats = {
+        **empty,
+        "n_duplicate_rows": n_dup_rows,
+        "n_duplicate_groups": n_dup_groups,
+        "n_excess_rows": n_excess,
+        "pct_duplicated": round(100.0 * n_dup_rows / n_total, 2),
+        "pct_excess": round(100.0 * n_excess / n_total, 2),
+    }
 
     # Concept and visit breakdown -- helps map duplicates to specific YAML blocks.
-    # Only computed when there are duplicates (avoids unnecessary work on clean entities).
-    top_duplicate_concepts: list[dict] = []
-    visit_breakdown: dict[str, int] = {}
     if n_dup_rows > 0:
-        concept_col = next(
-            (c for c in ["condition_concept", "observation_concept"] if c in df.columns),
-            None,
-        )
+        concept_col = next((c for c in _DUPLICATE_CONCEPT_COLS if c in df.columns), None)
         if concept_col:
             top = df.loc[dup_mask, concept_col].value_counts().head(10)
-            top_duplicate_concepts = [
+            stats["top_duplicate_concepts"] = [
                 {"concept": str(k), "n_dup_rows": int(v)} for k, v in top.items()
             ]
         if "associated_visit" in df.columns:
             visit_counts = df.loc[dup_mask, "associated_visit"].value_counts().head(10)
-            visit_breakdown = {str(k): int(v) for k, v in visit_counts.items()}
+            stats["visit_breakdown"] = {str(k): int(v) for k, v in visit_counts.items()}
 
-    return {
-        "entity": entity,
-        "n_total_rows": n_total,
-        "n_duplicate_rows": n_dup_rows,
-        "n_duplicate_groups": n_dup_groups,
-        "pct_duplicated": pct,
-        "top_duplicate_concepts": top_duplicate_concepts,
-        "visit_breakdown": visit_breakdown,
-    }
+    # id uniqueness: the duplicate test above excludes id, so two different
+    # records sharing one id (Visit id collisions) are otherwise invisible.
+    id_col = next((c for c in df.columns if c.lower() == "id"), None)
+    if id_col is not None:
+        id_mask = df[id_col].duplicated(keep=False) & df[id_col].notna()
+        n_id_rows = int(id_mask.sum())
+        conflicting = 0
+        if n_id_rows:
+            distinct = sub[id_mask].assign(_id=df.loc[id_mask, id_col]).drop_duplicates()
+            conflicting = int((distinct["_id"].value_counts() > 1).sum())
+        stats["n_shared_id_rows"] = n_id_rows
+        stats["n_ids_with_conflicting_rows"] = conflicting
+
+    if groups is not None and len(groups) == n_total and groups.nunique() > 1:
+        groups = groups.reset_index(drop=True)
+        row_hash = pd.util.hash_pandas_object(sub.reset_index(drop=True), index=False)
+        per_group: dict[str, dict] = {}
+        for label in sorted(groups.unique()):
+            in_group = row_hash[groups == label]
+            g_dup = int(in_group.duplicated(keep=False).sum())
+            g_groups = int(in_group[in_group.duplicated(keep=False)].nunique()) if g_dup else 0
+            per_group[str(label)] = {"n_rows": int(len(in_group)), "n_excess_rows": g_dup - g_groups}
+        groups_per_hash = pd.DataFrame({"h": row_hash, "g": groups}).groupby("h")["g"].transform("nunique")
+        stats["per_consent_group"] = per_group
+        stats["n_rows_in_several_groups"] = int((groups_per_hash > 1).sum())
+
+    # Same participant, visit and concept recorded both ABSENT and PRESENT (T16).
+    status_keys = ["associated_participant", "associated_visit", "condition_concept", "condition_status"]
+    if all(c in df.columns for c in status_keys):
+        both = df.loc[df["condition_status"].isin(["ABSENT", "PRESENT"]), status_keys].dropna()
+        stats["n_absent_and_present"] = int(
+            (both.groupby(status_keys[:3])["condition_status"].nunique() > 1).sum()
+        )
+
+    return stats
 
 
 # ---------------------------------------------------------------------------
@@ -1236,12 +1281,17 @@ def _run_extract(
         """Load an entity, record per-consent-group file status, and collect
         structural integrity stats (UUID validity + duplicate rows) for C13/C14."""
         _cg: dict[str, dict] = {}
-        df = load_entity(mapped_dirs, entity_name, cg_status=_cg)
+        _groups: list[tuple[str, int]] = []
+        df = load_entity(mapped_dirs, entity_name, cg_status=_cg, row_groups=_groups)
         for lbl, st in _cg.items():
             consent_group_file_status.setdefault(lbl, {})[entity_name] = st
         if df is not None:
             uuid_validation[entity_name] = compute_uuid_validity_stats(df, entity_name)
-            duplicate_stats[entity_name] = compute_duplicate_stats(df, entity_name)
+            groups = (
+                pd.Series(np.repeat([lbl for lbl, _ in _groups], [n for _, n in _groups]))
+                if len(_groups) > 1 else None
+            )
+            duplicate_stats[entity_name] = compute_duplicate_stats(df, entity_name, groups=groups)
         return df
 
     # ------------------------------------------------------------------

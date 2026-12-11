@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import gzip
 import itertools
 import logging
 import math
@@ -55,9 +56,16 @@ from hv_dataqc.hv_dataqc_common import (
     categorical_stats,
     continuous_stats,
     load_phv_name_map as _shared_load_phv_name_map,
+    load_phv_to_pht_map,
+    dbgap_variable_type,
     write_json_atomic,
 )
-from hv_dataqc.extract_source.scan_yaml_phv_pairs import scan_yaml_for_phv_pairs, scan_yaml_for_phvs
+from hv_dataqc.compare.expr_eval import source_value_after_spec
+from hv_dataqc.extract_source.scan_yaml_phv_pairs import (
+    scan_yaml_for_phv_pairs,
+    scan_yaml_for_phvs,
+    scan_yaml_for_value_rules,
+)
 
 # ---------------------------------------------------------------------------
 # Logging helpers
@@ -390,8 +398,8 @@ def infer_variable_type(
     Rules (in priority order):
       1. String / object dtype → categorical
       2. Boolean dtype → categorical
-      3. n_distinct <= threshold → categorical
-            4. Otherwise → continuous
+      3. n_distinct <= threshold and every value a whole number → categorical
+      4. Otherwise → continuous
     """
     if series.dtype.kind in _CATEGORICAL_DTYPE_KINDS:
         return "categorical"
@@ -401,14 +409,12 @@ def infer_variable_type(
         return "continuous"  # can't tell; treat as numeric
 
     n_distinct = int(series.nunique(dropna=True))
-    if n_distinct <= n_distinct_threshold:
+    # Few distinct values mark a coded answer only when they are whole numbers:
+    # an ECG interval recorded in hundredths of a second (0.08, 0.10, ...) has
+    # few values but is a measurement, and typing it categorical drops it from
+    # pooled means (T9).
+    if n_distinct <= n_distinct_threshold and (non_null % 1 == 0).all():
         return "categorical"
-
-    # NOTE: A previous block here re-checked `n_distinct <= n_distinct_threshold`
-    # for integer-coded columns, which was unreachable dead code (the early
-    # return above already covers it). Removed; if a tighter integer-code
-    # threshold is wanted in the future, introduce a separate threshold
-    # rather than reusing `n_distinct_threshold`.
 
     return "continuous"
 
@@ -459,6 +465,19 @@ def discover_source_dirs(root: Path, cohort: str) -> list[Path]:
         if cohort_lower in name and _CONSENT_GROUP_RE.search(d.name):
             dirs.append(d)
     return dirs
+
+
+def _leading_comment_lines(path: Path) -> int:
+    """Number of lines before the header: leading lines that start with "#" or are blank."""
+    opener = gzip.open if path.suffix == ".gz" else open
+    count = 0
+    with opener(path, "rt", encoding="latin-1") as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                count += 1
+                continue
+            break
+    return count
 
 
 def load_source_data(
@@ -525,10 +544,13 @@ def load_source_data(
             src_dir_name = f.parent.name
             is_multi = pht_is_multi.get(pht_id, False)
             try:
+                # Skip only the leading "#" header block: comment="#" would also
+                # cut a data line at a "#" inside a free-text field, turning every
+                # later column of that row into NaN (T1).
                 df = pd.read_csv(
                     f,
                     sep="\t",
-                    comment="#",
+                    skiprows=_leading_comment_lines(f),
                     na_values=["", "NA", ".", "NaN"],
                     low_memory=False,
                     encoding="latin-1",
@@ -585,6 +607,35 @@ def load_source_data(
 # Statistics
 # ---------------------------------------------------------------------------
 
+def summarize_after_spec(series: pd.Series, apply: Any) -> dict[str, Any] | None:
+    """Moments of a column after the spec's own filter, null guards and constant remaps (T11).
+
+    *apply* maps one raw value to the value the spec emits, in source units,
+    or None (see ``expr_eval.source_value_after_spec``). Returns None when the
+    spec changes no value, so the plain summary already describes it.
+    """
+    numeric = pd.to_numeric(series, errors="coerce").dropna()
+    if numeric.empty:
+        return None
+    mapping: dict[Any, Any] = {}
+    for value in numeric.unique():
+        try:
+            mapping[value] = apply(float(value))
+        except Exception:  # an evaluator failure means the rule does not describe this column
+            return None
+    emitted = numeric.map(mapping)
+    changed = int((emitted.isna() | (emitted != numeric)).sum())
+    if not changed:
+        return None
+    kept = pd.to_numeric(emitted, errors="coerce").dropna()
+    stats = continuous_stats(kept)
+    return {
+        "n_valid": int(len(kept)),
+        "rows_changed": changed,
+        **{k: stats.get(k) for k in ("mean", "sd", "min", "max", "median")},
+    }
+
+
 def compute_variable_summary(
     series: pd.Series,
     forced_type: str | None = None,
@@ -621,36 +672,6 @@ def load_phv_name_map(cache_dir: Path) -> dict[str, str]:
     )
 
 
-_DBGAP_CONTINUOUS_TYPES: frozenset[str] = frozenset({
-    "integer", "decimal", "float", "num",
-    "continuous integer", "continuous decimal", "continuous",
-    "numeric", "integer decimal",
-})
-_DBGAP_CATEGORICAL_TYPES: frozenset[str] = frozenset({
-    "encoded", "string", "char", "character",
-    "enumerated integer", "encoded value", "text",
-})
-_DBGAP_CONTINUOUS_KEYWORDS: frozenset[str] = frozenset(
-    {"continuous", "numeric", "decimal", "float"}
-)
-_DBGAP_CATEGORICAL_KEYWORDS: frozenset[str] = frozenset(
-    {"encoded", "string", "text", "character", "char"}
-)
-
-
-def _normalize_dbgap_type(raw: str) -> str | None:
-    text = str(raw or "").strip().lower()
-    if text in _DBGAP_CONTINUOUS_TYPES:
-        return "continuous"
-    if text in _DBGAP_CATEGORICAL_TYPES:
-        return "categorical"
-    if any(kw in text for kw in _DBGAP_CONTINUOUS_KEYWORDS):
-        return "continuous"
-    if any(kw in text for kw in _DBGAP_CATEGORICAL_KEYWORDS):
-        return "categorical"
-    return None
-
-
 def load_source_type_map(cache_dir: Path) -> dict[str, str]:
     """Load source column/PHV -> dbGaP-derived continuous/categorical type.
 
@@ -670,7 +691,7 @@ def load_source_type_map(cache_dir: Path) -> dict[str, str]:
         try:
             tree = ET.parse(dd_file)
             for var in tree.getroot().findall(".//variable"):
-                inferred_type = _normalize_dbgap_type(var.findtext("type") or "")
+                inferred_type = dbgap_variable_type(var)
                 if not inferred_type:
                     continue
                 phv_id = _canonical_phv_id(var.get("id", ""))
@@ -866,11 +887,13 @@ def main(argv: list[str] | None = None) -> None:
         # 3. Optional PHV name map
         # ------------------------------------------------------------------
         phv_name_map: dict[str, str] = {}
+        phv_to_pht: dict[str, str] = {}
         source_type_map: dict[str, str] = {}
         if args.cache_dir:
             cache_path = Path(args.cache_dir)
             if cache_path.is_dir():
                 phv_name_map = load_phv_name_map(cache_path)
+                phv_to_pht = load_phv_to_pht_map(cache_path)
             source_type_map = load_source_type_map(cache_path)
 
         # ------------------------------------------------------------------
@@ -878,10 +901,16 @@ def main(argv: list[str] | None = None) -> None:
         # ------------------------------------------------------------------
         phv_pairs: list[tuple[str, str]] = []
         yaml_phvs: set[str] = set()
+        after_spec_rules: dict[tuple[str, str], Any] = {}
         if args.yaml_dir:
             yaml_dir_path = Path(args.yaml_dir)
             if yaml_dir_path.is_dir():
                 yaml_phvs = scan_yaml_for_phvs(yaml_dir_path)
+                for phv, (rule_expr, rule_filter) in scan_yaml_for_value_rules(yaml_dir_path).items():
+                    apply = source_value_after_spec(rule_expr, rule_filter, phv)
+                    name = phv_name_map.get(phv, "").lower()
+                    if apply and name and phv in phv_to_pht:
+                        after_spec_rules[(phv_to_pht[phv], name)] = apply
                 # Crosstabs are skippable: S4 only needs variables_by_pht, and
                 # the pair set can be huge (FHS ~33k pairs), dominating memory.
                 phv_pairs = (
@@ -1009,10 +1038,14 @@ def main(argv: list[str] | None = None) -> None:
 
                 if yaml_phvs:
                     cols_lower = {c.lower() for c in df.columns}
+                    # Match on the PHV's own table when the cache says which it
+                    # is: a bare column name such as SUBJID or SUBJECT_ID is in
+                    # every table, so name matching alone marks the subject
+                    # table (with its consent-0 rows) as mapped (T12).
                     table_phvs = {
                         phv for phv in yaml_phvs
-                        if phv in cols_lower
-                        or phv_name_map.get(phv, "").lower() in cols_lower
+                        if (phv_to_pht.get(phv, pht_label) == pht_label)
+                        and (phv in cols_lower or phv_name_map.get(phv, "").lower() in cols_lower)
                     }
                     if table_phvs:
                         mapped_source_phts.add(pht_label)
@@ -1044,6 +1077,11 @@ def main(argv: list[str] | None = None) -> None:
                 )
                 if forced_type:
                     summary["_type_source"] = "dbGaP_data_dictionary"
+                rule = after_spec_rules.get((pht_label, col_key))
+                if rule and summary.get("type") == "continuous":
+                    adjusted = summarize_after_spec(df[col], rule)
+                    if adjusted:
+                        summary["after_spec"] = adjusted
                 # Suppress value enumeration for date/age quasi-identifier
                 # columns (kept for aggregate stats, not per-value distribution).
                 summary = apply_quasi_identifier_suppression(summary, col)

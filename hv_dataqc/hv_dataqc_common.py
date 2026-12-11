@@ -221,6 +221,100 @@ def load_phv_name_map(
 MAX_CATEGORICAL_KEYS = 100
 
 
+# dbGaP <type> vocabularies. Simple (CHS/MESA/WHI: integer, encoded, ...) and
+# compound (ARIC/FHS: continuous integer, encoded value, ...). The keyword
+# fallback covers multi-word variants; typos ("sting") stay unrecognized.
+DBGAP_CONTINUOUS_TYPES: frozenset[str] = frozenset({
+    "integer", "decimal", "float", "num",
+    "continuous integer", "continuous decimal", "continuous",
+    "numeric", "integer decimal",
+})
+DBGAP_CATEGORICAL_TYPES: frozenset[str] = frozenset({
+    "encoded", "string", "char", "character",
+    "enumerated integer", "encoded value", "text",
+})
+DBGAP_CONTINUOUS_KEYWORDS: frozenset[str] = frozenset({"continuous", "numeric", "decimal", "float"})
+DBGAP_CATEGORICAL_KEYWORDS: frozenset[str] = frozenset({"encoded", "string", "text", "character", "char"})
+
+# A declared code whose label says the value is absent, not a category.
+_SENTINEL_LABEL_RE = re.compile(
+    r"missing|unknown|refus|don'?t know|not (applicable|done|available|ascertained|recorded|"
+    r"known|measured|performed|obtained)|no (data|response|answer)|blank|cannot|can'?t|"
+    r"\bn/?a\b|left blank",
+    re.IGNORECASE,
+)
+
+
+def normalize_dbgap_type(raw: str) -> str | None:
+    """Map a dbGaP <type> string to continuous / categorical, or None if unrecognized."""
+    text = str(raw or "").strip().lower()
+    if text in DBGAP_CONTINUOUS_TYPES:
+        return "continuous"
+    if text in DBGAP_CATEGORICAL_TYPES:
+        return "categorical"
+    if any(kw in text for kw in DBGAP_CONTINUOUS_KEYWORDS):
+        return "continuous"
+    if any(kw in text for kw in DBGAP_CATEGORICAL_KEYWORDS):
+        return "categorical"
+    return None
+
+
+def dbgap_variable_type(variable: ET.Element) -> str | None:
+    """Authoritative type of a data-dict <variable>, or None to let the data decide (T9).
+
+    A "string"/"text" type with no declared <value> codes is not evidence of a
+    categorical variable (ARIC hematology values are typed string), and a code
+    list that declares only missing-value sentinels (e.g. 999 = missing) does
+    not make a measured value categorical.
+    """
+    raw = (variable.findtext("type") or "").strip().lower()
+    base = normalize_dbgap_type(raw)
+    if base != "categorical":
+        return base
+    values = variable.findall("value")
+    if not values and not any(kw in raw for kw in ("encoded", "enumerated")):
+        return None
+    if values and all(_SENTINEL_LABEL_RE.search(v.text or "") for v in values):
+        return None
+    return base
+
+
+def load_phv_to_pht_map(cache_dir: Path) -> dict[str, str]:
+    """Build PHV-accession -> PHT-accession map from dbGaP data-dict XML files.
+
+    Each ``*.data_dict.xml`` filename encodes the PHT accession (e.g.
+    ``phs000179.v7.pht002239.v8...data_dict.xml`` -> ``pht002239``).
+    Every ``<variable id="phvXXXXXX">`` element inside maps to that PHT.
+
+    Returns ``{phv_id: pht_id}`` (e.g. ``{"phv00169419": "pht002239"}``).
+    Returns empty dict when cache is unavailable.
+    """
+    phv_to_pht: dict[str, str] = {}
+    pheno_dir = cache_dir / "pheno_variable_summaries"
+    if not pheno_dir.exists():
+        return phv_to_pht
+
+    _pht_file_re = re.compile(r"\bpht(\d{6,7})\b", re.IGNORECASE)
+
+    for dd_file in sorted(pheno_dir.glob("*.data_dict.xml")):
+        m = _pht_file_re.search(dd_file.name)
+        if not m:
+            continue
+        pht_id = f"pht{m.group(1)}"
+        try:
+            tree = ET.parse(dd_file)
+            for var in tree.getroot().findall(".//variable"):
+                phv_id = canonical_phv_id(var.get("id", ""))
+                if phv_id.startswith("phv"):
+                    phv_to_pht[phv_id] = pht_id
+        except ET.ParseError as exc:
+            print(f"  WARNING: Could not parse PHV->PHT XML {dd_file.name}: {exc}")
+
+    print(f"  PHV->PHT map: {len(phv_to_pht)} entries across "
+          f"{len(set(phv_to_pht.values()))} PHTs")
+    return phv_to_pht
+
+
 def categorical_stats(series: pd.Series) -> dict[str, Any]:
     """Return value distribution for a categorical series.
 

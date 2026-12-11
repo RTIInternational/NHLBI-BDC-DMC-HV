@@ -7,7 +7,6 @@ here has side-effects beyond ``print()`` progress messages.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -15,6 +14,12 @@ from xml.etree import ElementTree as ET
 from hv_dataqc.compare.helpers import _canonical_phv_id, _normalize_code
 from hv_dataqc.hv_dataqc_common import (
     load_phv_name_map as _shared_load_phv_name_map,
+    load_phv_to_pht_map as _shared_load_phv_to_pht_map,
+    DBGAP_CATEGORICAL_KEYWORDS,
+    DBGAP_CATEGORICAL_TYPES,
+    DBGAP_CONTINUOUS_KEYWORDS,
+    DBGAP_CONTINUOUS_TYPES,
+    dbgap_variable_type,
     normalize_category_key,
 )
 
@@ -37,68 +42,17 @@ def load_phv_name_map(cache_dir: Path) -> dict[str, str]:
 
 
 def load_phv_to_pht_map(cache_dir: Path) -> dict[str, str]:
-    """Build PHV-accession -> PHT-accession map from dbGaP data-dict XML files.
-
-    Each ``*.data_dict.xml`` filename encodes the PHT accession (e.g.
-    ``phs000179.v7.pht002239.v8...data_dict.xml`` -> ``pht002239``).
-    Every ``<variable id="phvXXXXXX">`` element inside maps to that PHT.
-
-    Returns ``{phv_id: pht_id}`` (e.g. ``{"phv00169419": "pht002239"}``).
-    Returns empty dict when cache is unavailable.
-    """
-    phv_to_pht: dict[str, str] = {}
-    pheno_dir = cache_dir / "pheno_variable_summaries"
-    if not pheno_dir.exists():
-        return phv_to_pht
-
-    _pht_file_re = re.compile(r"\bpht(\d{6,7})\b", re.IGNORECASE)
-
-    for dd_file in sorted(pheno_dir.glob("*.data_dict.xml")):
-        m = _pht_file_re.search(dd_file.name)
-        if not m:
-            continue
-        pht_id = f"pht{m.group(1)}"
-        try:
-            tree = ET.parse(dd_file)
-            for var in tree.getroot().findall(".//variable"):
-                phv_id = _canonical_phv_id(var.get("id", ""))
-                if phv_id.startswith("phv"):
-                    phv_to_pht[phv_id] = pht_id
-        except ET.ParseError as exc:
-            print(f"  WARNING: Could not parse PHV->PHT XML {dd_file.name}: {exc}")
-
-    print(f"  PHV->PHT map: {len(phv_to_pht)} entries across "
-          f"{len(set(phv_to_pht.values()))} PHTs")
-    return phv_to_pht
+    """Build PHV-accession -> PHT-accession map from dbGaP data-dict XML files."""
+    return _shared_load_phv_to_pht_map(cache_dir)
 
 
 # dbGaP <type> text values that map unambiguously to continuous / categorical.
 # Anything not in these sets is left as None (keep heuristic result).
 # Covers both simple vocabulary (CHS, MESA, …) and compound vocabulary (ARIC, FHS, …).
-_DBGAP_CONTINUOUS_TYPES: frozenset[str] = frozenset({
-    # simple vocabulary
-    "integer", "decimal", "float", "num",
-    # compound vocabulary (ARIC / FHS style)
-    "continuous integer", "continuous decimal", "continuous",
-    "numeric", "integer decimal",
-})
-_DBGAP_CATEGORICAL_TYPES: frozenset[str] = frozenset({
-    # simple vocabulary
-    "encoded", "string", "char", "character",
-    # compound vocabulary (ARIC / FHS style)
-    "enumerated integer", "encoded value", "text",
-})
-# Keyword fallback: if the raw type string contains any of these words it maps
-# unambiguously to continuous/categorical — covers multi-word variants and
-# compound strings like "string, encoded value" or "encoded values" without
-# requiring exhaustive enumeration.  Typos ("sting", "strin") intentionally
-# left unrecognized so we don't over-infer from garbled data.
-_DBGAP_CONTINUOUS_KEYWORDS: frozenset[str] = frozenset(
-    {"continuous", "numeric", "decimal", "float"}
-)
-_DBGAP_CATEGORICAL_KEYWORDS: frozenset[str] = frozenset(
-    {"encoded", "string", "text", "character", "char"}
-)
+_DBGAP_CONTINUOUS_TYPES = DBGAP_CONTINUOUS_TYPES
+_DBGAP_CATEGORICAL_TYPES = DBGAP_CATEGORICAL_TYPES
+_DBGAP_CONTINUOUS_KEYWORDS = DBGAP_CONTINUOUS_KEYWORDS
+_DBGAP_CATEGORICAL_KEYWORDS = DBGAP_CATEGORICAL_KEYWORDS
 
 
 def load_phv_type_map(cache_dir: Path) -> dict[str, str]:
@@ -129,19 +83,11 @@ def load_phv_type_map(cache_dir: Path) -> dict[str, str]:
                 phv_id = _canonical_phv_id(var.get("id", ""))
                 if not phv_id.startswith("phv"):
                     continue
-                type_el = var.find("type")
-                if type_el is None or not type_el.text:
-                    continue
-                raw = type_el.text.strip().lower()
-                if raw in _DBGAP_CONTINUOUS_TYPES:
-                    phv_type[phv_id] = "continuous"
-                elif raw in _DBGAP_CATEGORICAL_TYPES:
-                    phv_type[phv_id] = "categorical"
-                elif any(kw in raw for kw in _DBGAP_CONTINUOUS_KEYWORDS):
-                    phv_type[phv_id] = "continuous"
-                elif any(kw in raw for kw in _DBGAP_CATEGORICAL_KEYWORDS):
-                    phv_type[phv_id] = "categorical"
-                # else: unrecognized type — omit, keep source-extractor heuristic
+                inferred = dbgap_variable_type(var)
+                if inferred:
+                    phv_type[phv_id] = inferred
+                # else: unrecognized or non-authoritative type — omit, keep the
+                # source-extractor heuristic
         except ET.ParseError as exc:
             print(f"  WARNING: Could not parse PHV-type XML {dd_file.name}: {exc}")
 
