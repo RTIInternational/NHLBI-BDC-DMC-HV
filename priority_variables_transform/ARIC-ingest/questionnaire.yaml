@@ -1,0 +1,639 @@
+- class_derivations:
+    QuestionnaireResponse:
+      populated_from: pht015212
+      filter_rows: "str({phv00551663}) in ['0', '1', '2'] or str({phv00551664}) in ['0', '1', '2'] or str({phv00551665}) in ['0', '1', '2'] or str({phv00551666}) in ['0', '1', '2'] or str({phv00551667}) in ['0', '1', '2'] or str({phv00551668}) in ['0', '1', '2'] or str({phv00551669}) in ['0', '1', '2'] or str({phv00551670}) in ['0', '1', '2'] or str({phv00551671}) in ['0', '1', '2'] or str({phv00551672}) in ['0', '1', '2'] or str({phv00551673}) in ['0', '1', '2']"
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00551659}) + "CESD" + ":ARIC EXAM 5")'
+        has_questionnaire:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", "CESD")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00551659}) + ":ARIC EXAM 5")'
+        age_at_response:
+          expr: '{pht012814.phv00512050} * 365'
+        items:
+          class_derivations:
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551663}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ2")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551663
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551664}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ6")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551664
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551665}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551665
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551666}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ11")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551666
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551667}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ12")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551667
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551668}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ14")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551668
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551669}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ15")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551669
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551670}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ16")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551670
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551671}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ18")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551671
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551672}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ19")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551672
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015212
+              filter_rows: "str({phv00551673}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015212
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551673
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+- class_derivations:
+    QuestionnaireResponse:
+      populated_from: pht015213
+      filter_rows: "str({phv00551682}) in ['0', '1', '2'] or str({phv00551683}) in ['0', '1', '2'] or str({phv00551684}) in ['0', '1', '2'] or str({phv00551685}) in ['0', '1', '2'] or str({phv00551686}) in ['0', '1', '2'] or str({phv00551687}) in ['0', '1', '2'] or str({phv00551688}) in ['0', '1', '2'] or str({phv00551689}) in ['0', '1', '2'] or str({phv00551690}) in ['0', '1', '2'] or str({phv00551691}) in ['0', '1', '2'] or str({phv00551692}) in ['0', '1', '2']"
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00551678}) + "CESD" + ":ARIC EXAM 6")'
+        has_questionnaire:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", "CESD")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00551678}) + ":ARIC EXAM 6")'
+        age_at_response:
+          expr: '{pht012815.phv00512229} * 365'
+        items:
+          class_derivations:
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551682}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ2")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551682
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551683}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ6")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551683
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551684}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551684
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551685}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ11")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551685
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551686}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ12")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551686
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551687}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ14")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551687
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551688}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ15")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551688
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551689}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ16")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551689
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551690}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ18")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551690
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551691}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ19")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551691
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015213
+              filter_rows: "str({phv00551692}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015213
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551692
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+- class_derivations:
+    QuestionnaireResponse:
+      populated_from: pht015214
+      filter_rows: "str({phv00551701}) in ['0', '1', '2'] or str({phv00551702}) in ['0', '1', '2'] or str({phv00551703}) in ['0', '1', '2'] or str({phv00551704}) in ['0', '1', '2'] or str({phv00551705}) in ['0', '1', '2'] or str({phv00551706}) in ['0', '1', '2'] or str({phv00551707}) in ['0', '1', '2'] or str({phv00551708}) in ['0', '1', '2'] or str({phv00551709}) in ['0', '1', '2'] or str({phv00551710}) in ['0', '1', '2'] or str({phv00551711}) in ['0', '1', '2']"
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00551697}) + "CESD" + ":ARIC EXAM 7")'
+        has_questionnaire:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", "CESD")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00551697}) + ":ARIC EXAM 7")'
+        age_at_response:
+          expr: '{pht012504.phv00507307} * 365'
+        items:
+          class_derivations:
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551701}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ2")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551701
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551702}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ6")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551702
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551703}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551703
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551704}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ11")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551704
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551705}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ12")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551705
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551706}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ14")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551706
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551707}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ15")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551707
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551708}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ16")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551708
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551709}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ18")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551709
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551710}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ19")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551710
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
+          - QuestionnaireResponseItem:
+              populated_from: pht015214
+              filter_rows: "str({phv00551711}) in ['0', '1', '2']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht015214
+                      slot_derivations:
+                        value:
+                          populated_from: phv00551711
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Hardly ever or never (< 1 day in the past week)"
+                            "1": "Some of the time (1-2 days in the past week)"
+                            "2": "Much or most of the time (3-7 days in the past week)"
