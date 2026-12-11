@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001452
+      filter_rows: "{phv00100491} is not None and str({phv00100491}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -24,6 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001491
+      filter_rows: "{phv00107325} is not None and str({phv00107325}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00106520}) + ":CHS")'
@@ -47,6 +49,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001495
+      filter_rows: "{phv00110489} is not None and str({phv00110489}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
