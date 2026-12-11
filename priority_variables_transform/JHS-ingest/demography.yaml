@@ -57,18 +57,3 @@
             Male: OMOP:8507
         race:
           value: OMOP:8516
-- class_derivations:
-    Demography:
-      populated_from: pht008734
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401565}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401565}) + ":JHS Exam 3")'
-        sex:
-          populated_from: phv00401570
-          value_mappings:
-            Female: OMOP:8532
-            Male: OMOP:8507
-        race:
-          value: OMOP:8516

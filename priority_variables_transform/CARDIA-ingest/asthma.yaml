@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
-      filter_rows: "str({phv00113384}) in ['1', '2', 'M', '0']"
+      filter_rows: "str({phv00113384}) in ['1', '2', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -17,7 +17,6 @@
             '1': ABSENT
             '2': PRESENT
             M: UNKNOWN
-            '0': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -28,7 +27,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
-      filter_rows: "str({phv00113385}) in ['0', '1', '2', 'M', '8', '9']"
+      filter_rows: "str({phv00113385}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -41,12 +40,7 @@
         condition_status:
           populated_from: phv00113385
           value_mappings:
-            '0': UNKNOWN
-            '1': ABSENT
             '2': PRESENT
-            M: UNKNOWN
-            '8': UNKNOWN
-            '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -57,7 +51,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
-      filter_rows: "str({phv00113386}) in ['0', '1', '2', 'M', '8', '5', '7', '4']"
+      filter_rows: "str({phv00113386}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -70,14 +64,7 @@
         condition_status:
           populated_from: phv00113386
           value_mappings:
-            '0': UNKNOWN
-            '1': ABSENT
             '2': PRESENT
-            M: UNKNOWN
-            '8': UNKNOWN
-            '5': UNKNOWN
-            '7': UNKNOWN
-            '4': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
         # associated_evidence:

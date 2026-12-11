@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001490
+      filter_rows: "str({phv00105772}) == '0' or (str({phv00105772}) in ['1', '2'] and is_numeric({phv00105771}))"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00105099}) + ":CHS")'
@@ -18,6 +19,6 @@
               populated_from: pht001490
               slot_derivations:
                 value_decimal:
-                  expr: '{phv00105771} * 7'
+                  expr: 'case(({phv00105772} == 1, {phv00105771} * 7), ({phv00105772} == 2, {phv00105771}), ({phv00105772} == 0, 0))'
                 unit:
                   value: '{#}/wk'

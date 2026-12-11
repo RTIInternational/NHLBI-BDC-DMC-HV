@@ -262,29 +262,6 @@
                   value: "{beats}/min"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht004073
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205568}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00205568}) + ":ARIC EXAM 4")'
-        observation_type:
-          value: OBA:1001087
-        body_position:
-          value: "SUPINE_BODY_POSITION"
-        method_type:
-          value: "Electrocardiogram"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004073
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00205564
-                unit:
-                  value: "{beats}/min"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht004076
       slot_derivations:
         associated_participant:
@@ -309,6 +286,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004044
+      filter_rows: "is_numeric({phv00203507}) and {phv00203507} < 999"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203520}) + ":ARIC")'
@@ -518,6 +496,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004045
+      filter_rows: "is_numeric({phv00203655}) and {phv00203655} < 999"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203668}) + ":ARIC")'
@@ -708,6 +687,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004045
+      filter_rows: "is_numeric({phv00203656}) and {phv00203656} < 999"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203668}) + ":ARIC")'

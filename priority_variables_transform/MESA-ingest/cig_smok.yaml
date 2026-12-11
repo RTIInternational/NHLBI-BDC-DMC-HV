@@ -18,24 +18,6 @@
             '2': OMOP:40766945
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht001112
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083440}) + ":MESA AIR SPIROMETRY")'
-        age_at_observation:
-          expr: '{phv00083452} * 365'
-        observation_type:
-          value: OMOP:4282779
-        value_enum:
-          populated_from: phv00083613
-          value_mappings:
-            '0': OMOP:45883537
-            '1': OMOP:45883458
-            '2': OMOP:40766945
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht001114
       slot_derivations:
         associated_participant:

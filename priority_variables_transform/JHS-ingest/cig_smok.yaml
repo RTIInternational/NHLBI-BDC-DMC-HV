@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001977
+      filter_rows: "str({phv00128496}) in ['Yes', 'No']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00128494}) + ":JHS")'
@@ -9,10 +10,11 @@
         observation_type:
           value: OMOP:4282779
         value_enum:
-          expr: 'case(({phv00128498} == "Yes", "OMOP:40766945"),({phv00128496} == "Yes", "OMOP:45883458"),({phv00128496} == "No", "OMOP:45883537"),(True, "OMOP:45885135"))'
+          expr: 'case(({phv00128498} == "Yes", "OMOP:40766945"),({phv00128496} == "Yes", "OMOP:45883458"),({phv00128496} == "No", "OMOP:45883537"))'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008729
+      filter_rows: "str({phv00401092}) in ['Yes', 'No']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -21,5 +23,5 @@
         observation_type:
           value: OMOP:4282779
         value_enum:
-          expr: 'case(({phv00401092} == "No", "OMOP:45883537"),({phv00401091} == "Yes", "OMOP:40766945"),({phv00401092} == "Yes", "OMOP:45883458"),(True, "OMOP:45885135"))'
+          expr: 'case(({phv00401092} == "No", "OMOP:45883537"),({phv00401091} == "Yes", "OMOP:40766945"),({phv00401092} == "Yes", "OMOP:45883458"))'
 

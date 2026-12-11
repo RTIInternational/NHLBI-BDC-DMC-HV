@@ -63,27 +63,6 @@
                   value: "pg/mL"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht006444
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00296690}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00296690}) + ":ARIC EXAM 5")'
-        observation_type:
-          value: OBA:2045303
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht006444
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00296698
-                unit:
-                  value: "pg/mL"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht012853
       slot_derivations:
         associated_participant:
@@ -103,48 +82,6 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00519839
-                unit:
-                  value: "pg/mL"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht004102
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207055}) + ":ARIC Hospital Form")'
-        observation_type:
-          value: OBA:2045303
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004102
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00206951
-                unit:
-                  value: "pg/mL"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht004053
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
-        observation_type:
-          value: OBA:2045303
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004053
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00204190
                 unit:
                   value: "pg/mL"
 - class_derivations:

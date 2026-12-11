@@ -51,7 +51,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001574
-      filter_rows: "str({phv00113252}) in ['0', '1', '8', 'M']"
+      filter_rows: "str({phv00113252}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113225}) + ":CARDIA")'
@@ -64,15 +64,20 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
+            '2': PRESENT
+            '3': PRESENT
+            '4': PRESENT
+            '5': PRESENT
+            '6': PRESENT
+            '7': PRESENT
             '8': UNKNOWN
-            M: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
         relationship_to_participant:
-          value: OMOP:4251326
+          value: OMOP:4263682
 - class_derivations:
     Condition:
       populated_from: pht001666
@@ -126,7 +131,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001666
-      filter_rows: "str({phv00115617}) in ['0', '1', '2', '88', '8', 'M']"
+      filter_rows: "str({phv00115617}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115593}) + ":CARDIA")'
@@ -140,9 +145,12 @@
             '0': ABSENT
             '1': PRESENT
             '2': PRESENT
-            '88': PRESENT
+            '3': PRESENT
+            '4': PRESENT
+            '5': PRESENT
+            '6': PRESENT
+            '7': PRESENT
             '8': UNKNOWN
-            M: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -201,7 +209,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001779
-      filter_rows: "str({phv00118813}) in ['0', '1', '88']"
+      filter_rows: "str({phv00118813}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118781}) + ":CARDIA")'
@@ -214,7 +222,13 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            '88': PRESENT
+            '2': PRESENT
+            '3': PRESENT
+            '4': PRESENT
+            '5': PRESENT
+            '6': PRESENT
+            '7': PRESENT
+            '8': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
