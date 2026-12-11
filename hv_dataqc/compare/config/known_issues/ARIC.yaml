@@ -26,62 +26,6 @@ cohort: ARIC
 # ---------------------------------------------------------------------------
 known_issues:
 
-  # C1 _total is deliberately not suppressed: the ARIC Participant table is
-  # built from the all-consent subject file and every subject appears in every
-  # consent group (linkml/dm-bip#393). See C18.
-
-  # =========================================================================
-  # C2/C3 — Structural harmonized-side undercounts from plain MeasurementObservation
-  #         blocks whose method_type is dropped by the extract_harmonized process.
-  #
-  #   Root cause: extract_harmonized_summaries.py:process_measurements()
-  #   (lines ~307-408) groups the MeasurementObservation.tsv only by
-  #   observation_type. method_type is NOT part of the group key.
-  #   In contrast, process_measurement_observation_sets() (line 541+)
-  #   groups nested observations by (observation_type, method_type).
-  #
-  #   Effect: any YAML block that produces plain MeasurementObservation
-  #   entities (not wrapped in a MeasurementObservationSet) contributes to
-  #   the bare `measurement_<concept>` harmonized key but is invisible to
-  #   the pipe-delimited `measurement_<concept>|<method_type>` key. When
-  #   the yaml_crosswalk builder attributes the source PHVs by method_type
-  #   (because the YAML block DOES declare method_type), the compare tool
-  #   sees a mismatched source pool for a bucket the harmonized extractor
-  #   never populated.
-  #
-  #   Evidence: harmonized bare `measurement_OMOP:4152194` has n_total=208,560,
-  #   mean=138.7 mmHg, min=29, max=255 — clinically plausible SBP data from
-  #   the plain-MO BP/ABI blocks. That data exists; only the method_type
-  #   sub-bucket is missing.
-  #
-  #   Filed as hv-dataqc enhancement issue (see PR/issue linked in commit
-  #   message). Do NOT rewrite the underlying ARIC YAML blocks — the
-  #   observed cohort output is correct.
-  # =========================================================================
-
-  - checks: [C2, C3]
-    variable_key: "udta05+udta07+udta09+udtb05+udtb07+udtb09"
-    yaml_file: blood_pressure.yaml
-    status: false_positive_dataqc_tool
-    root_cause: mo_method_type_grouping_gap
-    summary: >
-      OMOP:4152194 | Carotid distensibility measurement (systolic). Source
-      66,096; harmonized bucket=50,758 (23.2% apparent loss). pht004229
-      (n=9,281) + pht004230 (n=13,502) plain-MO carotid ultrasound blocks
-      are invisible to the |Carotid distensibility method_type sub-key.
-      17,591 null-status rows likewise. Same root cause as ABI pools.
-    confirmed_date: "2026-07-23"
-
-  - checks: [C2, C3]
-    variable_key: "udta06+udta08+udta10+udtb06+udtb08+udtb10"
-    yaml_file: blood_pressure.yaml
-    status: false_positive_dataqc_tool
-    root_cause: mo_method_type_grouping_gap
-    summary: >
-      OMOP:4154790 | Carotid distensibility measurement (diastolic). Same
-      as systolic sibling entry above. Source=66,097; harmonized=50,761.
-    confirmed_date: "2026-07-23"
-
   # =========================================================================
   # C2 — Pipoprotein lipoprotein/IMT arithmetic-null propagation
   # =========================================================================
