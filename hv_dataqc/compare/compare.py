@@ -181,6 +181,36 @@ def validate_harmonized_summary_schema(harmonized: dict) -> list[str]:
     return errors
 
 
+def drop_incomplete_joint_distributions(source: dict) -> list[str]:
+    """Remove crosstabs whose cells do not sum to their table's row count.
+
+    Every joint consumer treats a crosstab cell as an exact row count, so a
+    crosstab that lost rows would make an expected N wrong rather than
+    unknown; without it the consumer falls back to its marginal or partial
+    path. Tables with no ``total_rows_by_pht`` entry are kept. Returns one
+    ``"<pht>:<pair>"`` label per crosstab removed.
+    """
+    joints = source.get("joint_distributions_by_pht")
+    rows = source.get("total_rows_by_pht") or {}
+    if not isinstance(joints, dict):
+        return []
+    dropped: list[str] = []
+    for pht, pairs in joints.items():
+        n_rows = rows.get(pht)
+        if not isinstance(pairs, dict) or not isinstance(n_rows, int):
+            continue
+        for pair in list(pairs):
+            cells = pairs[pair]
+            total = sum(
+                int(n) for inner in (cells.values() if isinstance(cells, dict) else ())
+                if isinstance(inner, dict) for n in inner.values()
+            )
+            if total != n_rows:
+                del pairs[pair]
+                dropped.append(f"{pht}:{pair}")
+    return dropped
+
+
 def _exit_on_summary_schema_errors(source: dict, harmonized: dict) -> None:
     errors = validate_source_summary_schema(source) + validate_harmonized_summary_schema(harmonized)
     if not errors:
@@ -756,6 +786,15 @@ def main(argv: list[str] | None = None) -> None:
         harmonized: dict = json.load(fh)
 
     _exit_on_summary_schema_errors(source, harmonized)
+
+    _dropped_joints = drop_incomplete_joint_distributions(source)
+    if _dropped_joints:
+        print(
+            f"WARNING: {len(_dropped_joints)} source crosstab(s) do not sum to their table's "
+            "row count and are ignored; re-extract the source summary to restore them: "
+            + ", ".join(_dropped_joints[:10]) + (" ..." if len(_dropped_joints) > 10 else ""),
+            file=sys.stderr,
+        )
 
     # Stale artifact check — warn before crosswalk build so reviewer sees it early.
     _stale_warnings = check_stale_artifacts(

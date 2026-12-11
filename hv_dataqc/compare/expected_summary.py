@@ -1347,6 +1347,17 @@ def _expected_summary_for_entry(
         # and is compared as one; its code distribution describes raw text.
         n_valid = int(after["n_valid"])
         n_total = int(src_summary.get("n_total", 0) or 0)
+        # A row the filter drops emits no record, so it is outside the expected
+        # total, not missing inside it. Without the extractor's count of kept
+        # rows the expected missing rate includes them.
+        filter_limitation = None
+        if after.get("n_rows_kept") is not None:
+            n_total = int(after["n_rows_kept"])
+        elif isinstance(entry.get("filter_rows"), str) and entry["filter_rows"].strip():
+            filter_limitation = (
+                f"filter_rows in {entry.get('yaml_file', '?')}: the source extract does not count "
+                "the rows it drops; the expected missing rate includes them"
+            )
         raw_summary = src_summary
         if src_type == "categorical":
             src_summary = {
@@ -1357,13 +1368,14 @@ def _expected_summary_for_entry(
         filtered_view = {
             **src_summary,
             **{k: after[k] for k in ("mean", "sd", "min", "max", "median") if after.get(k) is not None},
+            "n_total": n_total,
             "n_valid": n_valid,
             "n_missing": max(n_total - n_valid, 0),
             "pct_missing": round((n_total - n_valid) / n_total * 100, 2) if n_total else 0.0,
             "_moments_basis": "after_spec",
         }
         _, _, removed = _apply_filter_rows(entry, raw_summary)
-        src_summary, filter_limitation = filtered_view, None
+        src_summary = filtered_view
     else:
         src_summary, filter_limitation, removed = _apply_filter_rows(entry, src_summary, joint_dists_by_pht)
         src_summary = strip_declared_missing_codes(

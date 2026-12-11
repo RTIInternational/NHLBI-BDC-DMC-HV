@@ -23,6 +23,7 @@ for _p in (REPO_ROOT, HV_DATAQC_DIR, HV_DATAQC_DIR / "compare"):
 from hv_dataqc.compare.compare import (  # noqa: E402
     MISSING_CONCEPT_KEY,
     _missing_concept_message,
+    drop_incomplete_joint_distributions,
     main as compare_main,
 )
 from hv_dataqc.compare.yaml_crosswalk import null_condition_concept_sources  # noqa: E402
@@ -229,6 +230,47 @@ class S5LabelMapTests(unittest.TestCase):
                 harm.main(argv)
             self.assertEqual(cm.exception.code, 1)
             self.assertIn("label map not found", err.getvalue())
+
+
+class JointDistributionCompletenessTests(unittest.TestCase):
+    """A crosstab is read as exact row counts, so it must account for every row."""
+
+    def test_cells_that_differ_only_in_dtype_are_summed(self) -> None:
+        import pandas as pd
+
+        # Two consent groups' copies of one table: one parsed the codes as
+        # integers, the other as strings.
+        df = pd.concat([
+            pd.DataFrame({"STRK": [0, 0, 1], "STRKTYPE": [" ", " ", "1"]}),
+            pd.DataFrame({"STRK": ["0", "1"], "STRKTYPE": [" ", "1"]}),
+        ], ignore_index=True)
+        joints = src._compute_joint_distributions(
+            df, [("phv00000001", "phv00000002")],
+            {"phv00000001": "STRK", "phv00000002": "STRKTYPE"},
+        )
+        cells = joints["phv00000001+phv00000002"]
+        self.assertEqual(cells["0"][" "], 3)
+        self.assertEqual(cells["1"]["1"], 2)
+        self.assertEqual(sum(sum(v.values()) for v in cells.values()), len(df))
+
+    def test_crosstab_short_of_its_table_is_dropped_and_complete_one_kept(self) -> None:
+        source = {
+            "total_rows_by_pht": {"pht1": 5, "pht2": 3},
+            "joint_distributions_by_pht": {
+                "pht1": {
+                    "phv1+phv2": {"0": {" ": 3}, "1": {"1": 2}},
+                    "phv1+phv3": {"0": {" ": 2}, "1": {"1": 2}},
+                },
+                "pht2": {"phv4+phv5": {"a": {"b": 1}}},
+                "pht3": {"phv6+phv7": {"a": {"b": 1}}},
+            },
+        }
+        dropped = drop_incomplete_joint_distributions(source)
+        self.assertEqual(dropped, ["pht1:phv1+phv3", "pht2:phv4+phv5"])
+        joints = source["joint_distributions_by_pht"]
+        self.assertEqual(list(joints["pht1"]), ["phv1+phv2"])
+        self.assertEqual(joints["pht2"], {})
+        self.assertIn("phv6+phv7", joints["pht3"])  # no row count: kept
 
 
 if __name__ == "__main__":

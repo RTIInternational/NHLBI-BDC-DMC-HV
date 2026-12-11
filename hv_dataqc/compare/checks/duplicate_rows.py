@@ -114,8 +114,9 @@ def _extra_integrity_results(entity: str, stats: dict) -> list[CheckResult]:
     if conflicting:
         out.append(CheckResult(
             "C14", f"{entity}_id_uniqueness", "WARN",
-            f"{entity}: {conflicting:,} id(s) are shared by rows with different content "
-            f"({int(stats.get('n_shared_id_rows', 0)):,} rows); one id must identify one record",
+            f"{entity}: {conflicting:,} id(s) are shared by rows with different content; "
+            f"one id must identify one record ({int(stats.get('n_shared_id_rows', 0)):,} rows "
+            "repeat an id, exact copies included)",
             {"n_ids_with_conflicting_rows": conflicting, "n_shared_id_rows": stats.get("n_shared_id_rows")},
         ))
     in_several = int(stats.get("n_rows_in_several_groups", 0) or 0)

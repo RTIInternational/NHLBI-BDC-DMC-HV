@@ -273,7 +273,10 @@ def _compute_joint_distributions(
             for (val_a, val_b), count in cross.items():
                 k_a = _normalize_dist_key(val_a)
                 k_b = _normalize_dist_key(val_b)
-                pair_dist.setdefault(k_a, {})[k_b] = int(count)
+                # Accumulate: cells that differ only in dtype (1 and "1" when the
+                # consent groups' copies of a table parse differently) share a key.
+                inner = pair_dist.setdefault(k_a, {})
+                inner[k_b] = inner.get(k_b, 0) + int(count)
 
             pair_key = f"{phv_a}+{phv_b}"
             joint_dists[pair_key] = pair_dist
@@ -677,11 +680,42 @@ def summarize_after_spec(
     if substituted:
         kept = pd.concat([kept, *substituted], ignore_index=True)
     stats = continuous_stats(kept)
-    return {
+    result = {
         "n_valid": int(len(kept)),
         "rows_changed": changed,
         **{k: stats.get(k) for k in ("mean", "sd", "min", "max", "median")},
     }
+    n_rows_kept = _rows_kept_by_filter(series, getattr(apply, "keeps_row", None))
+    if n_rows_kept is not None:
+        result["n_rows_kept"] = n_rows_kept
+    return result
+
+
+def _rows_kept_by_filter(series: pd.Series, keeps_row: Any) -> int | None:
+    """Rows of *series* the block's ``filter_rows`` keeps; None without a filter.
+
+    Each value is tested as ``summarize_after_spec`` passes it: a number as a
+    float, other text stripped, a blank as None. None also when the filter
+    cannot be evaluated on some value, so a partial count is never reported.
+    """
+    if keeps_row is None:
+        return None
+    raw = series.astype(object)
+    blank = raw.isna() | (raw.astype(str).str.strip() == "")
+    kept = 0
+    try:
+        if blank.any() and keeps_row(None):
+            kept += int(blank.sum())
+        for value, n in raw[~blank].astype(str).str.strip().value_counts().items():
+            try:
+                typed: Any = float(value)
+            except ValueError:
+                typed = value
+            if keeps_row(typed):
+                kept += int(n)
+    except Exception:  # noqa: BLE001 -- an evaluator failure means no exact count
+        return None
+    return kept
 
 
 def compute_variable_summary(

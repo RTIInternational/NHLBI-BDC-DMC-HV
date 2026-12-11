@@ -90,18 +90,3 @@ known_issues:
       aggregates PHVs from independent tables with independent missingness.
     confirmed_date: "2026-07-23"
 
-  # =========================================================================
-  # C9 — ARIC source sentinels and outliers (faithfully preserved)
-  # =========================================================================
-
-  - checks: [C9]
-    variable_key: "sbpa12+sbpa15+sbpa18+sbpb12+sbpb15+sbpb18+sbpc13+sbpc16+sbpc19"
-    yaml_file: blood_pressure.yaml
-    status: known_source_data_property
-    root_cause: pre_existing_source_outlier
-    summary: >
-      SBP reading pool max=304 mmHg exceeds red_flag 300. Extreme but
-      plausible in raw ARIC data (hypertensive crisis or entry error).
-      Value faithfully preserved. No harmonization-scope action.
-    confirmed_date: "2026-07-23"
-

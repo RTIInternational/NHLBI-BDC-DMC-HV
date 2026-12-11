@@ -507,4 +507,10 @@ def source_value_after_spec(expr: str | None, filter_rows: str | None, phv: str)
             return raw
         return None
 
+    def _keeps_row(raw: Any) -> bool:
+        return bool(_eval(parsed_filter.tree, {name: raw}))
+
+    # Rows the filter drops emit no record at all, unlike rows whose value
+    # _apply turns into None, so the extractor counts them apart.
+    _apply.keeps_row = _keeps_row if parsed_filter is not None else None  # type: ignore[attr-defined]
     return _apply
