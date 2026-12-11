@@ -135,11 +135,17 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006427
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00295244}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00295244}) + ":ARIC EXAM 5")'
+        age_at_observation:
+          expr: "{pht012853.phv00519799} * 365"
         observation_type:
           value: OBA:2050096
         method_type:
