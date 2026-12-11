@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht001111
+      filter_rows: "({phv00082714} is not None and str({phv00082714}) != '') or ({phv00082715} is not None and str({phv00082715}) != '') or ({phv00082716} is not None and str({phv00082716}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -10,6 +11,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht001111
+              filter_rows: "{phv00082714} is not None and str({phv00082714}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -32,6 +34,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht001111
+              filter_rows: "{phv00082715} is not None and str({phv00082715}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -54,6 +57,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht001111
+              filter_rows: "{phv00082716} is not None and str({phv00082716}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -77,6 +81,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht001116
+      filter_rows: "({phv00084566} is not None and str({phv00084566}) != '') or ({phv00084567} is not None and str({phv00084567}) != '') or ({phv00084568} is not None and str({phv00084568}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -86,6 +91,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht001116
+              filter_rows: "{phv00084566} is not None and str({phv00084566}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -108,6 +114,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht001116
+              filter_rows: "{phv00084567} is not None and str({phv00084567}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -130,6 +137,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht001116
+              filter_rows: "{phv00084568} is not None and str({phv00084568}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -153,6 +161,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht003086
+      filter_rows: "({phv00174884} is not None and str({phv00174884}) != '') or ({phv00174885} is not None and str({phv00174885}) != '') or ({phv00174886} is not None and str({phv00174886}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -162,6 +171,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht003086
+              filter_rows: "{phv00174884} is not None and str({phv00174884}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -184,6 +194,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht003086
+              filter_rows: "{phv00174885} is not None and str({phv00174885}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -206,6 +217,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht003086
+              filter_rows: "{phv00174886} is not None and str({phv00174886}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -229,6 +241,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht003091
+      filter_rows: "({phv00176307} is not None and str({phv00176307}) != '') or ({phv00176308} is not None and str({phv00176308}) != '') or ({phv00176309} is not None and str({phv00176309}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -238,6 +251,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht003091
+              filter_rows: "{phv00176307} is not None and str({phv00176307}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -260,6 +274,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht003091
+              filter_rows: "{phv00176308} is not None and str({phv00176308}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -282,6 +297,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht003091
+              filter_rows: "{phv00176309} is not None and str({phv00176309}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
