@@ -24,30 +24,6 @@
                   value: "mg/d"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht001592
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113907}) + ":CARDIA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00113907}) + ":CARDIA YEAR 0")'
-        # age_at_observation:
-          # expr: "{nan} * 365"
-        observation_type:
-          value: OMOP:606729
-        method_type:
-          value: "Food Frequency Questionnaire"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht001592
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00113961
-                  missing_values: ['M']
-                unit:
-                  value: "mg/d"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht001591
       slot_derivations:
         associated_participant:
@@ -67,30 +43,6 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00113867
-                  missing_values: ['M']
-                unit:
-                  value: "mg/d"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht001746
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117707}) + ":CARDIA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117707}) + ":CARDIA YEAR 7")'
-        # age_at_observation:
-          # expr: "{nan} * 365"
-        observation_type:
-          value: OMOP:606729
-        method_type:
-          value: "Food Frequency Questionnaire"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht001746
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00117742
                   missing_values: ['M']
                 unit:
                   value: "mg/d"
