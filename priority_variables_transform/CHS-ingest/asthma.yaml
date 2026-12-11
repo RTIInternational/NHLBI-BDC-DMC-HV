@@ -506,6 +506,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003700
+      filter_rows: "str({phv00198892}) in ['0', '1', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00198805}) + ":CHS")'
@@ -515,7 +516,7 @@
           value: MONDO:0004979
         condition_status:
           expr: case(({phv00198892} == 0, "ABSENT"),({phv00198892} == 1,case(({phv00198893}
-            == 0, "HISTORICAL"),(True, "PRESENT"))),(True, "UNKNOWN"))
+            == 0, "HISTORICAL"),(True, "PRESENT"))),({phv00198892} == 8, "UNKNOWN"))
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
