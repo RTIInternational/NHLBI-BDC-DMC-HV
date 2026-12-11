@@ -7,13 +7,15 @@
 # TSV, a formatted .xlsx, and a coverage report.
 #
 # Resumable: each cohort's harmonized extract is cached per DataRun under
-# QC-output-files/<COHORT>/harmonized_<DataRun>/ and reused on re-run.
+# QC-output-files/<COHORT>/harmonized_<DataRun>/ and reused on re-run, unless
+# Table S1 (the bdc_label map) is newer than the cached extract.
 #
 # Usage:
 #   ./run_s5_report.sh                              # latest DataRun, all cohorts
 #   ./run_s5_report.sh --datarun DataRun_20260412_1830  # pinned
 #   ./run_s5_report.sh --list-dataruns              # show available DataRuns
 #   ./run_s5_report.sh --cohorts ARIC,MESA          # restrict to two cohorts
+#   ./run_s5_report.sh --harmonized-root DIR        # harmonized output outside _QC_STAGING
 #   ./run_s5_report.sh --force                      # re-extract even if cached
 set -euo pipefail
 
@@ -22,6 +24,7 @@ PINNED_DATARUN=""
 LIST_ONLY=false
 COHORT_FILTER=""
 FORCE=false        # re-extract cohorts even if a same-DataRun extract exists
+HARMONIZED_ROOT="" # read harmonized output from DIR instead of a _QC_STAGING DataRun
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -29,14 +32,40 @@ while [ $# -gt 0 ]; do
         --list-dataruns) LIST_ONLY=true; shift ;;
         --cohorts)       COHORT_FILTER="${2:?--cohorts requires a value}"; shift 2 ;;
         --force)         FORCE=true; shift ;;
-        -h|--help)       sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --harmonized-root) HARMONIZED_ROOT="${2:?--harmonized-root requires a value}"; shift 2 ;;
+        -h|--help)       sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*)              echo "Unknown flag: $1" >&2; exit 1 ;;
         *)               echo "Unknown arg: $1" >&2; exit 1 ;;
     esac
 done
 
+if [ -n "$HARMONIZED_ROOT" ] && { [ -n "$PINNED_DATARUN" ] || $LIST_ONLY; }; then
+    echo "ERROR: --harmonized-root cannot be combined with --datarun or --list-dataruns" >&2
+    exit 1
+fi
+
 # Derive repo root from this script's location (sb_scripts/ -> hv_dataqc/ -> repo root)
 HV="$(cd "$(dirname "$0")/../.." && pwd)"
+
+# The bdc_label map the harmonized extractor bakes into each extract. An
+# extract older than it carries stale labels, so it is not reused.
+S1="$HV/hv_dataqc/extract_harmonized/config/TableS1.tsv"
+if [ ! -f "$S1" ]; then
+    echo "ERROR: Table S1 label map not found: $S1" >&2
+    exit 1
+fi
+
+if [ -n "$HARMONIZED_ROOT" ]; then
+    if [ ! -d "$HARMONIZED_ROOT" ]; then
+        echo "ERROR: --harmonized-root is not a directory: $HARMONIZED_ROOT" >&2
+        exit 1
+    fi
+    DATARUN_PATH="$(cd "$HARMONIZED_ROOT" && pwd)"
+    # Cache key names the directory and a checksum of its full path, so two
+    # roots with the same basename never share a cached extract.
+    CHOSEN_DATARUN="root_$(basename "$DATARUN_PATH")_$(printf '%s' "$DATARUN_PATH" | cksum | cut -d' ' -f1)"
+    echo "Using harmonized root: $DATARUN_PATH (cache key $CHOSEN_DATARUN)"
+else
 
 # --- List available DataRuns ---
 ALL_DATARUNS=()
@@ -84,6 +113,7 @@ else
     fi
 fi
 DATARUN_PATH="/sbgenomics/project-files/_QC_STAGING/$CHOSEN_DATARUN"
+fi  # --harmonized-root vs DataRun selection
 
 # --- Discover cohorts in the DataRun ---
 # Each cohort's mapped-data dir is at
@@ -176,6 +206,10 @@ for cohort in "${!COHORT_MAPPED_DIRS[@]}"; do
     existing=""
     if ! $FORCE; then
         existing=$(find "$cohort_out" -name "${cohort_lower}_harmonized_*.json" -type f 2>/dev/null | sort | tail -1 || true)
+        if [ -n "$existing" ] && [ "$S1" -nt "$existing" ]; then
+            echo "[$i/$TOTAL] $cohort — Table S1 is newer than the cached extract; re-extracting"
+            existing=""
+        fi
     fi
     if [ -n "$existing" ]; then
         echo "[$i/$TOTAL] $cohort — reusing harmonized extract ($CHOSEN_DATARUN)"
@@ -186,6 +220,7 @@ for cohort in "${!COHORT_MAPPED_DIRS[@]}"; do
         (cd "$HV" && uv run python -m hv_dataqc.extract_harmonized.extract_harmonized_summaries \
             --cohort "$cohort" \
             --mapped-data-dirs ${COHORT_MAPPED_DIRS[$cohort]} \
+            --label-map "$S1" \
             --output-dir "$cohort_out")
         cohort_json=$(find "$cohort_out" -name "${cohort_lower}_harmonized_*.json" -type f -print | sort | tail -1)
     fi

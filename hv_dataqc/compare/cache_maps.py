@@ -20,6 +20,7 @@ from hv_dataqc.hv_dataqc_common import (
     DBGAP_CONTINUOUS_KEYWORDS,
     DBGAP_CONTINUOUS_TYPES,
     dbgap_variable_type,
+    declared_sentinel_codes,
     declares_only_sentinels,
     normalize_category_key,
 )
@@ -146,13 +147,53 @@ def authoritative_source_type_for_match(
     return None
 
 
+_MEASUREMENT_CLASSES = {"MeasurementObservation", "MeasurementObservationSet"}
+_NUMERIC_VALUE_SLOTS = {"value_decimal", "value_integer"}
+
+
+def _all_numeric(values: Any) -> bool:
+    try:
+        for v in values:
+            float(str(v))
+    except ValueError:
+        return False
+    return True
+
+
+def _value_map_makes_categorical(entry: dict) -> bool:
+    """Whether a block's value_mappings make its compared value categorical.
+
+    A measurement is compared on its numeric slot, so a map there marks it
+    categorical only when the map emits labels: a value_concept map beside a
+    value_decimal/value_integer derivation (FHS CHF052 Normal/Major) and a
+    numeric-to-numeric map (FHS dipstick '10' -> 100) leave it continuous.
+    Concept-slot maps on a measurement route observation_type, not the value.
+    """
+    value_map = entry.get("value_map")
+    if entry.get("entity_class") not in _MEASUREMENT_CLASSES:
+        return bool(value_map or entry.get("concept_value_map"))
+    if not value_map:
+        return False
+    if _all_numeric(value_map.values()):
+        return False
+    slot = str(entry.get("value_map_slot") or "").rsplit(".", 1)[-1]
+    if slot == "value_concept":
+        numeric_slots = {
+            str(role.get("slot") or "").rsplit(".", 1)[-1]
+            for role in entry.get("source_phv_roles") or []
+        }
+        if numeric_slots & _NUMERIC_VALUE_SLOTS:
+            return False
+    return True
+
+
 def _yaml_intent_type_for_match(match: dict) -> str | None:
     """Infer comparison type from YAML semantics when dbGaP type is unavailable."""
     entries = match.get("_yaml_entries") or [match]
 
     if any(entry.get("is_static") for entry in entries):
         return "categorical"
-    if any(entry.get("value_map") or entry.get("concept_value_map") for entry in entries):
+    if any(_value_map_makes_categorical(entry) for entry in entries):
         return "categorical"
 
     entity_classes = {entry.get("entity_class") for entry in entries if entry.get("entity_class")}
@@ -262,4 +303,37 @@ def load_phv_value_codes_map(cache_dir: Path) -> dict[str, set[str]]:
             print(f"  WARNING: Could not parse PHV codes XML {dd_file.name}: {exc}")
 
     print(f"  PHV coded-value map: {len(phv_codes)} entries")
+    return phv_codes
+
+
+def load_phv_declared_missing_codes(cache_dir: Path) -> dict[str, set[str]]:
+    """Build PHV-accession -> codes the data dictionary declares as missing.
+
+    A declared missing code (``-99 = Missing``) is not a valid answer: the
+    expected summary counts its rows as missing unless the spec maps the code
+    to an emitted value (``strip_declared_missing_codes``).  Codes are
+    normalized the way source distribution keys are.
+    """
+    phv_codes: dict[str, set[str]] = {}
+    pheno_dir = cache_dir / "pheno_variable_summaries"
+    if not pheno_dir.exists():
+        return phv_codes
+
+    for dd_file in sorted(pheno_dir.glob("*.data_dict.xml")):
+        try:
+            tree = ET.parse(dd_file)
+            for var in tree.getroot().findall(".//variable"):
+                phv_id = _canonical_phv_id(var.get("id", ""))
+                if not phv_id.startswith("phv"):
+                    continue
+                codes = {
+                    normalize_category_key(_normalize_code(code))
+                    for code in declared_sentinel_codes(var)
+                }
+                if codes:
+                    phv_codes[phv_id] = codes
+        except ET.ParseError as exc:
+            print(f"  WARNING: Could not parse PHV codes XML {dd_file.name}: {exc}")
+
+    print(f"  PHV declared-missing-code map: {len(phv_codes)} entries")
     return phv_codes

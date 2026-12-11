@@ -72,6 +72,7 @@ file, and YAML directory used.
 | C10 | Cross-Variable Consistency | SBP > DBP, FEV1 < FVC, etc., paired on the measurement method so SBP is compared with the DBP taken the same way |
 | C11 | Variable Type Consistency | Source/harmonized agree on continuous vs categorical; numeric-coded dbGaP `encoded` sources compared to continuous outputs are INFO rather than WARN. |
 | C12 | Value Mapping Coverage | YAML value_mappings cover dbGaP coded values and observed source categories, distinguishing semantic codes from null/sentinel codes. |
+| C14 | Duplicate Row Detection | No exact duplicate rows per entity class; no column mapped to one concept by two spec files with the same filter; no two source tables pooled into one variable with identical data (same N, mean and sd, or the same complete distribution, N >= 30), which means each observation is counted twice -- the message names the PHVs, PHTs and, when they differ, the two visit labels. |
 | C18 | Consent-Group Boundary | No Participant or Person record appears in more than one consent group (each group is released separately). FAIL is never suppressed by known_issues. |
 
 Notes:

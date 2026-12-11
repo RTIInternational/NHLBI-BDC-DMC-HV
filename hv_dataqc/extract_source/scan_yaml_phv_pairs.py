@@ -72,6 +72,10 @@ def scan_yaml_for_phv_pairs(yaml_dir: Path) -> list[tuple[str, str]]:
     branch or an inline ``case()`` call).  Returns every unique pair with PHV
     accessions in alphabetically-sorted canonical order.
 
+    Also returns each block's (concept-routing PHV, value PHV) pair when the
+    concept slot is routed by a different column than the value slot
+    (``scan_yaml_for_routing_pairs``); a pair across tables yields no crosstab.
+
     Only pairs (not triples or higher) are returned; three-way joint
     distributions are not yet supported by the compare engine.
 
@@ -109,7 +113,63 @@ def scan_yaml_for_phv_pairs(yaml_dir: Path) -> list[tuple[str, str]]:
                 for j in range(i + 1, len(distinct)):
                     pairs.add(frozenset({distinct[i], distinct[j]}))
 
+    pairs.update(frozenset(p) for p in scan_yaml_for_routing_pairs(yaml_dir))
     return sorted(tuple(sorted(p)) for p in pairs)
+
+
+# Entity class -> (concept slot, value slot); the same pairing the compare's
+# crosswalk uses to decide which column routes a block's concept.
+_ROUTED_CLASS_SLOTS = {
+    "Condition": ("condition_concept", "condition_status"),
+    "MeasurementObservation": ("observation_type", "value_quantity"),
+    "Observation": ("observation_type", "value_enum"),
+    "DrugExposure": ("drug_concept", "drug_status"),
+    "Procedure": ("procedure_type", "procedure_status"),
+}
+
+
+def _plain_phv(slot: Any) -> str | None:
+    source = slot.get("populated_from") if isinstance(slot, dict) else None
+    if isinstance(source, str) and re.fullmatch(r"phv\d+", source.strip(), re.IGNORECASE):
+        return canonical_phv_id(source.strip().lower())
+    return None
+
+
+def scan_yaml_for_routing_pairs(yaml_dir: Path) -> set[tuple[str, str]]:
+    """(phv_a, phv_b) pairs of blocks whose concept is routed by another column.
+
+    A block qualifies when its concept slot reads one column through
+    ``value_mappings`` and its value slot reads a different column
+    (MESA stroke.yaml: condition_concept from strktype, condition_status
+    from strk). The compare counts each concept's rows from their crosstab.
+    """
+    pairs: set[tuple[str, str]] = set()
+
+    def _walk(value: Any) -> None:
+        if isinstance(value, list):
+            for item in value:
+                _walk(item)
+            return
+        if not isinstance(value, dict):
+            return
+        for key, item in value.items():
+            slots = item.get("slot_derivations") if isinstance(item, dict) else None
+            if key in _ROUTED_CLASS_SLOTS and isinstance(slots, dict):
+                concept_slot, value_slot = _ROUTED_CLASS_SLOTS[key]
+                concept = slots.get(concept_slot)
+                route_phv = _plain_phv(concept) if isinstance(concept, dict) and concept.get("value_mappings") else None
+                value_phv = _plain_phv(slots.get(value_slot))
+                if route_phv and value_phv and route_phv != value_phv:
+                    pairs.add((min(route_phv, value_phv), max(route_phv, value_phv)))
+            _walk(item)
+
+    for yaml_file in sorted(yaml_dir.rglob("*.yaml")):
+        try:
+            for doc in yaml.safe_load_all(yaml_file.read_text(encoding="utf-8", errors="replace")):
+                _walk(doc)
+        except (OSError, yaml.YAMLError):
+            continue
+    return pairs
 
 
 _VALUE_SLOTS = ("value_decimal", "value_integer", "value_quantity_value")

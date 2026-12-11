@@ -15,6 +15,8 @@ artifacts), the check skips gracefully.
 
 from __future__ import annotations
 
+import re
+
 from hv_dataqc.compare._common import CheckResult
 
 
@@ -162,5 +164,108 @@ def check_c14_repeated_mappings(crosswalk: list[dict]) -> list[CheckResult]:
                 f"({', '.join(files)}); each emits a record per row",
                 {"phv": phv, "harmonized_key": key, "yaml_files": files, "n_blocks": len(found),
                  "n_redundant_blocks": len(found) - 1},
+            ))
+    return results
+
+
+_MIN_DUPLICATE_SOURCE_N = 30
+# Two small binary columns can share counts by chance (CHS heart failure, n=36).
+_MIN_DUPLICATE_CATEGORICAL_N = 100
+
+
+def _source_fingerprint(summary: dict) -> tuple | None:
+    """Identity of a source column's values as far as its summary shows them.
+
+    Continuous: n_valid, mean and sd at the summary's stored precision.
+    Categorical: n_valid and every category count, only when the distribution
+    is complete. None when the summary is too thin to tell copies from chance.
+    """
+    n_valid = int(summary.get("n_valid") or 0)
+    if n_valid < _MIN_DUPLICATE_SOURCE_N:
+        return None
+    if summary.get("type") == "continuous":
+        mean, sd = summary.get("mean"), summary.get("sd")
+        if mean is None or sd is None:
+            return None
+        return ("continuous", n_valid, float(mean), float(sd))
+    if summary.get("type") == "categorical":
+        dist = summary.get("distribution")
+        if not isinstance(dist, dict) or not dist or summary.get("distribution_truncated"):
+            return None
+        if n_valid < _MIN_DUPLICATE_CATEGORICAL_N:
+            return None
+        counts = tuple(sorted(
+            (str(k), int((v.get("n") if isinstance(v, dict) else v) or 0)) for k, v in dist.items()
+        ))
+        return ("categorical", n_valid, counts)
+    return None
+
+
+def _visit_labels(visit_expr: object) -> frozenset[str]:
+    """Labels an associated_visit expression can emit: its output literals.
+
+    The uuid namespace, separators, compared values (``== '1'``) and list
+    members (``in ['1', '7']``) are not labels. Empty when there is no expression.
+    """
+    if not isinstance(visit_expr, str):
+        return frozenset()
+    text = re.sub(r"\[[^\]]*\]", "", visit_expr)
+    labels = set()
+    for m in re.finditer(r'"([^"]*)"|\'([^\']*)\'', text):
+        literal = (m.group(1) if m.group(1) is not None else m.group(2)).strip(" :")
+        if literal and not literal.startswith("http") and not re.search(r"[=!]=\s*$", text[:m.start()]):
+            labels.add(literal)
+    return frozenset(labels)
+
+
+def _visit_note(label_sets: list[frozenset[str]]) -> str:
+    """Same visit when every block emits one shared label set; different when no two overlap."""
+    if not all(label_sets):
+        return ""
+    if len(set(label_sets)) == 1:
+        return f"; same visit ({' | '.join(sorted(label_sets[0]))})"
+    if all(a.isdisjoint(b) for i, a in enumerate(label_sets) for b in label_sets[i + 1:]):
+        return "; filed under different visits (" + " vs ".join(" | ".join(sorted(ls)) for ls in label_sets) + ")"
+    return ""
+
+
+def check_c14_duplicate_sources(crosswalk: list[dict]) -> list[CheckResult]:
+    """C14: two source tables pooled into one variable carry the same values.
+
+    Contributors from different PHTs whose summaries match exactly (see
+    ``_source_fingerprint``) are almost surely one set of observations
+    released twice, so the harmonized variable holds each one twice. When
+    the two blocks give different visit labels, the copy is also filed
+    under the wrong visit. Demography is excluded: a participant attribute
+    legitimately recurs in many tables.
+    """
+    results: list[CheckResult] = []
+    for match in crosswalk:
+        key = str(match.get("harmonized_key") or "")
+        groups: dict[tuple, dict[str, dict]] = {}
+        for entry in match.get("_yaml_entries") or []:
+            if entry.get("entity_class") == "Demography":
+                continue
+            summary = entry.get("source_summary") or {}
+            phv, pht = str(entry.get("phv_id") or ""), str(summary.get("_pht") or "")
+            fingerprint = _source_fingerprint(summary)
+            if phv and pht and fingerprint:
+                groups.setdefault(fingerprint, {}).setdefault(phv, {
+                    "phv": phv, "pht": pht, "yaml_file": entry.get("yaml_file"),
+                    "visit_labels": sorted(_visit_labels(entry.get("visit_expr"))),
+                })
+        for fingerprint, by_phv in groups.items():
+            found = sorted(by_phv.values(), key=lambda c: (c["pht"], c["phv"]))
+            if len({c["pht"] for c in found}) < 2:
+                continue
+            stats = (f"N {fingerprint[1]:,}, mean {fingerprint[2]}, sd {fingerprint[3]}"
+                     if fingerprint[0] == "continuous"
+                     else f"N {fingerprint[1]:,}, identical distribution over {len(fingerprint[2])} codes")
+            visit_note = _visit_note([frozenset(c["visit_labels"]) for c in found])
+            results.append(CheckResult(
+                "C14", f"{'='.join(c['phv'] for c in found)} [{key}]", "WARN",
+                f"{key}: {' and '.join(c['phv'] + ' (' + c['pht'] + ')' for c in found)} have identical "
+                f"source data ({stats}){visit_note}; the same observations are likely pooled twice",
+                {"harmonized_key": key, "contributors": found, "fingerprint": list(fingerprint[:2])},
             ))
     return results

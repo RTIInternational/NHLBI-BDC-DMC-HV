@@ -101,6 +101,7 @@ from hv_dataqc.compare.checks.n_preservation import (
 )
 from hv_dataqc.compare.checks.visit_n import check_c8_visit_distribution
 from hv_dataqc.compare.cache_maps import load_phv_name_map
+from hv_dataqc.compare.yaml_crosswalk import null_condition_concept_sources
 from hv_dataqc.compare.checks.entity_completeness import check_c0_entity_file_coverage
 from hv_dataqc.compare.known_issues import apply_known_issues, load_known_issues
 from hv_dataqc.compare.checks.clinical_ranges import check_c9_clinical_range
@@ -112,7 +113,11 @@ from hv_dataqc.compare.checks.cross_variable import (
 from hv_dataqc.compare.checks.type_consistency import check_c11_type_consistency
 from hv_dataqc.compare.checks.uuid_validation import check_c13_uuid_format
 from hv_dataqc.compare.checks.consent_boundary import check_c18_consent_boundary
-from hv_dataqc.compare.checks.duplicate_rows import check_c14_duplicate_rows, check_c14_repeated_mappings
+from hv_dataqc.compare.checks.duplicate_rows import (
+    check_c14_duplicate_rows,
+    check_c14_duplicate_sources,
+    check_c14_repeated_mappings,
+)
 from hv_dataqc.compare.checks.column_coverage import check_c15_column_coverage
 from hv_dataqc.compare.checks.spec_validation import check_c16_id_slot
 from hv_dataqc.compare.checks.filter_rows import check_c17_filter_rows_removed
@@ -393,6 +398,38 @@ def _ambiguous_columns_fail(
 # ---------------------------------------------------------------------------
 # Post-processing: dedup + consolidate check results
 # ---------------------------------------------------------------------------
+
+MISSING_CONCEPT_KEY = "condition_MISSING_CONCEPT"
+
+
+def _missing_concept_message(n_rows: object, sources: list[dict]) -> str:
+    """C2 message for Condition rows whose condition_concept is null.
+
+    The key is not a concept: it is the extractor's bucket for null-concept
+    rows, so the message names the blocks able to produce one (see
+    ``null_condition_concept_sources``) rather than a crosswalk gap.
+    """
+    n = f"{n_rows:,}" if isinstance(n_rows, int) else "Some"
+    head = (
+        f"{n} Condition record(s) in the harmonized output have a null "
+        "condition_concept and are unusable for analysis"
+    )
+    if not sources:
+        return (
+            f"{head} — no Condition block in the YAML computes condition_concept "
+            "from a source PHV, so the producing block could not be determined"
+        )
+    by_file: dict[str, set[str]] = {}
+    for s in sources:
+        by_file.setdefault(s["yaml_file"], set()).update(
+            s["phv_ids"] or ["no condition_concept slot"]
+        )
+    parts = [f"{f} ({', '.join(sorted(p))})" for f, p in sorted(by_file.items())]
+    return (
+        f"{head} — blocks whose condition_concept is computed from a source PHV "
+        "(an unmapped or null value yields no concept): " + "; ".join(parts)
+    )
+
 
 def _dedup_check_results(results: list[CheckResult]) -> list[CheckResult]:
     """Deduplicate and consolidate check results before reporting.
@@ -993,6 +1030,7 @@ def main(argv: list[str] | None = None) -> None:
     all_results.extend(check_c13_uuid_format(harmonized))
     all_results.extend(check_c14_duplicate_rows(harmonized))
     all_results.extend(check_c14_repeated_mappings(crosswalk))
+    all_results.extend(check_c14_duplicate_sources(crosswalk))
     all_results.extend(check_c18_consent_boundary(harmonized))
     all_results.extend(check_c15_column_coverage(harmonized, yaml_dir=yaml_dir))
     all_results.extend(check_c16_id_slot(yaml_dir=yaml_dir))
@@ -1067,6 +1105,11 @@ def main(argv: list[str] | None = None) -> None:
                     f"YAML proposed PHV(s) {', '.join(phvs) or '?'} but no contributing PHT had stats"
                 )
             message = " — ".join(msg_parts)
+        elif ok == MISSING_CONCEPT_KEY:
+            sources = null_condition_concept_sources(yaml_dir)
+            detail["null_concept_sources"] = sources
+            n_rows = (harmonized_vars.get(ok) or {}).get("n_total")
+            message = _missing_concept_message(n_rows, sources)
         else:
             message = (
                 "Harmonized variable not matched in source — no YAML block proposed this concept"

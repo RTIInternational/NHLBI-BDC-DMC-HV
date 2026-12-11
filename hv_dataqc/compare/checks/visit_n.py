@@ -7,6 +7,8 @@ total_rows_by_pht + visit.yaml mappings.
 
 from __future__ import annotations
 
+import re
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -17,7 +19,7 @@ from hv_dataqc.compare.expected_summary import (
     _PHV_EQ_RE,
     _strip_expr_literal,
 )
-from hv_dataqc.compare.expr_eval import OTHER_BUCKET, parse_filters, rows_passing
+from hv_dataqc.compare.expr_eval import OTHER_BUCKET, case_outputs_by_cell, parse_filters, rows_passing
 
 
 def _code_counts(summary: dict | None) -> dict[str, int] | None:
@@ -63,111 +65,364 @@ def _filtered_rows(source: dict, pht: str, filter_rows: str, phv_names: dict[str
     return None
 
 
-def _synthesize_source_visit_counts(
-    source: dict, yaml_dir: Path, phv_names: dict[str, str] | None = None,
-) -> tuple[dict[str, int], list[str], list[dict]]:
-    """Build a {visit_label: participant_count} dict for table-based cohorts.
+@dataclass
+class _VisitBlock:
+    """One ``class_derivations: Visit`` block of visit.yaml."""
 
-    Table-based cohorts (CHS, ARIC, CARDIA, FHS, etc.) encode visit structure
-    through PHT identity rather than a dedicated visit column within each TSV.
-    For these cohorts the source extractor cannot auto-detect a visit column, so
-    ``rows_per_visit`` stays empty.
+    pht: str
+    label: str
+    name_expr: str
+    filter_rows: str | None
+    id_expr: str
+    participant_expr: str
+    age_expr: str
 
-    This function derives visit counts from two pieces that are always present:
-      - ``total_rows_by_pht`` in the source summary (one row per participant)
-      - ``visit.yaml`` in the YAML directory (maps each populated_from PHT to a
-        canonical visit ``name`` label)
 
-    If multiple YAML blocks share the same PHT (e.g. pht001451 appears for both
-    "CHS BASELINE 2" self-report and ECG blocks), only the *Visit* class
-    derivation is used to avoid double-counting.  A PHT with several
-    unfiltered Visit blocks emits every row under each block's label, so each
-    label gets the table's full row count.
-
-    A Visit block with ``filter_rows`` emits a Visit only for the rows that
-    pass it, so its count is the filtered row count (from the column's
-    distribution or a two-column crosstab). A PHT whose blocks all carry a
-    countable filter can map to several labels; one whose filter cannot be
-    counted is reported as unsupported rather than counted in full.
-
-    Returns a tuple of:
-      - synthesized {visit_label: count} (PHTs mapped in visit.yaml only)
-            - uncovered_phts: list of PHT IDs present in source but absent from visit.yaml
-            - unsupported_phts: list of multi-label PHTs that could not be synthesized
-    """
+def _visit_blocks(yaml_dir: Path) -> list[_VisitBlock] | None:
+    """Every Visit block of ``visit.yaml``, or None when it is absent or unparseable."""
     visit_yaml = yaml_dir / "visit.yaml"
     if not visit_yaml.exists():
-        return {}, [], []
-
-    rows_by_pht: dict[str, int] = source.get("total_rows_by_pht", {})
-    if not rows_by_pht:
-        return {}, [], []
-
-    # Parse visit.yaml: each YAML document is a single-element list whose only
-    # item is {"class_derivations": {"Visit": {populated_from, slot_derivations}}}
-    pht_to_labels: dict[str, list[str]] = {}
-    pht_filters: dict[str, list[tuple[str, str | None]]] = {}
+        return None
     try:
         docs = list(yaml.safe_load_all(visit_yaml.read_text(encoding="utf-8")))
     except yaml.YAMLError:
-        return {}, [], []
-
+        return None
+    blocks: list[_VisitBlock] = []
     for doc in docs:
         if not isinstance(doc, list):
             continue
         for block in doc:
             if not isinstance(block, dict):
                 continue
-            cd = block.get("class_derivations", {})
-            visit_def = cd.get("Visit")
-            if not visit_def:
+            visit_def = (block.get("class_derivations") or {}).get("Visit")
+            if not visit_def or not visit_def.get("populated_from"):
                 continue
-            pht = visit_def.get("populated_from", "")
-            if not pht:
-                continue
-            slot_defs = visit_def.get("slot_derivations", {}) or {}
-            name_slot = slot_defs.get("name", {}) or {}
-            label = name_slot.get("value", "")
-            if not label:
-                continue
-            pht_to_labels.setdefault(pht, [])
-            if label not in pht_to_labels[pht]:
-                pht_to_labels[pht].append(label)
-            flt = visit_def.get("filter_rows")
-            pht_filters.setdefault(pht, []).append(
-                (label, flt.strip() if isinstance(flt, str) and flt.strip() else None)
-            )
+            slots = visit_def.get("slot_derivations", {}) or {}
 
-    synthesized: dict[str, int] = {}
-    uncovered: list[str] = []
-    unsupported: list[dict] = []
+            def _slot(name: str, key: str = "expr") -> str:
+                return str((slots.get(name) or {}).get(key) or "").strip()
+
+            label, name_expr = _slot("name", "value"), _slot("name")
+            if not label and not name_expr:
+                continue
+            flt = visit_def.get("filter_rows")
+            blocks.append(_VisitBlock(
+                pht=str(visit_def["populated_from"]),
+                label=label,
+                name_expr="" if label else name_expr,
+                filter_rows=flt.strip() if isinstance(flt, str) and flt.strip() else None,
+                id_expr=_slot("id"),
+                participant_expr=_slot("associated_participant"),
+                age_expr=_slot("age_at_visit_start"),
+            ))
+    return blocks
+
+
+_CASE_SUFFIX_RE = re.compile(r"^\+\s*(?:'([^']*)'|\"([^\"]*)\")$")
+# A quoted numeric literal compares as a string in the pipeline but the
+# aggregate evaluator types distribution codes as numbers, so the two disagree.
+_QUOTED_NUMBER_RE = re.compile(r"""==\s*(['"])-?\d+(?:\.\d+)?\1""")
+
+
+def _split_case_label(expr: str) -> tuple[str, str] | None:
+    """Split ``case(...)`` or ``case(...) + ' SUFFIX'`` into (case expr, suffix)."""
+    expr = expr.strip()
+    if not expr.startswith("case("):
+        return None
+    depth = 0
+    for i, ch in enumerate(expr):
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and ch == ")":
+            rest = expr[i + 1:].strip()
+            if not rest:
+                return expr, ""
+            m = _CASE_SUFFIX_RE.match(rest)
+            return (expr[: i + 1], m.group(1) if m.group(1) is not None else m.group(2)) if m else None
+    return None
+
+
+def _column_cells(source: dict, pht: str, phv: str, phv_names: dict[str, str]) -> dict[tuple[str, ...], int] | None:
+    """{(code,): rows} over every row of *pht*, blanks under ``nan``; None if incomplete."""
+    name = (phv_names.get(phv) or "").lower()
+    variables = {k.lower(): v for k, v in (source.get("variables_by_pht", {}).get(pht) or {}).items()}
+    summary = variables.get(name) if name else None
+    counts = _code_counts(summary)
+    if counts is None:
+        return None
+    cells = {(code,): n for code, n in counts.items()}
+    n_missing = int((summary or {}).get("n_missing") or 0)
+    if n_missing:
+        cells[("nan",)] = n_missing
+    return cells
+
+
+def _expand_name_expr(
+    source: dict, block: _VisitBlock, phv_names: dict[str, str],
+) -> dict[str, int] | None:
+    """{label: rows} a ``name: expr:`` case() label emits, or None if not exactly countable.
+
+    The routing column's complete distribution (or a complete two-column
+    crosstab) is run through the case() and the block's ``filter_rows``.  A
+    filter on a column the routing does not read is applied only when its own
+    distribution shows it keeps every row or none.  Truncated distributions,
+    crosstabs missing blank cells and quoted numeric literals give None.
+    """
+    split = _split_case_label(block.name_expr)
+    rows = int(source.get("total_rows_by_pht", {}).get(block.pht, 0))
+    if split is None or not rows:
+        return None
+    case_expr, suffix = split
+    flt = block.filter_rows
+    if _QUOTED_NUMBER_RE.search(case_expr) or (flt and _QUOTED_NUMBER_RE.search(flt)):
+        return None
+    case_parsed = parse_filters(case_expr)
+    if case_parsed is None or case_parsed.cross_table:
+        return None
+    route_phvs = sorted(case_parsed.phvs)
+    if flt:
+        parsed_flt = parse_filters(flt)
+        if parsed_flt is None or parsed_flt.tree is None or parsed_flt.cross_table:
+            return None
+        extra = sorted(parsed_flt.phvs - set(route_phvs))
+        if len(extra) > 1 or (extra and len(route_phvs) > 1):
+            return None
+        if extra and not (source.get("joint_distributions_by_pht", {}).get(block.pht) or {}).get(
+            "+".join(sorted(route_phvs + extra))
+        ):
+            only = _column_cells(source, block.pht, extra[0], phv_names)
+            if only is None or ("nan",) in only:
+                return None
+            kept = rows_passing(parsed_flt, only, extra)
+            if kept == 0:
+                return {}
+            if kept != rows:
+                return None
+            flt = None
+        elif extra:
+            route_phvs = sorted(route_phvs + extra)
+    if len(route_phvs) == 1:
+        cells = _column_cells(source, block.pht, route_phvs[0], phv_names)
+    elif len(route_phvs) == 2:
+        joint = (source.get("joint_distributions_by_pht", {}).get(block.pht) or {}).get("+".join(route_phvs))
+        cells = {
+            (outer, inner): int(n)
+            for outer, inner_map in (joint or {}).items() if isinstance(inner_map, dict)
+            for inner, n in inner_map.items()
+        } or None
+    else:
+        cells = None
+    if cells is None or sum(cells.values()) != rows:
+        return None
+    outputs = case_outputs_by_cell(case_expr, route_phvs, cells, flt)
+    if outputs is None:
+        return None
+    return {f"{out}{suffix}": n for out, n in outputs.items() if out is not None and n}
+
+
+def _value_block_rows(
+    source: dict, blocks: list[_VisitBlock], rows: int, phv_names: dict[str, str],
+) -> list[int | None]:
+    """Rows each fixed-label block of one table emits, None where a filter is not countable.
+
+    A table whose blocks carry no filter emits every row under each block's
+    label.  Once any block of the table is filtered, an unfiltered sibling is
+    not counted, because the table no longer maps one row to one label.
+    """
+    if not any(b.filter_rows for b in blocks):
+        return [rows for _ in blocks]
+    return [
+        _filtered_rows(source, b.pht, b.filter_rows, phv_names) if b.filter_rows else None
+        for b in blocks
+    ]
+
+
+def _participant_keyed(block: _VisitBlock) -> bool:
+    """True when the block's Visit id is built from the participant id alone.
+
+    Every row of one participant then gets the same Visit id under a label,
+    so the label holds one Visit per participant however many rows feed it.
+    """
+    id_phvs = set(_PHV_REF_RE.findall(block.id_expr))
+    participant_phvs = set(_PHV_REF_RE.findall(block.participant_expr))
+    name_phvs = set(_PHV_REF_RE.findall(block.name_expr))
+    return bool(id_phvs & participant_phvs) and id_phvs <= participant_phvs | name_phvs
+
+
+_PHV_REF_RE = re.compile(r"\{(?:pht\d+\.)?(phv\d+)\}")
+_SINGLE_COLUMN_AGE_RE = re.compile(r"^\{(phv\d+)\}(?:\s*[*/+-]\s*\d+(?:\.\d+)?)*$")
+
+# Harmonized Visits per source row with an age at that visit: below WARN the
+# label emits Visits for participants who did not attend; below FAIL most of
+# its Visits are unattended.
+ATTENDANCE_WARN_RATIO = 0.8
+ATTENDANCE_FAIL_RATIO = 0.5
+
+
+@dataclass
+class _Synthesis:
+    """Source-side visit expectations synthesized from tables + visit.yaml."""
+
+    rows: dict[str, int] = field(default_factory=dict)
+    distinct: dict[str, int] = field(default_factory=dict)
+    distinct_range: dict[str, tuple[int, int]] = field(default_factory=dict)
+    range_reason: dict[str, str] = field(default_factory=dict)
+    attended: dict[str, int] = field(default_factory=dict)
+    uncovered: list[str] = field(default_factory=list)
+    unsupported: list[dict] = field(default_factory=list)
+
+
+def _synthesize(source: dict, yaml_dir: Path, phv_names: dict[str, str] | None = None) -> _Synthesis:
+    """Per-label source expectations for table-based cohorts.
+
+    ``rows`` is the rows each label's blocks emit (``total_rows_by_pht``, cut
+    by ``filter_rows``; a ``name: expr:`` case() label split by its routing
+    column).  ``distinct`` is the Visits those rows make once Visit ids are
+    taken into account: a participant-keyed id collapses a participant's rows
+    in one table, and the same participant across several tables, into one
+    Visit.  Where aggregates cannot give that count exactly, ``distinct_range``
+    holds (lowest, highest) instead.  ``attended`` bounds the participants
+    seen at a label by the ``n_valid`` of a single-column age at the visit.
+    """
+    out = _Synthesis()
+    blocks = _visit_blocks(yaml_dir)
+    rows_by_pht: dict[str, int] = source.get("total_rows_by_pht", {})
+    if not blocks or not rows_by_pht:
+        return out
+    names = phv_names or {}
+    participants_by_pht: dict[str, int] = source.get("participants_by_pht") or {}
+    total_participants = source.get("total_participants")
+
+    value_blocks: dict[str, list[_VisitBlock]] = {}
+    for b in blocks:
+        if b.label:
+            value_blocks.setdefault(b.pht, []).append(b)
+
+    contributions: list[tuple[_VisitBlock, str, int]] = []
+    unexpanded: set[str] = set()
     for pht, n in rows_by_pht.items():
-        labels = pht_to_labels.get(pht)
-        blocks = pht_filters.get(pht, [])
-        if not labels:
-            # PHT present in source but absent from visit.yaml — not being harmonized (by design)
-            uncovered.append(pht)
-        elif any(flt for _, flt in blocks):
-            counted = [
-                (label, _filtered_rows(source, pht, flt, phv_names or {}) if flt else None)
-                for label, flt in blocks
-            ]
-            if any(n is None for _, n in counted):
-                unsupported.append({
-                    "pht": pht, "labels": sorted(labels), "rows": int(n),
+        table_blocks = [b for b in blocks if b.pht == pht]
+        if not table_blocks:
+            out.uncovered.append(pht)
+            continue
+        fixed = value_blocks.get(pht, [])
+        if fixed:
+            kept = _value_block_rows(source, fixed, int(n), names)
+            if any(k is None for k in kept):
+                out.unsupported.append({
+                    "pht": pht, "labels": sorted({b.label for b in fixed}), "rows": int(n),
                     "reason": "visit block filter_rows not countable from aggregates",
                 })
             else:
-                for label, kept in counted:
-                    synthesized[label] = synthesized.get(label, 0) + int(kept or 0)
-        else:
-            # Each Visit block is its own derivation over every row of its
-            # table, so a table with two unfiltered blocks emits each label
-            # once per row.
-            for label in labels:
-                synthesized[label] = synthesized.get(label, 0) + n
+                contributions += [(b, b.label, int(k or 0)) for b, k in zip(fixed, kept)]
+        for b in table_blocks:
+            if b.label:
+                continue
+            expanded = _expand_name_expr(source, b, names)
+            if expanded is None:
+                # Its labels stay unsynthesized (INFO) even where another block also emits them.
+                split = _split_case_label(b.name_expr)
+                if split:
+                    unexpanded.update(f"{v}{split[1]}" for _, v in _case_branches(split[0]))
+                continue
+            contributions += [(b, label, k) for label, k in expanded.items()]
 
-    return synthesized, uncovered, unsupported
+    by_label: dict[str, list[tuple[_VisitBlock, int]]] = {}
+    for b, label, k in contributions:
+        if label not in unexpanded:
+            by_label.setdefault(label, []).append((b, k))
+
+    for label, parts in by_label.items():
+        out.rows[label] = sum(k for _, k in parts)
+        lows: list[int] = []
+        highs: list[int] = []
+        keyed = False
+        for b, k in parts:
+            participants = participants_by_pht.get(b.pht)
+            table_rows = int(rows_by_pht.get(b.pht, 0))
+            if participants is None or not _participant_keyed(b):
+                lows.append(k)
+                highs.append(k)
+                continue
+            keyed = True
+            if int(participants) == table_rows:
+                lows.append(k)
+                highs.append(k)
+            elif k == table_rows:
+                lows.append(int(participants))
+                highs.append(int(participants))
+            else:
+                lows.append(1 if k else 0)
+                highs.append(min(k, int(participants)))
+        if not keyed:
+            out.distinct[label] = out.rows[label]
+            continue
+        lo = max(lows)
+        hi = sum(highs)
+        if len(parts) > 1 and isinstance(total_participants, int):
+            hi = min(hi, total_participants)
+        if lo == hi:
+            out.distinct[label] = lo
+        elif any(not b.label for b, _ in parts):
+            # A case()-routed label is reported only when it is exact.
+            del out.rows[label]
+        else:
+            out.distinct_range[label] = (lo, hi)
+            out.range_reason[label] = (
+                f"{len(parts)} source tables share a participant-keyed Visit id and aggregates "
+                "cannot give the union of their participants"
+                if len({b.pht for b, _ in parts}) > 1 else
+                "filtered rows of a table with several rows per participant share a "
+                "participant-keyed Visit id and aggregates cannot give their distinct participants"
+            )
+
+    attended: dict[str, int] = {}
+    unbounded: set[str] = set()
+    for b, label, _ in contributions:
+        m = _SINGLE_COLUMN_AGE_RE.match(b.age_expr)
+        col = (names.get(m.group(1)) or "").lower() if m else ""
+        variables = {k.lower(): v for k, v in (source.get("variables_by_pht", {}).get(b.pht) or {}).items()}
+        n_valid = (variables.get(col) or {}).get("n_valid") if col else None
+        if isinstance(n_valid, int):
+            attended[label] = attended.get(label, 0) + n_valid
+        else:
+            unbounded.add(label)
+    out.attended = {label: n for label, n in attended.items() if label not in unbounded and label in out.rows}
+    return out
+
+
+def _expected_visits(syn: _Synthesis) -> dict[str, int]:
+    """{label: expected distinct Visits}; a label known only as a range carries its upper end."""
+    return {**syn.distinct, **{label: hi for label, (_, hi) in syn.distinct_range.items()}}
+
+
+def _synthesize_source_visit_counts(
+    source: dict, yaml_dir: Path, phv_names: dict[str, str] | None = None,
+) -> tuple[dict[str, int], list[str], list[dict]]:
+    """({visit_label: rows}, uncovered PHTs, unsupported PHTs) for table-based cohorts.
+
+    Table-based cohorts (CHS, ARIC, CARDIA, FHS, etc.) encode visit structure
+    through PHT identity rather than a visit column, so the counts come from
+    ``total_rows_by_pht`` and the Visit blocks of ``visit.yaml``; see
+    ``_synthesize``.  A PHT with no Visit block is uncovered (not harmonized);
+    one whose ``filter_rows`` cannot be counted is unsupported rather than
+    counted in full.
+    """
+    syn = _synthesize(source, yaml_dir, phv_names)
+    return syn.rows, syn.uncovered, syn.unsupported
+
+
+def _attended_upper_bounds(
+    source: dict, yaml_dir: Path, phv_names: dict[str, str] | None,
+) -> dict[str, int]:
+    """{visit_label: most source rows that can hold an age at that visit}.
+
+    A Visit block whose ``age_at_visit_start`` is plain arithmetic on one
+    column of its own table yields an age only where that column is present,
+    so the column's ``n_valid`` bounds the participants seen at the visit.
+    A label is bounded only when every block emitting it is.
+    """
+    return _synthesize(source, yaml_dir, phv_names).attended
 
 
 def _is_bare_case(expr: str) -> bool:
@@ -297,14 +552,20 @@ def check_c8_visit_distribution(
             }
     results: list[CheckResult] = []
     src_visits = source.get("rows_per_visit", {})
-    harmonized_visits = harmonized.get("rows_per_visit", {})
+    # Distinct Visit ids per label when the extractor records them; Visit rows
+    # otherwise, which count a repeated Visit id once per row.
+    harmonized_distinct = bool(harmonized.get("distinct_visits_per_visit"))
+    harmonized_visits = harmonized.get("distinct_visits_per_visit") or harmonized.get("rows_per_visit", {})
+    harmonized_basis = "distinct Visit ids" if harmonized_distinct else "Visit rows"
 
     # For table-based cohorts: synthesize source visit counts from PHT rows + visit.yaml
     synthesized = False
+    syn = _Synthesis()
     uncovered_phts: list[str] = []
     unsupported_phts: list[dict] = []
     if not src_visits and yaml_dir:
-        src_visits, uncovered_phts, unsupported_phts = _synthesize_source_visit_counts(source, yaml_dir, phv_names)
+        syn = _synthesize(source, yaml_dir, phv_names)
+        src_visits, uncovered_phts, unsupported_phts = _expected_visits(syn), syn.uncovered, syn.unsupported
         if src_visits:
             synthesized = True
 
@@ -356,11 +617,12 @@ def check_c8_visit_distribution(
     # When its labels share nothing with the harmonized side, synthesize from
     # total_rows_by_pht + visit.yaml instead, if that does overlap.
     if src_keys and harmonized_keys and not (src_keys & harmonized_keys) and yaml_dir and not synthesized:
-        alt_visits, alt_uncovered, alt_unsupported = _synthesize_source_visit_counts(source, yaml_dir, phv_names)
+        alt = _synthesize(source, yaml_dir, phv_names)
+        alt_visits = _expected_visits(alt)
         alt_keys = set(alt_visits) - {"_MISSING"}
         if alt_keys & harmonized_keys:
-            src_visits, src_keys = alt_visits, alt_keys
-            uncovered_phts, unsupported_phts = alt_uncovered, alt_unsupported
+            src_visits, src_keys, syn = alt_visits, alt_keys, alt
+            uncovered_phts, unsupported_phts = alt.uncovered, alt.unsupported
             synthesized = True
             src_label = (
                 "synthesized from total_rows_by_pht + visit.yaml; the auto-detected "
@@ -410,6 +672,10 @@ def check_c8_visit_distribution(
     )
 
     partial_labels = {label for item in unsupported_phts for label in item.get("labels", [])}
+    # Synthesized counts are table rows, not attendance: a table holding one row
+    # per participant for every exam matches the harmonized count exactly even
+    # when most of its Visits are for participants who did not attend.
+    attended = syn.attended if synthesized else {}
 
     # Normal label-keyed comparison
     for visit, src_n in sorted(src_visits.items()):
@@ -419,15 +685,31 @@ def check_c8_visit_distribution(
             detail["synthesis_note"] = synthesis_note
         if visit_cg_detail:
             detail.update(visit_cg_detail)
-        if harmonized_n == src_n:
-            results.append(CheckResult("C8", f"visit_{visit}", "PASS",
-                                       f"Visit {visit}: N={_n(src_n)} ({src_label})",
-                                       detail or None))
+        src_range = syn.distinct_range.get(visit) if synthesized else None
+        if src_range and harmonized_n:
+            lo, hi = src_range
+            detail.update({"source_distinct_low": lo, "source_distinct_high": hi,
+                           "harmonized_n": harmonized_n, "harmonized_basis": harmonized_basis,
+                           "comparison_confidence": "partial"})
+            # Inside the range the aggregates cannot decide; C14's Visit id
+            # duplicate stats are the check that can. Outside it is a defect.
+            status = "INFO" if lo <= harmonized_n <= hi else "FAIL"
+            message = (
+                f"Visit {visit}: between {_n(lo)} and {_n(hi)} distinct Visits expected "
+                f"({syn.range_reason.get(visit, '')}), harmonized {_n(harmonized_n)} "
+                f"{harmonized_basis} ({src_label})"
+            )
+            if harmonized_n > hi:
+                message += "; more than the most distinct Visits possible"
+                if not harmonized_distinct:
+                    message += ", so Visit rows above that repeat a Visit id"
+        elif harmonized_n == src_n:
+            status, message = "PASS", f"Visit {visit}: N={_n(src_n)} ({src_label})"
         elif harmonized_n == 0:
-            msg = f"Visit {visit}: missing in harmonized (source N={_n(src_n)}, {src_label})"
+            status = "FAIL"
+            message = f"Visit {visit}: missing in harmonized (source N={_n(src_n)}, {src_label})"
             if visit_cg_note:
-                msg += f" — {visit_cg_note}"
-            results.append(CheckResult("C8", f"visit_{visit}", "FAIL", msg, detail or None))
+                message += f" — {visit_cg_note}"
         else:
             ratio = harmonized_n / src_n if src_n > 0 else 0
             status = "WARN" if warn_lo_ratio <= ratio <= warn_hi_ratio else "FAIL"
@@ -439,7 +721,32 @@ def check_c8_visit_distribution(
                 status = "WARN"
                 message += "; partial: a multi-label source table also emits this visit"
                 detail["comparison_confidence"] = "partial"
-            results.append(CheckResult("C8", f"visit_{visit}", status, message, detail))
+        src_rows = syn.rows.get(visit, src_n) if synthesized else src_n
+        if src_rows > src_n and harmonized_n > src_n and not harmonized_distinct and not src_range:
+            # Rows of one participant share a participant-keyed Visit id, so
+            # Visit rows above the distinct count repeat a Visit id.
+            message += (
+                f"; {_n(src_rows)} source rows collapse to {_n(src_n)} distinct "
+                "participant-keyed Visit ids, so harmonized Visit rows above that repeat a Visit id"
+            )
+            detail.update({"source_rows": src_rows, "harmonized_basis": harmonized_basis})
+        bound = attended.get(visit)
+        if bound is not None and harmonized_n > 0 and bound / harmonized_n < ATTENDANCE_WARN_RATIO:
+            attended_status = "FAIL" if bound / harmonized_n < ATTENDANCE_FAIL_RATIO else "WARN"
+            if status != "FAIL":
+                status = attended_status
+            message += (
+                f"; {_n(harmonized_n)} harmonized Visits but at most {_n(bound)} source rows "
+                "carry an age at this visit (Visits emitted for non-attendees)"
+            )
+            detail.update({
+                "harmonized_n": harmonized_n,
+                "attended_upper_bound": bound,
+                "attended_ratio": bound / harmonized_n,
+                "attendance_note": "Upper bound is n_valid of the age_at_visit_start column; "
+                                   "the Visit block does not filter to rows with visit data.",
+            })
+        results.append(CheckResult("C8", f"visit_{visit}", status, message, detail or None))
 
     for visit in sorted(set(harmonized_visits) - set(src_visits)):
         results.append(CheckResult("C8", f"visit_{visit}", "INFO",

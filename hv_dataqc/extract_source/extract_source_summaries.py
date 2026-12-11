@@ -298,8 +298,12 @@ def _compute_joint_distributions(
 # System / metadata column detection
 # ---------------------------------------------------------------------------
 
+# Bare per-consent-group columns: a MULTI file's copy in each consent group can
+# carry its own value here, so they are not part of a row's data identity.
+_CONSENT_COLUMNS: frozenset[str] = frozenset({"consent", "consent_short_name"})
+
 # These columns are never meaningful data variables
-_SKIP_EXACT: frozenset[str] = frozenset(
+_SKIP_EXACT: frozenset[str] = _CONSENT_COLUMNS | frozenset(
     {
         "dbgap_subject_id",
         "subject_id",
@@ -310,8 +314,6 @@ _SKIP_EXACT: frozenset[str] = frozenset(
         "share_id",
         "individual_id",
         "indiv_id",
-        "consent",
-        "consent_short_name",
         "_source_file",
         "_pht",
         "_phs",
@@ -338,6 +340,12 @@ def is_system_column(col: str) -> bool:
 # excluded from exported joint distributions. Extremely low risk of
 # reidentification, but excluding them is a simple and conservative safeguard.
 _QI_DATE_RE = re.compile(r"date|_dt$|\bdt$|visitdt|\bdob\b|birth", re.IGNORECASE)
+# Words that contain "date" but never name a date. Each is removed before the
+# date search, so a real date term elsewhere in the name still matches
+# ("candidate_date"). "update" is NOT listed: an update column usually holds a date.
+_QI_DATE_NON_DATE_WORDS = re.compile(
+    r"candidate|validate|mandate|accommodate|consolidate|sedate", re.IGNORECASE
+)
 _QI_AGE_RE = re.compile(r"(^|_)age($|_|\d)|\bage\b", re.IGNORECASE)
 
 
@@ -350,7 +358,8 @@ def is_quasi_identifier_column(col: str) -> bool:
     canon = (col or "").strip().lower()
     if not canon:
         return False
-    return bool(_QI_DATE_RE.search(canon) or _QI_AGE_RE.search(canon))
+    date_canon = _QI_DATE_NON_DATE_WORDS.sub(" ", canon)
+    return bool(_QI_DATE_RE.search(date_canon) or _QI_AGE_RE.search(canon))
 
 
 def is_join_unsafe_column(*names: str) -> bool:
@@ -375,6 +384,13 @@ def apply_quasi_identifier_suppression(summary: dict[str, Any], col: str) -> dic
         summary = dict(summary)
         summary["distribution"] = {}
         summary["distribution_suppressed"] = "quasi_identifier"
+        # The extremes are single values of the suppressed distribution.
+        summary.pop("numeric_min", None)
+        summary.pop("numeric_max", None)
+        if isinstance(summary.get("after_spec"), dict):
+            summary["after_spec"] = {
+                k: v for k, v in summary["after_spec"].items() if k not in ("min", "max")
+            }
     if summary.get("value_counts") and is_quasi_identifier_column(col):
         summary = dict(summary)
         summary.pop("value_counts")
@@ -584,7 +600,11 @@ def load_source_data(
             # PRESERVING legitimately distinct rows -- e.g. long-format tables with
             # multiple visits/measurements per subject. Deduplicating on the
             # subject-ID column alone silently truncated repeated-measures tables.
-            data_cols = [c for c in combined.columns if not str(c).startswith("_")]
+            # Bare consent columns are provenance too: they can differ per group.
+            data_cols = [
+                c for c in combined.columns
+                if not str(c).startswith("_") and str(c).strip().lower() not in _CONSENT_COLUMNS
+            ]
             if data_cols:
                 combined = combined.drop_duplicates(subset=data_cols, keep="first")
                 log.info(
@@ -607,12 +627,18 @@ def load_source_data(
 # Statistics
 # ---------------------------------------------------------------------------
 
-def summarize_after_spec(series: pd.Series, apply: Any) -> dict[str, Any] | None:
+def summarize_after_spec(
+    series: pd.Series, apply: Any, keep_unchanged: bool = False,
+) -> dict[str, Any] | None:
     """Moments of a column after the spec's own filter, null guards and constant remaps (T11).
 
     *apply* maps one raw value to the value the spec emits, in source units,
     or None (see ``expr_eval.source_value_after_spec``). Returns None when the
-    spec changes no value, so the plain summary already describes it.
+    spec changes no value, so the plain summary already describes it, unless
+    *keep_unchanged*: a column typed categorical has no plain moments, so its
+    after-spec moments are the only ones it has. With *keep_unchanged*, returns
+    None unless over half of the column's values are numbers or text the spec
+    turns into numbers: a coded column is not a measurement.
     """
     numeric_all = pd.to_numeric(series, errors="coerce")
     numeric = numeric_all.dropna()
@@ -641,7 +667,11 @@ def summarize_after_spec(series: pd.Series, apply: Any) -> dict[str, Any] | None
             n = int((text == code).sum())
             substituted.append(pd.Series([float(value)] * n))
             changed += n
-    if not changed:
+    if keep_unchanged:
+        n_numeric = len(numeric) + sum(len(part) for part in substituted)
+        if n_numeric * 2 <= len(numeric) + len(text):
+            return None
+    elif not changed:
         return None
     kept = pd.to_numeric(emitted, errors="coerce").dropna()
     if substituted:
@@ -662,7 +692,18 @@ def compute_variable_summary(
     """Compute summary statistics, auto-inferring type unless *forced_type* given."""
     var_type = forced_type or infer_variable_type(series, n_distinct_threshold)
     if var_type == "categorical":
-        return categorical_stats(series)
+        summary = categorical_stats(series)
+        if summary.get("distribution_truncated"):
+            # A truncated distribution hides its extreme codes in __other__, so
+            # the compare cannot bound the range from the codes; a column whose
+            # values are mostly numbers carries the numeric extremes instead.
+            text = series.dropna().astype(str).str.strip()
+            text = text[text != ""]
+            numeric = pd.to_numeric(text, errors="coerce").dropna()
+            if len(numeric) * 2 > len(text):
+                summary["numeric_min"] = round(float(numeric.min()), 4)
+                summary["numeric_max"] = round(float(numeric.max()), 4)
+        return summary
     summary = continuous_stats(series)
     # A numerically typed variable with few distinct values is usually a coded
     # answer (0/1/9).  Keep its per-value counts so the compare can tell which
@@ -946,13 +987,15 @@ def main(argv: list[str] | None = None) -> None:
             else:
                 log.warning("--yaml-dir does not exist: %s — skipping joint distribution pre-scan", yaml_dir_path)
 
-        # If YAML pre-scan found pairs to crosstab but the PHV name map is
-        # empty (--cache-dir missing or cache empty), joint distributions
-        # cannot be computed and the compare step will SKIP those checks.
-        # Fail hard here rather than silently producing incomplete output.
-        if phv_pairs and not phv_name_map:
+        # An empty PHV name map (--cache-dir missing or cache empty) leaves
+        # crosstab pairs and --scope-to-yaml columns unresolvable: the extract
+        # comes out nearly empty, and a scoped one still records every spec PHV
+        # in scoped_to_phvs, so the S4 staleness check would reuse it as
+        # current.  Fail before any extract is written.
+        if (phv_pairs or args.scope_to_yaml) and not phv_name_map:
+            need = "multi-PHV pairs to crosstab" if phv_pairs else "--scope-to-yaml columns"
             raise SystemExit(
-                "ERROR: --yaml-dir found multi-PHV pairs to crosstab but "
+                f"ERROR: --yaml-dir needs PHV names for {need} but "
                 "--cache-dir was not provided or resolved no PHV names.\n"
                 "Provide --cache-dir pointing to the cohort's dbGaP cache so "
                 "PHV accessions can be resolved to TSV column names."
@@ -1096,8 +1139,10 @@ def main(argv: list[str] | None = None) -> None:
                 if forced_type:
                     summary["_type_source"] = "dbGaP_data_dictionary"
                 rule = after_spec_rules.get((pht_label, col_key))
-                if rule and summary.get("type") == "continuous":
-                    adjusted = summarize_after_spec(df[col], rule)
+                if rule and summary.get("type") in ("continuous", "categorical"):
+                    adjusted = summarize_after_spec(
+                        df[col], rule, keep_unchanged=summary.get("type") == "categorical",
+                    )
                     if adjusted:
                         summary["after_spec"] = adjusted
                 # Suppress value enumeration for date/age quasi-identifier

@@ -270,6 +270,18 @@ def declares_only_sentinels(variable: ET.Element) -> bool:
     return bool(values) and all(_SENTINEL_LABEL_RE.search(v.text or "") for v in values)
 
 
+def declared_sentinel_codes(variable: ET.Element) -> set[str]:
+    """Codes a data-dict <variable> declares as missing-value sentinels (``-99 = Missing``).
+
+    Same label test as ``declares_only_sentinels``; codes are returned raw.
+    """
+    return {
+        str(v.get("code")).strip()
+        for v in variable.findall("value")
+        if v.get("code") is not None and _SENTINEL_LABEL_RE.search(v.text or "")
+    }
+
+
 def dbgap_variable_type(variable: ET.Element) -> str | None:
     """Authoritative type of a data-dict <variable>, or None to let the data decide (T9).
 

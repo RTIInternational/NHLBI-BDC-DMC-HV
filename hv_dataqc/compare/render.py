@@ -388,7 +388,10 @@ def generate_markdown_report(
             "Newer extracts also report ids shared by different rows, rows copied "
             "into more than one consent group, and participant/visit/concept "
             "combinations recorded both ABSENT and PRESENT. A column mapped to the "
-            "same concept by two spec files with the same filter is reported too."
+            "same concept by two spec files with the same filter is reported too, as "
+            "are two source tables pooled into one variable whose summaries match "
+            "exactly (N >= 30; same N, mean and sd, or the same complete distribution): "
+            "the same observations released twice, so each is counted twice."
         ),
         "C15": (
             "Checks that each entity TSV has consistent column schemas across all consent "

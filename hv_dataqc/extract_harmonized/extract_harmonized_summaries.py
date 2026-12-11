@@ -88,7 +88,14 @@ ENTITY_FILES = {
     "DrugExposure": "DrugExposure.tsv",
     "Procedure": "Procedure.tsv",
     "Observation": "Observation.tsv",
+    "SdohObservation": "SdohObservation.tsv",
+    "ResearchStudy": "ResearchStudy.tsv",
 }
+
+# Entities written once per consent-group release: every group carries the same
+# record, so their duplicates are counted within each group, never across groups,
+# and they hold no participants.
+PER_RELEASE_ENTITIES: frozenset[str] = frozenset({"ResearchStudy"})
 
 DEMOGRAPHY_COLUMNS: list[tuple[str, str]] = [
     ("sex", "sex"),
@@ -278,6 +285,18 @@ def load_entity(
 # ---------------------------------------------------------------------------
 # UUID → visit label resolution
 # ---------------------------------------------------------------------------
+
+def count_distinct_visits_per_label(visit_df: pd.DataFrame, label_col: str) -> dict[str, int]:
+    """{visit label: distinct Visit ids}; rows that repeat a Visit id count once.
+
+    Empty when Visit.tsv has no ``id`` column.  A blank label is ``_MISSING``,
+    as in ``rows_per_visit``.
+    """
+    if "id" not in visit_df.columns or label_col not in visit_df.columns:
+        return {}
+    labels = visit_df[label_col].astype(object).where(visit_df[label_col].notna(), "_MISSING").astype(str)
+    return {str(label): int(n) for label, n in visit_df["id"].groupby(labels).nunique().items()}
+
 
 def build_visit_id_to_label(visit_df: pd.DataFrame) -> dict[str, str]:
     """Build a {uuid_or_id: human_label} dict from the Visit.tsv entity.
@@ -487,6 +506,40 @@ def compute_duplicate_stats(df: pd.DataFrame, entity: str, groups: pd.Series | N
             (both.groupby(status_keys[:3])["condition_status"].nunique() > 1).sum()
         )
 
+    return stats
+
+
+_SUMMED_DUPLICATE_KEYS = (
+    "n_duplicate_rows", "n_duplicate_groups", "n_excess_rows",
+    "n_shared_id_rows", "n_ids_with_conflicting_rows",
+)
+
+
+def compute_within_group_duplicate_stats(
+    df: pd.DataFrame, entity: str, groups: pd.Series | None = None,
+) -> dict:
+    """Duplicate counts for a PER_RELEASE_ENTITIES entity, summed over consent groups.
+
+    The same record in two groups is the expected release shape, not a
+    duplicate; an exact copy inside one group still is. Returns only aggregate
+    counts, in the shape of :func:`compute_duplicate_stats`.
+    """
+    if groups is None or len(groups) != len(df) or groups.nunique() <= 1:
+        return compute_duplicate_stats(df, entity)
+    labels = groups.reset_index(drop=True).to_numpy()
+    parts = [
+        compute_duplicate_stats(df.reset_index(drop=True)[labels == label], entity)
+        for label in sorted(set(labels))
+    ]
+    stats = compute_duplicate_stats(df.iloc[0:0], entity)
+    stats["n_total_rows"] = len(df)
+    for key in _SUMMED_DUPLICATE_KEYS:
+        if any(key in p for p in parts):
+            stats[key] = sum(int(p.get(key, 0)) for p in parts)
+    if len(df):
+        stats["pct_duplicated"] = round(100.0 * stats["n_duplicate_rows"] / len(df), 2)
+        stats["pct_excess"] = round(100.0 * stats["n_excess_rows"] / len(df), 2)
+    stats["duplicates_counted_within_consent_group"] = True
     return stats
 
 
@@ -1174,7 +1227,14 @@ def main(argv: list[str] | None = None) -> None:
             label_map = load_label_map(label_map_path)
             print(f"Label map: {len(label_map)} entries from {label_map_path.name}")
         except FileNotFoundError:
-            print(f"WARNING: label map not found at {label_map_path} -- bdc_label will be None for all entries")
+            # An unlabeled extract blanks every S5 row and is then reused from
+            # cache, so a missing map is fatal; --label-map='' opts out.
+            print(
+                f"ERROR: label map not found at {label_map_path} "
+                "(pass --label-map='' to extract without bdc_label)",
+                file=sys.stderr,
+            )
+            sys.exit(1)
 
     # Resolve mapped-data directories
     if args.mapped_data_dirs:
@@ -1269,6 +1329,7 @@ def _run_extract(
     datasets_loaded: list[str] = []
     entity_counts: dict[str, int] = {}
     rows_per_visit: dict[str, int] = {}
+    distinct_visits_per_visit: dict[str, int] = {}
     participant_count_candidates: dict[str, int] = {}
     extraction_warnings: dict[str, Any] = {}
     # Per-consent-group file status: {cg_label: {entity_name: {status, rows?, error?}}}
@@ -1291,7 +1352,11 @@ def _run_extract(
                 pd.Series(np.repeat([lbl for lbl, _ in _groups], [n for _, n in _groups]))
                 if len(_groups) > 1 else None
             )
-            duplicate_stats[entity_name] = compute_duplicate_stats(df, entity_name, groups=groups)
+            dup_fn = (
+                compute_within_group_duplicate_stats
+                if entity_name in PER_RELEASE_ENTITIES else compute_duplicate_stats
+            )
+            duplicate_stats[entity_name] = dup_fn(df, entity_name, groups=groups)
         return df
 
     # ------------------------------------------------------------------
@@ -1317,6 +1382,7 @@ def _run_extract(
         if visit_cat_col:
             for vt, cnt in visit_df[visit_cat_col].value_counts(dropna=False).items():
                 rows_per_visit[str(vt) if pd.notna(vt) else "_MISSING"] = int(cnt)
+            distinct_visits_per_visit = count_distinct_visits_per_label(visit_df, visit_cat_col)
     else:
         print("    Not found — by-visit UUID resolution unavailable")
     print()
@@ -1431,14 +1497,19 @@ def _run_extract(
     print()
 
     # ------------------------------------------------------------------
-    # 7. Participant / Person / DrugExposure / Procedure (for entity count
-    #    tracking only -- no variable-level processing defined for these yet)
+    # 7. Participant / Person / DrugExposure / Procedure / SdohObservation /
+    #    ResearchStudy (for entity count, file-status and duplicate tracking
+    #    only -- no variable-level processing defined for these yet)
     # ------------------------------------------------------------------
-    for entity in ["Participant", "Person", "DrugExposure", "Procedure"]:
+    for entity in [
+        "Participant", "Person", "DrugExposure", "Procedure", "SdohObservation", "ResearchStudy",
+    ]:
         ent_df = _load(entity)
         if ent_df is not None:
             datasets_loaded.append(entity)
             entity_counts[entity] = len(ent_df)
+            if entity in PER_RELEASE_ENTITIES:
+                continue
             participant_count_candidates[entity] = participant_count_from_entity(
                 ent_df, ("id", "associated_participant", "participant", "participant_id")
             ) or len(ent_df)
@@ -1474,6 +1545,7 @@ def _run_extract(
         "datasets_loaded": datasets_loaded,
         "entity_counts": entity_counts,
         "rows_per_visit": rows_per_visit,
+        "distinct_visits_per_visit": distinct_visits_per_visit,
         "consent_group_file_status": consent_group_file_status,
         "uuid_validation": uuid_validation,
         "duplicate_stats": duplicate_stats,
