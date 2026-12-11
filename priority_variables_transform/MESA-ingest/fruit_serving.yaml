@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004317
+      filter_rows: "{phv00218767} is not None and str({phv00218767}) != '' and {phv00218768} is not None and str({phv00218768}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00218303}) + ":MESA")'

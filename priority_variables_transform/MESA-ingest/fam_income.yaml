@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001111
+      filter_rows: "{phv00083226} is not None and str({phv00083226}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -38,6 +39,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001116
+      filter_rows: "{phv00085558} is not None and str({phv00085558}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -75,6 +77,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001118
+      filter_rows: "{phv00086087} is not None and str({phv00086087}) != '' and {phv00085773} is not None and str({phv00085773}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085772}) + ":MESA")'
@@ -110,6 +113,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001121
+      filter_rows: "{phv00087238} is not None and str({phv00087238}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -147,6 +151,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht002105
+      filter_rows: "{phv00160523} is not None and str({phv00160523}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00150369}) + ":MESA")'
@@ -182,6 +187,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht003086
+      filter_rows: "{phv00175446} is not None and str({phv00175446}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -221,6 +227,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht003091
+      filter_rows: "{phv00176880} is not None and str({phv00176880}) != '' and {phv00176011} is not None and str({phv00176011}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -260,6 +267,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001119
+      filter_rows: "{phv00086569} is not None and str({phv00086569}) != '' and {phv00086259} is not None and str({phv00086259}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086258}) + ":MESA")'
