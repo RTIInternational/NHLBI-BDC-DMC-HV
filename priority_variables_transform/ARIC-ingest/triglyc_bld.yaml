@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004123
+      filter_rows: "{phv00207661} is not None and str({phv00207661}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207667}) + ":ARIC")'
@@ -22,6 +23,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004121
+      filter_rows: "{phv00207636} is not None and str({phv00207636}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207644}) + ":ARIC")'
@@ -43,6 +45,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012511
+      filter_rows: "{phv00507551} is not None and str({phv00507551}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507546}) + ":ARIC")'
@@ -64,6 +67,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004124
+      filter_rows: "{phv00207676} is not None and str({phv00207676}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207685}) + ":ARIC")'
@@ -85,6 +89,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004122
+      filter_rows: "{phv00207649} is not None and str({phv00207649}) != '' and str({phv00207649}) not in ['A']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207655}) + ":ARIC")'
@@ -107,6 +112,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006444
+      filter_rows: "{phv00296692} is not None and str({phv00296692}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00296690}) + ":ARIC")'
@@ -128,6 +134,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012814
+      filter_rows: "{phv00512076} is not None and str({phv00512076}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -151,6 +158,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012813
+      filter_rows: "{phv00511989} is not None and str({phv00511989}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -174,6 +182,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004063
+      filter_rows: "{phv00204738} is not None and str({phv00204738}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -197,6 +206,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004064
+      filter_rows: "{phv00204877} is not None and str({phv00204877}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -220,6 +230,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012815
+      filter_rows: "{phv00512246} is not None and str({phv00512246}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
