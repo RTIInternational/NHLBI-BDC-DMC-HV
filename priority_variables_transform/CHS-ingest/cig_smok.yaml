@@ -204,6 +204,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003699
+      filter_rows: "str({phv00197474}) == '0' or (str({phv00197474}) == '1' and str({phv00197478}) in ['0', '1'])"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00197394}) + ":CHS")'
@@ -212,7 +213,7 @@
         observation_type:
           value: OMOP:4282779
         value_enum:
-          expr: case(({phv00197474} == 0, "OMOP:45883537"), ({phv00197478} == 0, "OMOP:45883458"), (True, "OMOP:40766945"))
+          expr: case(({phv00197474} == 0, "OMOP:45883537"), ({phv00197474} == 1 and {phv00197478} == 0, "OMOP:45883458"), ({phv00197474} == 1 and {phv00197478} == 1, "OMOP:40766945"))
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003700
