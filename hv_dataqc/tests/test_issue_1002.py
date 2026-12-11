@@ -836,3 +836,38 @@ class Issue706SdAfterSuspectedConversionTests(unittest.TestCase):
         result = check_c4_mean_preservation(src, out, "resting_sao2")
         self.assertEqual(result.status, "WARN")
         self.assertIn("×0.01", result.message)
+
+
+from hv_dataqc.compare.checks.n_preservation import check_c1_n_preservation  # noqa: E402
+
+
+class C1ParticipantRegistryTests(unittest.TestCase):
+    """C1 separates roster-only participants from loss, and checks references against the registry."""
+
+    def _source(self, union: int) -> dict:
+        return {"total_participants": union,
+                "participant_denominators": {"mapped_source_union_n": union},
+                "participants_by_pht": {"pht_roster": union, "pht_data": union - 81}}
+
+    def _harmonized(self, data_n: int, registry: int, **extra: int) -> dict:
+        candidates = {"Demography": data_n, "Participant": registry, **extra}
+        return {"total_participants": data_n, "metadata": {"participant_count_candidates": candidates}}
+
+    def test_roster_only_participants_are_info_not_loss(self) -> None:
+        # CHS: 81 subjects appear only in the subject file the Participant block reads.
+        results = {r.variable: r for r in check_c1_n_preservation(self._source(5612), self._harmonized(5531, 5612))}
+        self.assertEqual(results["_total"].status, "INFO")
+        self.assertIn("81 of them have no data rows", results["_total"].message)
+        self.assertEqual(results["_participant_references"].status, "PASS")
+
+    def test_data_participants_without_a_record_fail(self) -> None:
+        # MESA: Demography references 8,296 participants, Participant holds 6,429.
+        results = {r.variable: r for r in check_c1_n_preservation(
+            self._source(8296), self._harmonized(8296, 6429, MeasurementObservation=8296))}
+        self.assertEqual(results["_total"].status, "PASS")
+        self.assertEqual(results["_participant_references"].status, "FAIL")
+        self.assertIn("At least 1,867", results["_participant_references"].message)
+
+    def test_real_loss_still_fails(self) -> None:
+        results = {r.variable: r for r in check_c1_n_preservation(self._source(5612), self._harmonized(5531, 5531))}
+        self.assertEqual(results["_total"].status, "FAIL")

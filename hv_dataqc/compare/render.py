@@ -306,7 +306,11 @@ def generate_markdown_report(
             "Checks whether the total number of unique participants is preserved "
             "from source to harmonized. A small loss may indicate that the pipeline's "
             "anchor table (e.g. Demographics_Baseline) excludes participants who appear "
-            "in other source tables. Investigate with `find_participant_gap.py` on SB."
+            "in other source tables. Investigate with `find_participant_gap.py` on SB. "
+            "Participants with a Participant record but no data rows (a roster-only "
+            "subject) are INFO, not loss. `_participant_references` FAILs when a data "
+            "entity references more participants than the Participant table holds: "
+            "those references point at no Participant record."
         ),
         "C2": (
             "Checks per-variable valid-N counts. PASS means the harmonized output has "

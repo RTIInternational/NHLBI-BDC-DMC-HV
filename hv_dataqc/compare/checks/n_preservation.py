@@ -12,11 +12,66 @@ from __future__ import annotations
 from hv_dataqc.compare._common import CheckResult, fmt_n as _n
 
 
+# Entities whose participant count the harmonized extractor takes from a
+# participant column (DrugExposure / Procedure counts can fall back to rows).
+_DATA_ENTITIES = ("Demography", "MeasurementObservation", "MeasurementObservationSet",
+                  "Condition", "Observation")
+
+
 def check_c1_n_preservation(
     source: dict, harmonized: dict, fail_pct: float = 1.0,
     mapped_phts: set | None = None,
 ) -> list[CheckResult]:
-    """C1: Participant count comparison against the mapped source universe."""
+    """C1: participant counts -- data-bearing participants against the mapped
+    source universe (``_total``) and data entities against the Participant
+    registry (``_participant_references``)."""
+    results = _check_c1_total(source, harmonized, fail_pct, mapped_phts)
+    reference = _check_c1_participant_references(harmonized)
+    if reference is not None:
+        results.append(reference)
+    return results
+
+
+def _registry_and_data_counts(harmonized: dict) -> tuple[int | None, dict[str, int]]:
+    candidates = (harmonized.get("metadata") or {}).get("participant_count_candidates") or {}
+    registry = candidates.get("Participant")
+    data = {e: int(candidates[e]) for e in _DATA_ENTITIES if candidates.get(e)}
+    return (int(registry) if registry else None), data
+
+
+def _check_c1_participant_references(harmonized: dict) -> CheckResult | None:
+    """Every participant a data entity references needs a Participant record.
+
+    Counts alone prove a gap: an entity referencing more distinct participants
+    than the Participant table holds references at least the difference with
+    no record (MESA: Demography covers tables the Participant block does not).
+    """
+    registry, data = _registry_and_data_counts(harmonized)
+    if not registry or not data:
+        return None
+    over = {e: n for e, n in data.items() if n > registry}
+    detail = {"participant_records": registry, "participants_by_entity": data}
+    if over:
+        worst = max(over, key=over.get)
+        return CheckResult(
+            "C1", "_participant_references", "FAIL",
+            f"At least {_n(over[worst] - registry)} participant(s) referenced by {worst} "
+            f"({_n(over[worst])}) have no Participant record ({_n(registry)}); "
+            f"also over: {', '.join(f'{e} {_n(n)}' for e, n in sorted(over.items()) if e != worst) or 'none'}",
+            {**detail, "entities_over_registry": over},
+        )
+    return CheckResult(
+        "C1", "_participant_references", "PASS",
+        f"No data entity references more participants than the {_n(registry)} Participant records",
+        detail,
+    )
+
+
+def _check_c1_total(
+    source: dict, harmonized: dict, fail_pct: float = 1.0,
+    mapped_phts: set | None = None,
+) -> list[CheckResult]:
+    """C1 _total: data-bearing participants against the mapped source universe."""
     all_source_n = source.get("total_participants", 0)
     harmonized_n = harmonized.get("total_participants", 0)
 
@@ -101,6 +156,20 @@ def check_c1_n_preservation(
 
     if mapped_max_fallback:
         return [mapped_max_fallback]
+
+    registry, _ = _registry_and_data_counts(harmonized)
+    if harmonized_n < expected_n and registry == expected_n:
+        # Participants present only in the roster table the Participant block
+        # reads (CHS pht001447 subjects with no phenotype rows) have a
+        # Participant record and no data to harmonize: nothing was lost.
+        return [CheckResult(
+            "C1", "_total", "INFO",
+            f"All {_n(expected_n)} mapped-source participants have a Participant record; "
+            f"{_n(expected_n - harmonized_n)} of them have no data rows (data-bearing participants "
+            f"{_n(harmonized_n)}){pht_note}",
+            {**detail_base, "participant_records": registry,
+             "participants_without_data": expected_n - harmonized_n},
+        )]
 
     if harmonized_n < expected_n:
         loss_pct = round((expected_n - harmonized_n) / expected_n * 100, 1)

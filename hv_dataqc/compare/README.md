@@ -60,7 +60,7 @@ file, and YAML directory used.
 | Check | Name | What It Tests |
 |-------|------|---------------|
 | `CROSSWALK` | Crosswalk Resolution Failures | Per-variable FAIL when a source-column lookup is ambiguous across PHTs and the YAML/cache can't pin it. Emitted before C1–C12 and causes those checks to skip for the affected harmonized variable. |
-| C1 | N Preservation | Harmonized participant count matches the mapped source participant universe |
+| C1 | N Preservation | `_total`: data-bearing participants match the mapped source universe (participants with a Participant record but no data rows are INFO). `_participant_references`: no data entity references more participants than the Participant table holds |
 | C2 | N Loss Detection | Per-variable valid-N: harmonized should preserve source N |
 | C3 | Missing Value Accounting | Missing rate stable between source and harmonized |
 | C4 | Mean Preservation | Continuous mean within tolerance (no unit conversion) |
