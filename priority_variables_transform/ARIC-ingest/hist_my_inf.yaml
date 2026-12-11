@@ -836,7 +836,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: "str({phv00512099}) in ['0', '1', 'M']"
+      filter_rows: "str({phv00512099}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -849,7 +849,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            M: UNKNOWN
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
         # associated_evidence:
