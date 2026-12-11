@@ -1,28 +1,5 @@
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht012853
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519789}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519789}) + ":ARIC EXAM 1")'
-        age_at_observation:
-          expr: "{phv00519795} * 365"
-        observation_type:
-          value: OBA:VT0000180
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht012853
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00519812
-                unit:
-                  value: "mg/dL"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht006444
       slot_derivations:
         associated_participant:
@@ -129,29 +106,6 @@
                 value_decimal:
                   populated_from: phv00519813
                   missing_values: ['A']
-                unit:
-                  value: "mg/dL"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht012853
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519789}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519789}) + ":ARIC EXAM 5")'
-        age_at_observation:
-          expr: "{phv00519799} * 365"
-        observation_type:
-          value: OBA:VT0000180
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht012853
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00519816
                 unit:
                   value: "mg/dL"
 - class_derivations:
