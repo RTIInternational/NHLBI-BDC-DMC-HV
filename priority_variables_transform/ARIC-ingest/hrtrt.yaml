@@ -309,6 +309,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004044
+      filter_rows: "is_numeric({phv00203507}) and {phv00203507} < 999"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203520}) + ":ARIC")'
@@ -518,6 +519,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004045
+      filter_rows: "is_numeric({phv00203655}) and {phv00203655} < 999"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203668}) + ":ARIC")'
@@ -708,6 +710,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004045
+      filter_rows: "is_numeric({phv00203656}) and {phv00203656} < 999"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203668}) + ":ARIC")'
