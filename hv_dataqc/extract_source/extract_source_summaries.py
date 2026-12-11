@@ -62,6 +62,7 @@ from hv_dataqc.hv_dataqc_common import (
 )
 from hv_dataqc.compare.expr_eval import source_value_after_spec
 from hv_dataqc.extract_source.scan_yaml_phv_pairs import (
+    scan_yaml_for_data_phvs,
     scan_yaml_for_phv_pairs,
     scan_yaml_for_phvs,
     scan_yaml_for_value_rules,
@@ -1004,11 +1005,13 @@ def main(argv: list[str] | None = None) -> None:
         # ------------------------------------------------------------------
         phv_pairs: list[tuple[str, str]] = []
         yaml_phvs: set[str] = set()
+        data_yaml_phvs: set[str] = set()
         after_spec_rules: dict[tuple[str, str], Any] = {}
         if args.yaml_dir:
             yaml_dir_path = Path(args.yaml_dir)
             if yaml_dir_path.is_dir():
                 yaml_phvs = scan_yaml_for_phvs(yaml_dir_path)
+                data_yaml_phvs = scan_yaml_for_data_phvs(yaml_dir_path)
                 for phv, (rule_expr, rule_filter, rule_missing) in scan_yaml_for_value_rules(yaml_dir_path).items():
                     apply = source_value_after_spec(rule_expr, rule_filter, phv, rule_missing)
                     name = phv_name_map.get(phv, "").lower()
@@ -1079,6 +1082,7 @@ def main(argv: list[str] | None = None) -> None:
         participant_ids: set[str] = set()
         participants_by_pht: dict[str, int] = {}   # unique participant count per PHT
         mapped_source_participant_ids: set[str] = set()
+        mapped_data_participant_ids: set[str] = set()
         mapped_source_phts: set[str] = set()
         mapped_participants_by_pht: dict[str, int] = {}
         rows_per_visit_combined: dict[str, int] = {}
@@ -1152,6 +1156,8 @@ def main(argv: list[str] | None = None) -> None:
                         if (phv_to_pht.get(phv, pht_label) == pht_label)
                         and (phv in cols_lower or phv_name_map.get(phv, "").lower() in cols_lower)
                     }
+                    if table_phvs & data_yaml_phvs:
+                        mapped_data_participant_ids.update(pht_participant_ids)
                     if table_phvs:
                         mapped_source_phts.add(pht_label)
                         mapped_participants_by_pht[pht_label] = n_unique_here
@@ -1236,6 +1242,7 @@ def main(argv: list[str] | None = None) -> None:
             participant_denominators.update({
                 "mapped_source_phts": sorted(mapped_source_phts),
                 "mapped_source_union_n": len(mapped_source_participant_ids),
+                "mapped_data_union_n": len(mapped_data_participant_ids),
                 "mapped_source_max_pht": mapped_max_pht,
                 "mapped_source_max_pht_n": mapped_participants_by_pht[mapped_max_pht],
             })

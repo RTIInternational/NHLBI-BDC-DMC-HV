@@ -64,6 +64,46 @@ def scan_yaml_for_phvs(yaml_dir: Path) -> set[str]:
     return phvs
 
 
+# Blocks that register people, visits or the study: they read the roster and
+# visit tables, so a participant they reach need not have any data rows.
+_REGISTRY_CLASSES = frozenset({"Participant", "Person", "Visit", "ResearchStudy"})
+
+
+def scan_yaml_for_data_phvs(yaml_dir: Path) -> set[str]:
+    """PHV accessions referenced by data blocks: every top-level class but the registry ones.
+
+    The participants of the tables these PHVs live in are the ones the
+    harmonized data entities can hold (C1 ``_total``).
+    """
+    phvs: set[str] = set()
+
+    def _collect(value: Any) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                _collect(key)
+                _collect(item)
+        elif isinstance(value, list):
+            for item in value:
+                _collect(item)
+        elif isinstance(value, str):
+            phvs.update(m.group(1).lower() for m in _PHV_ANY_RE.finditer(value))
+
+    for yaml_file in sorted(yaml_dir.rglob("*.yaml")):
+        try:
+            docs = list(yaml.safe_load_all(yaml_file.read_text(encoding="utf-8", errors="replace")))
+        except (OSError, yaml.YAMLError):
+            continue
+        for doc in docs:
+            for block in doc if isinstance(doc, list) else [doc]:
+                derivations = block.get("class_derivations") if isinstance(block, dict) else None
+                if not isinstance(derivations, dict):
+                    continue
+                for class_name, body in derivations.items():
+                    if class_name not in _REGISTRY_CLASSES:
+                        _collect(body)
+    return phvs
+
+
 def scan_yaml_for_phv_pairs(yaml_dir: Path) -> list[tuple[str, str]]:
     """Return deduplicated canonical (phv_a, phv_b) pairs from multi-PHV conditions.
 
@@ -206,7 +246,9 @@ def scan_yaml_for_value_rules(
                 if len(phvs) == 1:
                     phv = next(iter(phvs))
                     flt = " and ".join(f"({f})" for f in filters) if filters else None
-                    raw_mv = slot.get("missing_values")
+                    # linkml-map reads missing_values on a populated_from slot
+                    # only; expr and unit_conversion take other branches.
+                    raw_mv = None if expr or slot.get("unit_conversion") else slot.get("missing_values")
                     if raw_mv is None:
                         raw_mv = []
                     elif not isinstance(raw_mv, list):

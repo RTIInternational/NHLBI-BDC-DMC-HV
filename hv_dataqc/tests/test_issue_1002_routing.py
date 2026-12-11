@@ -228,8 +228,16 @@ class ThreeColumnFilterTests(unittest.TestCase):
         self.assertIsNone(_filter_rows_kept_from_joints(FHX_FILTER, C, _fhx_summary(), joints))
 
     def test_no_count_when_the_value_column_test_keeps_blanks(self) -> None:
-        loose = FHX_FILTER.replace("['0', '1', '9']", "['0', '1', '9', '']")
+        loose = FHX_FILTER.replace(
+            f"str({{{C}}}) in ['0', '1', '9']", f"({{{C}}} is None or str({{{C}}}) in ['0', '1', '9'])"
+        )
         self.assertIsNone(_filter_rows_kept_from_joints(loose, C, _fhx_summary(), FHX_JOINTS))
+
+    def test_a_blank_is_none_so_str_of_it_matches_no_listed_code(self) -> None:
+        # linkml-map: a blank cell is None and str(None) is None, so even a
+        # list holding '' rejects it.
+        loose = FHX_FILTER.replace("['0', '1', '9']", "['0', '1', '9', '']")
+        self.assertIsNotNone(_filter_rows_kept_from_joints(loose, C, _fhx_summary(), FHX_JOINTS))
 
 
 ROUTED_YAML = f"""

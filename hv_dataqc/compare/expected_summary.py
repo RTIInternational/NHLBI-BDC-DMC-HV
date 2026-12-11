@@ -786,6 +786,7 @@ def _expected_summary_from_case_entry(
     """
     counts: dict[str, int] = {}
     explicit_count = 0
+    unknown_claims = False
     saw_branch = False
     table_total = int(src_summary.get("n_total", 0) or src_summary.get("n_valid", 0) or 0)
     pht = str(src_summary.get("_pht", "") or "")
@@ -817,7 +818,7 @@ def _expected_summary_from_case_entry(
             if condition == "True":
                 if is_null_branch:
                     continue
-                if table_total <= 0:
+                if table_total <= 0 or unknown_claims:
                     return None
                 default_count = max(table_total - explicit_count, 0)
                 counts[output_key] = counts.get(output_key, 0) + default_count
@@ -835,14 +836,17 @@ def _expected_summary_from_case_entry(
                         claimed[(single, code)] = code_counts[code]
                         single_keys.add((single, normalize_category_key(_normalize_code(code))))
                     explicit_phvs.add(single)
+                    # A null arm's rows are claimed too: a later True arm
+                    # must not count them.
+                    explicit_count += n
                     if not is_null_branch:
                         counts[output_key] = counts.get(output_key, 0) + n
-                        explicit_count += n
                     continue
 
             if is_null_branch:
-                # A null branch we cannot evaluate leaves the claims unknown;
-                # keep the existing behaviour (it emits nothing).
+                # A null branch we cannot evaluate claims an unknown number
+                # of rows: a later True arm's count is then unknown.
+                unknown_claims = True
                 continue
 
             # Extract all PHV references including == and in() patterns
@@ -1009,6 +1013,33 @@ def _spec_references_code(entry: dict, code: str) -> bool:
     return any(isinstance(t, str) and token.search(t) for t in texts)
 
 
+def _moments_from_value_counts(counts: dict) -> dict | None:
+    """Mean, SD, min, max and median of complete per-value counts; None if a value is not a number."""
+    try:
+        pairs = sorted((float(code), int(n)) for code, n in counts.items() if int(n) > 0)
+    except (TypeError, ValueError):
+        return None
+    total = sum(n for _, n in pairs)
+    if not pairs:
+        return None
+    mean = sum(v * n for v, n in pairs) / total
+    var = (sum(n * (v - mean) ** 2 for v, n in pairs) / (total - 1)) if total > 1 else 0.0
+
+    def _at(pos: int) -> float:
+        run = 0
+        for v, n in pairs:
+            run += n
+            if pos < run:
+                return v
+        return pairs[-1][0]
+
+    median = (_at((total - 1) // 2) + _at(total // 2)) / 2
+    return {
+        "mean": round(mean, 4), "sd": round(math.sqrt(var), 4),
+        "min": pairs[0][0], "max": pairs[-1][0], "median": round(median, 4), "_n": total,
+    }
+
+
 def strip_declared_missing_codes(summary: dict, codes: set[str] | None, entry: dict) -> dict:
     """Count source rows holding a dictionary-declared missing code as missing.
 
@@ -1065,27 +1096,10 @@ def strip_declared_missing_codes(summary: dict, codes: set[str] | None, entry: d
             for stale in ("p5", "p25", "p75", "p95", "q1", "q3"):
                 out.pop(stale, None)
             out["n_distinct"] = len(kept)
-            try:
-                pairs = sorted((float(code), n) for code, n in kept.items() if n > 0)
-            except ValueError:
-                pairs = []
-            total = sum(n for _, n in pairs)
-            if pairs and total == n_valid:
-                mean = sum(v * n for v, n in pairs) / total
-                var = (sum(n * (v - mean) ** 2 for v, n in pairs) / (total - 1)) if total > 1 else 0.0
-                def _at(pos: int) -> float:
-                    run = 0
-                    for v, n in pairs:
-                        run += n
-                        if pos < run:
-                            return v
-                    return pairs[-1][0]
-
-                median = (_at((total - 1) // 2) + _at(total // 2)) / 2
-                out.update(
-                    mean=round(mean, 4), sd=round(math.sqrt(var), 4),
-                    min=pairs[0][0], max=pairs[-1][0], median=round(median, 4),
-                )
+            moments = _moments_from_value_counts(kept)
+            if moments and moments["_n"] == n_valid:
+                moments.pop("_n")
+                out.update(moments)
     out["_declared_missing_removed"] = removed
     return out
 
@@ -1301,6 +1315,14 @@ def _apply_filter_rows(
         }
     else:
         filtered["value_counts"] = kept
+        # The moments must describe the kept rows too, or an exact N would
+        # carry the whole column's mean and SD.
+        for stale in ("p5", "p25", "p75", "p95", "q1", "q3", "mean", "sd", "min", "max", "median"):
+            filtered.pop(stale, None)
+        moments = _moments_from_value_counts(kept)
+        if moments:
+            moments.pop("_n")
+            filtered.update(moments)
     filtered["n_total"] = total
     filtered["n_valid"] = total
     filtered["n_missing"] = 0

@@ -336,13 +336,14 @@ def _synthesize(source: dict, yaml_dir: Path, phv_names: dict[str, str] | None =
         out.rows[label] = sum(k for _, k in parts)
         lows: list[int] = []
         highs: list[int] = []
+        unkeyed_high = 0
         keyed = False
         for b, k in parts:
             participants = participants_by_pht.get(b.pht)
             table_rows = int(rows_by_pht.get(b.pht, 0))
             if participants is None or not _participant_keyed(b):
                 lows.append(k)
-                highs.append(k)
+                unkeyed_high += k
                 continue
             keyed = True
             if int(participants) == table_rows:
@@ -359,8 +360,11 @@ def _synthesize(source: dict, yaml_dir: Path, phv_names: dict[str, str] | None =
             continue
         lo = max(lows)
         hi = sum(highs)
+        # The participant cap bounds participant-keyed Visit ids only; ids of
+        # other blocks are counted in rows, not participants.
         if len(parts) > 1 and isinstance(total_participants, int):
             hi = min(hi, total_participants)
+        hi = max(hi + unkeyed_high, lo)
         if lo == hi:
             out.distinct[label] = lo
         elif any(not b.label for b, _ in parts):

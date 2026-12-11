@@ -388,5 +388,61 @@ class ReviewFindingsPR1006SecondPassTests(unittest.TestCase):
         self.assertEqual(rules["phv00000001"], (None, None, ("-98", "-99")))
 
 
+class AuditFindingsTests(unittest.TestCase):
+    """Own audit of PR #1006: linkml-map semantics and row populations."""
+
+    def test_numeric_string_compares_like_linkml_map(self) -> None:
+        from hv_dataqc.compare.expr_eval import source_value_after_spec
+
+        apply = source_value_after_spec("case(({phv1} == '0', 0), ({phv1} == '2', 1))", None, "phv1")
+        self.assertEqual(apply(0), 0)
+        self.assertEqual(apply(2), 1)
+        self.assertIsNone(apply(1))
+
+    def test_blank_is_none_in_filters(self) -> None:
+        from hv_dataqc.compare.expr_eval import codes_passing, parse_filters
+
+        parsed = parse_filters("{phv1} not in [9]")
+        self.assertEqual(codes_passing(parsed, "phv1", ["1", "9", "nan"]), {"1"})
+
+    def test_missing_values_ignored_on_expr_slots(self) -> None:
+        from hv_dataqc.compare.expr_eval import source_value_after_spec
+
+        self.assertEqual(source_value_after_spec("{phv1} * 1", None, "phv1", ["-99"])(-99), -99)
+        self.assertIsNone(source_value_after_spec(None, None, "phv1", ["-99"])(-99))
+
+    def test_null_case_arm_rows_are_not_given_to_the_default(self) -> None:
+        from hv_dataqc.compare.expected_summary import _expected_summary_from_case_entry
+
+        summary = {"type": "categorical", "n_total": 100, "n_valid": 100,
+                   "distribution": {"9": {"n": 10}, "1": {"n": 10}, "0": {"n": 80}}}
+        entry = {"phv_id": "phv1", "value_exprs": [
+            "case(({phv1} == 9, None), ({phv1} == 1, 'PRESENT'), (True, 'ABSENT'))"]}
+        expected = _expected_summary_from_case_entry(entry, summary, {"phv1": summary})
+        self.assertEqual(expected["distribution"]["ABSENT"]["n"], 80)
+
+    def test_exact_filter_recomputes_moments(self) -> None:
+        from hv_dataqc.compare.expected_summary import _apply_filter_rows
+
+        summary = {"type": "continuous", "n_total": 4, "n_valid": 4, "mean": 3.0, "sd": 2.0,
+                   "value_counts": {"1": 1, "2": 1, "5": 2}}
+        out, limitation, _ = _apply_filter_rows(
+            {"phv_id": "phv1", "filter_rows": "{phv1} in [1, 2]"}, summary)
+        self.assertIsNone(limitation)
+        self.assertEqual(out["n_valid"], 2)
+        self.assertEqual(out["mean"], 1.5)
+        self.assertEqual(out["max"], 2.0)
+
+    def test_c14_ignores_copies_that_only_cross_consent_groups(self) -> None:
+        from hv_dataqc.compare.checks.duplicate_rows import check_c14_duplicate_rows
+
+        stats = {"n_total_rows": 20, "n_duplicate_rows": 20, "n_duplicate_groups": 10, "n_excess_rows": 10,
+                 "pct_duplicated": 100.0,
+                 "per_consent_group": {"c1": {"n_rows": 10, "n_excess_rows": 0},
+                                       "c2": {"n_rows": 10, "n_excess_rows": 0}}}
+        variables = {r.variable for r in check_c14_duplicate_rows({"duplicate_stats": {"Participant": stats}})}
+        self.assertNotIn("Participant_duplicates", variables)
+
+
 if __name__ == "__main__":
     unittest.main()

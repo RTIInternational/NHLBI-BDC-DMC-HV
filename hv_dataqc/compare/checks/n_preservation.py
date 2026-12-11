@@ -166,17 +166,32 @@ def _check_c1_total(
 
     registry, _ = _registry_and_data_counts(harmonized)
     if harmonized_n < expected_n and registry == expected_n:
-        # Participants present only in the roster table the Participant block
-        # reads (CHS pht001447 subjects with no phenotype rows) have a
-        # Participant record and no data to harmonize: nothing was lost.
-        return [CheckResult(
-            "C1", "_total", "INFO",
-            f"All {_n(expected_n)} mapped-source participants have a Participant record; "
-            f"{_n(expected_n - harmonized_n)} of them have no data rows (data-bearing participants "
-            f"{_n(harmonized_n)}){pht_note}",
-            {**detail_base, "participant_records": registry,
-             "participants_without_data": expected_n - harmonized_n},
-        )]
+        # The mapped universe includes the roster table the Participant block
+        # reads, so the registry equals it by construction. Only the union of
+        # the tables data blocks read says whether the gap is roster-only
+        # subjects (CHS pht001447) or lost data.
+        data_n = denominators.get("mapped_data_union_n")
+        detail_base = {**detail_base, "participant_records": registry}
+        if data_n is None:
+            return [CheckResult(
+                "C1", "_total", "WARN",
+                f"{_n(expected_n - harmonized_n)} of {_n(expected_n)} mapped-source participants have "
+                f"no data rows (data-bearing participants {_n(harmonized_n)}). The source extract does "
+                "not separate roster-only subjects from lost data; re-extract to tell them apart"
+                f"{pht_note}",
+                {**detail_base, "participants_without_data": expected_n - harmonized_n},
+            )]
+        detail_base["mapped_data_union_n"] = data_n
+        if harmonized_n >= data_n:
+            return [CheckResult(
+                "C1", "_total", "INFO",
+                f"All {_n(expected_n)} mapped-source participants have a Participant record; "
+                f"{_n(expected_n - data_n)} appear only in tables no data block reads (data-bearing "
+                f"participants {_n(harmonized_n)} of {_n(data_n)} in data tables){pht_note}",
+                {**detail_base, "participants_without_data": expected_n - harmonized_n},
+            )]
+        expected_n, denominator_basis = data_n, "mapped_data_union"
+        detail_base.update(source_n=data_n, denominator_basis=denominator_basis)
 
     if harmonized_n < expected_n:
         loss_pct = round((expected_n - harmonized_n) / expected_n * 100, 1)

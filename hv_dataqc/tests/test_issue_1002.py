@@ -855,10 +855,26 @@ class C1ParticipantRegistryTests(unittest.TestCase):
 
     def test_roster_only_participants_are_info_not_loss(self) -> None:
         # CHS: 81 subjects appear only in the subject file the Participant block reads.
-        results = {r.variable: r for r in check_c1_n_preservation(self._source(5612), self._harmonized(5531, 5612))}
+        source = self._source(5612)
+        source["participant_denominators"]["mapped_data_union_n"] = 5531
+        results = {r.variable: r for r in check_c1_n_preservation(source, self._harmonized(5531, 5612))}
         self.assertEqual(results["_total"].status, "INFO")
-        self.assertIn("81 of them have no data rows", results["_total"].message)
+        self.assertIn("81 appear only in tables no data block reads", results["_total"].message)
         self.assertEqual(results["_participant_references"].status, "PASS")
+
+    def test_loss_from_data_tables_is_not_excused_by_the_roster(self) -> None:
+        # The registry equals the mapped universe by construction; a shortfall
+        # against the tables data blocks read is still a loss.
+        source = self._source(5612)
+        source["participant_denominators"]["mapped_data_union_n"] = 5612
+        results = {r.variable: r for r in check_c1_n_preservation(source, self._harmonized(5531, 5612))}
+        self.assertEqual(results["_total"].status, "FAIL")
+        self.assertIn("mapped_data_union", results["_total"].message)
+
+    def test_without_the_data_union_the_gap_is_a_warning(self) -> None:
+        results = {r.variable: r for r in check_c1_n_preservation(self._source(5612), self._harmonized(5531, 5612))}
+        self.assertEqual(results["_total"].status, "WARN")
+        self.assertIn("re-extract", results["_total"].message)
 
     def test_data_participants_without_a_record_fail(self) -> None:
         # MESA: Demography references 8,296 participants, Participant holds 6,429.

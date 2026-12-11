@@ -98,7 +98,7 @@ def _is_numeric(value: Any) -> bool:
 
 
 _FUNCS = {
-    "str": lambda v: "None" if v is None else str(v),
+    "str": lambda v: None if v is None else str(v),
     "int": lambda v: int(float(v)),
     "float": float,
     "is_numeric": _is_numeric,
@@ -286,7 +286,27 @@ def nulls_rows_by_other_column(expr: str, phv: str) -> bool:
     return False
 
 
+def _coerce_numeric(left: Any, right: Any) -> tuple[Any, Any]:
+    """linkml-map's comparison coercion: a numeric string takes the other operand's number type.
+
+    ``1 == '1'`` is True there and ``'1.0' == 1`` is False (``int('1.0')``
+    fails), as in linkml_map.utils.eval_utils._maybe_coerce_numeric.
+    """
+    if type(left) is type(right):
+        return left, right
+    for num, text, num_first in ((left, right, True), (right, left, False)):
+        if isinstance(num, (int, float)) and not isinstance(num, bool) and isinstance(text, str):
+            try:
+                coerced = type(num)(text)
+            except (TypeError, ValueError):
+                return left, right
+            return (num, coerced) if num_first else (coerced, num)
+    return left, right
+
+
 def _compare(op: ast.cmpop, left: Any, right: Any) -> bool:
+    if isinstance(op, (ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE)):
+        left, right = _coerce_numeric(left, right)
     if isinstance(op, ast.Eq):
         return left == right
     if isinstance(op, ast.NotEq):
@@ -295,10 +315,11 @@ def _compare(op: ast.cmpop, left: Any, right: Any) -> bool:
         return left is right
     if isinstance(op, ast.IsNot):
         return left is not right
+    # linkml-map propagates None through in / not in, and None is falsy.
     if isinstance(op, ast.In):
-        return left in right
+        return left is not None and left in right
     if isinstance(op, ast.NotIn):
-        return left not in right
+        return left is not None and left not in right
     if left is None or right is None:
         return False
     try:
@@ -327,6 +348,11 @@ def _typed(code: str) -> Any:
     return number
 
 
+def _blank_or_typed(code: str) -> Any:
+    """A blank cell reaches a linkml-map expression as None; any other code typed."""
+    return None if str(code) in _BLANK_CODES else _typed(code)
+
+
 def codes_passing(parsed: ParsedFilter, phv: str, codes: list[str]) -> set[str] | None:
     """Return the subset of *codes* of *phv* that pass the filter.
 
@@ -339,7 +365,7 @@ def codes_passing(parsed: ParsedFilter, phv: str, codes: list[str]) -> set[str] 
     passing: set[str] = set()
     try:
         for code in codes:
-            if _eval(parsed.tree, {name: _typed(code)}):
+            if _eval(parsed.tree, {name: _blank_or_typed(code)}):
                 passing.add(code)
     except (UnsupportedFilter, TypeError, ValueError, ZeroDivisionError):
         return None
@@ -362,7 +388,7 @@ def rows_passing(parsed: ParsedFilter | None, counts_by_cell: dict[tuple[str, ..
     total = 0
     try:
         for cell, n in counts_by_cell.items():
-            env = {f"__{phv}__": _typed(code) for phv, code in zip(canon, cell)}
+            env = {f"__{phv}__": _blank_or_typed(code) for phv, code in zip(canon, cell)}
             if _eval(parsed.tree, env):
                 total += int(n)
     except (UnsupportedFilter, TypeError, ValueError, ZeroDivisionError):
@@ -464,9 +490,9 @@ def source_value_after_spec(
 ):
     """Return f(raw) -> raw-unit value the spec emits for one column, None if it emits none.
 
-    *missing_values* is the slot's ``missing_values``. linkml-map nulls a value
-    whose string form is listed: the raw value of a ``populated_from`` slot,
-    the computed value of an ``expr`` slot. Dictionary-declared codes the
+    *missing_values* is the slot's ``missing_values``. linkml-map nulls a raw
+    value whose string form is listed, on a ``populated_from`` slot only (its
+    ``expr`` branch never consults the list). Dictionary-declared codes the
     slot does not list are emitted like any other value.
 
     Applies the block's ``filter_rows`` and its value ``case()``: an arm that
@@ -525,11 +551,8 @@ def source_value_after_spec(
                 return None
             if not any(isinstance(n, ast.Name) and n.id == name for n in ast.walk(value)):
                 constant = _eval(value, env)
-                if str(constant) in missing:
-                    return None
                 return constant / factor if isinstance(constant, (int, float)) and factor else constant
-            emitted = raw if factor == 1.0 else raw * factor
-            return None if str(emitted) in missing else raw
+            return raw
         return None
 
     def _keeps_row(raw: Any) -> bool:

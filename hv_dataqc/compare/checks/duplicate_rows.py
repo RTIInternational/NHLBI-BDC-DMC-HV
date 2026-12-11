@@ -61,6 +61,22 @@ def check_c14_duplicate_rows(harmonized: dict) -> list[CheckResult]:
         results.extend(_extra_integrity_results(entity, stats))
         if n_dup == 0:
             continue
+        # Copies of a row in another consent group are reported by C18 and
+        # _cross_consent_copies; here only copies inside one group count.
+        cross_note = ""
+        per_group = stats.get("per_consent_group")
+        if isinstance(per_group, dict) and per_group and "n_excess_rows" in stats:
+            within = sum(
+                int(g.get("n_excess_rows", 0) or 0) for g in per_group.values() if isinstance(g, dict)
+            )
+            across = max(int(stats["n_excess_rows"]) - within, 0)
+            if within == 0:
+                continue
+            if across:
+                cross_note = (
+                    f" {across} of the excess copies are across consent groups "
+                    "(see C18 and _cross_consent_copies); the rest are inside one group."
+                )
 
         all_ok = False
         top_concepts = stats.get("top_duplicate_concepts", [])
@@ -79,7 +95,7 @@ def check_c14_duplicate_rows(harmonized: dict) -> list[CheckResult]:
             + (f"; {int(stats['n_excess_rows'])} excess copies, {float(stats.get('pct_excess', 0)):.1f}%"
                if "n_excess_rows" in stats else "")
             + ")."
-            f"{top_hint} "
+            f"{top_hint}{cross_note} "
             "Likely cause: multi-block YAML without discriminating condition, or "
             "populated_from table scope wider than intended.",
             {
