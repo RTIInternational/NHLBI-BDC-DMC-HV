@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008729
+      filter_rows: "{phv00401228} is not None and str({phv00401228}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -34,6 +35,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008731
+      filter_rows: "{phv00401479} is not None and str({phv00401479}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
@@ -67,6 +69,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
+      filter_rows: "str({phv00403608}) in ['1. Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
@@ -90,6 +93,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
+      filter_rows: "str({phv00403609}) in ['1. Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
@@ -113,6 +117,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
+      filter_rows: "str({phv00403610}) in ['1. Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
@@ -136,6 +141,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
+      filter_rows: "str({phv00403611}) in ['1. Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
@@ -159,6 +165,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
+      filter_rows: "str({phv00403612}) in ['1. Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
@@ -182,6 +189,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
+      filter_rows: "str({phv00403613}) in ['1. Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
