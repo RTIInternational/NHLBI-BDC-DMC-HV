@@ -1,0 +1,9 @@
+concept_id	curie	role	qualifier	is_default	answer_value	implies_slots	label	synonyms	use_when	notes	verified
+albumin_blood	OBA:2050068	observation_type		yes			Albumin in blood				OLS 2026-12-03
+albumin_blood	OMOP:3024561	observation_type	specimen=serum,plasma	no			Albumin in serum or plasma			Serum and plasma share one code in OMOP.	legacy
+glucose_bloood	OMOP:3004249	observation_type		yes			Glucose in blood				Athena 2026-12-03
+systolic_bp	OMOP:3012888	observation_type	position=sitting	yes		body_position=SITTING_POSITION	Systolic, sitting	SBP			Athena 2026-12-03
+fev1	OMOP:3011708	observation_type		yes			FEV1				Athena 2026-12-03
+fev1	OMOP:3005600	observation_type	timing=post_bronchodilator	no		context.relative_timing=AFTER;context.activity.activity_type=BRONCHODILATOR_MEDICATION_USE	FEV1 after bronchodilator				Athena 2026-12-03
+education_level	OMOP:4022643	observation_type		yes			Educational attainment				BDC-HM 2026-12-03
+education_level	EDUCATION_ACCESS	category					Education access				BDC-HM 2026-12-03

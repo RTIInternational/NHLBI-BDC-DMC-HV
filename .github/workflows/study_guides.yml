@@ -1,0 +1,76 @@
+name: Study Guide Checks
+
+on:
+  pull_request:
+    paths:
+      - 'study_guide_VT/**'
+      - '.github/workflows/study_guides.yml'
+  workflow_dispatch:
+
+jobs:
+  check-guides:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pytest pyyaml
+
+      # Offline: fixtures run against tools/fixtures/bdchm-mini.yaml. One test fetches the pinned
+      # BDC-HM and skips when the network is unavailable.
+      - name: Run checker unit tests
+        run: python -m pytest -q study_guide_VT/tools/
+
+      # concept_ids on the PR base are the immutability baseline: each must still exist (retired is fine).
+      # A base without concept_id columns (the v1 format) yields an empty baseline, which is warned about:
+      # with no baseline, a deleted concept_id is not caught.
+      - name: Collect base-branch concept_ids
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          : > base_ids.txt
+          if [ -z "$BASE" ]; then
+            echo "::warning::no pull-request base (manual run): the immutability baseline is empty, so a deleted concept_id is not caught"
+          else
+            git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+            python study_guide_VT/tools/check_guides.py --emit-ids \
+              --guides "$RUNNER_TEMP/base/study_guide_VT" > base_ids.txt
+            if [ -d "$RUNNER_TEMP/base/study_guide_VT" ] && ! grep -q . base_ids.txt; then
+              echo "::warning::the base has study_guide_VT/ but no concept_ids (v1 format?): the immutability baseline is empty"
+            fi
+          fi
+          echo "$(grep -c . base_ids.txt || true) baseline concept_ids"
+
+      # BDC-HM is the commit manifest.tsv pins (the checker's default), so a PR that moves the pin is
+      # checked against the commit it moves to.
+      - name: Check study guides
+        run: |
+          python study_guide_VT/tools/check_guides.py \
+            --baseline-ids base_ids.txt \
+            --gaps-out hm_gaps.tsv \
+            2>&1 | tee check-guides-output.txt
+          STATUS="${PIPESTATUS[0]}"
+          {
+            echo "## Study guide check"
+            echo '```'
+            tail -n 60 check-guides-output.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$STATUS"
+
+      - name: Upload findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-guide-findings
+          path: |
+            check-guides-output.txt
+            hm_gaps.tsv
+          if-no-files-found: ignore

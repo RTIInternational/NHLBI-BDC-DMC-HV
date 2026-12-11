@@ -1,0 +1,85 @@
+class	slot	value	example_descriptions
+Condition	age_at_condition_end		AGE WHEN ASTHMA STOPPED|Asthma: If you no longer have asthma at what age did it stop
+Condition	age_at_condition_start		Q4d1. Stroke or cerebrovascular age at diagnosis [Neurological History Form. NHX]|AGE WHEN ASTHMA STARTED|AGE WHEN EMPHYSEMA STARTED|AGE WHEN CHRONIC BRONCHITIS STARTED|Asthma: At about what age did asthma start|Q9b. Age first told you had chronic lung disease? [Visit 1] [Personal and Family Health History Form, PFH]|Age first told had diabetes|Days enrollment to F33 Pulmonary Embolism|Days enrollment to PAD
+Condition	age_at_condition_report		Age at visit 1 [Cohort. Visit 1]
+Condition	associated_evidence		Atrial fibrillation flag [ECG data. Visit 4]|BODY MASS INDEX, WHO CATEGORIES: 3=GRADE 2 OVERWEIGHT|ECG LEFT VENTRICULAR HYPERTROPHY|ANGINA BY ROSE QUESTIONNAIRE
+Condition	associated_participant		De-identified ARIC subject ID|SHARE ID NUMBER|WHI dbGaP Subject ID
+Condition	associated_visit		Atrial fibrillation  [Atrial Fibrillation. ATRFIB21. Visit 2]|Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]|Exam number|VISIT
+Condition	condition_provenance	PATIENT_SELF_REPORT	Self-Report Atrial Fibrillation by the End of V7 [Cohort Status Derived Variables. STATUS71. Visit 7]|HAS/HAD VALVULAR HEART DISEASE?|EMPHYSEMA: SELF-REPORT|[Medical care]. Heart attack? Q8i [Personal History Form. PHXA04. Visit 3]
+Condition	condition_provenance	PATIENT_SELF_REPORT_DR_CONFIRMED	[Medical history]. Have you ever been told by a physician that you had a stroke, slight stroke, transient ischemic attack or transient ischemic attack [TIA]? Q1 [TIA/Stroke. TIAB03. Visit 1]|Emphysema diagnosed by a health professional reported|Cardiovascular disease ever
+Condition	condition_provenance	PHYSICIAN_ADJUDICATION	ENDPT - ASTHMA|PERIPHERAL ARTERIAL DISEASE ENDPNT
+Condition	condition_provenance	INFORMANT_INTERVIEW	A. History. EVER HAD STROKE Q18 [Informant Interview Form, IFI]
+Condition	condition_provenance	DEATH_RECORD	OTHER HEART DISEASE? Q6E [Coroner /Medical Examiner Form]|Myocardial infarction IN LAST FOUR WEEKS Q15B [Coroner /Medical Examiner Form]
+Condition	condition_provenance	STUDY_RECORD	Atrial fibrillation flag [ECG data. Visit 4]|Myocardial infarction, by Minnesota code [ECG data. Visit 2]
+Condition	condition_provenance	HEALTH_RECORD	PE BASED ON HOSP DISCHARGE SUMMARY DIAGNOSIS|PAD based on: Amputation of one or more toes or part of the lower extremity because of ischemia or gangrene|Section 3: Medical History. Respiratory. Asthma [Heart Failure Hospital Record Abstraction Form, HFA]|Angina based on: 70% or greater obstruction of any coronary artery on angiography on this admission
+Condition	condition_provenance	WORKING_DIAGNOSIS	CLINICAL DIAGNOSTIC IMPRESSION: OTHER HEART DISEASE: MITRAL VALVE DISEASE|CDI-OTHER PERIPHERAL VASCULAR DISEASE
+Condition	condition_provenance	PATIENT_MEDICATION_REPORT	COPD Med Use - self/scanned (ever COPD by MD diag)
+Condition	condition_severity		BODY EXAMINATION: DEGREE OF OBESITY|F136 TTE LVH
+Condition	condition_severity	MILD	BODY EXAMINATION: DEGREE OF OBESITY: 1=SLIGHT|F136 TTE LVH: Mild
+Condition	condition_severity	MODERATE	BODY EXAMINATION: DEGREE OF OBESITY: 2=MODERATE|F136 TTE LVH: Moderate
+Condition	condition_severity	SEVERE	BODY EXAMINATION: DEGREE OF OBESITY: 3=MARKED|F136 TTE LVH: Severe
+Condition	condition_status	PRESENT	The values can vary from present, yes, 1, and much more to indicate the presence of a Condition.
+Condition	condition_status	ABSENT	The values can vary from absent, no, 0, and much more to indicate the absence of a Condition.
+Condition	condition_status	HISTORICAL	The values can indicate the previous presence of a condition, but often Participants are asked if they have ever had a Condition and then are asked if they still have a Condition. These data are in two separate variables that should be combined in a single Condition instance.
+Condition	condition_status	UNKNOWN	The values can vary from unknown, don't know, refuse to answer, and much more to indicate that the Condition status is unknown.
+Condition	relationship_to_participant	NATURAL_MOTHER	Did your natural mother ever have any of the following diseases? Stroke? Q15d [Home Interview. HOM. Visit 1]|Q20a. Did your mother have [or does she have] stroke? [Visit 1] [Personal and Family Health History Form, PFH]
+Condition	relationship_to_participant	NATURAL_FATHER	Did your natural father ever have any of the following diseases? Stroke? Q23d [Home Interview. HOM. Visit 1]
+Condition	relationship_to_participant	NATURAL_CHILD	Q41a. Have kids been told they had stroke? [Visit 1] [Personal and Family Health History Form, PFH]|FAMILY HISTORY OF STROKE: CHILDREN
+Condition	relationship_to_participant	BLOOD_RELATIVE	Family History of heart attack|Have any of your first degree blood relatives (parent, sibling, child) had pulmonary hypertension
+Condition	relationship_to_participant	NATURAL_BROTHER	# OF PT'S BROTHERS THAT HAD A STROKE. Q 3
+Condition	relationship_to_participant	NATURAL_SISTER	# OF PT'S SISTERS  THAT HAD A STROKE. Q 4c
+Condition	relationship_to_participant	NATURAL_SIBLING	Q35a. Have siblings had stroke? [Visit 1] [Personal and Family Health History Form, PFH]
+Demography	sex	MALE	GENDER|SEX OF PARTICIPANT|Gender (F=Female, M=Male)
+Demography	sex	FEMALE	GENDER|SEX OF PARTICIPANT|Gender (F=Female, M=Male)
+Demography	sex	UNKNOWN	Gender
+Demography	race	AMERICAN_INDIAN_OR_ALASKA_NATIVE	American Indian or Alaskan Native
+Demography	race	ASIAN	Asian Indian|Chinese
+Demography	race	BLACK_OR_AFRICAN_AMERICAN	Black, African-American, or Negro
+Demography	race	NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	Native Hawaiian
+Demography	race	WHITE	White|WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): CAUCASIAN OR WHITE
+Demography	race	UNKNOWN	WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): PREFER NOT TO ANSWER
+Demography	ethnicity	HISPANIC_OR_LATINO	Are you Spanish/Hispanic/Latino|WHICH OF THE FOLLOWING BEST DESCRIBES YOU? (CHECK ALL THAT APPLY): SPANISH/HISPANIC/LATINO|MEXICAN, CHICANO, MEXICAN-AMERICAN|WHICH OF THE FOLLOWING BEST DESCRIBES YOU - ETHNICITY HISPANIC OR LATINO
+DrugExposure	exposure_provenance	PATIENT_SELF_REPORTED_MEDICATION	ASPIRIN: CURRENTLY USING REGULARLY|Hypertension lowering medication within past 2 weeks [Cohort. Visit 1]|Are you now taking aspirin or a medicine containing aspirin on a regular basis? This does not include Tylenol nor Advil.
+DrugExposure	exposure_provenance	AT_DISCHARGE	Section 6: Biochemical Analyses. ACE inhibitors at hospital discharge? [Heart Failure Hospital Record Abstraction Form, HFA]|Section 6: Biochemical Analyses. Diuretics at hospital discharge? [Heart Failure Hospital Record Abstraction Form, HFA]
+DrugExposure	exposure_provenance	INPATIENT_ADMINISTRATION	Section 6: Biochemical Analyses. HFA73c. IV vasodilators [Heart Failure Hospital Record Abstraction Form, HFA]|Section 6: Biochemical Analyses. IV diuretics during hospitalization? [Heart Failure Hospital Record Abstraction Form, HFA]|Section 6: Biochemical Analyses. IV diuretics during hospitalization? [Heart Failure Hospital Record Abstraction Form, HFA]
+DrugExposure	exposure_status		ASPIRIN: CURRENTLY USING REGULARLY|Diuretic Medication Status (Y/N)
+DrugExposure	exposure_status	PRESENT	The values can vary from present, yes, 1, and much more to indicate that a drug has been taken
+DrugExposure	exposure_status	ABSENT	The values can vary from absent, no, 0, and much more to indicate that a drug has not been taken
+DrugExposure	exposure_status	HISTORICAL	The values can vary and sometimes participants can be asked if they have ever taken a drug in one variable and if they are still taking the drug in another variable
+DrugExposure	age_at_exposure_start		ASPIRIN: AGE STARTED REGULAR USE|HYPERTENSION MEDS, AGE STARTED USE|CHOLESTEROL MEDS, AGE STARTED USE|DIABETES MEDS, AGE STARTED USE|DIABETES: AGE FIRST TREATED
+DrugExposure	route_concept	ORAL	Oral corticosteroids
+DrugExposure	route_concept	ENDOTRACHEOPULMONARY	Inhaled corticosteroids|Combination inhaled corticosteroid and beta-agonist
+DrugExposure	sig		TAKE ASPIRIN 3 TIMES/WK? Q 26
+Person	vital_status		DEATH INDICATOR|DEATH|All Discovered Death
+Person	vital_status	ALIVE	DEATH INDICATOR
+Person	vital_status	DEAD	DEATH|All Discovered Death
+Person	age_at_death		A. Information from Death Index/Certificate. COMPUTED AGE AT DEATH Q10 [Death Certificate Form]|Days enrollment to All Discovered Death|Age at screening|F2 Days since randomization
+Person	cause_of_death		Death Eligibility Check Section. UNDERLYING CAUSE OF DEATH CODE Q18 [Death Certificate Form]|A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]|CAUSE OF DEATH CODE: ICD-9 1|CAUSE OF DEATH|DEATH TYPE|Cause of All Discovered Death|UNDERLYING CAUSE OF DEATH
+Person	cause_of_death.cause		A. Information from Death Index/Certificate. 1ST DEATH CERTIFICATE ICD CODE Q19A [Death Certificate Form]|A. Information from Death Index/Certificate. 2ND DEATH CERTIFICATE ICD CODE Q19B [Death Certificate Form]
+Person	cause_of_death.order		UNDERLYING CAUSE OF DEATH|1ST CONTRIBUTING CAUSE OF DEATH
+Procedure	procedure_concept		Q37. History of coronary angioplasty prior to event [Hospital Abstraction Form. HRA. Version F]|Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]|Q36. History of coronary bypass surgery prior to event [Hospital Abstraction Form. HRA. Version F]|Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]
+Procedure	procedure_status	PRESENT	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]|CORONARY BYPASS AT ANY TIME IN THE PAST?|Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]
+Procedure	procedure_status	ABSENT	Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]
+Procedure	procedure_provenance	PATIENT_SELF_REPORT	[Invasive procedures]. Did you have: angioplasty of the coronary arteries: Q7a [Health/Medical History. HHXD04. Visit 4]|Q54a. F. Invasive procedures. Ever had angioplasty of coronary arteries? [Visit 1] [Medical History Form, MHX]|Do you have a cardiac pacemaker? Q9 [Dental Screening Form. DSRA04. Visit 4]|[Exclusion]. Do you have a cardiac pacemaker or a heart valve prosthesis? Q4 [MRI Screening Form. MSCA04. Visit 3]
+Procedure	procedure_provenance	PATIENT_SELF_REPORT_DR_CONFIRMED	MD said pt had coronary angioplasty?
+Procedure	procedure_provenance	HEALTH_RECORD	Q37. History of coronary angioplasty prior to event [Hospital Abstraction Form. HRA. Version F]|Q29c. special procedures/operations during stay: Coronary angioplasty [Hospital Abstraction Form. HRA. Version F]|Q36. History of coronary bypass surgery prior to event [Hospital Abstraction Form. HRA. Version F]|Q51 - Interventions: Coronary Artery Bypass Graft [Heart Failure Hospital Record Abstraction Form, HFA]
+Procedure	procedure_provenance	DEATH_RECORD	History OF CORONARY ANGIOPLASTY Q20 [Coroner /Medical Examiner Form]|History OF CORONARY BYPASS Q19 [Coroner /Medical Examiner Form]
+Procedure	procedure_provenance	STUDY_RECORD	Major9; Pacemaker (ECGA277)
+Procedure	age_at_procedure		Days enrollment to PTCA|Age at screening
+Procedure	associated_participant		De-identified ARIC subject ID|SHARE ID NUMBER|WHI dbGaP Subject ID
+SdohObservation	age_at_observation		Age at visit 1 [Cohort. Visit 1]|Age at current visit
+SdohObservation	observation_type	EDUCATIONAL_ATTAINMENT	EDUCATION: HIGHEST LEVEL COMPLETED|Highest degree or level of school completed
+SdohObservation	observation_type	FAMILY_INCOME	TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS|Total family income (before taxes)
+SdohObservation	observation_type	OCCUPATION	Most recent occupation [Cohort. Visit 1]|LIFE OCCUPATION|CURRENT OCCUPATION
+SdohObservation	value_enum	8TH_GRADE_OR_LESS	Highest grade finished in school
+SdohObservation	value_enum	HIGH_SCHOOL_NO_DIPLOMA	Education Status (3 levels)
+SdohObservation	value_enum	HIGH_SCHOOL_GRADUATE_GED	Highest degree or level of school completed
+SdohObservation	value_enum	SOME_COLLEGE_OR_TECH_NO_DEGREE	EDUCATION: HIGHEST LEVEL COMPLETED
+SdohObservation	value_enum	COLLEGE_OR_TECH_WITH_DEGREE	EDUCATION: HIGHEST LEVEL COMPLETED|Education levels, D\definition 1 [Cohort. Visit 1]
+SdohObservation	value_enum	MASTERS_OR_DOCTORAL_DEGREE	EDUCATION: HIGHEST LEVEL COMPLETED
+SdohObservation	value_enum	GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT	Education Status (3 levels)
+SdohObservation	value_enum	UNKNOWN	Highest education level achieved
+SdohObservation	value_enum	OMOP:8552	Most recent occupation [Cohort. Visit 1]|LIFE OCCUPATION|CURRENT OCCUPATION
+SdohObservation	value_quantity.value_concept		TOTAL GROSS FAMILY INCOME, PAST 12 MONTHS|Income|FAMILY INCOME. Q 12
+SdohObservation	value_quantity.value_decimal		WHAT IS YOUR CURRENT TOTAL FAMILY INCOME PER YEAR BEFORE TAXES?
+SdohObservation	value_quantity.operator		Q27b.  You may not be able to give me an exact range for your family income. Did your family received $35K or more? [Visit 9] [Personal Data - Socioeconomic Status, PDS]|Q27c.  You may not be able to give me an exact range for your family income. Did your family receive $ 50K or above? [Visit 9] [Personal Data - Socioeconomic Status, PDS]
