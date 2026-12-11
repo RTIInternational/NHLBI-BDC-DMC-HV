@@ -27,7 +27,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
-      filter_rows: "str({phv00113381}) in ['1', '2', 'M']"
+      filter_rows: "str({phv00113381}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -40,9 +40,7 @@
         condition_status:
           populated_from: phv00113381
           value_mappings:
-            '1': ABSENT
             '2': PRESENT
-            'M': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -53,7 +51,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
-      filter_rows: "str({phv00113382}) in ['1', '2', 'M']"
+      filter_rows: "str({phv00113382}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -66,11 +64,9 @@
         condition_status:
           populated_from: phv00113382
           value_mappings:
-            '1': ABSENT
             '2': PRESENT
-            'M': UNKNOWN
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: PATIENT_SELF_REPORT_DR_CONFIRMED
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
