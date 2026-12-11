@@ -1052,7 +1052,11 @@
 - class_derivations:
     Condition:
       populated_from: pht000009
-      filter_rows: "str({phv00000902}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00000902}) in ['0', '1', '2', '3'] and {pht003099.phv00177931} == 1"
+      joins:
+        pht003099:
+          source_key: phv00001036
+          lookup_key: phv00177926
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -1076,7 +1080,11 @@
 - class_derivations:
     Condition:
       populated_from: pht000009
-      filter_rows: "str({phv00000908}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00000908}) in ['0', '1', '2', '3'] and {pht003099.phv00177933} == 1"
+      joins:
+        pht003099:
+          source_key: phv00001036
+          lookup_key: phv00177926
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -1100,7 +1108,11 @@
 - class_derivations:
     Condition:
       populated_from: pht000009
-      filter_rows: "str({phv00000912}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00000912}) in ['0', '1', '2', '3'] and {pht003099.phv00177935} == 1"
+      joins:
+        pht003099:
+          source_key: phv00001036
+          lookup_key: phv00177926
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
