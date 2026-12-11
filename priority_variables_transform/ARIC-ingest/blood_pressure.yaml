@@ -1220,6 +1220,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht006414
+      filter_rows: "(is_numeric({phv00294506}) and {phv00294506} > 0) or (is_numeric({phv00294508}) and {phv00294508} > 0)"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294489}) + ":ARIC")'
@@ -1229,6 +1230,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht006414
+              filter_rows: "is_numeric({phv00294506}) and {phv00294506} > 0"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294489}) + ":ARIC")'
@@ -1253,6 +1255,7 @@
                           value: "mm[Hg]"
           - MeasurementObservation:
               populated_from: pht006414
+              filter_rows: "is_numeric({phv00294508}) and {phv00294508} > 0"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294489}) + ":ARIC")'
@@ -1278,6 +1281,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht006414
+      filter_rows: "(is_numeric({phv00294509}) and {phv00294509} > 0) or (is_numeric({phv00294511}) and {phv00294511} > 0)"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294489}) + ":ARIC")'
@@ -1287,6 +1291,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht006414
+              filter_rows: "is_numeric({phv00294509}) and {phv00294509} > 0"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294489}) + ":ARIC")'
@@ -1311,6 +1316,7 @@
                           value: "mm[Hg]"
           - MeasurementObservation:
               populated_from: pht006414
+              filter_rows: "is_numeric({phv00294511}) and {phv00294511} > 0"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294489}) + ":ARIC")'
@@ -2993,6 +2999,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht004079
+      filter_rows: "(is_numeric({phv00205847}) and {phv00205847} > 0) or (is_numeric({phv00205848}) and {phv00205848} > 0)"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205920}) + ":ARIC")'
@@ -3002,6 +3009,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht004079
+              filter_rows: "is_numeric({phv00205847}) and {phv00205847} > 0"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205920}) + ":ARIC")'
@@ -3024,6 +3032,7 @@
                           value: "mm[Hg]"
           - MeasurementObservation:
               populated_from: pht004079
+              filter_rows: "is_numeric({phv00205848}) and {phv00205848} > 0"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205920}) + ":ARIC")'
