@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001687
+      filter_rows: "{phv00116294} is not None and str({phv00116294}) != '' and str({phv00116294}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116293}) + ":CARDIA")'
@@ -25,6 +26,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001839
+      filter_rows: "{phv00120534} is not None and str({phv00120534}) != '' and str({phv00120534}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00120525}) + ":CARDIA")'

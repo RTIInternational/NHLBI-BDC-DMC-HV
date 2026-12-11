@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001653
+      filter_rows: "{phv00115383} is not None and str({phv00115383}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115353}) + ":CARDIA")'
@@ -34,6 +35,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001708
+      filter_rows: "{phv00116607} is not None and str({phv00116607}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116576}) + ":CARDIA")'
@@ -66,6 +68,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001758
+      filter_rows: "{phv00118339} is not None and str({phv00118339}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118304}) + ":CARDIA")'
@@ -98,6 +101,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001855
+      filter_rows: "{phv00120947} is not None and str({phv00120947}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00120930}) + ":CARDIA")'
