@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001449
+      filter_rows: "{phv00098765} is not None and str({phv00098765}) != ''"
       joins:
         pht001452:
           source_key: phv00098763
@@ -28,6 +29,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001449
+      filter_rows: "{phv00098768} is not None and str({phv00098768}) != ''"
       joins:
         pht001452:
           source_key: phv00098763
