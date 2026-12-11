@@ -107,7 +107,7 @@
         condition_concept:
           value: MONDO:0005044
         condition_status:
-          expr: "case(({phv00085762} == 0, 'ABSENT'), ({phv00085762} == 1, 'HISTORICAL'), ({phv00085762} == 9, 'UNKNOWN'))"
+          expr: "case(({phv00085762} == 0, 'ABSENT'), ({phv00085762} == 1, 'PRESENT'), ({phv00085762} == 9, 'UNKNOWN'))"
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
