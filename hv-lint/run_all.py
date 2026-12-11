@@ -10,15 +10,21 @@ Usage:
     python hv-lint/run_all.py --cohort ARIC --skip phase2
     python hv-lint/run_all.py --cohort FHS --fail-on warning
     python hv-lint/run_all.py --cohort WHI --no-report
+    HVLINT_PRUNE=1 python hv-lint/run_all.py --cohort all            # drop fixed known issues
+    HVLINT_UPDATE_BASELINE=1 python hv-lint/run_all.py --cohort all  # accept WARNING changes
+    HVLINT_PRUNE=1 HVLINT_PRUNE_REMOVED=1 python hv-lint/run_all.py --cohort all
+                                     # also drop entries whose file/block was removed (listed)
 """
 
 from __future__ import annotations
 
 import argparse
+import atexit
 import io
 import os
 import subprocess
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -27,12 +33,13 @@ REPORTS_DIR = SCRIPT_DIR / "reports"
 
 sys.path.insert(0, str(SCRIPT_DIR))
 import _cohorts  # noqa: E402
+import _known_issues  # noqa: E402
 
 PHASES = {
     "phase1": {
         "script": SCRIPT_DIR / "phase-1" / "run_phase1.py",
         "label": "Phase 1 -- YAML Structure & Formatting",
-        "needs_cache": False,
+        "needs_cache": True,
     },
     "phase2": {
         "script": SCRIPT_DIR / "phase-2" / "run_phase2.py",
@@ -85,7 +92,8 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument(
         "--bdchm-ref", default=None,
-        help="Git ref for BDCHM schema in Phase 2 (default: main)"
+        help="Git ref for BDCHM schema in Phase 2 (default: the pinned BDCHM_REF in "
+             "phase-2/validate_model_conformance.py)"
     )
     p.add_argument(
         "--bdchm-schema", default=None,
@@ -109,8 +117,7 @@ def run_phase(phase_name: str, args: argparse.Namespace, cache_dir: str) -> tupl
     phase = PHASES[phase_name]
     script = phase["script"]
     if not script.exists():
-        # See the managers: a phase whose script is absent did not run, and returning 0 made
-        # that indistinguishable from a phase that passed.
+        # A phase whose script is absent did not run: a failure, never a pass.
         msg = f"  ERROR: {script} not found -- this phase DID NOT RUN\n"
         print(msg, end="", file=sys.stderr)
         return 1, msg
@@ -121,9 +128,8 @@ def run_phase(phase_name: str, args: argparse.Namespace, cache_dir: str) -> tupl
 
     if phase["needs_cache"]:
         cmd.extend(["--cache-dir", cache_dir])
-        # Only Phase 3 accepts the study pin today; forwarding it blindly to a phase that does
-        # not would turn a version check into an argparse failure -- which is exactly the class
-        # of defect this branch removes.
+        # Only Phase 3 accepts the study pin; forwarding it to a phase that does not would turn
+        # a version check into an argparse failure.
         if args.expect_study and phase_name == "phase3":
             cmd.extend(["--expect-study", args.expect_study])
 
@@ -156,17 +162,54 @@ def main() -> int:
     # Default cache-dir
     cache_dir = args.cache_dir or str(SCRIPT_DIR / "dbgap-cache")
 
+    # Both rewriting modes at once: each stages its own write, and the two would report on one
+    # run that neither may rewrite alone. Refuse before any phase runs.
+    if _known_issues.both_modes_set():
+        print(f"ERROR: {_known_issues.BOTH_MODES_MESSAGE}", file=sys.stderr)
+        return 2
+    # A rewrite is gated on the phase exit codes, which follow --fail-on: above "error" a stale
+    # entry or an unlisted ERROR would not fail its phase, and the rewrite would land over it.
+    rewriting = [v for v in (_known_issues.PRUNE_ENV, _known_issues.UPDATE_ENV)
+                 if os.environ.get(v) == "1"]
+    if rewriting and args.fail_on == "critical":
+        print(f"ERROR: refusing {rewriting[0]}=1 with --fail-on critical: a rewrite lands only "
+              f"from a run that fails on every ERROR. Drop --fail-on.", file=sys.stderr)
+        return 2
+
+    # The known-issue prune and baseline update modes run only under this flag: a phase or a
+    # component started on its own may cover part of a cohort (hv-lint/_known_issues.py).
+    os.environ["HVLINT_RUN_ALL"] = "1"
+    # A prune is staged by the components and written here, only when every phase ran clean.
+    stage: Path | None = None
+    if os.environ.get(_known_issues.PRUNE_ENV) == "1":
+        fd, name = tempfile.mkstemp(prefix="hvlint-prune-", suffix=".jsonl")
+        os.close(fd)
+        stage = Path(name)
+        atexit.register(stage.unlink, missing_ok=True)
+        os.environ[_known_issues.STAGE_ENV] = str(stage)
+    # A baseline update is staged too: the phases rewrite a copy, and the copy replaces the
+    # baseline only when every phase ran and passed. Each phase rewrites only the rows in its
+    # own scope: a skipped phase re-derived none of its rows, and a failed one may have read a
+    # defect it could not parse as absent and dropped its row.
+    baseline: Path | None = None
+    staged_baseline: Path | None = None
+    if os.environ.get(_known_issues.UPDATE_ENV) == "1":
+        baseline = _known_issues.baseline_path()
+        fd, name = tempfile.mkstemp(prefix="hvlint-baseline-", suffix=".json")
+        os.close(fd)
+        staged_baseline = Path(name)
+        atexit.register(staged_baseline.unlink, missing_ok=True)
+        if baseline.is_file():
+            staged_baseline.write_bytes(baseline.read_bytes())
+        os.environ[_known_issues.BASELINE_ENV] = str(staged_baseline)
+
     # Propagate --hv-root
     if args.hv_root:
         os.environ["HV_ROOT"] = str(Path(args.hv_root).resolve())
 
-    # Canonicalise the cohort to the casing its ingest directory actually uses, BEFORE any phase
-    # runs. This replaced `args.cohort.upper()`, whose comment claimed "Phase 1 scripts use
-    # uppercase choices" -- one of those choices was `COPDGene`, so upper-casing produced
-    # `COPDGENE`, argparse rejected it, and COPDGene's yamllint / quoting-rules checks have never
-    # run through this entry point. Upper-casing is independently wrong now that the choices are
-    # gone: `get_ingest_dir` joins the token onto a path, and `COPDGENE-ingest` resolves on a
-    # case-insensitive filesystem but not on the ubuntu-latest runner CI uses.
+    # Canonicalise the cohort to the casing its ingest directory uses, BEFORE any phase runs.
+    # Never upper-case it: `get_ingest_dir` joins the token onto a path, and `COPDGENE-ingest`
+    # resolves on a case-insensitive filesystem but not on the ubuntu-latest runner CI uses.
     # `all` in any case is forwarded as lowercase `all`: run_yamllint and check_quoting_rules
     # compare with exactly "all", and would otherwise look for an `ALL-ingest` directory.
     args.cohort = _cohorts.cohort_arg(args.cohort)
@@ -211,6 +254,67 @@ def main() -> int:
         summary.write(f"\n{len(failed)} phase(s) failed.\n")
     else:
         summary.write("\nAll phases passed.\n")
+
+    if stage is not None:
+        os.environ.pop(_known_issues.STAGE_ENV, None)
+        refusals: list[str] = []
+        n_entries = n_rows = 0
+        if failed:
+            refusals.append(f"{len(failed)} phase(s) failed ({', '.join(failed)})")
+        # A skipped phase proved nothing fixed, and a phase that ran can read a defect it
+        # cannot parse as absent, which only the skipped phase would have reported.
+        skipped = [n for n in PHASES if n in args.skip]
+        if skipped:
+            refusals.append(f"{len(skipped)} phase(s) skipped ({', '.join(skipped)})")
+        removed: list[str] = []
+        try:
+            # a truncated stage line (a component killed mid-append) refuses, never crashes
+            removed = _known_issues.staged_removed(stage)
+            if not refusals:
+                n_entries, n_rows, refusals = _known_issues.apply_staged_prune(stage)
+        except ValueError as exc:   # unreadable stage, or a staged entry the prune cannot delete
+            refusals.append(str(exc))
+        stage.unlink(missing_ok=True)
+        # Every entry or row pruned because its file or block is gone is named in the log: a
+        # removal must read as a removal in the PR, never as a fix.
+        if removed and not refusals:
+            summary.write(f"\nREMOVED, not fixed ({_known_issues.PRUNE_REMOVED_ENV}=1): "
+                          f"{len(removed)} entry/row(s) whose file or block no longer exists, "
+                          f"appended to hv-lint/baselines/removed.yaml:\n")
+            for d in removed:
+                summary.write(f"  - {d}\n")
+        if refusals:
+            summary.write("\nPrune REFUSED, nothing written: " + "; ".join(dict.fromkeys(refusals))
+                          + ". A prune removes only what a run where every phase passes proves "
+                          "fixed.\n")
+            failed = failed or ["prune"]
+        else:
+            summary.write(f"\nPrune applied: {n_entries} known-issue entr"
+                          f"{'y' if n_entries == 1 else 'ies'} and {n_rows} baseline row(s) "
+                          f"removed.\n")
+
+    if staged_baseline is not None and baseline is not None:
+        os.environ[_known_issues.BASELINE_ENV] = str(baseline)
+        update_refusals: list[str] = []
+        if failed:
+            update_refusals.append(f"{len(failed)} phase(s) failed ({', '.join(failed)})")
+        skipped = [n for n in PHASES if n in args.skip]
+        if skipped:
+            update_refusals.append(f"{len(skipped)} phase(s) skipped ({', '.join(skipped)})")
+        if update_refusals:
+            summary.write("\nBaseline update REFUSED, nothing written: "
+                          + "; ".join(update_refusals)
+                          + ". An update rewrites the baseline only from a run where every "
+                          "phase ran and passed.\n")
+            failed = failed or ["update"]
+        else:
+            new = staged_baseline.read_bytes()
+            changed = not baseline.is_file() or baseline.read_bytes() != new
+            if changed:
+                baseline.write_bytes(new)
+            summary.write(f"\nBaseline update applied: {baseline.name} "
+                          f"{'rewritten' if changed else 'unchanged'}.\n")
+        staged_baseline.unlink(missing_ok=True)
 
     summary_text = summary.getvalue()
     print(summary_text, end="")

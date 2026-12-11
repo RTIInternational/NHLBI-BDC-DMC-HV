@@ -2,7 +2,7 @@
 """HV-Lint Phase 2 Manager: Run all BDC-HM model conformance checks.
 
 Orchestrates the Phase 2 sub-components in sequence:
-  1. Model conformance  (validate_model_conformance.py) -- checks 2.1-2.6
+  1. Model conformance  (validate_model_conformance.py) -- checks 2.1-2.7, 2.5b, 2.10, 2.12, 2.14, 2.15
   2. PHV deduplication   (check_phv_dedup.py) -- check 2.8
 
 Each sub-component runs independently and reports its own findings.
@@ -28,7 +28,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 COMPONENTS = {
     "conformance": {
         "script": SCRIPT_DIR / "validate_model_conformance.py",
-        "label": "Model Conformance (2.1-2.6)",
+        "label": "Model Conformance (2.1-2.7, 2.5b, 2.10, 2.12, 2.14, 2.15)",
         "cohort_flag": "--cohort",
         "extra_args": [],
         "pass_bdchm": True,
@@ -62,8 +62,8 @@ def parse_args() -> argparse.Namespace:
         help="Passed to sub-components (default: error)"
     )
     p.add_argument(
-        "--bdchm-ref", default="main",
-        help="Git ref for BDCHM schema (default: main)"
+        "--bdchm-ref", default=None,
+        help="Git ref for BDCHM schema (default: validate_model_conformance.BDCHM_REF, pinned)"
     )
     p.add_argument(
         "--bdchm-schema", default=None,
@@ -81,7 +81,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def run_component(name: str, cohort: str, fail_on: str,
-                  bdchm_ref: str, bdchm_schema: str | None,
+                  bdchm_ref: str | None, bdchm_schema: str | None,
                   skip_checks: tuple[str, ...] = ()) -> int:
     """Run a single Phase 2 component and return its exit code."""
     comp = COMPONENTS[name]
@@ -104,7 +104,7 @@ def run_component(name: str, cohort: str, fail_on: str,
     if comp.get("pass_bdchm"):
         if bdchm_schema:
             cmd.extend(["--bdchm-schema", bdchm_schema])
-        else:
+        elif bdchm_ref:
             cmd.extend(["--bdchm-ref", bdchm_ref])
 
     cmd.extend(comp["extra_args"])

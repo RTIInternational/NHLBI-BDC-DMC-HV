@@ -105,3 +105,86 @@ def find_hv_root(script_path: str | Path | None = None) -> Path:
 def find_transform_dir(script_path: str | Path | None = None) -> Path:
     """Return the ``priority_variables_transform/`` directory in the HV repo."""
     return find_hv_root(script_path) / "priority_variables_transform"
+
+
+
+def _has_derivations(path: Path) -> bool:
+    """Whether a YAML file carries any ``class_derivations``, at its top level or in any list
+    item. An unparseable ``_`` file counts as settings: rule 1.0 (which reads every YAML file)
+    and rule 2.15 (which reads every settings file) report the parse failure, once each."""
+    import yaml
+
+    try:
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - 1.0 and 2.15 report the parse failure
+        return False
+    items = data if isinstance(data, list) else [data]
+    return any(isinstance(d, dict) and "class_derivations" in d for d in items)
+
+
+def is_spec_file(path: str | Path) -> bool:
+    """True for a transform spec, False for a cohort's settings-only file.
+
+    dm-bip hands linkml-map the whole ``<cohort>-ingest/`` directory, and linkml-map reads every
+    ``*.yaml`` and ``*.yml`` file under it, recursively, ``_``-prefixed ones included
+    (``spec_merge.resolve_spec_paths``). A file is a settings-only file when its name starts with
+    ``_`` and it carries no ``class_derivations`` (``_ids.yaml``: ``mint_ids`` and
+    ``class_defaults``, which linkml-map merges into every spec of the cohort). Rules that read
+    blocks skip only those; rule 2.15 reads them, and the text-format checks (yamllint, quoting)
+    lint every YAML file. A ``_`` file that does carry derivations is translated, so it is linted
+    as a spec.
+    """
+    p = Path(path)
+    return not p.name.startswith("_") or _has_derivations(p)
+
+
+def spec_files(base_dir: str | Path, cohort: str = "all", *, specs_only: bool = True) -> list[Path]:
+    """The YAML files linkml-map reads for one cohort, or for every cohort with ``"all"``.
+
+    Mirrors ``linkml_map.utils.spec_merge.resolve_spec_paths`` on each ``<cohort>-ingest``
+    directory under ``base_dir``: every ``*.yaml`` and ``*.yml``, recursively, sorted. With
+    ``specs_only`` (the default) settings-only files are left out (:func:`is_spec_file`); pass
+    False for checks that lint every YAML file. ``cohort`` matches the ingest directory name
+    case-insensitively.
+    """
+    base = Path(base_dir)
+    files = sorted(
+        f for f in [*base.rglob("*.yaml"), *base.rglob("*.yml")]
+        if f.is_file() and cohort_of_path(f, base) is not None
+    )
+    if str(cohort).lower() != "all":
+        files = [f for f in files if cohort_of_path(f, base).lower() == str(cohort).lower()]
+    return [f for f in files if is_spec_file(f)] if specs_only else files
+
+
+def cohort_of_path(path: str | Path, base_dir: str | Path | None = None) -> str | None:
+    """The cohort whose ingest directory holds ``path``: the name before ``-ingest`` of the
+    innermost ``<cohort>-ingest`` directory, or None when there is none.
+
+    Only ``base_dir`` itself and the part of the path below it (default: the transform directory,
+    when ``path`` is inside it) are read, so a checkout that itself lives under a ``*-ingest`` directory does not
+    make every file look like part of that "cohort".
+    """
+    p = Path(path)
+    parts = p.parts
+    for root in (base_dir, _transform_dir_or_none()):
+        if root is None:
+            continue
+        try:
+            rootp = Path(root).resolve()
+            # the root's own name counts too: spec_files(<cohort>-ingest/) reads one cohort
+            parts = (rootp.name, *p.resolve().relative_to(rootp).parts)
+            break
+        except ValueError:
+            continue
+    for part in reversed(parts[:-1]):
+        if part.endswith("-ingest") and len(part) > len("-ingest"):
+            return part[: -len("-ingest")]
+    return None
+
+
+def _transform_dir_or_none() -> Path | None:
+    try:
+        return find_transform_dir()
+    except Exception:  # noqa: BLE001 - no HV root configured: fall back to the path's own parts
+        return None
