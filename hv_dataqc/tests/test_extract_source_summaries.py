@@ -187,6 +187,28 @@ class ExtractSourceSummaryTests(unittest.TestCase):
             sum(v["n"] for v in summary["distribution"].values()), summary["n_valid"]
         )
 
+    def test_numeric_variable_with_few_values_keeps_value_counts(self) -> None:
+        series = pd.Series([0, 0, 1, 9, None])
+        summary = compute_variable_summary(series, forced_type="continuous")
+
+        self.assertEqual(summary["type"], "continuous")
+        self.assertEqual(summary["value_counts"], {"0": 2, "1": 1, "9": 1})
+
+    def test_numeric_variable_with_many_values_has_no_value_counts(self) -> None:
+        series = pd.Series([float(i) + 0.5 for i in range(40)])
+        summary = compute_variable_summary(series, forced_type="continuous")
+
+        self.assertNotIn("value_counts", summary)
+
+    def test_quasi_identifier_suppression_drops_value_counts(self) -> None:
+        summary = compute_variable_summary(pd.Series([40, 41, 41]), forced_type="continuous")
+        self.assertIn("value_counts", summary)
+
+        suppressed = apply_quasi_identifier_suppression(summary, "AGE_AT_EXAM")
+
+        self.assertNotIn("value_counts", suppressed)
+        self.assertEqual(suppressed["distribution_suppressed"], "quasi_identifier")
+
     def test_apply_quasi_identifier_suppression(self) -> None:
         cat = {"type": "categorical", "n_valid": 3, "distribution": {"2001-01-01": {"n": 1}}}
         # Date column -> distribution emptied, counts retained, flagged.

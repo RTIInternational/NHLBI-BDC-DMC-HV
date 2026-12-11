@@ -71,6 +71,8 @@ from hv_dataqc.compare.crosswalk import (  # noqa: E402
 )
 from hv_dataqc.compare.yaml_crosswalk import build_yaml_crosswalk  # noqa: E402
 from hv_dataqc.compare.checks.visit_n import _synthesize_source_visit_counts  # noqa: E402
+from hv_dataqc.compare.checks.filter_rows import check_c17_filter_rows_removed  # noqa: E402
+from hv_dataqc.compare.known_issues import apply_known_issues  # noqa: E402
 from hv_dataqc.compare.checks.visit_n import _build_visit_label_crosswalk  # noqa: E402
 from hv_dataqc.extract_harmonized.extract_harmonized_summaries import (  # noqa: E402
     merge_variable_summaries,
@@ -2244,6 +2246,254 @@ class CrosswalkConceptExtractionTests(unittest.TestCase):
         hkeys = {e["harmonized_key"] for e in cw}
         self.assertIn("condition_MONDO:0005015", hkeys)
         self.assertIn("condition_MONDO:0006920", hkeys)
+
+
+class FilterRowsTests(unittest.TestCase):
+    """A row that fails a block's filter_rows emits no harmonized record."""
+
+    STATUS_SUMMARY = {
+        "type": "categorical",
+        "n_total": 100,
+        "n_valid": 95,
+        "n_missing": 5,
+        "pct_missing": 5.0,
+        "distribution": {
+            "0": {"n": 60, "pct": 63.16},
+            "1": {"n": 30, "pct": 31.58},
+            "8": {"n": 5, "pct": 5.26},
+        },
+    }
+
+    def _entry(self, filter_rows: str | None, **extra) -> dict:
+        return {
+            "yaml_file": "asthma.yaml",
+            "phv_id": "phv00000001",
+            "value_map": {"0": "ABSENT", "1": "PRESENT"},
+            "filter_rows": filter_rows,
+            "_source_summary": dict(self.STATUS_SUMMARY),
+            **extra,
+        }
+
+    def test_crosswalk_carries_filter_rows(self) -> None:
+        cd = {
+            "Condition": {
+                "populated_from": "pht000001",
+                "filter_rows": "str({phv00000001}) in ['0', '1']",
+                "slot_derivations": {
+                    "condition_concept": {"value": "MONDO:0004979"},
+                    "condition_status": {
+                        "populated_from": "phv00000001",
+                        "value_mappings": {"0": "ABSENT", "1": "PRESENT"},
+                    },
+                },
+            }
+        }
+        cw: list[dict] = []
+        _extract_crosswalk_from_class_derivations(cd, "asthma.yaml", {"phv00000001": "ASTHMA"}, cw)
+        self.assertEqual([e["filter_rows"] for e in cw], ["str({phv00000001}) in ['0', '1']"])
+
+    def test_measurement_set_filter_reaches_inner_observations(self) -> None:
+        cd = {
+            "MeasurementObservationSet": {
+                "populated_from": "pht000001",
+                "filter_rows": "{phv00000002} == 1",
+                "slot_derivations": {
+                    "observations": {
+                        "class_derivations": [
+                            {
+                                "MeasurementObservation": {
+                                    "populated_from": "pht000001",
+                                    "slot_derivations": {
+                                        "observation_type": {"value": "OBA:1"},
+                                        "value_quantity": {
+                                            "class_derivations": [
+                                                {
+                                                    "Quantity": {
+                                                        "slot_derivations": {
+                                                            "value_decimal": {"populated_from": "phv00000001"}
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                    },
+                                }
+                            }
+                        ]
+                    }
+                },
+            }
+        }
+        cw: list[dict] = []
+        _extract_crosswalk_from_class_derivations(cd, "fev1.yaml", {"phv00000001": "FEV1"}, cw)
+        self.assertEqual([e["filter_rows"] for e in cw], ["{phv00000002} == 1"])
+
+    def test_membership_filter_drops_unanswered_rows(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+
+        self.assertEqual(expected["n_total"], 90)
+        self.assertEqual(expected["n_valid"], 90)
+        self.assertEqual(expected["pct_missing"], 0.0)
+        self.assertEqual(expected["distribution"]["ABSENT"]["n"], 60)
+        self.assertEqual(expected["distribution"]["PRESENT"]["n"], 30)
+        self.assertEqual(expected["_comparison_confidence"], "exact")
+
+    def test_without_filter_unanswered_rows_stay_in_denominator(self) -> None:
+        expected = build_expected_summary([self._entry(None)], {})
+
+        self.assertEqual(expected["n_total"], 100)
+        self.assertEqual(expected["n_valid"], 90)
+        self.assertEqual(expected["pct_missing"], 10.0)
+
+    def test_or_joined_equality_filter(self) -> None:
+        expected = build_expected_summary([self._entry("{phv00000001} == 0 or {phv00000001} == 1")], {})
+
+        self.assertEqual(expected["n_total"], 90)
+        self.assertEqual(expected["_comparison_confidence"], "exact")
+
+    def test_filter_keeps_rows_the_value_map_does_not_map(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1', '8']")], {})
+
+        self.assertEqual(expected["n_total"], 95)
+        self.assertEqual(expected["n_valid"], 90)
+
+    def test_filter_on_other_columns_is_partial(self) -> None:
+        compound = "{phv00000002} == 1 and str({phv00000001}) in ['0', '1']"
+        expected = build_expected_summary([self._entry(compound)], {})
+
+        self.assertEqual(expected["n_total"], 100)
+        self.assertEqual(expected["_comparison_confidence"], "partial")
+        self.assertIn("filter_rows in asthma.yaml", expected["_comparison_limitations"][0])
+
+    def test_filter_without_distribution_drops_missing_rows_only(self) -> None:
+        entry = self._entry(
+            "str({phv00000001}) in ['0', '1']",
+            value_map=None,
+            _source_summary={"type": "unknown", "n_total": 100, "n_valid": 92, "n_missing": 8, "pct_missing": 8.0},
+        )
+        expected = build_expected_summary([entry], {})
+
+        self.assertEqual(expected["n_total"], 92)
+        self.assertEqual(expected["n_valid"], 92)
+        self.assertEqual(expected["pct_missing"], 0.0)
+        self.assertEqual(expected["_comparison_confidence"], "partial")
+        self.assertIn("missing rows only", expected["_comparison_limitations"][0])
+
+    def test_filter_uses_value_counts_of_a_numeric_source(self) -> None:
+        entry = self._entry(
+            "str({phv00000001}) in ['0', '1']",
+            _source_summary={
+                "type": "continuous", "n_total": 100, "n_valid": 95, "n_missing": 5,
+                "pct_missing": 5.0, "mean": 0.4, "sd": 0.5,
+                "value_counts": {"0": 60, "1": 30, "8": 5},
+            },
+        )
+        expected = build_expected_summary([entry], {})
+
+        self.assertEqual(expected["n_total"], 90)
+        self.assertEqual(expected["pct_missing"], 0.0)
+        self.assertEqual(expected["_comparison_confidence"], "exact")
+        self.assertEqual(expected["_filter_rows_removed"][0]["removed_values"], {"8": 5})
+
+    def test_removed_rows_are_recorded(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+
+        (removed,) = expected["_filter_rows_removed"]
+        self.assertEqual(removed["basis"], "exact")
+        self.assertEqual(removed["removed_missing"], 5)
+        self.assertEqual(removed["removed_values"], {"8": 5})
+
+    C17_VAR = "asthma1+asthma2 [phv00000001 / pht000001]"
+
+    def test_c17_only_blank_rows_removed_is_info(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1', '8']")], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
+
+        self.assertEqual(result.status, "INFO")
+        self.assertIn("removed 5 rows: 5 blank", result.message)
+
+    def test_c17_empty_string_value_counts_as_blank(self) -> None:
+        summary = dict(self.STATUS_SUMMARY, distribution={"0": {"n": 60}, "1": {"n": 30}, "": {"n": 5}})
+        entry = self._entry("str({phv00000001}) in ['0', '1']", _source_summary=summary)
+        expected = build_expected_summary([entry], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
+
+        self.assertEqual(result.status, "INFO")
+        self.assertIn("removed 10 rows: 10 blank", result.message)
+
+    def test_c17_removed_value_warns_by_default(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
+
+        self.assertEqual(result.status, "WARN")
+        self.assertEqual(result.detail["removed_values"], {"8": 5})
+
+    def test_c17_value_listed_in_known_issues_is_expected(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+        known = [{"checks": ["C17"], "variable_key": "asthma1", "expected_removed_values": [8]}]
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        self.assertEqual(result.status, "INFO")
+        self.assertEqual(result.detail["removed_expected_values"], {"8": 5})
+        self.assertIn("5 expected values [8: 5]", result.message)
+
+    def test_c17_value_not_listed_still_warns(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) == '0'")], {})
+        known = [{"checks": ["C17"], "variable_key": "asthma1", "expected_removed_values": ["8"]}]
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        self.assertEqual(result.status, "WARN")
+        self.assertEqual(result.detail["removed_values"], {"1": 30})
+        self.assertEqual(result.detail["removed_expected_values"], {"8": 5})
+
+    def test_c17_expected_values_entry_does_not_silence_the_warn(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) == '0'")], {})
+        known = [{"checks": ["C17"], "variable_key": "asthma1", "expected_removed_values": ["8"],
+                  "summary": "8 = don't know is not captured"}]
+        results = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        kept, suppressed = apply_known_issues(results, known)
+
+        self.assertEqual(suppressed, 0)
+        self.assertEqual(kept[0].status, "WARN")
+
+    def test_c17_entry_for_another_variable_does_not_apply(self) -> None:
+        expected = build_expected_summary([self._entry("str({phv00000001}) in ['0', '1']")], {})
+        known = [{"checks": ["C17"], "variable_key": "copd1", "expected_removed_values": ["8"]}]
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR, known)
+
+        self.assertEqual(result.status, "WARN")
+
+    def test_c17_skips_filters_it_cannot_evaluate(self) -> None:
+        compound = "{phv00000002} == 1 and str({phv00000001}) in ['0', '1']"
+        expected = build_expected_summary([self._entry(compound)], {})
+
+        (result,) = check_c17_filter_rows_removed(expected, self.C17_VAR)
+
+        self.assertEqual(result.status, "SKIP")
+
+    def test_c17_silent_without_a_filter(self) -> None:
+        expected = build_expected_summary([self._entry(None)], {})
+
+        self.assertEqual(check_c17_filter_rows_removed(expected, self.C17_VAR), [])
+
+    def test_filter_listing_a_missing_token_leaves_counts_alone(self) -> None:
+        entry = self._entry(
+            "str({phv00000001}) in ['0', '1', '.']",
+            value_map=None,
+            _source_summary={"type": "unknown", "n_total": 100, "n_valid": 92, "n_missing": 8, "pct_missing": 8.0},
+        )
+        expected = build_expected_summary([entry], {})
+
+        self.assertEqual(expected["n_total"], 100)
+        self.assertEqual(expected["pct_missing"], 8.0)
+        self.assertEqual(expected["_comparison_confidence"], "partial")
 
 
 # ---------------------------------------------------------------------------
