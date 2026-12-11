@@ -147,7 +147,10 @@ for COHORT in "${ALL_COHORTS[@]}"; do
     SRC_JSON="$(find_src_json "$OUT_DIR")"
     SOURCE_ROOT="$(find_source_root "$COHORT")"
 
-    have_cache="no"; [ -d "$CACHE_DIR" ] && have_cache="yes"
+    # A cache dir without data dictionaries resolves no PHV names, so it does
+    # not count as a cache.
+    have_cache="no"
+    [ -n "$(ls -A "$CACHE_DIR/pheno_variable_summaries" 2>/dev/null || true)" ] && have_cache="yes"
     have_extract="no"; [ -n "$SRC_JSON" ] && have_extract="yes"
     have_source="no"; [ -n "$SOURCE_ROOT" ] && have_source="yes"
     stale=""; [ "$have_extract" = "yes" ] && stale="$(stale_reason "$COHORT" "$SRC_JSON")"
@@ -159,7 +162,7 @@ for COHORT in "${ALL_COHORTS[@]}"; do
     # actionable first step regardless of --extract.
     status="" ; note=""
     if [ "$have_cache" = "no" ]; then
-        status="BLOCKED"; note="no cache (fetch_cache.sh $(cache_subdir "$COHORT"))"
+        status="BLOCKED"; note="no cache or empty pheno_variable_summaries/ (fetch_cache.sh $(cache_subdir "$COHORT"))"
     elif $needs_extract && $DO_EXTRACT && [ "$have_source" = "yes" ]; then
         status="WILL-EXTRACT"
         if [ "$have_extract" = "no" ]; then note="extract then build"

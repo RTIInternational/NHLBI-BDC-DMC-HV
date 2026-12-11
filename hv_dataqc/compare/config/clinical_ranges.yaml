@@ -56,7 +56,7 @@ waist_circumference:
   plausible_hi: 200
   red_flag_lo: 30
   red_flag_hi: 250
-  oba_codes: ["OBA:VT0100693"]
+  oba_codes: ["OBA:1001085", "OBA:VT0100693"]
   omop_codes: []
   common_phv_names: ["WAIST", "WAIST_CIRC", "WAISTCM"]
 
@@ -66,7 +66,7 @@ hip_circumference:
   plausible_hi: 200
   red_flag_lo: 40
   red_flag_hi: 250
-  oba_codes: ["OBA:VT0100694"]
+  oba_codes: ["OBA:1000032", "OBA:VT0100694"]
   omop_codes: []
   common_phv_names: ["HIP", "HIP_CIRC", "HIPCM"]
 
@@ -136,8 +136,21 @@ fev1:
   red_flag_hi: 8.0
   notes: "Forced expiratory volume in 1 sec. Severely restricted COPD can be <0.5L."
   oba_codes: []
-  omop_codes: ["OMOP:4241837", "OMOP:3022891"]
-  common_phv_names: ["FEV1", "FEV1_PRE", "FEV1_POST", "PRBDFEV1", "POBDFEV1", "PRE_FEV1_DERV", "POST_FEV1_DERV", "PRED_FEV1"]
+  omop_codes: ["OMOP:4241837"]
+  common_phv_names: ["FEV1", "FEV1_PRE", "FEV1_POST", "PRBDFEV1", "POBDFEV1", "PRE_FEV1_DERV", "POST_FEV1_DERV"]
+
+# Predicted (reference-equation) volumes have their own codes, so C10 pairs
+# measured FEV1 with measured FVC and predicted with predicted.
+fev1_predicted:
+  unit: L
+  plausible_lo: 0.3
+  plausible_hi: 6.5
+  red_flag_lo: 0.1
+  red_flag_hi: 8.0
+  notes: "Predicted FEV1 from a reference equation (e.g. Hankinson)."
+  oba_codes: []
+  omop_codes: ["OMOP:3022891"]
+  common_phv_names: ["PRED_FEV1"]
 
 fvc:
   unit: L
@@ -147,8 +160,19 @@ fvc:
   red_flag_hi: 10.0
   notes: "Forced vital capacity. Generally FVC >= FEV1."
   oba_codes: []
-  omop_codes: ["OMOP:4176265", "OMOP:3002094"]
-  common_phv_names: ["FVC", "FVC_PRE", "FVC_POST", "PRBDFVC", "POBDFVC", "PRE_FVC_DERV", "POST_FVC_DERV", "PRED_FVC"]
+  omop_codes: ["OMOP:4176265"]
+  common_phv_names: ["FVC", "FVC_PRE", "FVC_POST", "PRBDFVC", "POBDFVC", "PRE_FVC_DERV", "POST_FVC_DERV"]
+
+fvc_predicted:
+  unit: L
+  plausible_lo: 0.5
+  plausible_hi: 8.5
+  red_flag_lo: 0.2
+  red_flag_hi: 10.0
+  notes: "Predicted FVC from a reference equation (e.g. Hankinson)."
+  oba_codes: []
+  omop_codes: ["OMOP:3002094"]
+  common_phv_names: ["PRED_FVC"]
 
 fev1_fvc_ratio:
   unit: "%"
@@ -430,6 +454,12 @@ _cross_variable_rules:
     description: "FEV1 is generally less than FVC"
     check: "mean(FEV1) < mean(FVC)"
     variables: [fev1, fvc]
+    severity: WARNING
+
+  fev1_pred_lt_fvc_pred:
+    description: "Predicted FEV1 is less than predicted FVC"
+    check: "mean(FEV1_pred) < mean(FVC_pred)"
+    variables: [fev1_predicted, fvc_predicted]
     severity: WARNING
 
   postbd_ge_prebd_fev1:

@@ -60,18 +60,20 @@ file, and YAML directory used.
 | Check | Name | What It Tests |
 |-------|------|---------------|
 | `CROSSWALK` | Crosswalk Resolution Failures | Per-variable FAIL when a source-column lookup is ambiguous across PHTs and the YAML/cache can't pin it. Emitted before C1–C12 and causes those checks to skip for the affected harmonized variable. |
-| C1 | N Preservation | Harmonized participant count matches the mapped source participant universe |
+| C1 | N Preservation | `_total`: data-bearing participants match the mapped source universe (participants with a Participant record but no data rows are INFO). `_participant_references`: no data entity references more participants than the Participant table holds |
 | C2 | N Loss Detection | Per-variable valid-N: harmonized should preserve source N |
 | C3 | Missing Value Accounting | Missing rate stable between source and harmonized |
 | C4 | Mean Preservation | Continuous mean within tolerance (no unit conversion) |
 | C5 | Mean After Conversion | Mean correct after known unit conversion factor |
 | C6 | SD Preservation | Standard deviation within tolerance |
 | C7 | Categorical Distribution | Category percentages match after YAML-derived expected-summary normalization, including status aliases such as `N`/`Y` → `ABSENT`/`PRESENT` when the transform emits status values. |
-| C8 | Visit N Distribution | Per-visit row counts preserved when source and harmonized labels share a namespace. For table-based cohorts (CHS, ARIC, etc.) where source TSVs have no visit column, source visit counts are synthesized from `total_rows_by_pht` + `visit.yaml` mappings. Incompatible label namespaces are WARN/unsupported rather than hard FAIL because aggregate totals cannot prove visit semantics. PHTs absent from `visit.yaml` (not being harmonized) are reported as a single INFO item. |
+| C8 | Visit N Distribution | Per-visit row counts preserved when source and harmonized labels share a namespace. For table-based cohorts (CHS, ARIC, etc.) where source TSVs have no visit column, or where the auto-detected visit column does not carry `visit.yaml` labels, source visit counts are synthesized from `total_rows_by_pht` + `visit.yaml` mappings; a Visit block's `filter_rows` is counted from the column's distribution or a two-column crosstab. Incompatible label namespaces are WARN/unsupported rather than hard FAIL because aggregate totals cannot prove visit semantics. PHTs absent from `visit.yaml` (not being harmonized) are reported as a single INFO item. |
 | C9 | Clinical Range | Harmonized min/max within clinically plausible bounds |
-| C10 | Cross-Variable Consistency | SBP > DBP, FEV1 < FVC, etc. |
+| C10 | Cross-Variable Consistency | SBP > DBP, FEV1 < FVC, etc., paired on the measurement method so SBP is compared with the DBP taken the same way |
 | C11 | Variable Type Consistency | Source/harmonized agree on continuous vs categorical; numeric-coded dbGaP `encoded` sources compared to continuous outputs are INFO rather than WARN. |
 | C12 | Value Mapping Coverage | YAML value_mappings cover dbGaP coded values and observed source categories, distinguishing semantic codes from null/sentinel codes. |
+| C14 | Duplicate Row Detection | No exact duplicate rows per entity class; no column mapped to one concept by two spec files with the same filter; no two source tables pooled into one variable with identical data (same N, mean and sd, or the same complete distribution, N >= 30), which means each observation is counted twice -- the message names the PHVs, PHTs and, when they differ, the two visit labels. |
+| C18 | Consent-Group Boundary | No Participant or Person record appears in more than one consent group (each group is released separately). FAIL is never suppressed by known_issues. |
 
 Notes:
 

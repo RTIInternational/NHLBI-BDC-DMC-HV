@@ -7,7 +7,6 @@ here has side-effects beyond ``print()`` progress messages.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -15,6 +14,14 @@ from xml.etree import ElementTree as ET
 from hv_dataqc.compare.helpers import _canonical_phv_id, _normalize_code
 from hv_dataqc.hv_dataqc_common import (
     load_phv_name_map as _shared_load_phv_name_map,
+    load_phv_to_pht_map as _shared_load_phv_to_pht_map,
+    DBGAP_CATEGORICAL_KEYWORDS,
+    DBGAP_CATEGORICAL_TYPES,
+    DBGAP_CONTINUOUS_KEYWORDS,
+    DBGAP_CONTINUOUS_TYPES,
+    dbgap_variable_type,
+    declared_sentinel_codes,
+    declares_only_sentinels,
     normalize_category_key,
 )
 
@@ -37,68 +44,17 @@ def load_phv_name_map(cache_dir: Path) -> dict[str, str]:
 
 
 def load_phv_to_pht_map(cache_dir: Path) -> dict[str, str]:
-    """Build PHV-accession -> PHT-accession map from dbGaP data-dict XML files.
-
-    Each ``*.data_dict.xml`` filename encodes the PHT accession (e.g.
-    ``phs000179.v7.pht002239.v8...data_dict.xml`` -> ``pht002239``).
-    Every ``<variable id="phvXXXXXX">`` element inside maps to that PHT.
-
-    Returns ``{phv_id: pht_id}`` (e.g. ``{"phv00169419": "pht002239"}``).
-    Returns empty dict when cache is unavailable.
-    """
-    phv_to_pht: dict[str, str] = {}
-    pheno_dir = cache_dir / "pheno_variable_summaries"
-    if not pheno_dir.exists():
-        return phv_to_pht
-
-    _pht_file_re = re.compile(r"\bpht(\d{6,7})\b", re.IGNORECASE)
-
-    for dd_file in sorted(pheno_dir.glob("*.data_dict.xml")):
-        m = _pht_file_re.search(dd_file.name)
-        if not m:
-            continue
-        pht_id = f"pht{m.group(1)}"
-        try:
-            tree = ET.parse(dd_file)
-            for var in tree.getroot().findall(".//variable"):
-                phv_id = _canonical_phv_id(var.get("id", ""))
-                if phv_id.startswith("phv"):
-                    phv_to_pht[phv_id] = pht_id
-        except ET.ParseError as exc:
-            print(f"  WARNING: Could not parse PHV->PHT XML {dd_file.name}: {exc}")
-
-    print(f"  PHV->PHT map: {len(phv_to_pht)} entries across "
-          f"{len(set(phv_to_pht.values()))} PHTs")
-    return phv_to_pht
+    """Build PHV-accession -> PHT-accession map from dbGaP data-dict XML files."""
+    return _shared_load_phv_to_pht_map(cache_dir)
 
 
 # dbGaP <type> text values that map unambiguously to continuous / categorical.
 # Anything not in these sets is left as None (keep heuristic result).
 # Covers both simple vocabulary (CHS, MESA, …) and compound vocabulary (ARIC, FHS, …).
-_DBGAP_CONTINUOUS_TYPES: frozenset[str] = frozenset({
-    # simple vocabulary
-    "integer", "decimal", "float", "num",
-    # compound vocabulary (ARIC / FHS style)
-    "continuous integer", "continuous decimal", "continuous",
-    "numeric", "integer decimal",
-})
-_DBGAP_CATEGORICAL_TYPES: frozenset[str] = frozenset({
-    # simple vocabulary
-    "encoded", "string", "char", "character",
-    # compound vocabulary (ARIC / FHS style)
-    "enumerated integer", "encoded value", "text",
-})
-# Keyword fallback: if the raw type string contains any of these words it maps
-# unambiguously to continuous/categorical — covers multi-word variants and
-# compound strings like "string, encoded value" or "encoded values" without
-# requiring exhaustive enumeration.  Typos ("sting", "strin") intentionally
-# left unrecognized so we don't over-infer from garbled data.
-_DBGAP_CONTINUOUS_KEYWORDS: frozenset[str] = frozenset(
-    {"continuous", "numeric", "decimal", "float"}
-)
-_DBGAP_CATEGORICAL_KEYWORDS: frozenset[str] = frozenset(
-    {"encoded", "string", "text", "character", "char"}
-)
+_DBGAP_CONTINUOUS_TYPES = DBGAP_CONTINUOUS_TYPES
+_DBGAP_CATEGORICAL_TYPES = DBGAP_CATEGORICAL_TYPES
+_DBGAP_CONTINUOUS_KEYWORDS = DBGAP_CONTINUOUS_KEYWORDS
+_DBGAP_CATEGORICAL_KEYWORDS = DBGAP_CATEGORICAL_KEYWORDS
 
 
 def load_phv_type_map(cache_dir: Path) -> dict[str, str]:
@@ -129,19 +85,11 @@ def load_phv_type_map(cache_dir: Path) -> dict[str, str]:
                 phv_id = _canonical_phv_id(var.get("id", ""))
                 if not phv_id.startswith("phv"):
                     continue
-                type_el = var.find("type")
-                if type_el is None or not type_el.text:
-                    continue
-                raw = type_el.text.strip().lower()
-                if raw in _DBGAP_CONTINUOUS_TYPES:
-                    phv_type[phv_id] = "continuous"
-                elif raw in _DBGAP_CATEGORICAL_TYPES:
-                    phv_type[phv_id] = "categorical"
-                elif any(kw in raw for kw in _DBGAP_CONTINUOUS_KEYWORDS):
-                    phv_type[phv_id] = "continuous"
-                elif any(kw in raw for kw in _DBGAP_CATEGORICAL_KEYWORDS):
-                    phv_type[phv_id] = "categorical"
-                # else: unrecognized type — omit, keep source-extractor heuristic
+                inferred = dbgap_variable_type(var)
+                if inferred:
+                    phv_type[phv_id] = inferred
+                # else: unrecognized or non-authoritative type — omit, keep the
+                # source-extractor heuristic
         except ET.ParseError as exc:
             print(f"  WARNING: Could not parse PHV-type XML {dd_file.name}: {exc}")
 
@@ -199,13 +147,53 @@ def authoritative_source_type_for_match(
     return None
 
 
+_MEASUREMENT_CLASSES = {"MeasurementObservation", "MeasurementObservationSet"}
+_NUMERIC_VALUE_SLOTS = {"value_decimal", "value_integer"}
+
+
+def _all_numeric(values: Any) -> bool:
+    try:
+        for v in values:
+            float(str(v))
+    except ValueError:
+        return False
+    return True
+
+
+def _value_map_makes_categorical(entry: dict) -> bool:
+    """Whether a block's value_mappings make its compared value categorical.
+
+    A measurement is compared on its numeric slot, so a map there marks it
+    categorical only when the map emits labels: a value_concept map beside a
+    value_decimal/value_integer derivation (FHS CHF052 Normal/Major) and a
+    numeric-to-numeric map (FHS dipstick '10' -> 100) leave it continuous.
+    Concept-slot maps on a measurement route observation_type, not the value.
+    """
+    value_map = entry.get("value_map")
+    if entry.get("entity_class") not in _MEASUREMENT_CLASSES:
+        return bool(value_map or entry.get("concept_value_map"))
+    if not value_map:
+        return False
+    if _all_numeric(value_map.values()):
+        return False
+    slot = str(entry.get("value_map_slot") or "").rsplit(".", 1)[-1]
+    if slot == "value_concept":
+        numeric_slots = {
+            str(role.get("slot") or "").rsplit(".", 1)[-1]
+            for role in entry.get("source_phv_roles") or []
+        }
+        if numeric_slots & _NUMERIC_VALUE_SLOTS:
+            return False
+    return True
+
+
 def _yaml_intent_type_for_match(match: dict) -> str | None:
     """Infer comparison type from YAML semantics when dbGaP type is unavailable."""
     entries = match.get("_yaml_entries") or [match]
 
     if any(entry.get("is_static") for entry in entries):
         return "categorical"
-    if any(entry.get("value_map") or entry.get("concept_value_map") for entry in entries):
+    if any(_value_map_makes_categorical(entry) for entry in entries):
         return "categorical"
 
     entity_classes = {entry.get("entity_class") for entry in entries if entry.get("entity_class")}
@@ -285,7 +273,47 @@ def determine_comparison_type(
 
 
 def load_phv_value_codes_map(cache_dir: Path) -> dict[str, set[str]]:
-    """Build PHV-accession -> coded value set from dbGaP data-dict XML files."""
+    """Build PHV-accession -> coded value set from dbGaP data-dict XML files.
+
+    A variable whose code list names only missing-value sentinels
+    (``declares_only_sentinels``) has no entry: its codes say nothing about
+    categories, and an entry here would make the measured value categorical
+    for C11 (T9; FHS declares ``. = Unknown`` on most lab values).
+    """
+    phv_codes: dict[str, set[str]] = {}
+    pheno_dir = cache_dir / "pheno_variable_summaries"
+    if not pheno_dir.exists():
+        return phv_codes
+
+    for dd_file in sorted(pheno_dir.glob("*.data_dict.xml")):
+        try:
+            tree = ET.parse(dd_file)
+            for var in tree.getroot().findall(".//variable"):
+                phv_id = _canonical_phv_id(var.get("id", ""))
+                if not phv_id.startswith("phv") or declares_only_sentinels(var):
+                    continue
+                codes = {
+                    normalize_category_key(_normalize_code(value.get("code", "")))
+                    for value in var.findall("value")
+                    if value.get("code") is not None
+                }
+                if codes:
+                    phv_codes[phv_id] = codes
+        except ET.ParseError as exc:
+            print(f"  WARNING: Could not parse PHV codes XML {dd_file.name}: {exc}")
+
+    print(f"  PHV coded-value map: {len(phv_codes)} entries")
+    return phv_codes
+
+
+def load_phv_declared_missing_codes(cache_dir: Path) -> dict[str, set[str]]:
+    """Build PHV-accession -> codes the data dictionary declares as missing.
+
+    A declared missing code (``-99 = Missing``) is not a valid answer: the
+    expected summary counts its rows as missing unless the spec maps the code
+    to an emitted value (``strip_declared_missing_codes``).  Codes are
+    normalized the way source distribution keys are.
+    """
     phv_codes: dict[str, set[str]] = {}
     pheno_dir = cache_dir / "pheno_variable_summaries"
     if not pheno_dir.exists():
@@ -299,14 +327,13 @@ def load_phv_value_codes_map(cache_dir: Path) -> dict[str, set[str]]:
                 if not phv_id.startswith("phv"):
                     continue
                 codes = {
-                    normalize_category_key(_normalize_code(value.get("code", "")))
-                    for value in var.findall("value")
-                    if value.get("code") is not None
+                    normalize_category_key(_normalize_code(code))
+                    for code in declared_sentinel_codes(var)
                 }
                 if codes:
                     phv_codes[phv_id] = codes
         except ET.ParseError as exc:
             print(f"  WARNING: Could not parse PHV codes XML {dd_file.name}: {exc}")
 
-    print(f"  PHV coded-value map: {len(phv_codes)} entries")
+    print(f"  PHV declared-missing-code map: {len(phv_codes)} entries")
     return phv_codes

@@ -16,6 +16,7 @@ from pathlib import Path
 import yaml
 
 from hv_dataqc.compare.helpers import _canonical_phv_id
+from hv_dataqc.compare.expr_eval import combines_columns, nulls_rows_by_other_column, scalar_factor
 from hv_dataqc.compare.expected_summary import _has_true_catchall, _true_arm_output_phvs
 
 
@@ -99,6 +100,10 @@ _COMMON_UNIT_FACTORS: dict[tuple[str, str], float] = {
     ("mg/dL", "mmol/L glucose"): 0.0555,
     ("mg/dL", "mmol/L cholesterol"): 0.02586,
     ("mg/dL", "mmol/L triglycerides"): 0.01129,
+    ("mg/dL", "mg/L"): 10.0,
+    ("mg/L", "mg/dL"): 0.1,
+    ("g/dL", "g/L"): 10.0,
+    ("g/L", "g/dL"): 0.1,
 }
 
 
@@ -196,41 +201,20 @@ _SCALAR_MULT_RE = re.compile(
 
 
 def _extract_conversion_factor(expr: str) -> float | None:
-    """Extract a scalar conversion factor from a simple PHV arithmetic expression.
+    """Return the scalar a value expression applies to its single value PHV.
 
-    Detects patterns where a single PHV is multiplied or divided by a literal
-    scalar, e.g.::
-
-        ``{phv00105771} * 7``      → 7.0
-        ``{phv00098799} * 365``    → 365.0
-        ``{phv00012345} / 1000``   → 0.001  (reciprocal stored as factor)
-
-    Returns None for compound expressions involving multiple PHVs, additions,
-    or any pattern that cannot be expressed as a single scalar factor.
-
-    A single PHV that appears more than once (e.g. a null-guard ternary such as
-    ``None if str({phv}) in ('M', '') else float({phv}) * 6.945``) is treated
-    as a single-PHV expression; the scalar is still unambiguous.
+    ``{phv} * 7`` -> 7.0, ``{phv} / 1000`` -> 0.001, ``({phv} / 100) * 2.54``
+    -> 0.0254. In a ``case()`` or ternary, every non-null branch must apply
+    the same scalar to the same PHV (``(x <= 1, x * 100), (True, x)`` has no
+    single factor); null-guard branches are ignored even when their condition
+    tests another column. Returns None for anything that is not one scalar.
     """
-    # Require exactly one *unique* PHV — compound exprs don't produce a single factor
-    if len(set(re.findall(r"phv\d+", expr))) != 1:
-        return None
-    # Normalize: strip float() / int() wrappers so "float({phv}) * N" → "{phv} * N"
-    normalized = re.sub(r"(?:float|int)\((\{phv\d+\})\)", r"\1", expr)
-    m = _SCALAR_MULT_RE.search(normalized)
-    if not m:
-        return None
-    # Group layout: (op1, scalar1) for PHV*scalar, (scalar2, op2) for scalar*PHV
-    if m.group(1) and m.group(2):          # PHV op scalar
-        op, scalar_str = m.group(1), m.group(2)
-    elif m.group(3) and m.group(4):        # scalar op PHV
-        op, scalar_str = m.group(4), m.group(3)
-    else:
-        return None
-    scalar = float(scalar_str)
-    if scalar == 0:
-        return None
-    return (1.0 / scalar) if op == "/" else scalar
+    value_phvs = set(re.findall(r"phv\d+", expr))
+    for phv in sorted(value_phvs):
+        factor = scalar_factor(expr, phv)
+        if factor is not None:
+            return factor
+    return None
 
 
 def _extract_crosswalk_from_class_derivations(
@@ -240,6 +224,7 @@ def _extract_crosswalk_from_class_derivations(
     crosswalk: list[dict],
     inside_mos: bool = False,
     outer_filter_rows: str | None = None,
+    outer_visit_expr: str | None = None,
 ) -> None:
     """Recursively extract crosswalk entries from a class_derivations block.
 
@@ -254,7 +239,8 @@ def _extract_crosswalk_from_class_derivations(
 
     *outer_filter_rows* carries the enclosing MeasurementObservationSet's
     ``filter_rows`` down to its inner blocks, since a row the set drops emits
-    none of its observations.
+    none of its observations. *outer_visit_expr* likewise carries the set's
+    ``associated_visit`` expression to inner blocks that declare none.
     """
     # Structural classes that appear in YAML but have no source-variable
     # counterpart to crosswalk (e.g. Visit anchors measurements in time).
@@ -330,7 +316,6 @@ def _extract_crosswalk_from_class_derivations(
         slots = class_body.get("slot_derivations", {})
         if not isinstance(slots, dict):
             continue
-
         # Rows failing filter_rows emit no record, so the expected summary
         # must be built from the rows that pass (see expected_summary).
         own_filter = class_body.get("filter_rows")
@@ -339,6 +324,9 @@ def _extract_crosswalk_from_class_derivations(
             filter_rows: str | None = f"({outer_filter_rows}) and ({own_filter})"
         else:
             filter_rows = outer_filter_rows or own_filter
+        visit_slot = slots.get("associated_visit")
+        visit_expr = visit_slot.get("expr") if isinstance(visit_slot, dict) else None
+        visit_expr = visit_expr if isinstance(visit_expr, str) else outer_visit_expr
 
         # Find the concept code(s) for this derivation.
         # A slot may yield MULTIPLE concept codes when:
@@ -358,6 +346,7 @@ def _extract_crosswalk_from_class_derivations(
         concept_value_map: dict | None = None
         concept_exprs: list[str] = []
         concept_phv: str | None = None
+        concept_defaults: dict[str, str] = {}
         concept_slot_name = CONCEPT_SLOTS.get(entity_class)
         if concept_slot_name and concept_slot_name in slots:
             slot = slots[concept_slot_name]
@@ -393,6 +382,14 @@ def _extract_crosswalk_from_class_derivations(
                                     str(k): str(v).strip()
                                     for k, v in vm_raw.items()
                                 }
+                            # A blank or unmapped routing code takes these
+                            # defaults, so they are concepts the block emits.
+                            for default_key in ("value_if_missing", "value_if_unmapped"):
+                                default = str(slot.get(default_key) or "").strip()
+                                if _CURIE_BARE_RE.match(default):
+                                    concept_defaults[default_key] = default
+                                    if default not in concept_codes:
+                                        concept_codes.append(default)
 
         # --- Demography: each slot maps a separate PHV → demog_<slot> ---
         if entity_class == "Demography":
@@ -415,6 +412,7 @@ def _extract_crosswalk_from_class_derivations(
                             "entity_class": entity_class,
                             "value_map": _extract_value_mappings(slot_body),
                             "is_static": False,
+                            "filter_rows": filter_rows,
                         }
                     )
                     continue
@@ -435,6 +433,7 @@ def _extract_crosswalk_from_class_derivations(
                             "is_static": True,
                             "static_value": static_value if static_value is not None else static_expr,
                             "static_pht": class_body.get("populated_from"),
+                            "filter_rows": filter_rows,
                         }
                     )
             continue
@@ -452,6 +451,7 @@ def _extract_crosswalk_from_class_derivations(
                             crosswalk,
                             inside_mos=True,
                             outer_filter_rows=filter_rows,
+                            outer_visit_expr=visit_expr,
                         )
             continue
 
@@ -520,6 +520,11 @@ def _extract_crosswalk_from_class_derivations(
                     if inner_pf.startswith("phv"):
                         inner_uc = inner_slot_body.get("unit_conversion")
                         inner_cf_from_block = _unit_conversion_factor(inner_uc)
+                        sibling_expr = inner_slot_body.get("expr")
+                        if (inner_cf_from_block is None and isinstance(sibling_expr, str)
+                                and inner_slot in ("value_decimal", "value_integer")):
+                            # An expr beside populated_from computes the value.
+                            inner_cf_from_block = _extract_conversion_factor(sibling_expr)
                         primary_phvs.append(
                             {
                                 "phv": inner_pf,
@@ -653,7 +658,10 @@ def _extract_crosswalk_from_class_derivations(
                     "concept_phv": concept_phv,
                     "entity_class": entity_class,
                     "value_map": primary["value_map"],
+                    "value_map_slot": primary.get("slot"),
                     "concept_value_map": concept_value_map,
+                    "concept_if_missing": concept_defaults.get("value_if_missing"),
+                    "concept_if_unmapped": concept_defaults.get("value_if_unmapped"),
                     "method_type": method_type_val,
                     "conversion_factor": primary.get("conversion_factor"),
                     "has_unit_conversion": primary.get("has_unit_conversion_def", False),
@@ -661,9 +669,59 @@ def _extract_crosswalk_from_class_derivations(
                     "source_phv_roles": source_phv_roles,
                     "value_exprs": value_exprs,
                     "has_true_catchall": any(_has_true_catchall(e) for e in value_exprs),
+                    "value_combines_columns": any(combines_columns(e) for e in value_exprs),
+                    "value_nulled_by_other_column": any(
+                        nulls_rows_by_other_column(e, primary["phv"]) for e in value_exprs if e
+                    ),
                     "filter_rows": filter_rows,
+                    "visit_expr": visit_expr,
                 }
             )
+
+def null_condition_concept_sources(yaml_dir: Path) -> list[dict]:
+    """Return the Condition blocks in *yaml_dir* that can emit a null condition_concept.
+
+    A block qualifies when its ``condition_concept`` slot is absent or is
+    computed from a source PHV (``populated_from: phv...`` or an ``expr``
+    naming a PHV): an unmapped or null source value then yields no concept.
+    A static ``value:`` or a PHV-free expression cannot.  Each entry is
+    ``{"yaml_file", "phv_ids"}``; ``phv_ids`` is empty for an absent slot.
+    """
+    sources: list[dict] = []
+    for yaml_file in sorted(yaml_dir.glob("*.yaml")):
+        if yaml_file.name.startswith("."):
+            continue
+        try:
+            with yaml_file.open("r", encoding="utf-8") as fh:
+                docs = list(yaml.safe_load_all(fh))
+        except yaml.YAMLError:
+            continue
+        for doc in docs:
+            if not isinstance(doc, list):
+                continue
+            for block in doc:
+                cd = block.get("class_derivations") if isinstance(block, dict) else None
+                body = cd.get("Condition") if isinstance(cd, dict) else None
+                if not isinstance(body, dict):
+                    continue
+                slots = body.get("slot_derivations")
+                slot = slots.get("condition_concept") if isinstance(slots, dict) else None
+                if slot is None:
+                    sources.append({"yaml_file": yaml_file.name, "phv_ids": []})
+                    continue
+                if not isinstance(slot, dict):
+                    continue
+                phvs: set[str] = set()
+                pf = str(slot.get("populated_from") or "")
+                if pf.startswith("phv"):
+                    phvs.add(_canonical_phv_id(pf))
+                expr = slot.get("expr")
+                if isinstance(expr, str):
+                    phvs.update(_canonical_phv_id(p) for p in re.findall(r"phv\d+", expr))
+                if phvs:
+                    sources.append({"yaml_file": yaml_file.name, "phv_ids": sorted(phvs)})
+    return sources
+
 
 def build_yaml_crosswalk(
     yaml_dir: Path,
