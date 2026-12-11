@@ -71,6 +71,7 @@ from hv_dataqc.compare.crosswalk import (  # noqa: E402
 )
 from hv_dataqc.compare.yaml_crosswalk import build_yaml_crosswalk  # noqa: E402
 from hv_dataqc.compare.checks.visit_n import _synthesize_source_visit_counts  # noqa: E402
+from hv_dataqc.compare.checks.visit_n import _build_visit_label_crosswalk  # noqa: E402
 from hv_dataqc.extract_harmonized.extract_harmonized_summaries import (  # noqa: E402
     merge_variable_summaries,
     process_measurements,
@@ -1238,6 +1239,47 @@ class CompareSourceHarmonizedTests(unittest.TestCase):
             (yaml_dir / "visit.yaml").write_text(visit_yaml, encoding="utf-8")
             results = check_c8_visit_distribution(source, harmonized, yaml_dir=yaml_dir)
 
+        self.assertEqual(results[0].status, "WARN")
+        self.assertEqual(results[0].detail["comparison_confidence"], "unsupported")
+
+    def test_c8_crosswalk_ignores_case_that_is_only_part_of_the_name(self) -> None:
+        """FHS builds names as case(cohort) + ' EXAM n'; the branch outputs are
+        not visit labels and must not re-key the source counts."""
+        visit_yaml = """
+- class_derivations:
+    Visit:
+      populated_from: pht000004
+      slot_derivations:
+        name:
+          expr: "case(({phv000004} == 0, 'Cohort A'), ({phv000004} == 1, 'Cohort B')) + ' EXAM 1'"
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            yaml_dir = Path(tmp)
+            (yaml_dir / "visit.yaml").write_text(visit_yaml, encoding="utf-8")
+            crosswalk = _build_visit_label_crosswalk(yaml_dir)
+
+        self.assertEqual(crosswalk, {})
+
+    def test_c8_crosswalk_not_applied_to_an_unrelated_source_column(self) -> None:
+        """A source column that only shares one value with the visit
+        discriminator is a different column; its counts are not re-keyed."""
+        visit_yaml = """
+- class_derivations:
+    Visit:
+      populated_from: pht000005
+      slot_derivations:
+        name:
+          expr: "case(({phv000005} == 4, 'Six Month Follow Up'), (True, 'Initial'))"
+"""
+        source = {"rows_per_visit": {"4": 90, "5": 300, "6": 310, "ex8": 40}}
+        harmonized = {"rows_per_visit": {"Six Month Follow Up": 12, "Initial": 700}}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            yaml_dir = Path(tmp)
+            (yaml_dir / "visit.yaml").write_text(visit_yaml, encoding="utf-8")
+            results = check_c8_visit_distribution(source, harmonized, yaml_dir=yaml_dir)
+
+        self.assertEqual([r.variable for r in results], ["visit_TOTAL"])
         self.assertEqual(results[0].status, "WARN")
         self.assertEqual(results[0].detail["comparison_confidence"], "unsupported")
 
