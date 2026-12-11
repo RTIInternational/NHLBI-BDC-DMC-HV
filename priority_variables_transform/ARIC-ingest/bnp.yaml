@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009477
+      filter_rows: "{phv00419810} is not None and str({phv00419810}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419825}) + ":ARIC")'
@@ -24,6 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004053
+      filter_rows: "{phv00204185} is not None and str({phv00204185}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -45,6 +47,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009477
+      filter_rows: "{phv00419811} is not None and str({phv00419811}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419825}) + ":ARIC")'
@@ -68,6 +71,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004053
+      filter_rows: "{phv00204186} is not None and str({phv00204186}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -91,6 +95,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004053
+      filter_rows: "{phv00204184} is not None and str({phv00204184}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -112,6 +117,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004102
+      filter_rows: "{phv00206947} is not None and str({phv00206947}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -133,6 +139,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004102
+      filter_rows: "{phv00206946} is not None and str({phv00206946}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
