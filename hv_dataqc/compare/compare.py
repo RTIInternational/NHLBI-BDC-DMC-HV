@@ -2,7 +2,7 @@
 hv_dataqc.compare — Source vs. Harmonized comparison orchestrator.
 
 Compare aggregate summaries from extract_source_summaries.py (raw dbGaP source)
-and extract_harmonized_summaries.py (dm-bip harmonized output). Runs checks C1–C17
+and extract_harmonized_summaries.py (dm-bip harmonized output). Runs checks C1–C18
 and produces a Markdown + JSON report.
 
 No hardcoded paths. All paths are explicit CLI arguments.
@@ -29,6 +29,7 @@ CHECKS:
                                    derivation; 'identity' is raw source string, not uuid5
   C17 Rows Removed by filter_rows — how many source rows each filter dropped, and whether
                                    any held a value known_issues does not list as expected
+  C18 Consent-Group Boundary     — no Participant/Person record in more than one consent group
 
 USAGE:
   python -m hv_dataqc.compare \\
@@ -99,16 +100,19 @@ from hv_dataqc.compare.checks.n_preservation import (
     check_c2_n_loss,
 )
 from hv_dataqc.compare.checks.visit_n import check_c8_visit_distribution
+from hv_dataqc.compare.cache_maps import load_phv_name_map
 from hv_dataqc.compare.checks.entity_completeness import check_c0_entity_file_coverage
 from hv_dataqc.compare.known_issues import apply_known_issues, load_known_issues
 from hv_dataqc.compare.checks.clinical_ranges import check_c9_clinical_range
 from hv_dataqc.compare.checks.cross_variable import (
     check_c10_cross_variable,
     check_c12_value_mapping_coverage,
+    sibling_mapped_codes,
 )
 from hv_dataqc.compare.checks.type_consistency import check_c11_type_consistency
 from hv_dataqc.compare.checks.uuid_validation import check_c13_uuid_format
-from hv_dataqc.compare.checks.duplicate_rows import check_c14_duplicate_rows
+from hv_dataqc.compare.checks.consent_boundary import check_c18_consent_boundary
+from hv_dataqc.compare.checks.duplicate_rows import check_c14_duplicate_rows, check_c14_repeated_mappings
 from hv_dataqc.compare.checks.column_coverage import check_c15_column_coverage
 from hv_dataqc.compare.checks.spec_validation import check_c16_id_slot
 from hv_dataqc.compare.checks.filter_rows import check_c17_filter_rows_removed
@@ -800,6 +804,7 @@ def main(argv: list[str] | None = None) -> None:
         mapped_phts=mapped_phts or None,
     ))
 
+    c12_sibling_codes = sibling_mapped_codes(crosswalk)
     for match in crosswalk:
         src_key = match["source_key"]
         harmonized_key = match["harmonized_key"]
@@ -924,7 +929,22 @@ def main(argv: list[str] | None = None) -> None:
                     src_var, harmonized_var, var_label,
                     pass_rel=c6_t.get("pass_rel", 0.002), warn_rel=c6_t.get("warn_rel", 0.01),
                 ))
-            if "yaml_scalar_conversion" not in (expected_basis or "") and should_run_c5_conversion_check(match, c5_t):
+            entry_factors = {
+                round(float(f), 12) if f else 1.0
+                for f in (match.get("_entry_conversion_factors") or [])
+            }
+            if ("yaml_scalar_conversion" not in (expected_basis or "")
+                    and should_run_c5_conversion_check(match, c5_t)
+                    and len(entry_factors) > 1):
+                # C5 scales the pooled source mean by ONE factor; a pool whose
+                # blocks apply different factors has no single expected mean.
+                all_results.append(CheckResult(
+                    "C5", var_label, "SKIP",
+                    "Pooled YAML blocks apply different conversion factors "
+                    f"({', '.join(f'x{f:g}' for f in sorted(entry_factors))}); "
+                    "one-factor mean check not applicable",
+                ))
+            elif "yaml_scalar_conversion" not in (expected_basis or "") and should_run_c5_conversion_check(match, c5_t):
                 all_results.append(check_c5_mean_after_conversion(
                     src_var, harmonized_var, var_label,
                     conversion_factor=match.get("conversion_factor") or c5_t.get("conversion_factor"),
@@ -958,7 +978,7 @@ def main(argv: list[str] | None = None) -> None:
             expected_type=comparison_type,
             type_basis=comparison_type_detail.get("basis"),
         ))
-        all_results.extend(check_c12_value_mapping_coverage(match, phv_value_codes))
+        all_results.extend(check_c12_value_mapping_coverage(match, phv_value_codes, c12_sibling_codes))
         all_results.extend(check_c17_filter_rows_removed(src_var, var_label, known_issues_list))
 
     all_results.extend(check_c8_visit_distribution(
@@ -967,10 +987,13 @@ def main(argv: list[str] | None = None) -> None:
         warn_hi_ratio=c8_t.get("warn_hi_ratio", 1.05),
         yaml_dir=yaml_dir,
         consent_group_file_status=harmonized.get("consent_group_file_status"),
+        phv_names=load_phv_name_map(cache_dir),
     ))
     all_results.extend(check_c10_cross_variable(harmonized_vars, clinical_ranges))
     all_results.extend(check_c13_uuid_format(harmonized))
     all_results.extend(check_c14_duplicate_rows(harmonized))
+    all_results.extend(check_c14_repeated_mappings(crosswalk))
+    all_results.extend(check_c18_consent_boundary(harmonized))
     all_results.extend(check_c15_column_coverage(harmonized, yaml_dir=yaml_dir))
     all_results.extend(check_c16_id_slot(yaml_dir=yaml_dir))
 

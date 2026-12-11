@@ -170,6 +170,7 @@ def generate_markdown_report(
         "C15": "Entity Column Schema Consistency",
         "C16": "id/identity Slot Pattern",
         "C17": "Rows Removed by filter_rows",
+        "C18": "Consent-Group Boundary",
     }
 
     def _render_c2_detail(r: CheckResult) -> list[str]:
@@ -349,7 +350,9 @@ def generate_markdown_report(
             "`[out only]` = harmonized exceeds bound but source did not "
             "(the pipeline may have introduced the issue). "
             "`[src only]` = source exceeds bound but harmonized does not "
-            "(pipeline corrected or filtered the value)."
+            "(pipeline corrected or filtered the value). "
+            "`[src range unknown]` = a contributing source column has no min/max "
+            "(a truncated categorical summary), so the source extreme is unknown."
         ),
         "C10": (
             "Checks cross-variable consistency rules (e.g. SBP > DBP, FEV1 < FVC). "
@@ -381,7 +384,11 @@ def generate_markdown_report(
             "design issues such as multi-block transforms without a discriminating "
             "condition, or a populated_from table scope that is wider than intended. "
             "Requires ``duplicate_stats`` in the harmonized JSON "
-            "(hv-dataqc issue #704); skipped gracefully on older JSON artifacts."
+            "(hv-dataqc issue #704); skipped gracefully on older JSON artifacts. "
+            "Newer extracts also report ids shared by different rows, rows copied "
+            "into more than one consent group, and participant/visit/concept "
+            "combinations recorded both ABSENT and PRESENT. A column mapped to the "
+            "same concept by two spec files with the same filter is reported too."
         ),
         "C15": (
             "Checks that each entity TSV has consistent column schemas across all consent "
@@ -407,6 +414,13 @@ def generate_markdown_report(
             "can confirm the spec means to drop them and record it. The expected counts in C2, C3 "
             "and C7 already exclude the rows a filter removes."
         ),
+        "C18": (
+            "Checks that no Participant or Person record appears in more than one consent "
+            "group. Each consent group is released separately, so a subject present in two "
+            "groups is released under a consent it did not give. Uses per-group row counts "
+            "from ``consent_group_file_status`` and the pooled ``duplicate_stats``. Never "
+            "suppressed by known_issues."
+        ),
     }
 
     def _render_unmatched_source(r: CheckResult) -> list[str]:
@@ -424,7 +438,7 @@ def generate_markdown_report(
         sub.append("</details>")
         return sub
 
-    for check_id in ["CROSSWALK", "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17"]:
+    for check_id in ["CROSSWALK", "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18"]:
         check_results = [r for r in results if r.check_id == check_id]
         if not check_results:
             continue

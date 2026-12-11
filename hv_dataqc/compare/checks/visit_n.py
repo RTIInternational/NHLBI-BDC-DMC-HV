@@ -17,10 +17,54 @@ from hv_dataqc.compare.expected_summary import (
     _PHV_EQ_RE,
     _strip_expr_literal,
 )
+from hv_dataqc.compare.expr_eval import OTHER_BUCKET, parse_filters, rows_passing
+
+
+def _code_counts(summary: dict | None) -> dict[str, int] | None:
+    """Per-code row counts of a source summary, or None if any code is folded away."""
+    if not summary or summary.get("distribution_truncated"):
+        return None
+    dist = summary.get("distribution") or summary.get("values") or summary.get("value_counts")
+    if not isinstance(dist, dict) or not dist or OTHER_BUCKET in dist:
+        return None
+    return {
+        str(code): int((info.get("n", info.get("count", 0)) if isinstance(info, dict) else info) or 0)
+        for code, info in dist.items()
+    }
+
+
+def _filtered_rows(source: dict, pht: str, filter_rows: str, phv_names: dict[str, str]) -> int | None:
+    """Rows of *pht* that pass a Visit block's ``filter_rows``, or None if not countable.
+
+    A filter on one column is counted from that column's distribution; a
+    filter on two columns from their crosstab in ``joint_distributions_by_pht``.
+    """
+    parsed = parse_filters(filter_rows)
+    if parsed is None or parsed.tree is None or parsed.cross_table:
+        return None
+    phvs = sorted(parsed.phvs)
+    if len(phvs) == 1:
+        name = (phv_names.get(phvs[0]) or "").lower()
+        variables = {k.lower(): v for k, v in (source.get("variables_by_pht", {}).get(pht) or {}).items()}
+        counts = _code_counts(variables.get(name)) if name else None
+        if counts is None:
+            return None
+        return rows_passing(parsed, {(code,): n for code, n in counts.items()}, phvs)
+    if len(phvs) == 2:
+        joint = (source.get("joint_distributions_by_pht", {}).get(pht) or {}).get("+".join(phvs))
+        if not isinstance(joint, dict):
+            return None
+        cells = {
+            (outer, inner): n
+            for outer, inner_map in joint.items() if isinstance(inner_map, dict)
+            for inner, n in inner_map.items()
+        }
+        return rows_passing(parsed, cells, phvs)
+    return None
 
 
 def _synthesize_source_visit_counts(
-    source: dict, yaml_dir: Path,
+    source: dict, yaml_dir: Path, phv_names: dict[str, str] | None = None,
 ) -> tuple[dict[str, int], list[str], list[dict]]:
     """Build a {visit_label: participant_count} dict for table-based cohorts.
 
@@ -36,10 +80,15 @@ def _synthesize_source_visit_counts(
 
     If multiple YAML blocks share the same PHT (e.g. pht001451 appears for both
     "CHS BASELINE 2" self-report and ECG blocks), only the *Visit* class
-    derivation is used to avoid double-counting.  If the same PHT maps to
-    multiple distinct visit labels, aggregate metadata cannot determine the
-    split safely, so the PHT is reported as unsupported instead of being
-    duplicated across labels.
+    derivation is used to avoid double-counting.  A PHT with several
+    unfiltered Visit blocks emits every row under each block's label, so each
+    label gets the table's full row count.
+
+    A Visit block with ``filter_rows`` emits a Visit only for the rows that
+    pass it, so its count is the filtered row count (from the column's
+    distribution or a two-column crosstab). A PHT whose blocks all carry a
+    countable filter can map to several labels; one whose filter cannot be
+    counted is reported as unsupported rather than counted in full.
 
     Returns a tuple of:
       - synthesized {visit_label: count} (PHTs mapped in visit.yaml only)
@@ -57,6 +106,7 @@ def _synthesize_source_visit_counts(
     # Parse visit.yaml: each YAML document is a single-element list whose only
     # item is {"class_derivations": {"Visit": {populated_from, slot_derivations}}}
     pht_to_labels: dict[str, list[str]] = {}
+    pht_filters: dict[str, list[tuple[str, str | None]]] = {}
     try:
         docs = list(yaml.safe_load_all(visit_yaml.read_text(encoding="utf-8")))
     except yaml.YAMLError:
@@ -83,18 +133,37 @@ def _synthesize_source_visit_counts(
             pht_to_labels.setdefault(pht, [])
             if label not in pht_to_labels[pht]:
                 pht_to_labels[pht].append(label)
+            flt = visit_def.get("filter_rows")
+            pht_filters.setdefault(pht, []).append(
+                (label, flt.strip() if isinstance(flt, str) and flt.strip() else None)
+            )
 
     synthesized: dict[str, int] = {}
     uncovered: list[str] = []
     unsupported: list[dict] = []
     for pht, n in rows_by_pht.items():
         labels = pht_to_labels.get(pht)
+        blocks = pht_filters.get(pht, [])
         if not labels:
             # PHT present in source but absent from visit.yaml — not being harmonized (by design)
             uncovered.append(pht)
-        elif len(labels) > 1:
-            unsupported.append({"pht": pht, "labels": sorted(labels), "rows": int(n)})
+        elif any(flt for _, flt in blocks):
+            counted = [
+                (label, _filtered_rows(source, pht, flt, phv_names or {}) if flt else None)
+                for label, flt in blocks
+            ]
+            if any(n is None for _, n in counted):
+                unsupported.append({
+                    "pht": pht, "labels": sorted(labels), "rows": int(n),
+                    "reason": "visit block filter_rows not countable from aggregates",
+                })
+            else:
+                for label, kept in counted:
+                    synthesized[label] = synthesized.get(label, 0) + int(kept or 0)
         else:
+            # Each Visit block is its own derivation over every row of its
+            # table, so a table with two unfiltered blocks emits each label
+            # once per row.
             for label in labels:
                 synthesized[label] = synthesized.get(label, 0) + n
 
@@ -179,6 +248,7 @@ def check_c8_visit_distribution(
     warn_lo_ratio: float = 0.95, warn_hi_ratio: float = 1.05,
     yaml_dir: Path | None = None,
     consent_group_file_status: dict | None = None,
+    phv_names: dict[str, str] | None = None,
 ) -> list[CheckResult]:
     """C8: Visit-stratified row count comparison.
 
@@ -234,7 +304,7 @@ def check_c8_visit_distribution(
     uncovered_phts: list[str] = []
     unsupported_phts: list[dict] = []
     if not src_visits and yaml_dir:
-        src_visits, uncovered_phts, unsupported_phts = _synthesize_source_visit_counts(source, yaml_dir)
+        src_visits, uncovered_phts, unsupported_phts = _synthesize_source_visit_counts(source, yaml_dir, phv_names)
         if src_visits:
             synthesized = True
 
@@ -281,6 +351,29 @@ def check_c8_visit_distribution(
                 src_keys = rekeyed_keys
                 src_label = "source (visit labels translated via visit.yaml case() crosswalk)"
 
+    # The extractor's auto-detected visit column can be a protocol field
+    # (JHS VISIT 1/6/9, FHS EXAM) rather than the label visit.yaml builds.
+    # When its labels share nothing with the harmonized side, synthesize from
+    # total_rows_by_pht + visit.yaml instead, if that does overlap.
+    if src_keys and harmonized_keys and not (src_keys & harmonized_keys) and yaml_dir and not synthesized:
+        alt_visits, alt_uncovered, alt_unsupported = _synthesize_source_visit_counts(source, yaml_dir, phv_names)
+        alt_keys = set(alt_visits) - {"_MISSING"}
+        if alt_keys & harmonized_keys:
+            src_visits, src_keys = alt_visits, alt_keys
+            uncovered_phts, unsupported_phts = alt_uncovered, alt_unsupported
+            synthesized = True
+            src_label = (
+                "synthesized from total_rows_by_pht + visit.yaml; the auto-detected "
+                "source visit column does not carry visit.yaml labels"
+            )
+            if unsupported_phts:
+                unsupported_results.append(CheckResult(
+                    "C8", "_unsupported_multi_label_phts", "WARN",
+                    f"{len(unsupported_phts)} source table(s) map to multiple visit labels; "
+                    "aggregate visit counts cannot be synthesized safely",
+                    {"comparison_confidence": "unsupported", "multi_label_phts": unsupported_phts},
+                ))
+
     # Namespace mismatch fallback
     if src_keys and harmonized_keys and not (src_keys & harmonized_keys):
         src_total = sum(n for k, n in src_visits.items() if k != "_MISSING")
@@ -316,6 +409,8 @@ def check_c8_visit_distribution(
         if synthesized else None
     )
 
+    partial_labels = {label for item in unsupported_phts for label in item.get("labels", [])}
+
     # Normal label-keyed comparison
     for visit, src_n in sorted(src_visits.items()):
         harmonized_n = harmonized_visits.get(visit, 0)
@@ -337,9 +432,14 @@ def check_c8_visit_distribution(
             ratio = harmonized_n / src_n if src_n > 0 else 0
             status = "WARN" if warn_lo_ratio <= ratio <= warn_hi_ratio else "FAIL"
             detail.update({"source_n": src_n, "harmonized_n": harmonized_n, "ratio": ratio})
-            results.append(CheckResult("C8", f"visit_{visit}", status,
-                                       f"Visit {visit}: {_n(src_n)} -> {_n(harmonized_n)} ({src_label})",
-                                       detail))
+            message = f"Visit {visit}: {_n(src_n)} -> {_n(harmonized_n)} ({src_label})"
+            if visit in partial_labels and harmonized_n > src_n:
+                # A multi-label table also emits this label; its rows are in the
+                # harmonized count but could not be synthesized on the source side.
+                status = "WARN"
+                message += "; partial: a multi-label source table also emits this visit"
+                detail["comparison_confidence"] = "partial"
+            results.append(CheckResult("C8", f"visit_{visit}", status, message, detail))
 
     for visit in sorted(set(harmonized_visits) - set(src_visits)):
         results.append(CheckResult("C8", f"visit_{visit}", "INFO",

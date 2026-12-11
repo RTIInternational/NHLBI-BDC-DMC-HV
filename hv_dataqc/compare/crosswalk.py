@@ -491,6 +491,7 @@ def build_variable_crosswalk(
                 "Concept routing and value mapping use different PHVs; aggregate summaries cannot compute joint counts"
             ]
         merged["_per_pht_src"] = per_pht_summaries
+        merged["_entry_conversion_factors"] = [e.get("conversion_factor") for e in entries]
         merged["_source_phts"] = source_phts
         merged["_source_keys"] = source_keys_used
         merged["_phv_ids"] = list(dict.fromkeys(phv_ids))
@@ -513,6 +514,7 @@ def build_variable_crosswalk(
                 "value_map": e.get("value_map"),
                 "concept_value_map": e.get("concept_value_map"),
                 "value_exprs": e.get("value_exprs"),
+                "filter_rows": e.get("filter_rows"),
                 "source_phv_roles": e.get("source_phv_roles"),
                 "source_summary": e.get("_source_summary"),
                 "match_mode": merged["match_mode"],

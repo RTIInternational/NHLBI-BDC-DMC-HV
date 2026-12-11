@@ -17,6 +17,7 @@ from hv_dataqc.compare.helpers import (
     _distribution_count_map,
     _normalize_code,
 )
+from hv_dataqc.compare.expr_eval import OTHER_BUCKET, case_outputs_by_cell, codes_passing, parse_filters
 from hv_dataqc.hv_dataqc_common import normalize_category_key
 
 
@@ -369,7 +370,11 @@ _STATUS_CATEGORY_ALIASES: dict[str, str] = {
 
 
 def _status_alias_map(entries: list[dict]) -> dict[str, str]:
-    """Return canonical status aliases implied by the YAML entries."""
+    """Return canonical status aliases implied by the YAML entries.
+
+    Called with one block's entry, so that block's value_mappings decide what
+    its own raw codes mean; with no entries only the generic aliases apply.
+    """
     aliases = dict(_STATUS_CATEGORY_ALIASES)
     for entry in entries:
         value_map = entry.get("value_map")
@@ -428,15 +433,22 @@ def _categorical_summary_from_counts(
     }
 
 
-def _normalize_status_distribution(summary: dict, entries: list[dict]) -> dict:
-    """Merge raw Y/N/T/0/1 status codes into PRESENT/ABSENT/UNKNOWN when appropriate."""
+def _normalize_status_distribution(
+    summary: dict, entries: list[dict], *, block_aliases: bool = True,
+) -> dict:
+    """Merge raw Y/N/T/0/1 status codes into PRESENT/ABSENT/UNKNOWN when appropriate.
+
+    With *block_aliases* the entries' value_mappings extend the generic
+    aliases. Apply it per block: in a pool, one block's ``1 -> ABSENT`` must
+    not decide what another block's ``1`` means.
+    """
     if summary.get("type") != "categorical" or not any(_is_status_transform_entry(e) for e in entries):
         return summary
     dist = summary.get("distribution")
     if not isinstance(dist, dict) or not dist:
         return summary
 
-    aliases = _status_alias_map(entries)
+    aliases = _status_alias_map(entries if block_aliases else [])
     merged_counts: dict[str, int] = {}
     changed = False
     for category, stats in dist.items():
@@ -522,13 +534,93 @@ def _expected_summary_from_concept_value_map(entry: dict, src_summary: dict) -> 
     )
 
 
+def _complete_code_counts(summary: dict | None) -> dict[str, int] | None:
+    """Per-code counts of a categorical summary, or None if any code is folded away."""
+    if not summary or summary.get("type") != "categorical" or summary.get("distribution_truncated"):
+        return None
+    counts = _distribution_count_map(summary)
+    if not counts or OTHER_BUCKET in counts:
+        return None
+    return counts
+
+
+def _case_summary_from_cells(
+    entry: dict,
+    src_summary: dict,
+    summaries_by_phv: dict[str, dict],
+    joint_dists_by_pht: dict[str, dict] | None,
+) -> dict | None:
+    """Expected summary for a status ``case()`` evaluated cell by cell.
+
+    A case() over one column with a complete distribution, or over two
+    columns of one table with a crosstab in ``joint_distributions_by_pht``
+    (blank cells included), is evaluated first-match on every combination of
+    codes, so arms that switch columns (JHS angina: ``B == 'Y'`` then
+    ``A == 'Y'``) are counted exactly. Rows no arm matches emit no record.
+    """
+    exprs = [e for e in entry.get("value_exprs") or [] if e and "case(" in e]
+    if len(exprs) != 1:
+        return None
+    phvs = sorted({_canonical_phv_id(m) for m in re.findall(r"\{(?:pht\d+\.)?(phv\d+)\}", exprs[0])})
+    cells: dict[tuple[str, ...], int] | None = None
+    if len(phvs) == 1:
+        summary = summaries_by_phv.get(phvs[0])
+        if summary is None and _canonical_phv_id(entry.get("phv_id", "")) == phvs[0]:
+            summary = src_summary
+        counts = _complete_code_counts(summary)
+        if counts is None or summary is None:
+            return None
+        cells = {(code,): n for code, n in counts.items()}
+        blank = int(summary.get("n_total", 0) or 0) - sum(counts.values())
+        if blank > 0:
+            cells[("nan",)] = blank
+    elif len(phvs) == 2 and joint_dists_by_pht:
+        pht = str(src_summary.get("_pht", "") or "")
+        joint = (joint_dists_by_pht.get(pht) or {}).get("+".join(phvs))
+        if not isinstance(joint, dict):
+            return None
+        cells = {
+            (outer, inner): int(n)
+            for outer, inner_map in joint.items() if isinstance(inner_map, dict)
+            for inner, n in inner_map.items()
+        }
+    if not cells:
+        return None
+    filter_rows = entry.get("filter_rows")
+    outputs = case_outputs_by_cell(exprs[0], phvs, cells, filter_rows if isinstance(filter_rows, str) else None)
+    if outputs is None:
+        return None
+    counts_out = {normalize_category_key(k): n for k, n in outputs.items() if k is not None and n > 0}
+    if not counts_out:
+        return None
+    return _categorical_summary_from_counts(
+        counts_out,
+        basis="yaml_case_cells",
+        confidence="exact",
+        raw={**src_summary, "n_total": sum(cells.values())},
+    )
+
+
 def _expected_summary_from_case_entry(
     entry: dict,
     src_summary: dict,
     summaries_by_phv: dict[str, dict],
     joint_dists_by_pht: dict[str, dict] | None = None,
 ) -> dict | None:
-    """Build expected summary for a single value-slot case expression."""
+    """Build expected summary for a single value-slot case expression.
+
+    Branches are evaluated first-match, as linkml-map does: rows a branch
+    claims (including a ``None`` branch) are not available to later
+    branches. ``claimed`` records, per (PHV, code), how many rows earlier
+    branches took, so a later single-column branch on the same code counts
+    only the rest (a two-column cell is a subset of each column's code, so
+    its rows subtract from both marginals). A later two-column branch is
+    exact when its crosstab cells are disjoint from earlier cells
+    (``joint_cells``) and from codes a single-column branch took
+    (``single_keys``); otherwise the aggregates cannot count it.
+    A branch on one categorical column with a complete distribution is
+    evaluated exactly, code by code (any comparison: ``==``, ``in``, ``>``).
+    """
     counts: dict[str, int] = {}
     explicit_count = 0
     saw_branch = False
@@ -539,18 +631,48 @@ def _expected_summary_from_case_entry(
     # use PHV-B's marginal distribution as a proxy for the conditional count
     # P(phv_b=v | phv_a was not matched) — the two marginals overlap.
     explicit_phvs: set[str] = set()
+    claimed: dict[tuple[str, str], int] = {}
+    joint_cells: set[tuple[tuple[str, str], tuple[str, str]]] = set()
+    single_keys: set[tuple[str, str]] = set()
+
+    def _claim(phv: str, code: str, n: int) -> None:
+        claimed[(phv, code)] = claimed.get((phv, code), 0) + n
 
     for expr in entry.get("value_exprs") or []:
         for condition, output in _case_branches(expr):
             output_key = normalize_category_key(output)
-            if output_key in {"", "None"}:
-                continue
-            saw_branch = True
+            is_null_branch = output_key in {"", "None"}
+            if not is_null_branch:
+                saw_branch = True
             if condition == "True":
+                if is_null_branch:
+                    continue
                 if table_total <= 0:
                     return None
                 default_count = max(table_total - explicit_count, 0)
                 counts[output_key] = counts.get(output_key, 0) + default_count
+                continue
+
+            parsed = parse_filters(condition)
+            single = parsed.single_phv if parsed is not None else None
+            code_counts = _complete_code_counts(summaries_by_phv.get(single)) if single else None
+            if single and code_counts is not None and (not explicit_phvs or single in explicit_phvs):
+                passing = codes_passing(parsed, single, list(code_counts))
+                if passing is not None:
+                    n = 0
+                    for code in passing:
+                        n += max(code_counts[code] - claimed.get((single, code), 0), 0)
+                        claimed[(single, code)] = code_counts[code]
+                        single_keys.add((single, normalize_category_key(_normalize_code(code))))
+                    explicit_phvs.add(single)
+                    if not is_null_branch:
+                        counts[output_key] = counts.get(output_key, 0) + n
+                        explicit_count += n
+                    continue
+
+            if is_null_branch:
+                # A null branch we cannot evaluate leaves the claims unknown;
+                # keep the existing behaviour (it emits nothing).
                 continue
 
             # Extract all PHV references including == and in() patterns
@@ -582,6 +704,10 @@ def _expected_summary_from_case_entry(
                     count = _distribution_count_for_code(summaries_by_phv.get(phv), val)
                     if count is None:
                         continue
+                    code = normalize_category_key(_normalize_code(val))
+                    count = max(count - claimed.get((phv, code), 0), 0)
+                    _claim(phv, code, count)
+                    single_keys.add((phv, code))
                     counts[output_key] = counts.get(output_key, 0) + count
                     explicit_count += count
                     counted = True
@@ -593,17 +719,30 @@ def _expected_summary_from_case_entry(
             elif len(distinct_phvs) == 2 and joint_dists_by_pht is not None and pht:
                 # Two-PHV condition — attempt joint distribution lookup
                 phv_a, phv_b = distinct_phvs[0], distinct_phvs[1]
-                count = _count_from_joint_dist(
-                    joint_dists_by_pht, pht,
-                    phv_a, phv_conds[phv_a],
-                    phv_b, phv_conds[phv_b],
-                )
-                if count is None:
+                keys_a = [(phv_a, normalize_category_key(_normalize_code(v))) for v in phv_conds[phv_a]]
+                keys_b = [(phv_b, normalize_category_key(_normalize_code(v))) for v in phv_conds[phv_b]]
+                cells = {(ka, kb) for ka in keys_a for kb in keys_b}
+                if any(k in single_keys for k in keys_a + keys_b) or cells & joint_cells:
+                    # Earlier branches already took some of these rows; the
+                    # joint crosstab cannot say which.
                     return _unsupported_joint_summary(
                         src_summary,
                         "yaml_case_value_expr",
-                        "case() branch references multiple PHVs; aggregate summaries cannot compute joint counts",
+                        "case() branch overlaps rows claimed by an earlier branch; joint first-match counts unavailable",
                     )
+                count = 0
+                for (ka, kb) in cells:
+                    cell_n = _count_from_joint_dist(joint_dists_by_pht, pht, phv_a, [ka[1]], phv_b, [kb[1]])
+                    if cell_n is None:
+                        return _unsupported_joint_summary(
+                            src_summary,
+                            "yaml_case_value_expr",
+                            "case() branch references multiple PHVs; aggregate summaries cannot compute joint counts",
+                        )
+                    _claim(ka[0], ka[1], cell_n)
+                    _claim(kb[0], kb[1], cell_n)
+                    count += cell_n
+                joint_cells.update(cells)
                 counts[output_key] = counts.get(output_key, 0) + count
                 explicit_count += count
                 explicit_phvs.update([phv_a, phv_b])
@@ -749,6 +888,10 @@ def _apply_filter_rows(entry: dict, src_summary: dict) -> tuple[dict, str | None
 
     n_total = int(src_summary.get("n_total", 0) or 0)
     counts = _source_value_counts(src_summary)
+    if counts is not None and (OTHER_BUCKET in counts or src_summary.get("distribution_truncated")):
+        # A truncated distribution folds rare codes into one bucket, so a code
+        # the filter keeps may be hiding in it: subtracting by code is not exact.
+        counts = None
     if counts is None:
         # No per-value counts, so rows holding a value the filter does not list
         # cannot be subtracted.  Rows where the variable is missing can: a
@@ -823,6 +966,15 @@ def _expected_summary_for_entry(
     src_summary = entry.get("_source_summary") or summaries_by_phv.get(_canonical_phv_id(entry.get("phv_id", "")))
     if not src_summary:
         return None
+    after = src_summary.get("after_spec")
+    if isinstance(after, dict) and src_summary.get("type") == "continuous":
+        # The extractor applied this column's filter, null guards and constant
+        # remaps before computing moments (T11): compare against those.
+        src_summary = {
+            **src_summary,
+            **{k: after[k] for k in ("mean", "sd", "min", "max", "median") if after.get(k) is not None},
+            "_moments_basis": "after_spec",
+        }
 
     src_summary, filter_limitation, removed = _apply_filter_rows(entry, src_summary)
     part = _expected_summary_from_transform(entry, src_summary, summaries_by_phv, joint_dists_by_pht)
@@ -833,6 +985,19 @@ def _expected_summary_for_entry(
         ]
     if part and removed:
         part["_filter_rows_removed"] = [removed]
+    if part and entry.get("value_combines_columns"):
+        # A value computed from several columns (a sum, mean or ratio) has no
+        # counterpart in any one column's moments. The first column's N is
+        # kept as the N basis; mean and SD are not comparable.
+        part["_moments_unsupported"] = (
+            "a pooled YAML block computes its value from several source columns"
+        )
+    elif part and entry.get("value_nulled_by_other_column"):
+        # Which values a condition on another column drops is not in any
+        # single-column summary, so the kept values' moments are approximate.
+        part["_moments_partial"] = (
+            "a pooled YAML block's case() drops rows on a condition about another column"
+        )
     return part
 
 
@@ -856,6 +1021,10 @@ def _expected_summary_from_transform(
     case_summary = _expected_summary_from_case_entry(
         entry, src_summary, summaries_by_phv, joint_dists_by_pht
     )
+    if case_summary is None or case_summary.get("_comparison_confidence") == "unsupported":
+        cell_summary = _case_summary_from_cells(entry, src_summary, summaries_by_phv, joint_dists_by_pht)
+        if cell_summary:
+            return cell_summary
     if case_summary:
         return case_summary
 
@@ -877,6 +1046,16 @@ def _expected_summary_from_transform(
         copied = dict(src_summary)
         copied.setdefault("_comparison_basis", "source_direct")
         copied.setdefault("_comparison_confidence", "exact")
+        if any("case(" in (e or "") for e in entry.get("value_exprs") or []) and _is_status_transform_entry(entry):
+            # A status case() the aggregates cannot evaluate: every source row
+            # still reaches the block, so N stands, but its raw codes are not
+            # the statuses the block emits.
+            copied["_comparison_confidence"] = "partial"
+            copied["_comparison_limitations"] = [
+                *(copied.get("_comparison_limitations") or []),
+                f"status case() in {entry.get('yaml_file', '?')} not evaluable from aggregates; "
+                "its rows are counted but their statuses are unknown",
+            ]
         return copied
     return converted
 
@@ -893,6 +1072,7 @@ def build_expected_summary(
     for entry in entries:
         part = _expected_summary_for_entry(entry, summaries_by_phv, joint_dists_by_pht)
         if part:
+            part = {**part, **_normalize_status_distribution(part, [entry])}
             all_parts.append(part)
             limitations.extend(part.get("_comparison_limitations") or [])
         else:
@@ -934,17 +1114,41 @@ def build_expected_summary(
     expected["_comparison_basis"] = basis
     expected["_comparison_confidence"] = confidence
     expected["_comparison_limitations"] = limitations
-    expected = _normalize_status_distribution(expected, entries)
+    expected = _normalize_status_distribution(expected, entries, block_aliases=False)
+    if any(p.get("_comparison_status_aliases_applied") for p in all_parts):
+        expected["_comparison_status_aliases_applied"] = True
     removed = [r for p in all_parts for r in (p.get("_filter_rows_removed") or [])]
     expected.pop("_filter_rows_removed", None)
     if removed:
         expected["_filter_rows_removed"] = removed
+    reasons = [p["_moments_unsupported"] for p in all_parts if p.get("_moments_unsupported")]
+    if reasons:
+        expected["_moments_unsupported"] = reasons[0]
+    partial = [p["_moments_partial"] for p in all_parts if p.get("_moments_partial")]
+    if partial:
+        expected["_moments_partial"] = partial[0]
     return expected
 
 
 # ---------------------------------------------------------------------------
 # Per-PHT pooling
 # ---------------------------------------------------------------------------
+
+def _numeric_code_range(summary: dict) -> tuple[float, float] | None:
+    """(min, max) of a summary's numeric codes, or None if any code is folded away or non-numeric."""
+    if summary.get("distribution_truncated"):
+        return None
+    dist = summary.get("distribution") or summary.get("value_counts")
+    if not isinstance(dist, dict) or not dist or OTHER_BUCKET in dist:
+        return None
+    values: list[float] = []
+    for code in dist:
+        try:
+            values.append(float(code))
+        except (TypeError, ValueError):
+            return None
+    return (min(values), max(values)) if values else None
+
 
 def _aggregate_source_summaries(per_pht: list[dict]) -> dict:
     """Combine per-PHT source variable summaries into a single pooled summary.
@@ -1039,6 +1243,19 @@ def _aggregate_source_summaries(per_pht: list[dict]) -> dict:
             pooled["mean"] = round(mean_pool, 6) if mean_pool is not None else None
         else:
             pooled["mean"] = None
+        # A contributor with values but no mean (typed categorical in the source
+        # summary) is missing from the pooled moments. Under 1% of values cannot
+        # move them past C4/C6 tolerance; up to 5% leaves them approximate;
+        # more makes them meaningless.
+        n_with_mean = sum(n for n, _ in mean_contribs)
+        n_all = sum(int(p.get("n_valid", 0) or 0) for p in per_pht)
+        share = 1 - n_with_mean / n_all if n_all else 0.0
+        if share >= 0.01:
+            reason = (
+                f"{share:.1%} of the pooled source values come from columns the "
+                "source summary has no mean for"
+            )
+            pooled["_moments_unsupported" if share > 0.05 else "_moments_partial"] = reason
 
         # Pooled SD via parallel-samples formula.  Contributors with n=1 have
         # no within-group SD, but still contribute to between-group variance.
@@ -1069,9 +1286,20 @@ def _aggregate_source_summaries(per_pht: list[dict]) -> dict:
         else:
             pooled["sd"] = None
 
-        # Min-of-mins, max-of-maxes
+        # Min-of-mins, max-of-maxes over every contributor, including parts
+        # typed categorical whose codes are numeric values (C9 compares the
+        # harmonized range against this; a missing contributor makes a source
+        # extreme look introduced by the transform).
         mins = [p.get("min") for p in per_pht if p.get("min") is not None]
         maxs = [p.get("max") for p in per_pht if p.get("max") is not None]
+        for p in per_pht:
+            if p.get("min") is None and p.get("max") is None:
+                lo_hi = _numeric_code_range(p)
+                if lo_hi:
+                    mins.append(lo_hi[0])
+                    maxs.append(lo_hi[1])
+                elif int(p.get("n_valid", 0) or 0) > 0:
+                    pooled["_range_incomplete"] = True
         if mins:
             pooled["min"] = min(float(x) for x in mins)
         if maxs:

@@ -56,6 +56,7 @@ def check_c14_duplicate_rows(harmonized: dict) -> list[CheckResult]:
         n_groups = int(stats.get("n_duplicate_groups", 0))
         pct = float(stats.get("pct_duplicated", 0.0))
 
+        results.extend(_extra_integrity_results(entity, stats))
         if n_dup == 0:
             continue
 
@@ -72,7 +73,10 @@ def check_c14_duplicate_rows(harmonized: dict) -> list[CheckResult]:
             f"{entity}_duplicates",
             "WARN",
             f"{entity}: {n_dup} exact duplicate row(s) in {n_groups} duplicate group(s) "
-            f"({pct:.1f}% of {n_total} total rows)."
+            f"({pct:.1f}% of {n_total} total rows"
+            + (f"; {int(stats['n_excess_rows'])} excess copies, {float(stats.get('pct_excess', 0)):.1f}%"
+               if "n_excess_rows" in stats else "")
+            + ")."
             f"{top_hint} "
             "Likely cause: multi-block YAML without discriminating condition, or "
             "populated_from table scope wider than intended.",
@@ -87,7 +91,7 @@ def check_c14_duplicate_rows(harmonized: dict) -> list[CheckResult]:
             },
         ))
 
-    if all_ok:
+    if all_ok and not results:
         entities = sorted(dup_data.keys())
         results.append(CheckResult(
             "C14",
@@ -98,4 +102,65 @@ def check_c14_duplicate_rows(harmonized: dict) -> list[CheckResult]:
             {"entities_checked": entities},
         ))
 
+    return results
+
+
+def _extra_integrity_results(entity: str, stats: dict) -> list[CheckResult]:
+    """C14 findings from the extractor's id, consent-group and status counts (T10, T16)."""
+    out: list[CheckResult] = []
+    conflicting = int(stats.get("n_ids_with_conflicting_rows", 0) or 0)
+    if conflicting:
+        out.append(CheckResult(
+            "C14", f"{entity}_id_uniqueness", "WARN",
+            f"{entity}: {conflicting:,} id(s) are shared by rows with different content "
+            f"({int(stats.get('n_shared_id_rows', 0)):,} rows); one id must identify one record",
+            {"n_ids_with_conflicting_rows": conflicting, "n_shared_id_rows": stats.get("n_shared_id_rows")},
+        ))
+    in_several = int(stats.get("n_rows_in_several_groups", 0) or 0)
+    if in_several:
+        out.append(CheckResult(
+            "C14", f"{entity}_cross_consent_copies", "WARN",
+            f"{entity}: {in_several:,} row(s) appear in more than one consent group",
+            {"n_rows_in_several_groups": in_several, "per_consent_group": stats.get("per_consent_group")},
+        ))
+    both = int(stats.get("n_absent_and_present", 0) or 0)
+    if both:
+        out.append(CheckResult(
+            "C14", f"{entity}_absent_and_present", "WARN",
+            f"{entity}: {both:,} participant/visit/concept combination(s) are recorded both ABSENT and PRESENT",
+            {"n_absent_and_present": both},
+        ))
+    return out
+
+
+def check_c14_repeated_mappings(crosswalk: list[dict]) -> list[CheckResult]:
+    """C14: one source column mapped to one concept by spec files that overlap.
+
+    Each block emits its own record for every row it reads, so the same
+    (PHV, concept) in two spec files (CARDIA chf.yaml and hist_hrtfail.yaml)
+    doubles the records unless their ``filter_rows`` split the rows. Blocks
+    within one file are not reported: they are usually a deliberate split by
+    case() arms, provenance or derived value, and a true copy there already
+    shows as exact duplicate rows.
+    """
+    blocks: dict[tuple[str, str], list[tuple[str, str]]] = {}
+    for match in crosswalk:
+        for entry in match.get("_yaml_entries") or []:
+            phv = str(entry.get("phv_id") or "")
+            key = str(entry.get("harmonized_key") or "")
+            if phv and key:
+                blocks.setdefault((key, phv), []).append(
+                    (str(entry.get("yaml_file") or "?"), str(entry.get("filter_rows") or ""))
+                )
+    results: list[CheckResult] = []
+    for (key, phv), found in sorted(blocks.items()):
+        files = sorted({f for f, _ in found})
+        if len(files) > 1 and len({flt for _, flt in found}) == 1:
+            results.append(CheckResult(
+                "C14", f"{phv} [{key}]", "WARN",
+                f"{phv} is mapped to {key} by {len(files)} spec files with the same filter "
+                f"({', '.join(files)}); each emits a record per row",
+                {"phv": phv, "harmonized_key": key, "yaml_files": files, "n_blocks": len(found),
+                 "n_redundant_blocks": len(found) - 1},
+            ))
     return results

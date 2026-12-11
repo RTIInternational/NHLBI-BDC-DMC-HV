@@ -110,6 +110,8 @@ def check_c9_clinical_range(
             [out+src]  - both source and harmonized exceed the bound
             [out only] - only the harmonized exceeds the bound (transformation may have introduced issue)
             [src only] - only the source exceeds the bound (pre-existing in raw data)
+            [src range unknown] - a contributing source column has no min/max, so
+                                  whether the source exceeds the bound is unknown
     """
     if harmonized_var.get("type") != "continuous":
         return CheckResult("C9", var_name, "SKIP", "Not continuous", {
@@ -162,7 +164,14 @@ def check_c9_clinical_range(
             # severe one — matching on direction alone would let a mild source
             # breach mask a harmonization-introduced red_flag violation.
             in_src = _source_covers(issue, src_issues)
-            tag = "[out+src]" if in_src else "[out only]"
+            if in_src:
+                tag = "[out+src]"
+            elif src_var.get("_range_incomplete"):
+                # A contributing source column has no min/max (a truncated
+                # categorical summary), so the source extreme is unknown.
+                tag = "[src range unknown]"
+            else:
+                tag = "[out only]"
             annotated.append(f"{issue} {tag}")
         # Also report src-only violations so reviewer knows raw data pre-condition
         for s_issue in src_issues:

@@ -16,6 +16,7 @@ from pathlib import Path
 import yaml
 
 from hv_dataqc.compare.helpers import _canonical_phv_id
+from hv_dataqc.compare.expr_eval import combines_columns, nulls_rows_by_other_column, scalar_factor
 from hv_dataqc.compare.expected_summary import _has_true_catchall, _true_arm_output_phvs
 
 
@@ -99,6 +100,10 @@ _COMMON_UNIT_FACTORS: dict[tuple[str, str], float] = {
     ("mg/dL", "mmol/L glucose"): 0.0555,
     ("mg/dL", "mmol/L cholesterol"): 0.02586,
     ("mg/dL", "mmol/L triglycerides"): 0.01129,
+    ("mg/dL", "mg/L"): 10.0,
+    ("mg/L", "mg/dL"): 0.1,
+    ("g/dL", "g/L"): 10.0,
+    ("g/L", "g/dL"): 0.1,
 }
 
 
@@ -196,41 +201,20 @@ _SCALAR_MULT_RE = re.compile(
 
 
 def _extract_conversion_factor(expr: str) -> float | None:
-    """Extract a scalar conversion factor from a simple PHV arithmetic expression.
+    """Return the scalar a value expression applies to its single value PHV.
 
-    Detects patterns where a single PHV is multiplied or divided by a literal
-    scalar, e.g.::
-
-        ``{phv00105771} * 7``      → 7.0
-        ``{phv00098799} * 365``    → 365.0
-        ``{phv00012345} / 1000``   → 0.001  (reciprocal stored as factor)
-
-    Returns None for compound expressions involving multiple PHVs, additions,
-    or any pattern that cannot be expressed as a single scalar factor.
-
-    A single PHV that appears more than once (e.g. a null-guard ternary such as
-    ``None if str({phv}) in ('M', '') else float({phv}) * 6.945``) is treated
-    as a single-PHV expression; the scalar is still unambiguous.
+    ``{phv} * 7`` -> 7.0, ``{phv} / 1000`` -> 0.001, ``({phv} / 100) * 2.54``
+    -> 0.0254. In a ``case()`` or ternary, every non-null branch must apply
+    the same scalar to the same PHV (``(x <= 1, x * 100), (True, x)`` has no
+    single factor); null-guard branches are ignored even when their condition
+    tests another column. Returns None for anything that is not one scalar.
     """
-    # Require exactly one *unique* PHV — compound exprs don't produce a single factor
-    if len(set(re.findall(r"phv\d+", expr))) != 1:
-        return None
-    # Normalize: strip float() / int() wrappers so "float({phv}) * N" → "{phv} * N"
-    normalized = re.sub(r"(?:float|int)\((\{phv\d+\})\)", r"\1", expr)
-    m = _SCALAR_MULT_RE.search(normalized)
-    if not m:
-        return None
-    # Group layout: (op1, scalar1) for PHV*scalar, (scalar2, op2) for scalar*PHV
-    if m.group(1) and m.group(2):          # PHV op scalar
-        op, scalar_str = m.group(1), m.group(2)
-    elif m.group(3) and m.group(4):        # scalar op PHV
-        op, scalar_str = m.group(4), m.group(3)
-    else:
-        return None
-    scalar = float(scalar_str)
-    if scalar == 0:
-        return None
-    return (1.0 / scalar) if op == "/" else scalar
+    value_phvs = set(re.findall(r"phv\d+", expr))
+    for phv in sorted(value_phvs):
+        factor = scalar_factor(expr, phv)
+        if factor is not None:
+            return factor
+    return None
 
 
 def _extract_crosswalk_from_class_derivations(
@@ -330,7 +314,6 @@ def _extract_crosswalk_from_class_derivations(
         slots = class_body.get("slot_derivations", {})
         if not isinstance(slots, dict):
             continue
-
         # Rows failing filter_rows emit no record, so the expected summary
         # must be built from the rows that pass (see expected_summary).
         own_filter = class_body.get("filter_rows")
@@ -415,6 +398,7 @@ def _extract_crosswalk_from_class_derivations(
                             "entity_class": entity_class,
                             "value_map": _extract_value_mappings(slot_body),
                             "is_static": False,
+                            "filter_rows": filter_rows,
                         }
                     )
                     continue
@@ -435,6 +419,7 @@ def _extract_crosswalk_from_class_derivations(
                             "is_static": True,
                             "static_value": static_value if static_value is not None else static_expr,
                             "static_pht": class_body.get("populated_from"),
+                            "filter_rows": filter_rows,
                         }
                     )
             continue
@@ -520,6 +505,11 @@ def _extract_crosswalk_from_class_derivations(
                     if inner_pf.startswith("phv"):
                         inner_uc = inner_slot_body.get("unit_conversion")
                         inner_cf_from_block = _unit_conversion_factor(inner_uc)
+                        sibling_expr = inner_slot_body.get("expr")
+                        if (inner_cf_from_block is None and isinstance(sibling_expr, str)
+                                and inner_slot in ("value_decimal", "value_integer")):
+                            # An expr beside populated_from computes the value.
+                            inner_cf_from_block = _extract_conversion_factor(sibling_expr)
                         primary_phvs.append(
                             {
                                 "phv": inner_pf,
@@ -661,6 +651,10 @@ def _extract_crosswalk_from_class_derivations(
                     "source_phv_roles": source_phv_roles,
                     "value_exprs": value_exprs,
                     "has_true_catchall": any(_has_true_catchall(e) for e in value_exprs),
+                    "value_combines_columns": any(combines_columns(e) for e in value_exprs),
+                    "value_nulled_by_other_column": any(
+                        nulls_rows_by_other_column(e, primary["phv"]) for e in value_exprs if e
+                    ),
                     "filter_rows": filter_rows,
                 }
             )

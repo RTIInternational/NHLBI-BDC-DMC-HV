@@ -21,11 +21,43 @@ from hv_dataqc.compare.crosswalk import (
     _is_null_sentinel_code,
     _normalize_code,
 )
+from hv_dataqc.compare.expr_eval import codes_passing, parse_filters
 from hv_dataqc.hv_dataqc_common import normalize_category_key
 
 
-def check_c12_value_mapping_coverage(match: dict, phv_value_codes: dict[str, set[str]]) -> list[CheckResult]:
-    """C12: Verify YAML value_mappings cover dbGaP/observed source codes."""
+def sibling_mapped_codes(crosswalk: list[dict]) -> dict[tuple[str, str], set[str]]:
+    """{(yaml_file, phv): every code any slot in that file maps for that PHV}.
+
+    One PHV often feeds several slots of one spec (race and ethnicity from a
+    single column): a code mapped by the ethnicity slot is not a gap in the
+    race slot's mapping, because the row still reaches a record.
+    """
+    index: dict[tuple[str, str], set[str]] = {}
+    for match in crosswalk:
+        for entry in match.get("_yaml_entries") or []:
+            yaml_file = str(entry.get("yaml_file") or "")
+            for raw_phv, value_map in (
+                (entry.get("phv_id"), entry.get("value_map")),
+                (entry.get("concept_phv") or entry.get("phv_id"), entry.get("concept_value_map")),
+            ):
+                phv = _canonical_phv_id(raw_phv or "")
+                if phv and isinstance(value_map, dict):
+                    index.setdefault((yaml_file, phv), set()).update(
+                        normalize_category_key(_normalize_code(code)) for code in value_map
+                    )
+    return index
+
+
+def check_c12_value_mapping_coverage(
+    match: dict,
+    phv_value_codes: dict[str, set[str]],
+    sibling_codes: dict[tuple[str, str], set[str]] | None = None,
+) -> list[CheckResult]:
+    """C12: Verify YAML value_mappings cover dbGaP/observed source codes.
+
+    *sibling_codes* (from ``sibling_mapped_codes``) counts a code as covered
+    when another slot of the same spec maps it for the same PHV.
+    """
     results: list[CheckResult] = []
     yaml_entries = match.get("_yaml_entries") or [match]
     source_summaries_by_phv = match.get("_source_summaries_by_phv") or {}
@@ -48,6 +80,7 @@ def check_c12_value_mapping_coverage(match: dict, phv_value_codes: dict[str, set
                 normalize_category_key(_normalize_code(code))
                 for code in value_map
             }
+            mapped_codes |= (sibling_codes or {}).get((str(entry.get("yaml_file") or ""), phv_id), set())
             dbgap_codes = phv_value_codes.get(phv_id, set())
             observed_summary = source_summaries_by_phv.get(phv_id) or entry.get("source_summary")
             observed_counts = _distribution_count_map(observed_summary)
@@ -62,6 +95,15 @@ def check_c12_value_mapping_coverage(match: dict, phv_value_codes: dict[str, set
 
             missing_codes = sorted(expected_codes - mapped_codes)
             extra_codes = sorted(mapped_codes - expected_codes)
+            # Codes the block's own filter_rows drops never reach the mapping:
+            # they emit no record by design, so they are not coverage gaps.
+            filtered_out: list[str] = []
+            parsed_filter = parse_filters(entry.get("filter_rows"))
+            if missing_codes and parsed_filter is not None and parsed_filter.single_phv == phv_id:
+                passing = codes_passing(parsed_filter, phv_id, missing_codes)
+                if passing is not None:
+                    filtered_out = [code for code in missing_codes if code not in passing]
+                    missing_codes = [code for code in missing_codes if code in passing]
             detail = {
                 "phv_id": phv_id,
                 "mapping_kind": mapping_kind,
@@ -70,6 +112,8 @@ def check_c12_value_mapping_coverage(match: dict, phv_value_codes: dict[str, set
                 "observed_codes": sorted(observed_codes),
                 "mapped_codes": sorted(mapped_codes),
             }
+            if filtered_out:
+                detail["codes_excluded_by_filter_rows"] = filtered_out
             if missing_codes:
                 detail["missing_codes"] = missing_codes
                 sentinel_missing = [code for code in missing_codes if _is_null_sentinel_code(code)]
@@ -121,6 +165,18 @@ def check_c12_value_mapping_coverage(match: dict, phv_value_codes: dict[str, set
                     message,
                     detail,
                 ))
+            elif filtered_out:
+                observed_bits = [
+                    f"{code} (n={observed_counts[code]})"
+                    for code in filtered_out if observed_counts.get(code, 0) > 0
+                ]
+                suffix = f"; observed: {', '.join(observed_bits)}" if observed_bits else ""
+                results.append(CheckResult(
+                    "C12", f"{phv_id} [{mapping_kind}]", "INFO",
+                    f"Code(s) excluded by the block's filter_rows emit no record: "
+                    f"{', '.join(filtered_out)}{suffix} (C17 reports what each filter removed)",
+                    detail,
+                ))
             elif extra_codes:
                 detail["extra_codes"] = extra_codes
                 results.append(CheckResult(
@@ -143,6 +199,11 @@ def check_c12_value_mapping_coverage(match: dict, phv_value_codes: dict[str, set
 # (>= / <=) because equal means at aggregate precision should not fail a
 # population-level plausibility check when the config uses the strict forms.
 _C10_SIMPLE_RE = re.compile(r"mean\([^)]+\)\s*(<=|>=|<|>)\s*mean\([^)]+\)")
+
+
+def _method_suffix(key: str) -> str:
+    """The ``|method`` part of a harmonized variable key, or '' when it has none."""
+    return key.split("|", 1)[1].strip() if "|" in key else ""
 
 
 def check_c10_cross_variable(
@@ -212,67 +273,79 @@ def check_c10_cross_variable(
             if v.get("observation_type") in codes_b
         ]
 
-        ambiguous: list[str] = []
-        detail: dict = {}
-        if len(matches_a) > 1:
-            ambiguous.append(variables[0])
-            detail[f"{variables[0]}_matches"] = [key for key, _ in matches_a]
-        if len(matches_b) > 1:
-            ambiguous.append(variables[1])
-            detail[f"{variables[1]}_matches"] = [key for key, _ in matches_b]
-        if ambiguous:
-            results.append(CheckResult(
-                "C10", rule_id, "WARN",
-                "Ambiguous cross-variable rule: multiple harmonized variables match "
-                f"{', '.join(ambiguous)}; rule not evaluated",
-                detail,
-            ))
-            continue
-
-        var_a = matches_a[0][1] if matches_a else None
-        var_b = matches_b[0][1] if matches_b else None
-
-        if not var_a or not var_b:
-            missing = []
-            if not var_a:
-                missing.append(variables[0])
-            if not var_b:
-                missing.append(variables[1])
+        if not matches_a or not matches_b:
+            missing = [v for v, m in ((variables[0], matches_a), (variables[1], matches_b)) if not m]
             results.append(CheckResult(
                 "C10", rule_id, "SKIP",
                 f"Rule not applicable; required harmonized variable(s) not found: {', '.join(missing)}"
             ))
             continue
 
-        mean_a = var_a.get("mean")
-        mean_b = var_b.get("mean")
-        if mean_a is None or mean_b is None:
+        # Several harmonized variables can carry one concept, split by method
+        # (``measurement_OMOP:4152194|auscultatory method``). Pair the two
+        # sides on that method suffix so SBP is compared with the DBP taken
+        # the same way; a lone variable on each side pairs directly.
+        # A method shared by exactly one variable on each side pairs; a method
+        # carried by two variables on one side (pre/post with no label) is
+        # ambiguous and is not guessed.
+        if len(matches_a) == 1 and len(matches_b) == 1:
+            pairs = [(matches_a[0], matches_b[0])]
+        else:
+            groups_a: dict[str, list] = {}
+            groups_b: dict[str, list] = {}
+            for k, v in matches_a:
+                groups_a.setdefault(_method_suffix(k), []).append((k, v))
+            for k, v in matches_b:
+                groups_b.setdefault(_method_suffix(k), []).append((k, v))
+            pairs = [(groups_a[s][0], groups_b[s][0]) for s in sorted(groups_a)
+                     if s in groups_b and len(groups_a[s]) == 1 and len(groups_b[s]) == 1]
+        detail: dict = {}
+        if len(matches_a) > 1:
+            detail[f"{variables[0]}_matches"] = [k for k, _ in matches_a]
+        if len(matches_b) > 1:
+            detail[f"{variables[1]}_matches"] = [k for k, _ in matches_b]
+        if not pairs:
             results.append(CheckResult(
-                "C10", rule_id, "SKIP",
-                f"Mean missing for one or both variables in rule {rule_id!r}"
+                "C10", rule_id, "WARN",
+                f"Ambiguous cross-variable rule: no {variables[0]} / {variables[1]} variables "
+                "pair on a shared method; rule not evaluated",
+                detail,
             ))
             continue
 
         label_a = variables[0].replace("_", " ")
         label_b = variables[1].replace("_", " ")
-
-        if operator in (">", ">="):
-            passed = mean_a >= mean_b
-            display_operator = ">="
-        else:  # "<" or "<="
-            passed = mean_a <= mean_b
-            display_operator = "<="
-
-        if passed:
+        display_operator = ">=" if operator in (">", ">=") else "<="
+        evaluated: list[str] = []
+        failed: list[str] = []
+        for (key_a, var_a), (_key_b, var_b) in pairs:
+            mean_a = var_a.get("mean")
+            mean_b = var_b.get("mean")
+            if mean_a is None or mean_b is None:
+                continue
+            passed = mean_a >= mean_b if display_operator == ">=" else mean_a <= mean_b
+            method = _method_suffix(key_a) or "no method"
+            text = f"{method}: {label_a} {mean_a:.4g} {display_operator if passed else 'NOT ' + display_operator} {label_b} {mean_b:.4g}"
+            evaluated.append(text)
+            if not passed:
+                failed.append(text)
+        detail["pairs_evaluated"] = evaluated
+        if not evaluated:
             results.append(CheckResult(
-                "C10", rule_id, "PASS",
-                f"{label_a} mean ({mean_a:.4g}) {display_operator} {label_b} mean ({mean_b:.4g})"
+                "C10", rule_id, "SKIP",
+                f"Mean missing for one or both variables in rule {rule_id!r}", detail,
+            ))
+        elif failed:
+            results.append(CheckResult(
+                "C10", rule_id, severity,
+                f"{len(failed)} of {len(evaluated)} pair(s) fail: {'; '.join(failed)} -- {description}",
+                detail,
             ))
         else:
             results.append(CheckResult(
-                "C10", rule_id, severity,
-                f"{label_a} mean ({mean_a:.4g}) NOT {display_operator} {label_b} mean ({mean_b:.4g})"
-                f" -- {description}"
+                "C10", rule_id, "PASS",
+                f"{len(evaluated)} pair(s) pass: {'; '.join(evaluated)}",
+                detail,
             ))
 
     if not results:
