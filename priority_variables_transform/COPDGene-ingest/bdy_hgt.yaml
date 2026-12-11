@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002239
+      filter_rows: "{phv00159592} is not None and str({phv00159592}) != ''"
       slot_derivations:
         associated_visit:
           expr: case(({phv00568798} == 'P1', uuid5('https://w3id.org/bdchm/Visit',
