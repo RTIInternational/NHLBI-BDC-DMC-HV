@@ -274,7 +274,7 @@ def test_factor_that_is_not_a_number_does_not_crash(tmp_path, capsys):
 
 def test_slot_missing_from_bdchm_is_an_error_not_a_crash(tmp_path, capsys):
     """A pin move that drops a concept slot is reported, never a KeyError."""
-    guide, args = make_guide(tmp_path)
+    _guide, args = make_guide(tmp_path)
     moved = tmp_path / "bdchm-moved.yaml"
     moved.write_text(MINI.read_text().replace(
         "      condition_concept: {range: ConditionConceptEnum, required: true}\n", ""))
