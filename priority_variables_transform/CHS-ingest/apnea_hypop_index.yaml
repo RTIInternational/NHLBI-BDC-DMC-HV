@@ -7,50 +7,6 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
         observation_type:
-          value: OMOP:37396400
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003699
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00198702
-                  value_mappings:
-                    '0': '< 50'
-                    '1': '>50'
-                unit:
-                  value: /h
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht003700
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00198805}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00198805}) + ":CHS PSG 2")'
-        observation_type:
-          value: OMOP:37396400
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003700
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00199979
-                  value_mappings:
-                    '0': '< 50'
-                    '1': '>50'
-                unit:
-                  value: /h
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht003699
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00197394}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
-        observation_type:
           value: OMOP:1175351
         value_quantity:
           class_derivations:
