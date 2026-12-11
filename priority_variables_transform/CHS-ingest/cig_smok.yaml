@@ -217,6 +217,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003700
+      filter_rows: "str({phv00198810}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00198805}) + ":CHS")'
