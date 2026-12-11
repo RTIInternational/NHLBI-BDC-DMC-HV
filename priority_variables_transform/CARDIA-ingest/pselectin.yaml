@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003298
+      filter_rows: "{phv00190595} is not None and str({phv00190595}) != '' and str({phv00190595}) not in ['M']"
       joins:
         pht001559:
           source_key: dbGaP_Subject_ID

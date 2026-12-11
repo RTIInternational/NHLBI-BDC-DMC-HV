@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001583
+      filter_rows: "{phv00113661} is not None and str({phv00113661}) != '' and str({phv00113661}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113633}) + ":CARDIA")'
@@ -22,6 +23,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001671
+      filter_rows: "{phv00115869} is not None and str({phv00115869}) != '' and str({phv00115869}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115849}) + ":CARDIA")'
@@ -43,6 +45,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001720
+      filter_rows: "{phv00117249} is not None and str({phv00117249}) != '' and str({phv00117249}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117221}) + ":CARDIA")'
@@ -64,6 +67,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001785
+      filter_rows: "{phv00119120} is not None and str({phv00119120}) != '' and str({phv00119120}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119092}) + ":CARDIA")'
@@ -85,6 +89,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001857
+      filter_rows: "{phv00121003} is not None and str({phv00121003}) != '' and str({phv00121003}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00120993}) + ":CARDIA")'
@@ -106,6 +111,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001632
+      filter_rows: "{phv00114862} is not None and str({phv00114862}) != '' and str({phv00114862}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00114828}) + ":CARDIA")'

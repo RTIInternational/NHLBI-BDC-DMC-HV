@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001565
+      filter_rows: "{phv00112717} is not None and str({phv00112717}) != '' and {phv00112718} is not None and str({phv00112718}) != '' and {phv00112721} is not None and str({phv00112721}) != '' and {phv00112725} is not None and str({phv00112725}) != '' and {phv00112723} is not None and str({phv00112723}) != '' and {phv00112722} is not None and str({phv00112722}) != '' and {phv00112724} is not None and str({phv00112724}) != '' and {phv00112719} is not None and str({phv00112719}) != '' and {phv00112726} is not None and str({phv00112726}) != '' and {phv00112727} is not None and str({phv00112727}) != '' and {phv00112720} is not None and str({phv00112720}) != '' and str({phv00112717}) not in ['M'] and str({phv00112718}) not in ['M'] and str({phv00112719}) not in ['M'] and str({phv00112720}) not in ['M'] and str({phv00112721}) not in ['M'] and str({phv00112722}) not in ['M'] and str({phv00112723}) not in ['M'] and str({phv00112724}) not in ['M'] and str({phv00112725}) not in ['M'] and str({phv00112726}) not in ['M'] and str({phv00112727}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00112709}) + ":CARDIA")'
@@ -22,6 +23,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001712
+      filter_rows: "{phv00116769} is not None and str({phv00116769}) != '' and {phv00116770} is not None and str({phv00116770}) != '' and {phv00116773} is not None and str({phv00116773}) != '' and {phv00116777} is not None and str({phv00116777}) != '' and {phv00116775} is not None and str({phv00116775}) != '' and {phv00116774} is not None and str({phv00116774}) != '' and {phv00116776} is not None and str({phv00116776}) != '' and {phv00116771} is not None and str({phv00116771}) != '' and {phv00116778} is not None and str({phv00116778}) != '' and {phv00116779} is not None and str({phv00116779}) != '' and {phv00116772} is not None and str({phv00116772}) != '' and str({phv00116769}) not in ['M'] and str({phv00116770}) not in ['M'] and str({phv00116771}) not in ['M'] and str({phv00116772}) not in ['M'] and str({phv00116773}) not in ['M'] and str({phv00116774}) not in ['M'] and str({phv00116775}) not in ['M'] and str({phv00116776}) not in ['M'] and str({phv00116777}) not in ['M'] and str({phv00116778}) not in ['M'] and str({phv00116779}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116761}) + ":CARDIA")'
