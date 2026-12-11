@@ -29,20 +29,6 @@ jobs:
       - name: Run checker unit tests
         run: python -m pytest -q study_guide_VT/tools/
 
-      # While _migration/ exists the guides are built from v1 by its pipeline, never edited by hand: a
-      # rebuild must reproduce the committed tree (loss check included). Remove this step with _migration/.
-      - name: Rebuild guides from v1 (migration in progress)
-        if: hashFiles('study_guide_VT/_migration/run_migration.py') != ''
-        run: |
-          REF=$(awk -F'\t' '$1=="bdchm_ref"{print $2}' study_guide_VT/manifest.tsv | tr -d '\r')
-          curl -fsSL "https://raw.githubusercontent.com/RTIInternational/NHLBI-BDC-DMC-HM/$REF/src/bdchm/schema/bdchm.yaml" \
-            -o "$RUNNER_TEMP/bdchm.yaml"
-          python study_guide_VT/_migration/run_migration.py --bdchm "$RUNNER_TEMP/bdchm.yaml"
-          python study_guide_VT/tools/build_generated.py --bdchm-path "$RUNNER_TEMP/bdchm.yaml"
-          git status --porcelain -- study_guide_VT
-          git diff --exit-code -- study_guide_VT
-          test -z "$(git status --porcelain --untracked-files=all -- study_guide_VT)"
-
       # concept_ids on the PR base are the immutability baseline: each must still exist (retired is fine).
       # A base without concept_id columns (the v1 format) yields an empty baseline, which is warned about:
       # with no baseline, a deleted concept_id is not caught.
