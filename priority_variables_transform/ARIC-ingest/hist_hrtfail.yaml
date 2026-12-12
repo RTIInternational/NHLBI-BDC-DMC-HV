@@ -239,7 +239,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: "str({phv00512120}) in ['1', '0']"
+      filter_rows: "str({phv00512120}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -251,7 +251,6 @@
           populated_from: phv00512120
           value_mappings:
             '1': PRESENT
-            '0': ABSENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -308,7 +307,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012815
-      filter_rows: "str({phv00512406}) in ['1', '0']"
+      filter_rows: "str({phv00512406}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
@@ -320,7 +319,6 @@
           populated_from: phv00512406
           value_mappings:
             '1': PRESENT
-            '0': ABSENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -354,7 +352,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012839
-      filter_rows: "str({phv00516818}) in ['1', '0']"
+      filter_rows: "str({phv00516818}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516796}) + ":ARIC")'
@@ -366,7 +364,6 @@
           populated_from: phv00516818
           value_mappings:
             '1': PRESENT
-            '0': ABSENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
