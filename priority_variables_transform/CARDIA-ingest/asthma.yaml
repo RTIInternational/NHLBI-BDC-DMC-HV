@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001575
-      filter_rows: "str({phv00113384}) in ['1', '2', 'M']"
+      filter_rows: "str({phv00113384}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113261}) + ":CARDIA")'
@@ -12,7 +12,7 @@
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: "case(({phv00113384} == 1, 'ABSENT'), ({phv00113384} == 2 and {phv00113385} == 1, 'HISTORICAL'), ({phv00113384} == 2, 'PRESENT'), ({phv00113384} == 'M', 'UNKNOWN'))"
+          expr: "case(({phv00113384} == 1, 'ABSENT'), ({phv00113384} == 2 and {phv00113385} == 1, 'HISTORICAL'), ({phv00113384} == 2, 'PRESENT'))"
         condition_provenance:
           expr: "case(({phv00113384} == 2 and {phv00113386} == 2, 'PATIENT_SELF_REPORT_DR_CONFIRMED'), (True, 'PATIENT_SELF_REPORT'))"
         # associated_evidence:
@@ -23,7 +23,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001584
-      filter_rows: "str({phv00113666}) in ['1', '2', 'M']"
+      filter_rows: "str({phv00113666}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113663}) + ":CARDIA")'
@@ -36,7 +36,6 @@
           value_mappings:
             '1': ABSENT
             '2': PRESENT
-            M: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -47,7 +46,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001626
-      filter_rows: "str({phv00114600}) in ['1', '2', 'M']"
+      filter_rows: "str({phv00114600}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00114583}) + ":CARDIA")'
@@ -58,7 +57,7 @@
         condition_concept:
           value: MONDO:0004979
         condition_status:
-          expr: "case(({phv00114600} == 1, 'ABSENT'), ({phv00114600} == 2 and {phv00114601} == 1, 'HISTORICAL'), ({phv00114600} == 2, 'PRESENT'), ({phv00114600} == 'M', 'UNKNOWN'))"
+          expr: "case(({phv00114600} == 1, 'ABSENT'), ({phv00114600} == 2 and {phv00114601} == 1, 'HISTORICAL'), ({phv00114600} == 2, 'PRESENT'))"
         condition_provenance:
           expr: "case(({phv00114600} == 2 and {phv00114602} == 2, 'PATIENT_SELF_REPORT_DR_CONFIRMED'), (True, 'PATIENT_SELF_REPORT'))"
         # associated_evidence:
@@ -69,7 +68,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001715
-      filter_rows: "str({phv00117045}) in ['1', '2', '8', 'M']"
+      filter_rows: "str({phv00117045}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
@@ -85,7 +84,6 @@
             '1': ABSENT
             '2': PRESENT
             '8': UNKNOWN
-            M: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -96,7 +94,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001721
-      filter_rows: "str({phv00117253}) in ['1', '2', 'M']"
+      filter_rows: "str({phv00117253}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117250}) + ":CARDIA")'
@@ -109,7 +107,6 @@
           value_mappings:
             '1': ABSENT
             '2': PRESENT
-            M: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
