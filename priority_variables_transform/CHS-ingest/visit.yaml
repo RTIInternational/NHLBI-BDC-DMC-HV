@@ -82,7 +82,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00104345} == 1 or {phv00104345} == 6, "STUDY_SITE_VISIT"), ({phv00104345} == 2, "HOME_VISIT"), ({phv00104345} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 4 -- YR4 (pht001489)
 - class_derivations:
@@ -103,7 +103,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00104699} == 1 or {phv00104699} == 6, "STUDY_SITE_VISIT"), ({phv00104699} == 2, "HOME_VISIT"), ({phv00104699} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 5 OLD -- YR5OLD (pht001491)
 - class_derivations:
@@ -124,7 +124,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00106843} == 1 or {phv00106843} == 6, "STUDY_SITE_VISIT"), ({phv00106843} == 2, "HOME_VISIT"), ({phv00106843} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 6 -- YR6 (pht001492)
 - class_derivations:
@@ -145,7 +145,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00107779} == 1 or {phv00107779} == 6, "STUDY_SITE_VISIT"), ({phv00107779} == 2, "HOME_VISIT"), ({phv00107779} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 7 -- YR7 (pht001493)
 - class_derivations:
@@ -166,7 +166,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00108573} == 1 or {phv00108573} == 6, "STUDY_SITE_VISIT"), ({phv00108573} == 2, "HOME_VISIT"), ({phv00108573} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 8 -- YR8 (pht001494)
 - class_derivations:
@@ -187,7 +187,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00109313} == 1 or {phv00109313} == 6, "STUDY_SITE_VISIT"), ({phv00109313} == 2, "HOME_VISIT"), ({phv00109313} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 9 -- YR9 (pht001495)
 - class_derivations:
@@ -208,7 +208,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00110514} == 1 or {phv00110514} == 6, "STUDY_SITE_VISIT"), ({phv00110514} == 2, "HOME_VISIT"), ({phv00110514} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 10 -- YR10 (pht001474)
 - class_derivations:
@@ -229,7 +229,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00101791} == 1 or {phv00101791} == 6, "STUDY_SITE_VISIT"), ({phv00101791} == 2, "HOME_VISIT"), ({phv00101791} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 11 -- YR11 (pht001475)
 - class_derivations:
@@ -250,7 +250,7 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00102624} == 1 or {phv00102624} == 6, "STUDY_SITE_VISIT"), ({phv00102624} == 2, "HOME_VISIT"), ({phv00102624} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS PSG 2 -- SHHS2_PSG (pht003700)
 - class_derivations:
