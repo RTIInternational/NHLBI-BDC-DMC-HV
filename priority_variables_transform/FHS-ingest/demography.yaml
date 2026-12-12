@@ -146,23 +146,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177926}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL EXAM 1''), ({phv00177928} == 1, ''FHS OFFSPRING EXAM 1''), ({phv00177928} == 2, ''FHS NEW OFFSPRING SPOUSE EXAM 1''), ({phv00177928} == 3, ''FHS GENERATION 3 EXAM 1''), ({phv00177928} == 7, ''FHS OMNI 1 EXAM 1''), ({phv00177928} == 72, ''FHS OMNI 2 EXAM 1''), (True, ''FHS UNKNOWN VISIT EXAM 1'')))'
         sex:
           populated_from: phv00177929
-          value_mappings:
-            '1': OMOP:8507
-            '2': OMOP:8532
-- class_derivations:
-    Demography:
-      populated_from: pht004374
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00220821}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00220821}) + ":" + case(({phv00220822} == ''0'', ''FHS ORIGINAL EXAM 1''), ({phv00220822} == ''1'', ''FHS OFFSPRING EXAM 1''), ({phv00220822} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 1''), ({phv00220822} == ''3'', ''FHS GENERATION 3 EXAM 1''), ({phv00220822} == ''7'', ''FHS OMNI 1 EXAM 1''), ({phv00220822} == ''72'', ''FHS OMNI 2 EXAM 1''), (True, ''FHS UNKNOWN VISIT EXAM 1'')))'
-        sex:
-          populated_from: phv00253990
           value_mappings:
             '1': OMOP:8507
             '2': OMOP:8532
@@ -218,80 +203,12 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254010}) + ":" + case(({phv00254011} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00254011} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
         sex:
           expr: 'case(({phv00254030} == 1, "OMOP:8507"), (True, "OMOP:8532"))'
-- class_derivations:
-    Demography:
-      populated_from: pht006026
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00277015}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00277015}) + ":" + case(({phv00277016} == ''2'', ''FHS NEW OFFSPRING SPOUSE''), ({phv00277016} == ''3'', ''FHS GENERATION 3''), ({phv00277016} == ''72'', ''FHS OMNI 2''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 1'')'
-        sex:
-          populated_from: phv00277017
-          value_mappings:
-            '1': OMOP:8507
-            '2': OMOP:8532
 # Removed: duplicate pht000074 block with associated_participant: UNKNOWN
 # The first pht000074 block (above) has complete race/ethnicity/sex + proper participant ID (phv00021427)
 - class_derivations:
     Demography:
-      populated_from: pht007777
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00369651}) + ":FHS ORIGINAL EXAM 1")'
-        sex:
-          populated_from: phv00369653
-          value_mappings:
-            '1': OMOP:8507
-            '2': OMOP:8532
-- class_derivations:
-    Demography:
       populated_from: pht009760
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423847}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00423847}) + ":" + case(({phv00423848} == ''0'', ''FHS ORIGINAL EXAM 1''), ({phv00423848} == ''1'', ''FHS OFFSPRING EXAM 1''), ({phv00423848} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 1''), ({phv00423848} == ''3'', ''FHS GENERATION 3 EXAM 1''), ({phv00423848} == ''7'', ''FHS OMNI 1 EXAM 1''), ({phv00423848} == ''72'', ''FHS OMNI 2 EXAM 1''), (True, ''FHS UNKNOWN VISIT EXAM 1'')))'
-
-        ethnicity:
-          expr: 'case(({phv00423856} == 1, "OMOP:38003563"), ({phv00423857} == 1, "OMOP:38003564"))'
-        race:
-          expr: >
-            case(
-              (
-                case(({phv00423850} == 1, 1), (True, 0)) +
-                case(({phv00423851} == 1, 1), (True, 0)) +
-                case(({phv00423852} == 1, 1), (True, 0)) +
-                case(({phv00423853} == 1, 1), (True, 0)) +
-                case(({phv00423854} == 1, 1), (True, 0)) +
-                case(({phv00423855} == 1, 1), (True, 0))
-                == 1,
-                case(
-                  ({phv00423850} == 1, "OMOP:8527"),
-                  ({phv00423851} == 1, "OMOP:8516"),
-                  ({phv00423852} == 1, "OMOP:8515"),
-                  ({phv00423853} == 1, "OMOP:8557"),
-                  ({phv00423854} == 1, "OMOP:8657"),
-                  ({phv00423855} == 1, "OMOP:45877986"),
-                )
-              ),
-              (
-                case(({phv00423850} == 1, 1), (True, 0)) +
-                case(({phv00423851} == 1, 1), (True, 0)) +
-                case(({phv00423852} == 1, 1), (True, 0)) +
-                case(({phv00423853} == 1, 1), (True, 0)) +
-                case(({phv00423854} == 1, 1), (True, 0)) +
-                case(({phv00423855} == 1, 1), (True, 0))
-                > 1,
-                "OMOP:45880900"
-              ),
-              (True, None)
-            )
-- class_derivations:
-    Demography:
-      populated_from: pht009760
+      filter_rows: '{phv00423848} == 2 or {phv00423848} == 72'
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423847}) + ":FHS")'
@@ -335,19 +252,6 @@
               ),
               (True, None)
             )
-- class_derivations:
-    Demography:
-      populated_from: pht009761
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00423868}) + ":" + case(({phv00423869} == ''1'', ''FHS OFFSPRING''), ({phv00423869} == ''7'', ''FHS OMNI 1''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 1'')'
-        sex:
-          populated_from: phv00423870
-          value_mappings:
-            '1': OMOP:8507
-            '2': OMOP:8532
 - class_derivations:
     Demography:
       populated_from: pht016162
