@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001123
-      filter_rows: "str({phv00087886}) in ['0', '1']"
+      filter_rows: "str({phv00087886}) in ['1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -16,8 +16,7 @@
         condition_status:
           populated_from: phv00087886
           value_mappings:
-            '0': ABSENT
-            '1': HISTORICAL
+            '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
         relationship_to_participant:
@@ -45,7 +44,7 @@
           populated_from: phv00087888
           value_mappings:
             '0': ABSENT
-            '1': HISTORICAL
+            '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
         relationship_to_participant:
