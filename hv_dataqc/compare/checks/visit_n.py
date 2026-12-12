@@ -101,6 +101,24 @@ def _synthesize_source_visit_counts(
     return synthesized, uncovered, unsupported
 
 
+def _is_bare_case(expr: str) -> bool:
+    """True when *expr* is a single ``case(...)`` call and nothing else.
+
+    A name built as ``case(...) + ' EXAM 1'`` does not qualify: its branch
+    outputs are fragments of a label, not labels.
+    """
+    expr = expr.strip()
+    if not expr.startswith("case("):
+        return False
+    depth = 0
+    for i, ch in enumerate(expr):
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and ch == ")":
+            return i == len(expr) - 1
+    return False
+
+
 def _build_visit_label_crosswalk(yaml_dir: Path) -> dict[str, str]:
     """Build a {raw_visit_label: canonical_label} crosswalk from visit.yaml name: expr:.
 
@@ -118,6 +136,10 @@ def _build_visit_label_crosswalk(yaml_dir: Path) -> dict[str, str]:
     Handles both string comparisons (``{phv} == 'VISIT_1'``) and integer
     comparisons (``{phv} == 0``).  Integer raw values are stored as their
     string representations to match JSON/dict key conventions.
+
+    Only names that are a bare ``case(...)`` contribute.  When the case() is
+    one part of a longer expression (FHS: ``case(...) + ' EXAM 1'``) its branch
+    outputs are not the labels the harmonized output carries.
     """
     visit_yaml = yaml_dir / "visit.yaml"
     if not visit_yaml.exists():
@@ -141,7 +163,7 @@ def _build_visit_label_crosswalk(yaml_dir: Path) -> dict[str, str]:
             slot_defs = visit_def.get("slot_derivations", {}) or {}
             name_slot = slot_defs.get("name", {}) or {}
             expr = name_slot.get("expr", "")
-            if not expr or "case" not in expr:
+            if not expr or not _is_bare_case(expr):
                 continue
             for condition, canonical in _case_branches(expr):
                 m = _PHV_EQ_RE.search(condition)
@@ -242,7 +264,13 @@ def check_c8_visit_distribution(
     # visit.yaml before falling back to total-count comparison.
     if src_keys and harmonized_keys and not (src_keys & harmonized_keys) and yaml_dir and not synthesized:
         crosswalk = _build_visit_label_crosswalk(yaml_dir)
-        if crosswalk:
+        # The crosswalk is keyed by raw value alone, so it only means something
+        # when the source visit column is the one visit.yaml's case() tests.
+        # Require it to translate most of the source labels: a column that
+        # merely shares a few values with the discriminator (FHS's EXAM number
+        # against IDTYPE) must not be re-keyed.
+        translated = sum(1 for lbl in src_keys if lbl in crosswalk)
+        if crosswalk and translated * 2 > len(src_keys):
             rekeyed: dict[str, int] = {}
             for lbl, n in src_visits.items():
                 canonical = crosswalk.get(lbl, lbl)
