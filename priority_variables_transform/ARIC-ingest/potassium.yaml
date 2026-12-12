@@ -24,11 +24,17 @@
     MeasurementObservation:
       populated_from: pht012851
       filter_rows: "{phv00519775} is not None and str({phv00519775}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519771}) + ":ARIC")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519771}) + ":ARIC EXAM 1")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519771}) + ":ARIC EXAM 5")'
+        age_at_observation:
+          expr: "{pht012853.phv00519799} * 365"
         observation_type:
           value: OBA:VT0002668
         method_type:
