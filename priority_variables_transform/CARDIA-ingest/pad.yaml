@@ -431,7 +431,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001715
-      filter_rows: "str({phv00117001}) in ['2', '1', '8', 'M']"
+      filter_rows: "str({phv00117001}) in ['2', '1', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
@@ -447,7 +447,6 @@
             '2': PRESENT
             '1': ABSENT
             '8': UNKNOWN
-            'M': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
