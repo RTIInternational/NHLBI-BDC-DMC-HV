@@ -21,9 +21,11 @@
                 value_decimal:
                   expr: 'case(
                            ({phv00141866} >= 0.79, ({phv00141866} / 1000)),
-                           ({phv00141868} == 1, None), 
+                           ({phv00141868} == 1, 0.00078),
                            (True, {phv00141866} / 1000)
                         )'
+                operator:
+                  expr: 'case(({phv00141866} < 0.79 and {phv00141868} == 1, "LESS_THAN"))'
                 unit:
                   value: ng/mL
         range_low:

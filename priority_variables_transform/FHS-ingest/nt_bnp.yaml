@@ -19,7 +19,9 @@
               populated_from: pht000823
               slot_derivations:
                 value_decimal:
-                  expr: case(({phv00073727} > 4, {phv00073727}), (True, None))
+                  expr: case(({phv00073727} > 4, {phv00073727}), ({phv00073727} == 4, 5))
+                operator:
+                  expr: 'case(({phv00073727} == 4, "LESS_THAN"))'
                 unit:
                   value: pg/mL
         range_low:
