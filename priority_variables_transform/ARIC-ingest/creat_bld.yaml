@@ -258,50 +258,6 @@
                   value: "mg/dL"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht004124
-      filter_rows: "{phv00207682} is not None and str({phv00207682}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207685}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207685}) + ":ARIC EXAM 4")'
-        observation_type:
-          value: OBA:2050096
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004124
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00207682
-                unit:
-                  value: "mg/dL"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht004051
-      filter_rows: "{phv00203867} is not None and str({phv00203867}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203875}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203875}) + ":ARIC EXAM 1")'
-        observation_type:
-          value: OBA:2050096
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004051
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00203867
-                unit:
-                  value: "mg/dL"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht004102
       filter_rows: "{phv00206961} is not None and str({phv00206961}) != ''"
       slot_derivations:
@@ -388,28 +344,6 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00506998
-                unit:
-                  value: "mg/dL"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht004052
-      filter_rows: "{phv00203883} is not None and str({phv00203883}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203886}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203886}) + ":ARIC EXAM 2")'
-        observation_type:
-          value: OBA:2050096
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004052
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00203883
                 unit:
                   value: "mg/dL"
 - class_derivations:
