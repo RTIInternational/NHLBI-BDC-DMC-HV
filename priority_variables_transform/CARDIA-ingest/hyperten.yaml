@@ -22,6 +22,29 @@
           value: ONESELF
 - class_derivations:
     Condition:
+      populated_from: pht001569
+      filter_rows: "str({phv00112992}) in ['1', '8']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00112975}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00112975}) + ":CARDIA YEAR 0")'
+        condition_concept:
+          value: MONDO:0005044
+        condition_status:
+          populated_from: phv00112992
+          value_mappings:
+            '1': ABSENT
+            '8': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
       populated_from: pht001606
       filter_rows: "{phv00114387} == 5 or {phv00114385} == 2"
       slot_derivations:
@@ -35,6 +58,29 @@
           value: MONDO:0005044
         condition_status:
           expr: case(({phv00114387} == 5, 'HISTORICAL'), ({phv00114385} == 2, 'PRESENT'))
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht001601
+      filter_rows: "str({phv00114340}) in ['1', '8']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00114324}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00114324}) + ":CARDIA YEAR 2")'
+        condition_concept:
+          value: MONDO:0005044
+        condition_status:
+          populated_from: phv00114340
+          value_mappings:
+            '1': ABSENT
+            '8': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
