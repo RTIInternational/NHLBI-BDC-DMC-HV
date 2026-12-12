@@ -1051,52 +1051,6 @@
           value: ONESELF
 - class_derivations:
     Condition:
-      populated_from: pht000009
-      filter_rows: "str({phv00001025}) in ['0', '1', '2']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 3")'
-        condition_concept:
-          value: HP:0001712
-        condition_status:
-          populated_from: phv00001025
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': UNKNOWN
-        condition_provenance:
-          value: STUDY_RECORD
-        associated_evidence:
-          value: X-ray
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
-    Condition:
-      populated_from: pht000009
-      filter_rows: "str({phv00001026}) in ['0', '1', '2']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001036}) + ":FHS ORIGINAL EXAM 4")'
-        condition_concept:
-          value: HP:0001712
-        condition_status:
-          populated_from: phv00001026
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': UNKNOWN
-        condition_provenance:
-          value: STUDY_RECORD
-        associated_evidence:
-          value: X-ray
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
-    Condition:
       populated_from: pht000010
       filter_rows: "str({phv00001073}) in ['0', '1', '2']"
       slot_derivations:
