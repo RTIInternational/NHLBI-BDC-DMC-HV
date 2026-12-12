@@ -210,54 +210,6 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht003087
-      filter_rows: "{phv00175863} is not None and str({phv00175863}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        age_at_observation:
-          expr: '{phv00175875} * 365'
-        observation_type:
-          value: OMOP:4156660
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003087
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00175863
-                unit:
-                  value: mg/dL
-        method_type:
-          value: CALIBRATED
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht003087
-      filter_rows: "{phv00175948} is not None and str({phv00175948}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        age_at_observation:
-          expr: '{phv00175875} * 365'
-        observation_type:
-          value: OMOP:4156660
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003087
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00175948
-                unit:
-                  value: mg/dL
-        method_type:
-          value: CALIBRATED
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht003091
       filter_rows: "{phv00176663} is not None and str({phv00176663}) != ''"
       slot_derivations:

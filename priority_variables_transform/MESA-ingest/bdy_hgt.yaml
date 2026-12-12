@@ -234,58 +234,6 @@
                   value: cm
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht003087
-      filter_rows: "{phv00175858} is not None and str({phv00175858}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        age_at_observation:
-          expr: '{phv00175875} * 365'
-        observation_type:
-          value: OBA:VT0001253
-        body_position:
-          value: "ORTHOSTATIC_BODY_POSITION"
-        method_type:
-          value: "anthropometry"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003087
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00175858
-                unit:
-                  value: cm
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht003087
-      filter_rows: "{phv00175943} is not None and str({phv00175943}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        age_at_observation:
-          expr: '{phv00175875} * 365'
-        observation_type:
-          value: OBA:VT0001253
-        body_position:
-          value: "ORTHOSTATIC_BODY_POSITION"
-        method_type:
-          value: "anthropometry"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003087
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00175943
-                unit:
-                  value: cm
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht003091
       filter_rows: "{phv00176053} is not None and str({phv00176053}) != ''"
       slot_derivations:

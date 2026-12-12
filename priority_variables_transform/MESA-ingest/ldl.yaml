@@ -161,28 +161,6 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003087
-      filter_rows: "{phv00175866} is not None and str({phv00175866}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        age_at_observation:
-          expr: '{phv00175875} * 365'
-        observation_type:
-          value: OBA:VT0000181
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003087
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00175866
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht003087
       filter_rows: "{phv00175885} is not None and str({phv00175885}) != ''"
       slot_derivations:
         associated_participant:
@@ -200,28 +178,6 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00175885
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht003087
-      filter_rows: "{phv00175950} is not None and str({phv00175950}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        age_at_observation:
-          expr: '{phv00175875} * 365'
-        observation_type:
-          value: OBA:VT0000181
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht003087
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00175950
                 unit:
                   value: mg/dL
 - class_derivations:

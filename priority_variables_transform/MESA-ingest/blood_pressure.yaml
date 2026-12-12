@@ -431,42 +431,6 @@
                           value: mm[Hg]
 - class_derivations:
     MeasurementObservationSet:
-      populated_from: pht003087
-      filter_rows: "{phv00175862} is not None and str({phv00175862}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        observations:
-          class_derivations:
-          - MeasurementObservation:
-              populated_from: pht003087
-              filter_rows: "{phv00175862} is not None and str({phv00175862}) != ''"
-              slot_derivations:
-                associated_participant:
-                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-                observation_type:
-                  value: OMOP:4152194
-                age_at_observation:
-                  expr: '{phv00175875} * 365'
-                body_position:
-                  value: "SITTING_POSITION"
-                body_site:
-                  value: "Right arm"
-                method_type:
-                  value: "oscillometric cuff"
-                value_quantity:
-                  class_derivations:
-                  - Quantity:
-                      populated_from: pht003087
-                      slot_derivations:
-                        value_decimal:
-                          populated_from: phv00175862
-                        unit:
-                          value: mm[Hg]
-- class_derivations:
-    MeasurementObservationSet:
       populated_from: pht003091
       filter_rows: "({phv00177035} is not None and str({phv00177035}) != '') or ({phv00177036} is not None and str({phv00177036}) != '')"
       slot_derivations:

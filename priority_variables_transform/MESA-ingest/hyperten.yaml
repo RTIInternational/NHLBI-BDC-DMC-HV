@@ -258,29 +258,6 @@
         #   range: string
 - class_derivations:
     Condition:
-      populated_from: pht003087
-      filter_rows: "str({phv00175865}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        condition_concept:
-          value: MONDO:0005044
-        condition_status:
-          populated_from: phv00175865
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-        condition_provenance:
-          value: STUDY_RECORD
-        relationship_to_participant:
-          value: ONESELF
-        # associated_evidence:
-        #   value: "self-report questionnaire"
-        #   range: string
-- class_derivations:
-    Condition:
       populated_from: pht003091
       filter_rows: "str({phv00176028}) in ['0', '1']"
       slot_derivations:
@@ -297,30 +274,6 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-        relationship_to_participant:
-          value: ONESELF
-        # associated_evidence:
-        #   value: "self-report questionnaire"
-        #   range: string
-- class_derivations:
-    Condition:
-      populated_from: pht003087
-      filter_rows: "str({phv00175955}) in ['0', '1', '9']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        condition_concept:
-          value: MONDO:0005044
-        condition_status:
-          populated_from: phv00175955
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '9': UNKNOWN
-        condition_provenance:
-          value: PATIENT_SELF_REPORT
         relationship_to_participant:
           value: ONESELF
         # associated_evidence:
