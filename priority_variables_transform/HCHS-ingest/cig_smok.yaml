@@ -2,16 +2,17 @@
 # null-propagation aborting the entire case() expression when TBEA3 is
 # NULL for never-smokers (skip-patterned: only asked if TBEA1=1).
 #
-# TBEA1 (phv00258106): 0=No -> Never Smoked; 1=Yes -> check TBEA3
+# TBEA1 (phv00258106): 0=No -> Never Smoked; 1=Yes -> check TBEA3;
+#   Q=DK/Refuse -> Unknown if ever smoked
 # TBEA3 (phv00258107): 1=Daily, 2=Some days -> Current; 3=Not at all -> Former
 # OMOP codes verified against Athena 2026-03-23.
 #
-# Block 1: Never smokers (TBEA1=0). TBEA3 not referenced -- no NULL risk.
+# Block 1: Never smokers (TBEA1=0) and DK/Refuse (TBEA1=Q). TBEA3 not referenced -- no NULL risk.
 # Block 2: Ever smokers (TBEA1=1). TBEA3 always populated for this group.
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004715
-      filter_rows: "{phv00258106} == 0"
+      filter_rows: "{phv00258106} == 0 or str({phv00258106}) == 'Q'"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00226250}) + ":HCHS")'
@@ -22,7 +23,7 @@
         observation_type:
           value: OMOP:4282779
         value_enum:
-          expr: 'case(({phv00258106} == 0, "OMOP:45883537"), (True, None))'
+          expr: 'case(({phv00258106} == 0, "OMOP:45883537"), (str({phv00258106}) == "Q", "OMOP:45885135"), (True, None))'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004715
