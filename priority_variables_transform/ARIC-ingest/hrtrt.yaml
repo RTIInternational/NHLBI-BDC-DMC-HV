@@ -72,58 +72,6 @@
                   value: "{beats}/min"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht012824
-      filter_rows: "{phv00515687} is not None and str({phv00515687}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00515065}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00515065}) + ":ARIC EXAM 4")'
-        age_at_observation:
-          expr: "{phv00515865} * 365"
-        observation_type:
-          value: OBA:1001087
-        body_position:
-          value: "SUPINE_BODY_POSITION"
-        method_type:
-          value: "Electrocardiogram"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht012824
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00515687
-                unit:
-                  value: "{beats}/min"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht012822
-      filter_rows: "{phv00514035} is not None and str({phv00514035}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00513413}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00513413}) + ":ARIC EXAM 2")'
-        age_at_observation:
-          expr: "{phv00514213} * 365"
-        observation_type:
-          value: OBA:1001087
-        body_position:
-          value: "SUPINE_BODY_POSITION"
-        method_type:
-          value: "Electrocardiogram"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht012822
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00514035
-                unit:
-                  value: "{beats}/min"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht004088
       filter_rows: "{phv00206495} is not None and str({phv00206495}) != ''"
       slot_derivations:
@@ -687,32 +635,6 @@
                   value: "{beats}/min"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht012823
-      filter_rows: "{phv00514861} is not None and str({phv00514861}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00514239}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00514239}) + ":ARIC EXAM 3")'
-        age_at_observation:
-          expr: "{phv00515039} * 365"
-        observation_type:
-          value: OBA:1001087
-        body_position:
-          value: "SUPINE_BODY_POSITION"
-        method_type:
-          value: "Electrocardiogram"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht012823
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00514861
-                unit:
-                  value: "{beats}/min"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht004045
       filter_rows: "is_numeric({phv00203656}) and {phv00203656} < 999"
       slot_derivations:
@@ -903,32 +825,6 @@
                 value_decimal:
                   populated_from: phv00205946
                   missing_values: ['A']
-                unit:
-                  value: "{beats}/min"
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht012821
-      filter_rows: "{phv00513210} is not None and str({phv00513210}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512590}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00512590}) + ":ARIC EXAM 1")'
-        age_at_observation:
-          expr: "{phv00513388} * 365"
-        observation_type:
-          value: OBA:1001087
-        body_position:
-          value: "SUPINE_BODY_POSITION"
-        method_type:
-          value: "Electrocardiogram"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht012821
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00513210
                 unit:
                   value: "{beats}/min"
 - class_derivations:
