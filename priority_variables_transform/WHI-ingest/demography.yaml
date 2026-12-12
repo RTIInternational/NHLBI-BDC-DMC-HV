@@ -29,6 +29,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00079312}) + ":WHI")'
+        associated_visit:
+          expr: "case(({phv00079313} == 3 and {phv00079314} == 1, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 1')), ({phv00079313} == 3 and {phv00079314} == 3, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 3')), ({phv00079313} == 3 and {phv00079314} == 4, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 4')), ({phv00079313} == 3 and {phv00079314} == 5, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 5')), ({phv00079313} == 3 and {phv00079314} == 6, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 6')), ({phv00079313} == 3 and {phv00079314} == 7, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 7')), ({phv00079313} == 3 and {phv00079314} == 8, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 8')), ({phv00079313} == 3 and {phv00079314} == 9, uuid5('https://w3id.org/bdchm/Visit', str({phv00079312}) + ':WHI YEAR 9')), (True, None))"
         sex:
           value: OMOP:8532
         ethnicity:
