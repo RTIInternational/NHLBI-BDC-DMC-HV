@@ -10,7 +10,7 @@
         age_at_observation:
           expr: '{pht003099.phv00177940} * 365'
         observation_type:
-          value: OMOP:4021291
+          value: OMOP:37208543
         method_type:
           value: 'immunoassay'
         value_quantity:
@@ -40,16 +40,16 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006018
-      filter_rows: "is_numeric({phv00276869})"
+      filter_rows: "is_numeric({phv00276869}) and {phv00276869} > 0"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00276803}) + ":" + case(({phv00276845} == ''0'', ''FHS ORIGINAL CHF''), ({phv00276845} == ''1'', ''FHS OFFSPRING CHF''), ({phv00276845} == ''2'', ''FHS NEW OFFSPRING SPOUSE CHF''), ({phv00276845} == ''3'', ''FHS GENERATION 3 CHF''), ({phv00276845} == ''7'', ''FHS OMNI 1 CHF''), ({phv00276845} == ''72'', ''FHS OMNI 2 CHF''), (True, ''FHS UNKNOWN VISIT'')))'
         observation_type:
-          value: OMOP:4021291
+          value: OBA:2100051
         method_type:
-          value: 'blood assay'
+          expr: "case(({phv00276868} == 1, 'troponin I, hospital lab'), ({phv00276868} == 2, 'troponin T, hospital lab'), (True, 'troponin, type not recorded'))"
         value_quantity:
           class_derivations:
           - Quantity:
@@ -58,14 +58,4 @@
                 value_decimal:
                   expr: '{phv00276869}'
                 unit:
-                  value: ng/mL
-        range_high:
-          class_derivations:
-          - Quantity:
-              populated_from: pht006018
-              filter_rows: "is_numeric({phv00276804})"
-              slot_derivations:
-                value_decimal:
-                  expr: '{phv00276804}'
-                unit:
-                  value: ng/mL
+                  expr: "case(({phv00276875} == 3, 'ng/mL'))"
