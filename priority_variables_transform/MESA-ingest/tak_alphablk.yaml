@@ -40,26 +40,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001111
-      filter_rows: "str({phv00083088}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00082638}) + ":MESA AIR EXAM")'
-        age_at_exposure_start:
-          expr: case(({phv00083088} == 1, {phv00082999} * 365))
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00083088
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht001116
       filter_rows: "str({phv00085332}) in ['0', '1']"
       slot_derivations:
@@ -91,26 +71,6 @@
           expr: case(({phv00085333} == 1, {phv00085237} * 365))
         drug_concept:
           value: VANDF:CV150
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00085333
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001116
-      filter_rows: "str({phv00085333}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00084441}) + ":MESA CLASSIC EXAM 1")'
-        age_at_exposure_start:
-          expr: case(({phv00085333} == 1, {phv00085237} * 365))
-        drug_concept:
-          value: ATC:C03
         exposure_provenance:
           value: PRESCRIPTION_LABEL
         exposure_status:
@@ -156,24 +116,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001118
-      filter_rows: "str({phv00086020}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085772}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00085772}) + ":MESA CLASSIC EXAM 2")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00086020
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht001119
       filter_rows: "str({phv00086501}) in ['0', '1']"
       slot_derivations:
@@ -210,24 +152,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001119
-      filter_rows: "str({phv00086502}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086258}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00086258}) + ":MESA CLASSIC EXAM 3")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00086502
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht001120
       filter_rows: "str({phv00086938}) in ['0', '1']"
       slot_derivations:
@@ -241,24 +165,6 @@
           value: PRESCRIPTION_LABEL
         exposure_status:
           populated_from: phv00086938
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001120
-      filter_rows: "str({phv00086939}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086726}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00086726}) + ":MESA CLASSIC EXAM 4")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00086939
           value_mappings:
             '0': ABSENT
             '1': PRESENT
@@ -322,26 +228,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001121
-      filter_rows: "str({phv00087309}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087070}) + ":MESA FAMILY")'
-        age_at_exposure_start:
-          expr: case(({phv00087309} == 1, {phv00087154} * 365))
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00087309
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht003086
       filter_rows: "str({phv00175333}) in ['0', '1']"
       slot_derivations:
@@ -378,24 +264,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht003086
-      filter_rows: "str({phv00175334}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00174584}) + ":MESA AIR EXAM 5")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00175334
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht003091
       filter_rows: "str({phv00176756}) in ['0', '1']"
       slot_derivations:
@@ -423,24 +291,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00176007}) + ":MESA CLASSIC EXAM 5")'
         drug_concept:
           value: VANDF:CV150
-        exposure_provenance:
-          value: PRESCRIPTION_LABEL
-        exposure_status:
-          populated_from: phv00176757
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht003091
-      filter_rows: "str({phv00176757}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00176007}) + ":MESA CLASSIC EXAM 5")'
-        drug_concept:
-          value: ATC:C03
         exposure_provenance:
           value: PRESCRIPTION_LABEL
         exposure_status:
