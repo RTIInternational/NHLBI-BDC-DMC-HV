@@ -17,9 +17,9 @@
               populated_from: pht001451
               slot_derivations:
                 value_decimal:
-                  expr: 'case(({phv00099897} == 1, {phv00099896} * 7), ({phv00099897} == 2, {phv00099896}), ({phv00099897} == 0, 0))'
+                  expr: 'case(({phv00099897} == 1, {phv00099896}), ({phv00099897} == 2, {phv00099896} / 7), ({phv00099897} == 0, 0))'
                 unit:
-                  value: '{#}/wk'
+                  value: '{#}/d'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001490
@@ -41,6 +41,6 @@
               populated_from: pht001490
               slot_derivations:
                 value_decimal:
-                  expr: 'case(({phv00105774} == 1, {phv00105773} * 7), ({phv00105774} == 2, {phv00105773}), ({phv00105774} == 0, 0))'
+                  expr: 'case(({phv00105774} == 1, {phv00105773}), ({phv00105774} == 2, {phv00105773} / 7), ({phv00105774} == 0, 0))'
                 unit:
-                  value: '{#}/wk'
+                  value: '{#}/d'
