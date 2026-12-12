@@ -99,31 +99,6 @@
                   value: mg/dl
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht000074
-      filter_rows: "{phv00021391} is not None and str({phv00021391}) != '' and str({phv00021391}) not in ['.']"
-      slot_derivations:
-        observation_type:
-          value: OBA:VT0000180
-        method_type:
-          value: "Enzymatic"
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
-        age_at_observation:
-          expr: '{pht003099.phv00177930} * 365'
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht000074
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00021391
-                  missing_values: ['.']
-                unit:
-                  value: mg/dl
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht000742
       filter_rows: "{phv00071890} is not None and str({phv00071890}) != '' and str({phv00071890}) not in ['.']"
       slot_derivations:
@@ -193,31 +168,6 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00275402
-                  missing_values: ['.']
-                unit:
-                  value: mg/dl
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht006011
-      filter_rows: "{phv00275413} is not None and str({phv00275413}) != '' and str({phv00275413}) not in ['.']"
-      slot_derivations:
-        observation_type:
-          value: OBA:VT0000180
-        method_type:
-          value: "Enzymatic"
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275410}) + ":FHS OMNI 1 EXAM 3")'
-        age_at_observation:
-          expr: '{pht003099.phv00177934} * 365'
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275410}) + ":FHS")'
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht006011
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00275413
                   missing_values: ['.']
                 unit:
                   value: mg/dl
