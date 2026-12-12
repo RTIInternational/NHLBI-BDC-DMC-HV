@@ -127,7 +127,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001656
-      filter_rows: "str({phv00115437}) in ['1', '2', '8']"
+      filter_rows: "str({phv00115437}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115423}) + ":CARDIA")'
@@ -140,9 +140,7 @@
         condition_status:
           populated_from: phv00115437
           value_mappings:
-            '1': ABSENT
             '2': PRESENT
-            '8': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -179,7 +177,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001715
-      filter_rows: "str({phv00116968}) in ['1', '2', '8']"
+      filter_rows: "str({phv00116968}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
@@ -192,9 +190,7 @@
         condition_status:
           populated_from: phv00116968
           value_mappings:
-            '1': ABSENT
             '2': PRESENT
-            '8': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -231,7 +227,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001761
-      filter_rows: "str({phv00118442}) in ['1', '2', '8']"
+      filter_rows: "str({phv00118442}) in ['2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118426}) + ":CARDIA")'
@@ -244,9 +240,7 @@
         condition_status:
           populated_from: phv00118442
           value_mappings:
-            '1': ABSENT
             '2': PRESENT
-            '8': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
