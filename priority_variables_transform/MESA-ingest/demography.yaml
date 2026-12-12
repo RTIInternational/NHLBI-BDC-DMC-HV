@@ -14,6 +14,9 @@
         ethnicity:
           populated_from: phv00082641
           value_mappings:
+            '1': OMOP:38003564
+            '2': OMOP:38003564
+            '3': OMOP:38003564
             '4': OMOP:38003563
         race:
           populated_from: phv00082641
@@ -38,6 +41,9 @@
         ethnicity:
           populated_from: phv00084444
           value_mappings:
+            '1': OMOP:38003564
+            '2': OMOP:38003564
+            '3': OMOP:38003564
             '4': OMOP:38003563
         race:
           populated_from: phv00084444
@@ -88,12 +94,18 @@
           expr: 'case(({phv00175941} == 4, "OMOP:38003563"),
                       ({phv00175855} == 4, "OMOP:38003563"),
                       ({phv00175876} == 4, "OMOP:38003563"),
-                      ({phv00175941} == 4, "OMOP:38003563"))'
+                      ({phv00175941} == 4, "OMOP:38003563"),
+                      ({phv00175941} == 3, "OMOP:38003564"),
+                      ({phv00175855} == 3, "OMOP:38003564"),
+                      ({phv00175876} == 3, "OMOP:38003564"))'
         race:
           expr: 'case(({phv00175941} == 3, "OMOP:8516"),
                       ({phv00175855} == 3, "OMOP:8516"),
                       ({phv00175876} == 3, "OMOP:8516"),
-                      ({phv00175941} == 3, "OMOP:8516"))'
+                      ({phv00175941} == 3, "OMOP:8516"),
+                      ({phv00175941} == 4, "UNKNOWN"),
+                      ({phv00175855} == 4, "UNKNOWN"),
+                      ({phv00175876} == 4, "UNKNOWN"))'
 - class_derivations:
     Demography:
       populated_from: pht003088
@@ -106,7 +118,9 @@
           populated_from: phv00175967
           value_mappings:
             Hispanic: OMOP:38003563
+            Black: OMOP:38003564
         race:
           populated_from: phv00175967
           value_mappings:
             Black: OMOP:8516
+            Hispanic: UNKNOWN
