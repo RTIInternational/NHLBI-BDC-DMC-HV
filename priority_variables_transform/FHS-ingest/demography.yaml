@@ -258,8 +258,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00568188}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00568188}) + ":" + case(({phv00568189} == 0, ''FHS ORIGINAL EXAM 1''), ({phv00568189} == 1, ''FHS OFFSPRING EXAM 1''), ({phv00568189} == 2, ''FHS NEW OFFSPRING SPOUSE EXAM 1''), ({phv00568189} == 3, ''FHS GENERATION 3 EXAM 1''), ({phv00568189} == 7, ''FHS OMNI 1 EXAM 1''), ({phv00568189} == 72, ''FHS OMNI 2 EXAM 1''), (True, ''FHS UNKNOWN VISIT EXAM 1'')))'
         ethnicity:
           populated_from: phv00568195
           value_mappings:
