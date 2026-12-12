@@ -596,7 +596,7 @@
 - class_derivations:
     Condition:
       populated_from: pht005981
-      filter_rows: "str({phv00273565}) in ['0', '1']"
+      filter_rows: "str({phv00273565}) == '1'"
       joins:
         pht001452:
           source_key: phv00273564
@@ -607,11 +607,10 @@
         age_at_condition_start:
           expr: 'case(({phv00273565} == 1, ({pht001452.phv00100487} * 365) + {phv00273566}))'
         condition_concept:
-          value: HP:0002625
+          value: MONDO:0005399
         condition_status:
           populated_from: phv00273565
           value_mappings:
-            '0': ABSENT
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
