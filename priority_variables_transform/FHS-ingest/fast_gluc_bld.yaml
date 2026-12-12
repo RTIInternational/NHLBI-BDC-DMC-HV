@@ -50,6 +50,31 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
+      populated_from: pht006026
+      filter_rows: "{phv00520299} is not None and str({phv00520299}) != '' and str({phv00520299}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00277015}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00277015}) + ":" + case(({phv00277016} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 3''), ({phv00277016} == ''3'', ''FHS GENERATION 3 EXAM 3''), ({phv00277016} == ''72'', ''FHS OMNI 2 EXAM 3''), (True, ''FHS UNKNOWN VISIT'')))'
+        age_at_observation:
+          expr: '{pht003099.phv00177934} * 365'
+        observation_type:
+          value: OMOP:4156660
+        method_type:
+          value: 'fasting >= 8 hours'
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht006026
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00520299
+                  missing_values: ['.']
+                unit:
+                  value: mg/dL
+- class_derivations:
+    MeasurementObservation:
       populated_from: pht009761
       filter_rows: "{phv00544804} is not None and str({phv00544804}) != '' and str({phv00544804}) not in ['.']"
       slot_derivations:
@@ -170,6 +195,31 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00544808
+                  missing_values: ['.']
+                unit:
+                  value: mg/dL
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht009761
+      filter_rows: "{phv00544809} is not None and str({phv00544809}) != '' and str({phv00544809}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00423868}) + ":" + case(({phv00423869} == ''1'', ''FHS OFFSPRING EXAM 10''), ({phv00423869} == ''7'', ''FHS OMNI 1 EXAM 10''), (True, ''FHS UNKNOWN VISIT'')))'
+        age_at_observation:
+          expr: '{pht003099.phv00177948} * 365'
+        observation_type:
+          value: OMOP:4156660
+        method_type:
+          value: 'fasting >= 8 hours'
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht009761
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00544809
                   missing_values: ['.']
                 unit:
                   value: mg/dL
