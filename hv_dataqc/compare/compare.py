@@ -2,7 +2,7 @@
 hv_dataqc.compare — Source vs. Harmonized comparison orchestrator.
 
 Compare aggregate summaries from extract_source_summaries.py (raw dbGaP source)
-and extract_harmonized_summaries.py (dm-bip harmonized output). Runs checks C1–C16
+and extract_harmonized_summaries.py (dm-bip harmonized output). Runs checks C1–C17
 and produces a Markdown + JSON report.
 
 No hardcoded paths. All paths are explicit CLI arguments.
@@ -27,6 +27,8 @@ CHECKS:
                                    cross-consent-group column schema consistency
   C16 id/identity Slot Pattern   — Person/Participant YAML blocks have explicit 'id' uuid5
                                    derivation; 'identity' is raw source string, not uuid5
+  C17 Rows Removed by filter_rows — how many source rows each filter dropped, and whether
+                                   any held a value known_issues does not list as expected
 
 USAGE:
   python -m hv_dataqc.compare \\
@@ -109,6 +111,7 @@ from hv_dataqc.compare.checks.uuid_validation import check_c13_uuid_format
 from hv_dataqc.compare.checks.duplicate_rows import check_c14_duplicate_rows
 from hv_dataqc.compare.checks.column_coverage import check_c15_column_coverage
 from hv_dataqc.compare.checks.spec_validation import check_c16_id_slot
+from hv_dataqc.compare.checks.filter_rows import check_c17_filter_rows_removed
 from hv_dataqc.compare.render import generate_markdown_report
 from hv_dataqc.compare.report_io import (
     THRESHOLDS_PATH,
@@ -956,6 +959,7 @@ def main(argv: list[str] | None = None) -> None:
             type_basis=comparison_type_detail.get("basis"),
         ))
         all_results.extend(check_c12_value_mapping_coverage(match, phv_value_codes))
+        all_results.extend(check_c17_filter_rows_removed(src_var, var_label, known_issues_list))
 
     all_results.extend(check_c8_visit_distribution(
         source, harmonized,

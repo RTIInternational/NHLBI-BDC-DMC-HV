@@ -45,6 +45,12 @@
 #
 # confirmed_date: YYYY-MM-DD of last review/verification.
 #
+# expected_removed_values:
+#   Optional, C17 only. Source values this variable's filter_rows is meant to
+#   drop (e.g. ["8", "9"] for refused / don't know, or a sentinel like
+#   ["88.88"]). C17 reports these as expected and still WARNs when the filter
+#   removes any value not listed here.
+#
 # yaml_file:
 #   Optional. The HCHS-ingest YAML file whose design causes this pattern.
 

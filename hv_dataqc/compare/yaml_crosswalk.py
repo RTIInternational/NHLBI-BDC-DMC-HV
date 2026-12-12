@@ -239,6 +239,7 @@ def _extract_crosswalk_from_class_derivations(
     phv_names: dict[str, str],
     crosswalk: list[dict],
     inside_mos: bool = False,
+    outer_filter_rows: str | None = None,
 ) -> None:
     """Recursively extract crosswalk entries from a class_derivations block.
 
@@ -250,6 +251,10 @@ def _extract_crosswalk_from_class_derivations(
     extractor groups MOS rows.  Standalone MeasurementObservation files keep
     bare ``measurement_<concept>`` keys because the standalone extractor path
     does not include method_type in its grouping.
+
+    *outer_filter_rows* carries the enclosing MeasurementObservationSet's
+    ``filter_rows`` down to its inner blocks, since a row the set drops emits
+    none of its observations.
     """
     # Structural classes that appear in YAML but have no source-variable
     # counterpart to crosswalk (e.g. Visit anchors measurements in time).
@@ -325,6 +330,15 @@ def _extract_crosswalk_from_class_derivations(
         slots = class_body.get("slot_derivations", {})
         if not isinstance(slots, dict):
             continue
+
+        # Rows failing filter_rows emit no record, so the expected summary
+        # must be built from the rows that pass (see expected_summary).
+        own_filter = class_body.get("filter_rows")
+        own_filter = own_filter if isinstance(own_filter, str) and own_filter.strip() else None
+        if outer_filter_rows and own_filter:
+            filter_rows: str | None = f"({outer_filter_rows}) and ({own_filter})"
+        else:
+            filter_rows = outer_filter_rows or own_filter
 
         # Find the concept code(s) for this derivation.
         # A slot may yield MULTIPLE concept codes when:
@@ -437,6 +451,7 @@ def _extract_crosswalk_from_class_derivations(
                             phv_names,
                             crosswalk,
                             inside_mos=True,
+                            outer_filter_rows=filter_rows,
                         )
             continue
 
@@ -646,6 +661,7 @@ def _extract_crosswalk_from_class_derivations(
                     "source_phv_roles": source_phv_roles,
                     "value_exprs": value_exprs,
                     "has_true_catchall": any(_has_true_catchall(e) for e in value_exprs),
+                    "filter_rows": filter_rows,
                 }
             )
 

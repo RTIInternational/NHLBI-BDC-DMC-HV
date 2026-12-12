@@ -206,3 +206,18 @@ known_issues:
       the mismatch is the same sum-of-components vs. daily-summary scope
       difference as fgfruit5c. The harmonized data is semantically correct.
     confirmed_date: "2026-07-06"
+
+  # ── afibcd C2/C3 FAIL (atrial flutter block emits one ICD code only) ─────
+  - checks: [C2, C3]
+    variable_key: "afibcd"
+    yaml_file: afib.yaml
+    status: expected_behavior
+    root_cause: sparse_variable
+    summary: >
+      The atrial flutter block in afib.yaml emits a Condition only when the
+      adjudicated ICD code (phv00090305) is 427.32, through a case() with no
+      catchall. Rows with any other code emit no record, so the harmonized N
+      is the count of 427.32 rows rather than every row with a code. The
+      source variable is numeric, so the compare cannot count rows per code
+      and reports the whole source N as expected.
+    confirmed_date: "2026-12-10"
