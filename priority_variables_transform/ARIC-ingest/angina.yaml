@@ -59,9 +59,12 @@
           value: HP:0001681
         condition_status:
           populated_from: phv00204724
+          # The dbGaP dictionary labels 1=Negative, 4=Positive; the labels are swapped.
+          # Code 4 is 94.9% of Visit 1 (14,797/15,599); code 1 is 5.1%, which matches Rose
+          # angina prevalence and the 3.6% taking angina medication at Visit 1 (MSRA08B).
           value_mappings:
-            '1': ABSENT
-            '4': PRESENT
+            '1': PRESENT
+            '4': ABSENT
         condition_provenance:
           value: STUDY_RECORD
         associated_evidence:

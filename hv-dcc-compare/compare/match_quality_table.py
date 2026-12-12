@@ -392,23 +392,13 @@ KNOWN_METHODOLOGICAL_DIFFS: dict[tuple[str, str], dict] = {
         "bdc_only": True,
         "note": (
             "ARIC angina_prior_1 is absent from the TOPMed reference (not in topmed_aric_summary.json). "
-            "The TOPMed DCC excluded this variable from ARIC harmonization, likely due to the same data "
-            "quality concern described here. BDC maps the variable from pht004063 DERIVE13 (RANGNA01, "
-            "phv00204724 -- Rose Angina questionnaire, Visit 1), applying value_mapping '1'=ABSENT, "
-            "'4'=PRESENT per the DERIVE13 data dictionary (Code 1=Negative, Code 4=Positive). The "
-            "resulting BDC distribution is implausible: 94.5% Prior History (13,687/14,477 respondents "
-            "coded PRESENT). Rose Angina prevalence in a general population is ~3-7%, not 94-95%. "
-            "SUSPICION: An archived version of angina.yaml (_archive/ARIC/angina.yaml) used a different "
-            "value_mapping -- '0'=ABSENT, '1'=PRESENT -- implying the actual DERIVE13 data file may "
-            "encode RANGNA01 with 0/1 values rather than the 1/4 codes documented in the data dictionary. "
-            "If the file stores Code 0=Negative and Code 1=Positive (a common binary encoding), then the "
-            "current mapping ('1'=ABSENT) would misclassify most 'negative' responses as ABSENT while "
-            "silently dropping them, and the small minority of '4'-coded records (if any) would be the "
-            "only PRESENT entries -- producing a near-zero prevalence rather than 94.5%. The actual cause "
-            "of the 94.5% remains unresolved. RECOMMENDATION: Do not use ARIC angina_prior_1 in any "
-            "analysis until the RANGNA01 value encoding is verified against the actual DERIVE13 data file. "
-            "The archive/current YAML coding divergence is a strong signal of a value_mapping error that "
-            "requires investigation before this variable can be trusted."
+            "BDC maps it from pht004063 DERIVE13 (RANGNA01, phv00204724 -- Rose Angina questionnaire, "
+            "Visit 1). The DERIVE13 data dictionary labels Code 1=Negative and Code 4=Positive, but those "
+            "labels are swapped: Code 4 is 94.9% of Visit 1 (14,797/15,599), against a Rose angina "
+            "prevalence of ~3-7% and 3.6% taking angina medication at Visit 1 (MSRA08B). Mapped as the "
+            "dictionary reads, BDC emitted 94.5% PRESENT (13,687/14,477). angina.yaml now maps '1'=PRESENT "
+            "and '4'=ABSENT, which should give about 5% PRESENT. Re-run this comparison to confirm before "
+            "the variable is used in analysis."
         ),
     },
     ("ARIC", "bmi_baseline_1"): {
