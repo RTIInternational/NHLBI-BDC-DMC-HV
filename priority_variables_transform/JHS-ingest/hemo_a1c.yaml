@@ -96,30 +96,6 @@
                   value: "%"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht008734
-      filter_rows: "{phv00401573} is not None and str({phv00401573}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401565}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401565}) + ":JHS Exam 3")'
-        age_at_observation:
-          expr: "{phv00401572} * 365"
-        observation_type:
-          value: OMOP:4184637
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht008734
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00401573
-                unit:
-                  value: "%"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht008742
       filter_rows: "{phv00401734} is not None and str({phv00401734}) != ''"
       slot_derivations:
