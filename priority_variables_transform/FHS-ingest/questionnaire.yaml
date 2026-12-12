@@ -6918,3 +6918,57 @@
                             "1": "Some or a little of the time (1-2 days)"
                             "2": "Occasionally or moderate amount (3-4 nights/week)"
                             "3": "Most or all of the time (5-7 days)"
+# FHS OMNI 1 EXAM 3 -- two CES-D items only (pht004815); no total score exists for them
+- class_derivations:
+    QuestionnaireResponse:
+      populated_from: pht004815
+      filter_rows: "str({phv00251563}) in ['0', '1', '2', '3'] or str({phv00251564}) in ['0', '1', '2', '3']"
+      slot_derivations:
+        id: 
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00251262}) + "CESD" + ":FHS OMNI 1 EXAM 3")'
+        has_questionnaire:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", "CESD")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00251262}) + ":FHS OMNI 1 EXAM 3")'
+        age_at_response:
+          expr: '{pht003099.phv00177934} * 365'
+        items:
+          class_derivations:
+          - QuestionnaireResponseItem:
+              populated_from: pht004815
+              filter_rows: "str({phv00251563}) in ['0', '1', '2', '3']"
+              slot_derivations:
+                has_questionnaire_item: 
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht004815
+                      slot_derivations:
+                        value:
+                          populated_from: phv00251563
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Rarely or none of the time (less than 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or moderate amount (3-4 nights/week)"
+                            "3": "Most or all of the time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht004815
+              filter_rows: "str({phv00251564}) in ['0', '1', '2', '3']"
+              slot_derivations:
+                has_questionnaire_item: 
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht004815
+                      slot_derivations:
+                        value:
+                          populated_from: phv00251564
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "0": "Rarely or none of the time (less than 1 day)"
+                            "1": "Some or a little of the time (1-2 days)"
+                            "2": "Occasionally or moderate amount (3-4 nights/week)"
+                            "3": "Most or all of the time (5-7 days)"
