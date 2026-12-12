@@ -171,31 +171,6 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht000074
-      filter_rows: "{phv00021393} is not None and str({phv00021393}) != '' and str({phv00021393}) not in ['.']"
-      slot_derivations:
-        observation_type:
-          value: OBA:VT0002644
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
-        age_at_observation:
-          expr: '{pht003099.phv00177930} * 365'
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
-        method_type:
-          value: fasting minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht000074
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00021393
-                  missing_values: ['.']
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht000742
       filter_rows: "{phv00071892} is not None and str({phv00071892}) != '' and str({phv00071892}) not in ['.']"
       slot_derivations:
