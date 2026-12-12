@@ -442,7 +442,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006023
-      filter_rows: "str({phv00276966}) in ['10', '11', '12', '13', '14', '15', '16', '17', '18', '19']"
+      filter_rows: "str({phv00276966}) in ['10', '11', '13', '14', '15', '16', '17', '19']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276963}) + ":FHS")'
@@ -450,14 +450,12 @@
           populated_from: phv00276966
           value_mappings:
             '10': MONDO:0011057
-            '11': HP:0001297
-            '12': MONDO:0005264
+            '11': MONDO:0005394
             '13': MONDO:0006809
             '14': MONDO:0013792
             '15': MONDO:0005099
             '16': MONDO:0011057
             '17': MONDO:0011057
-            '18': MONDO:0005264
             '19': MONDO:0011057
         condition_provenance:
           value: PATIENT_SELF_REPORT
@@ -466,13 +464,11 @@
           value_mappings:
             '10': PRESENT
             '11': PRESENT
-            '12': PRESENT
             '13': PRESENT
             '14': PRESENT
             '15': PRESENT
             '16': PRESENT
             '17': PRESENT
-            '18': PRESENT
             '19': UNKNOWN
         # associated_evidence:
         #   value: Medical History
