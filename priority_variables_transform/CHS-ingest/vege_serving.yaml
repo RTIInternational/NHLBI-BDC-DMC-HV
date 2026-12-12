@@ -1,5 +1,27 @@
 - class_derivations:
     MeasurementObservation:
+      populated_from: pht001451
+      filter_rows: "str({phv00099895}) == '0' or (str({phv00099895}) in ['1', '2'] and is_numeric({phv00099894}))"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00099663}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00099663}) + ":CHS BASELINE 2")'
+        observation_type:
+          value: OMOP:37311566
+        method_type:
+          value: "Food Frequency Questionnaire"
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht001451
+              slot_derivations:
+                value_decimal:
+                  expr: 'case(({phv00099895} == 1, {phv00099894} * 7), ({phv00099895} == 2, {phv00099894}), ({phv00099895} == 0, 0))'
+                unit:
+                  value: '{#}/wk'
+- class_derivations:
+    MeasurementObservation:
       populated_from: pht001490
       filter_rows: "str({phv00105772}) == '0' or (str({phv00105772}) in ['1', '2'] and is_numeric({phv00105771}))"
       slot_derivations:
