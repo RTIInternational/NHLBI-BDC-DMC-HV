@@ -31,7 +31,7 @@
                     A: < $5,000
                     B: $5,000 - $7,999
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht008731
@@ -65,7 +65,7 @@
                     A: < $5,000
                     B: $5,000 - $7,999
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
@@ -95,4 +95,4 @@
                 operator:
                   expr: "case((str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '1. Yes' and str({phv00403611}) == '1. Yes', 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '1. Yes' and ({phv00403611} is None or str({phv00403611}) not in ['1. Yes', '2. No']), 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and ({phv00403610} is None or str({phv00403610}) not in ['1. Yes', '2. No']), 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '1. Yes' and ({phv00403609} is None or str({phv00403609}) not in ['1. Yes', '2. No']), 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '2. No' and str({phv00403612}) == '2. No', 'LESS_THAN'), (str({phv00403608}) == '2. No' and ({phv00403612} is None or str({phv00403612}) not in ['1. Yes', '2. No']), 'LESS_THAN'))"
                 unit:
-                  value: USD
+                  value: '{USD}'
