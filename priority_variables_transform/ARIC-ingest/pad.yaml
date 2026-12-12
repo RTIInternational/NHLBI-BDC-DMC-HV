@@ -158,7 +158,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004029
-      filter_rows: "str({phv00202871}) in ['0', '1', 'S']"
+      filter_rows: "str({phv00202871}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00202873}) + ":ARIC")'
@@ -171,7 +171,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            S: ABSENT
         condition_provenance:
           value: STUDY_RECORD
         associated_evidence:
@@ -359,7 +358,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012813
-      filter_rows: "str({phv00512027}) in ['0', '1', 'S']"
+      filter_rows: "str({phv00512027}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -372,7 +371,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            S: ABSENT
         condition_provenance:
           value: STUDY_RECORD
         associated_evidence:
