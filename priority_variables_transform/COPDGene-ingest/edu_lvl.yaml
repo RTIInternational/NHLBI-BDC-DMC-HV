@@ -1,9 +1,9 @@
-# phv00159773 (SchoolCompleted) is "Collected in: P1 P2" per dbGaP, so P3/P3B
-# branches were removed -- they would emit NaN value_enum rows.
+# phv00159773 (SchoolCompleted) is "Collected in: P1 P2" per dbGaP; P3/P3B rows
+# carry the earlier answer forward, so filter_rows keeps P1/P2 rows only.
 - class_derivations:
     SdohObservation:
       populated_from: pht002239
-      filter_rows: "{phv00159773} is not None and str({phv00159773}) != ''"
+      filter_rows: "{phv00159773} is not None and str({phv00159773}) != '' and str({phv00568798}) in ['P1', 'P2']"
       slot_derivations:
         associated_visit:
           expr: case(({phv00568798} == 'P1', uuid5('https://w3id.org/bdchm/Visit',
