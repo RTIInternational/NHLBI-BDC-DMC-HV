@@ -24,33 +24,6 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht002889
-      filter_rows: "{phv00172176} is not None and str({phv00172176}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00172159}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00172159}) + ":" + case(({phv00172160} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00172160} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00172160} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
-        age_at_observation:
-          expr: '{pht003099.phv00177932} * 365'  
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht002889
-              slot_derivations:
-                value_decimal:
-                  expr: 'case(
-                           ({phv00172176} > 16.0, {phv00172176}),
-                           ({phv00172201} == 1, None)
-                        )'
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht004801
       filter_rows: "{phv00227018} is not None and str({phv00227018}) != '' and str({phv00227018}) not in ['.']"
       slot_derivations:
@@ -76,65 +49,6 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht004802
-      filter_rows: "{phv00227059} is not None and str({phv00227059}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227023}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00227023}) + ":" + case(({phv00227024} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00227024} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
-        age_at_observation:
-          expr: case(({phv00227024} == 1, {pht003099.phv00177946} * 365), ({phv00227024} == 7, {pht003099.phv00177936} * 365))
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004802
-              slot_derivations:
-                value_decimal:
-                  expr: case(({phv00227059} > 16.0, {phv00227059}),({phv00227068}
-                    == 1, None))
-                unit:
-                  value: mg/dL
-        range_low:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004802
-              slot_derivations:
-                value_decimal:
-                  value: '16'
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht005143
-      filter_rows: "{phv00255345} is not None and str({phv00255345}) != '' and str({phv00255345}) not in ['.']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00255339}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00255339}) + ":" + case(({phv00255340} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 1''), ({phv00255340} == ''72'', ''FHS OMNI 2 EXAM 1''), (True, ''FHS UNKNOWN VISIT'')))'
-        age_at_observation:
-          expr: '{pht003099.phv00177930} * 365'  
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht005143
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00255345
-                  missing_values: ['.']
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht006010
       filter_rows: "{phv00275405} is not None and str({phv00275405}) != '' and str({phv00275405}) not in ['.']"
       slot_derivations:
@@ -155,31 +69,6 @@
               slot_derivations:
                 value_decimal:
                   populated_from: phv00275405
-                  missing_values: ['.']
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht006011
-      filter_rows: "{phv00275414} is not None and str({phv00275414}) != '' and str({phv00275414}) not in ['.']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275410}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275410}) + ":FHS OMNI 1 EXAM 3")'
-        age_at_observation:
-          expr: '{pht003099.phv00177934} * 365'
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht006011
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00275414
                   missing_values: ['.']
                 unit:
                   value: mg/dL
