@@ -31,7 +31,7 @@
                     '9': Don't know
                     '10': No response
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht001708
@@ -64,7 +64,7 @@
                     '8': $75,000 and greater
                     '9': Don't know
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht001758
@@ -97,7 +97,7 @@
                     '8': $75,000 and greater
                     '9': Don't know
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht001855
@@ -131,4 +131,4 @@
                     '10': $75,000 through $99,999
                     '11': $100,000 and greater
                 unit:
-                  expr: "case(({phv00120947} != None, 'USD'))"
+                  expr: "case(({phv00120947} != None, '{USD}'))"
