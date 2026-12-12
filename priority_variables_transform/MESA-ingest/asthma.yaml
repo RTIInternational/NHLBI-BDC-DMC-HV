@@ -1,7 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001111
-      filter_rows: "str({phv00082975}) in ['0', '1']"
+      filter_rows: "str({phv00082975}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -14,6 +14,7 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
+            '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
@@ -267,7 +268,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003087
-      filter_rows: "str({phv00175872}) in ['0', '1']"
+      filter_rows: "str({phv00175872}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
@@ -280,6 +281,7 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
+            '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
@@ -313,7 +315,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003087
-      filter_rows: "str({phv00175954}) in ['0', '1']"
+      filter_rows: "str({phv00175954}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
@@ -326,6 +328,7 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
+            '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
