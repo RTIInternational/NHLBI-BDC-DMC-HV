@@ -8,7 +8,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00128494}) + ":JHS Exam 1")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           expr: 'case(({phv00128496} == "No", "OMOP:45883537"),({phv00128496} == "Yes" and {phv00128498} == "Yes", "OMOP:40766945"),({phv00128496} == "Yes" and {phv00128498} == "No", "OMOP:45883458"))'
 - class_derivations:
@@ -21,7 +21,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401078}) + ":JHS Exam 1")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           expr: 'case(({phv00401092} == "No", "OMOP:45883537"),({phv00401092} == "Yes" and {phv00401091} == "Yes", "OMOP:40766945"),({phv00401092} == "Yes" and {phv00401091} == "No", "OMOP:45883458"))'
 
