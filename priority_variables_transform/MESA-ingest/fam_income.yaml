@@ -150,42 +150,6 @@
                   value: USD
 - class_derivations:
     SdohObservation:
-      populated_from: pht002105
-      filter_rows: "{phv00160523} is not None and str({phv00160523}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00150369}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00150369}) + ":MESA STRESS")'
-        observation_type:
-          value: OMOP:4076114
-        category:
-          value: FINANCIAL_INSECURITY
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht002105
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00160523
-                  value_mappings:
-                    '1': < $5,000
-                    '2': $5,000 - $7,999
-                    '3': $8,000 - $11,999
-                    '4': $12,000 - $15,999
-                    '5': $16,000 - $19,999
-                    '6': $20,000 - $24,999
-                    '7': $25,000 - $29,999
-                    '8': $30,000 - $34,999
-                    '9': $35,000 - $39,999
-                    '10': $40,000 - $49,999
-                    '11': $50,000 - $74,999
-                    '12': $75,000 - $99,999
-                    '13': '> $100,000'
-                unit:
-                  value: USD
-- class_derivations:
-    SdohObservation:
       populated_from: pht003086
       filter_rows: "{phv00175446} is not None and str({phv00175446}) != ''"
       slot_derivations:
