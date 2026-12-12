@@ -69,7 +69,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
-      filter_rows: "str({phv00403608}) in ['1. Yes']"
+      filter_rows: "str({phv00403608}) in ['1. Yes', '2. No']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
@@ -79,134 +79,20 @@
           value: OMOP:4076114
         category:
           value: FINANCIAL_INSECURITY
+        # Q27b-g follow-up cascade to Q27a: 27b >= $35K; Yes -> 27c >= $50K
+        # -> 27d >= $75K -> 27e >= $100K; No -> 27f >= $10K -> 27g >= $25K. One row: the
+        # tightest interval -- closed as bracket text, open as a bound with operator.
+        # Do not know / Refused narrows nothing; 27b Do not know / Refused writes no row.
         value_quantity:
           class_derivations:
           - Quantity:
               populated_from: pht008776
               slot_derivations:
                 value_concept:
-                  populated_from: phv00403608
-                  value_mappings:
-                    1. Yes: '> $35,000'
-                unit:
-                  value: USD
-- class_derivations:
-    SdohObservation:
-      populated_from: pht008776
-      filter_rows: "str({phv00403609}) in ['1. Yes']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403571}) + ":JHS Exam 3")'
-        observation_type:
-          value: OMOP:4076114
-        category:
-          value: FINANCIAL_INSECURITY
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht008776
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00403609
-                  value_mappings:
-                    1. Yes: '> $50,000'
-                unit:
-                  value: USD
-- class_derivations:
-    SdohObservation:
-      populated_from: pht008776
-      filter_rows: "str({phv00403610}) in ['1. Yes']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403571}) + ":JHS Exam 3")'
-        observation_type:
-          value: OMOP:4076114
-        category:
-          value: FINANCIAL_INSECURITY
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht008776
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00403610
-                  value_mappings:
-                    1. Yes: '> $75,000'
-                unit:
-                  value: USD
-- class_derivations:
-    SdohObservation:
-      populated_from: pht008776
-      filter_rows: "str({phv00403611}) in ['1. Yes']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403571}) + ":JHS Exam 3")'
-        observation_type:
-          value: OMOP:4076114
-        category:
-          value: FINANCIAL_INSECURITY
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht008776
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00403611
-                  value_mappings:
-                    1. Yes: '> $100,000'
-                unit:
-                  value: USD
-- class_derivations:
-    SdohObservation:
-      populated_from: pht008776
-      filter_rows: "str({phv00403612}) in ['1. Yes']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403571}) + ":JHS Exam 3")'
-        observation_type:
-          value: OMOP:4076114
-        category:
-          value: FINANCIAL_INSECURITY
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht008776
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00403612
-                  value_mappings:
-                    1. Yes: '> $10,000'
-                unit:
-                  value: USD
-- class_derivations:
-    SdohObservation:
-      populated_from: pht008776
-      filter_rows: "str({phv00403613}) in ['1. Yes']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403571}) + ":JHS Exam 3")'
-        observation_type:
-          value: OMOP:4076114
-        category:
-          value: FINANCIAL_INSECURITY
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht008776
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00403613
-                  value_mappings:
-                    1. Yes: '> $25,000'
+                  expr: "case((str({phv00403608}) == '1. Yes' and str({phv00403609}) == '2. No', '$35,000 - $49,999'), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '2. No', '$50,000 - $74,999'), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '1. Yes' and str({phv00403611}) == '2. No', '$75,000 - $99,999'), (str({phv00403608}) == '2. No' and str({phv00403612}) == '1. Yes' and str({phv00403613}) == '2. No', '$10,000 - $24,999'), (str({phv00403608}) == '2. No' and str({phv00403612}) == '1. Yes' and str({phv00403613}) == '1. Yes', '$25,000 - $34,999'), (str({phv00403608}) == '2. No' and str({phv00403612}) == '1. Yes' and ({phv00403613} is None or str({phv00403613}) not in ['1. Yes', '2. No']), '$10,000 - $34,999'))"
+                value_decimal:
+                  expr: "case((str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '1. Yes' and str({phv00403611}) == '1. Yes', 100000), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '1. Yes' and ({phv00403611} is None or str({phv00403611}) not in ['1. Yes', '2. No']), 75000), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and ({phv00403610} is None or str({phv00403610}) not in ['1. Yes', '2. No']), 50000), (str({phv00403608}) == '1. Yes' and ({phv00403609} is None or str({phv00403609}) not in ['1. Yes', '2. No']), 35000), (str({phv00403608}) == '2. No' and str({phv00403612}) == '2. No', 10000), (str({phv00403608}) == '2. No' and ({phv00403612} is None or str({phv00403612}) not in ['1. Yes', '2. No']), 35000))"
+                operator:
+                  expr: "case((str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '1. Yes' and str({phv00403611}) == '1. Yes', 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and str({phv00403610}) == '1. Yes' and ({phv00403611} is None or str({phv00403611}) not in ['1. Yes', '2. No']), 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '1. Yes' and str({phv00403609}) == '1. Yes' and ({phv00403610} is None or str({phv00403610}) not in ['1. Yes', '2. No']), 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '1. Yes' and ({phv00403609} is None or str({phv00403609}) not in ['1. Yes', '2. No']), 'GREATER_THAN_OR_EQUAL_TO'), (str({phv00403608}) == '2. No' and str({phv00403612}) == '2. No', 'LESS_THAN'), (str({phv00403608}) == '2. No' and ({phv00403612} is None or str({phv00403612}) not in ['1. Yes', '2. No']), 'LESS_THAN'))"
                 unit:
                   value: USD
