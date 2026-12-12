@@ -35,7 +35,10 @@
         condition_concept:
           value: MONDO:0005002
         condition_status:
-          expr: case(({phv00298000} == 'N', 'ABSENT'), ({phv00298002} == 'N', 'HISTORICAL'), (True, 'PRESENT'))
+          populated_from: phv00298000
+          value_mappings:
+            'N': ABSENT
+            'Y': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
         # associated_evidence:
