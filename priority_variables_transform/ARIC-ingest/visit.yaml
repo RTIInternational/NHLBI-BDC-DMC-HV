@@ -37,19 +37,1335 @@
 - class_derivations:
     Visit:
       populated_from: pht006416
+      filter_rows: "{phv00506084} == '2' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 2")'
         name:
-          value: ARIC AFQ
+          value: ARIC AFQ 2
         visit_category:
-          value: UNKNOWN
+          value: TELEHEALTH
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
         age_at_visit_start:
-          expr: '{phv00294816} * 365'
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
         age_at_visit_end:
-          expr: '{phv00294816} * 365'       
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '3' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 3")'
+        name:
+          value: ARIC AFQ 3
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '4' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 4")'
+        name:
+          value: ARIC AFQ 4
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '5' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 5")'
+        name:
+          value: ARIC AFQ 5
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '6' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 6")'
+        name:
+          value: ARIC AFQ 6
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '7' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 7")'
+        name:
+          value: ARIC AFQ 7
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '8' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 8")'
+        name:
+          value: ARIC AFQ 8
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '9' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 9")'
+        name:
+          value: ARIC AFQ 9
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '10' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 10")'
+        name:
+          value: ARIC AFQ 10
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '11' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 11")'
+        name:
+          value: ARIC AFQ 11
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '12' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 12")'
+        name:
+          value: ARIC AFQ 12
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '13' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 13")'
+        name:
+          value: ARIC AFQ 13
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '14' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 14")'
+        name:
+          value: ARIC AFQ 14
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '15' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 15")'
+        name:
+          value: ARIC AFQ 15
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '16' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 16")'
+        name:
+          value: ARIC AFQ 16
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '17' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 17")'
+        name:
+          value: ARIC AFQ 17
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '18' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 18")'
+        name:
+          value: ARIC AFQ 18
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '19' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 19")'
+        name:
+          value: ARIC AFQ 19
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '20' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 20")'
+        name:
+          value: ARIC AFQ 20
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '21' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 21")'
+        name:
+          value: ARIC AFQ 21
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '22' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 22")'
+        name:
+          value: ARIC AFQ 22
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '23' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 23")'
+        name:
+          value: ARIC AFQ 23
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '24' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 24")'
+        name:
+          value: ARIC AFQ 24
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '25' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 25")'
+        name:
+          value: ARIC AFQ 25
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '26' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 26")'
+        name:
+          value: ARIC AFQ 26
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '27' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 27")'
+        name:
+          value: ARIC AFQ 27
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '28' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 28")'
+        name:
+          value: ARIC AFQ 28
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '29' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 29")'
+        name:
+          value: ARIC AFQ 29
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '30' and {phv00294653} == 'AFU' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ 30")'
+        name:
+          value: ARIC AFQ 30
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '2' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 2")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 2
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '3' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 3")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 3
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '4' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 4")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 4
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '5' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 5")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 5
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '6' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 6")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 6
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '7' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 7")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 7
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '8' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 8")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 8
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '9' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 9")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 9
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '10' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 10")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 10
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '11' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 11")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 11
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '12' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 12")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 12
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '13' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 13")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 13
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '14' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 14")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 14
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '15' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 15")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 15
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '16' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 16")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 16
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '17' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 17")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 17
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '18' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 18")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 18
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '19' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 19")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 19
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '20' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 20")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 20
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '21' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 21")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 21
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '22' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 22")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 22
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '23' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 23")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 23
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '24' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 24")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 24
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '25' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 25")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 25
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '26' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 26")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 26
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '27' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 27")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 27
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '28' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 28")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 28
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '29' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 29")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 29
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht006416
+      filter_rows: "{phv00506084} == '30' and {phv00294653} == 'SAF' and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ SEMIANNUAL 30")'
+        name:
+          value: ARIC AFQ SEMIANNUAL 30
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00294817})'
         visit_provenance:
           value: STUDY_RECORD
 - class_derivations:
