@@ -2,11 +2,17 @@
     MeasurementObservation:
       populated_from: pht004047
       filter_rows: "{phv00203798} is not None and str({phv00203798}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         observation_type:
           value: OMOP:43054909
         value_enum:

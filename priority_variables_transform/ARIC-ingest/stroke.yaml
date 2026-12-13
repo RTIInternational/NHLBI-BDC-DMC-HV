@@ -2,6 +2,10 @@
     Condition:
       populated_from: pht004047
       filter_rows: "str({phv00203754}) in ['Y']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -9,6 +13,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
         condition_concept:
           value: MONDO:0005098
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         condition_status:
           populated_from: phv00203754
           value_mappings:
@@ -24,6 +30,10 @@
     Condition:
       populated_from: pht004047
       filter_rows: "str({phv00203755}) in ['Y']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -31,6 +41,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
         condition_concept:
           value: MONDO:0005098
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         condition_status:
           populated_from: phv00203755
           value_mappings:
@@ -46,6 +58,10 @@
     Condition:
       populated_from: pht004047
       filter_rows: "str({phv00203756}) in ['Y']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -53,6 +69,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
         condition_concept:
           value: MONDO:0005098
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         condition_status:
           populated_from: phv00203756
           value_mappings:
@@ -68,6 +86,10 @@
     Condition:
       populated_from: pht004047
       filter_rows: "str({phv00203757}) in ['Y']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -75,6 +97,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
         condition_concept:
           value: MONDO:0005098
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         condition_status:
           populated_from: phv00203757
           value_mappings:
@@ -90,6 +114,10 @@
     Condition:
       populated_from: pht004047
       filter_rows: "str({phv00203758}) in ['Y']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -97,6 +125,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
         condition_concept:
           value: MONDO:0005098
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         condition_status:
           populated_from: phv00203758
           value_mappings:
@@ -112,6 +142,10 @@
     Condition:
       populated_from: pht004047
       filter_rows: "str({phv00203794}) in ['N', 'Y', 'U']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -119,6 +153,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
         condition_concept:
           value: MONDO:0005098
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         condition_status:
           populated_from: phv00203794
           value_mappings:
@@ -136,6 +172,10 @@
     Condition:
       populated_from: pht004047
       filter_rows: "str({phv00203795}) in ['Y']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -143,6 +183,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
         condition_concept:
           value: MONDO:0005098
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         condition_status:
           populated_from: phv00203795
           value_mappings:
