@@ -14,7 +14,7 @@
             ({phv00568798} == 'P3B', uuid5('https://w3id.org/bdchm/Visit',
             str({phv00159568}) + ':COPDGene P3B')), (True, None))
         age_at_observation:
-          expr: '{phv00568808} * 365'
+          expr: 'round(({phv00568807} * 365) + {phv00568802})'
         observation_type:
           value: OMOP:4076114
         category:

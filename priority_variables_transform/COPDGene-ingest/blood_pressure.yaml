@@ -34,7 +34,7 @@
                 method_type:
                   value: automated sphygmomanometer
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 value_quantity:
                   class_derivations:
                   - Quantity:
@@ -64,7 +64,7 @@
                 method_type:
                   value: automated sphygmomanometer
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 value_quantity:
                   class_derivations:
                   - Quantity:
