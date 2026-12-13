@@ -54,20 +54,21 @@
           value: STUDY_RECORD
 - class_derivations:
     Visit:
-      populated_from: pht001706
+      populated_from: pht001744
+      filter_rows: "{phv00117592} is not None"
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00116476}) + ":CARDIA YEAR 7")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117577}) + ":CARDIA YEAR 7")'
         name:
           value: CARDIA YEAR 7
         visit_category:
           value: STUDY_SITE_VISIT
         associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116476}) + ":CARDIA")'
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117577}) + ":CARDIA")'
         age_at_visit_start:
-          expr: '{phv00116478} * 365'
+          expr: 'round({phv00117592} * 365)'
         age_at_visit_end:
-          expr: '{phv00116478} * 365'
+          expr: 'round({phv00117592} * 365)'
         visit_provenance:
           value: STUDY_RECORD
 - class_derivations:
@@ -91,6 +92,7 @@
 - class_derivations:
     Visit:
       populated_from: pht001851
+      filter_rows: "{phv00120748} is not None"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00120733}) + ":CARDIA YEAR 15")'
