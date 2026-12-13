@@ -4,8 +4,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
         race:
           populated_from: phv00204215
           value_mappings:
@@ -17,8 +15,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
         sex:
           populated_from: phv00204449
           value_mappings:
@@ -64,8 +60,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00296583}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00296583}) + ":ARIC Hospital Form")'
         race:
           populated_from: phv00296578
           value_mappings:
@@ -333,17 +327,6 @@
             M: OMOP:8507
 - class_derivations:
     Demography:
-      populated_from: pht006416
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
-        sex:
-          populated_from: phv00294700
-          value_mappings:
-            F: OMOP:8532
-            M: OMOP:8507
-- class_derivations:
-    Demography:
       populated_from: pht006489
       slot_derivations:
         associated_participant:
@@ -361,8 +344,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00418997}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00418997}) + ":ARIC Hospital Form")'
         sex:
           populated_from: phv00418983
           value_mappings:
@@ -374,8 +355,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419825}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419825}) + ":ARIC Hospital Form")'
         sex:
           populated_from: phv00419795
           value_mappings:
