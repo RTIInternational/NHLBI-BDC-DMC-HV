@@ -9,8 +9,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283677} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
           expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
@@ -33,14 +31,12 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283678} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
           expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
           value: ATC:C07A
         exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
+          value: AT_DISCHARGE
         exposure_status:
           populated_from: phv00283678
           value_mappings:
