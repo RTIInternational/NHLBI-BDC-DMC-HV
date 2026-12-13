@@ -31,8 +31,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_condition_start:
-          expr: 'case(({phv00283528} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
+        age_at_condition_report:
+          expr: 'round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452})'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
         condition_concept:
@@ -58,8 +58,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_condition_start:
-          expr: 'case(({phv00283526} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
+        age_at_condition_report:
+          expr: 'round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452})'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
         condition_concept:
@@ -86,7 +86,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
         age_at_condition_report:
-          expr: '({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}'
+          expr: 'case(({phv00283574} is not None, round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283574})), (True, round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452})))'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
         condition_concept:
