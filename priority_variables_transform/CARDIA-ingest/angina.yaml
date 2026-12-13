@@ -270,9 +270,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121291}) in ['1', '2', '3', '8']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -293,9 +299,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121292}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -313,9 +325,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121293}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -333,9 +351,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121294}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -353,9 +377,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121295}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -373,9 +403,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121297}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -393,9 +429,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121298}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -413,9 +455,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121299}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -433,9 +481,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121508}) in ['1', '2', '3', '8']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -456,9 +510,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121509}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -476,9 +536,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121510}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -496,9 +562,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121511}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -516,9 +588,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121512}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -536,9 +614,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121514}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -556,9 +640,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121515}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
@@ -576,9 +666,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121516}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: HP:0001681
         condition_status:
