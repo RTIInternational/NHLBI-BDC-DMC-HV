@@ -70,6 +70,10 @@
     Condition:
       populated_from: pht004053
       filter_rows: "str({phv00203902}) in ['N', 'Y', 'U']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -77,6 +81,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
         condition_concept:
           value: MONDO:0005068
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204276})"
         condition_status:
           populated_from: phv00203902
           value_mappings:
@@ -94,6 +100,10 @@
     Condition:
       populated_from: pht004053
       filter_rows: "str({phv00203975}) in ['N', 'Y', 'U']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -101,6 +111,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
         condition_concept:
           value: MONDO:0005068
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204276})"
         condition_status:
           populated_from: phv00203975
           value_mappings:
@@ -164,6 +176,10 @@
     Condition:
       populated_from: pht004061
       filter_rows: "str({phv00204460}) in ['N', 'Y', 'U']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
@@ -171,6 +187,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
         condition_concept:
           value: MONDO:0005068
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204590})"
         condition_status:
           populated_from: phv00204460
           value_mappings:
@@ -188,6 +206,10 @@
     Condition:
       populated_from: pht004061
       filter_rows: "str({phv00204461}) == 'Y'"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
@@ -195,6 +217,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
         condition_concept:
           value: MONDO:0005068
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204590})"
         condition_status:
           populated_from: phv00204461
           value_mappings:

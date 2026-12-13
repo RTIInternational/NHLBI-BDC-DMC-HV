@@ -2,11 +2,17 @@
     MeasurementObservation:
       populated_from: pht004053
       filter_rows: "{phv00204193} is not None and str({phv00204193}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204293})"
         observation_type:
           value: OBA:2045349
         method_type:
@@ -24,11 +30,17 @@
     MeasurementObservation:
       populated_from: pht004053
       filter_rows: "{phv00204192} is not None and str({phv00204192}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204292})"
         observation_type:
           value: OBA:2045349
         method_type:
@@ -114,11 +126,17 @@
     MeasurementObservation:
       populated_from: pht004053
       filter_rows: "{phv00204194} is not None and str({phv00204194}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204294})"
         observation_type:
           value: OBA:2045349
         method_type:
