@@ -230,7 +230,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001476
-      filter_rows: "str({phv00103165}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103165}) in ['1', '2', '3'] and {phv00103206} is not None and str({phv00103206}) != ''"
       joins:
         pht001452:
           source_key: phv00103155
@@ -239,7 +239,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103155}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103155}) + ":CHS YEAR 12")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103155}) + ":CHS YEAR 12 ANNUAL")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103206})'
         condition_concept:
@@ -260,7 +260,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001477
-      filter_rows: "str({phv00103218}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103218}) in ['1', '2', '3'] and {phv00103259} is not None and str({phv00103259}) != ''"
       joins:
         pht001452:
           source_key: phv00103207
@@ -269,7 +269,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103207}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103207}) + ":CHS YEAR 12")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103207}) + ":CHS YEAR 12 PHONE")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103259})'
         condition_concept:
@@ -290,7 +290,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001478
-      filter_rows: "str({phv00103270}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103270}) in ['1', '2', '3'] and {phv00103311} is not None and str({phv00103311}) != ''"
       joins:
         pht001452:
           source_key: phv00103260
@@ -299,7 +299,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103260}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103260}) + ":CHS YEAR 13")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103260}) + ":CHS YEAR 13 ANNUAL")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103311})'
         condition_concept:
@@ -320,7 +320,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001479
-      filter_rows: "str({phv00103323}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103323}) in ['1', '2', '3'] and {phv00103364} is not None and str({phv00103364}) != ''"
       joins:
         pht001452:
           source_key: phv00103312
@@ -329,7 +329,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103312}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103312}) + ":CHS YEAR 13")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103312}) + ":CHS YEAR 13 PHONE")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103364})'
         condition_concept:
@@ -350,7 +350,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001480
-      filter_rows: "str({phv00103375}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103375}) in ['1', '2', '3'] and {phv00103416} is not None and str({phv00103416}) != ''"
       joins:
         pht001452:
           source_key: phv00103365
@@ -359,7 +359,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103365}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103365}) + ":CHS YEAR 14")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103365}) + ":CHS YEAR 14 ANNUAL")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103416})'
         condition_concept:
@@ -380,7 +380,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001481
-      filter_rows: "str({phv00103428}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103428}) in ['1', '2', '3'] and {phv00103469} is not None and str({phv00103469}) != ''"
       joins:
         pht001452:
           source_key: phv00103417
@@ -389,7 +389,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103417}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103417}) + ":CHS YEAR 14")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103417}) + ":CHS YEAR 14 PHONE")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103469})'
         condition_concept:
@@ -410,7 +410,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001482
-      filter_rows: "str({phv00103480}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103480}) in ['1', '2', '3'] and {phv00103521} is not None and str({phv00103521}) != ''"
       joins:
         pht001452:
           source_key: phv00103470
@@ -419,7 +419,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103470}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103470}) + ":CHS YEAR 15")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103470}) + ":CHS YEAR 15 ANNUAL")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103521})'
         condition_concept:
@@ -440,7 +440,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001483
-      filter_rows: "str({phv00103533}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103533}) in ['1', '2', '3'] and {phv00103574} is not None and str({phv00103574}) != ''"
       joins:
         pht001452:
           source_key: phv00103522
@@ -449,7 +449,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103522}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103522}) + ":CHS YEAR 15")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103522}) + ":CHS YEAR 15 PHONE")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103574})'
         condition_concept:
@@ -470,7 +470,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001484
-      filter_rows: "str({phv00103585}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103585}) in ['1', '2', '3'] and {phv00103626} is not None and str({phv00103626}) != ''"
       joins:
         pht001452:
           source_key: phv00103575
@@ -479,7 +479,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103575}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103575}) + ":CHS YEAR 16")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103575}) + ":CHS YEAR 16 ANNUAL")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103626})'
         condition_concept:
@@ -500,7 +500,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001485
-      filter_rows: "str({phv00103638}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103638}) in ['1', '2', '3'] and {phv00103679} is not None and str({phv00103679}) != ''"
       joins:
         pht001452:
           source_key: phv00103627
@@ -509,7 +509,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103627}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103627}) + ":CHS YEAR 16")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103627}) + ":CHS YEAR 16 PHONE")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103679})'
         condition_concept:
@@ -530,7 +530,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001486
-      filter_rows: "str({phv00103690}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103690}) in ['1', '2', '3'] and {phv00103729} is not None and str({phv00103729}) != ''"
       joins:
         pht001452:
           source_key: phv00103680
@@ -539,7 +539,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103680}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103680}) + ":CHS YEAR 17")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103680}) + ":CHS YEAR 17 ANNUAL")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103729})'
         condition_concept:
@@ -560,7 +560,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001487
-      filter_rows: "str({phv00103741}) in ['1', '2', '3']"
+      filter_rows: "str({phv00103741}) in ['1', '2', '3'] and {phv00103780} is not None and str({phv00103780}) != ''"
       joins:
         pht001452:
           source_key: phv00103730
@@ -569,7 +569,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103730}) + ":CHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103730}) + ":CHS YEAR 17")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103730}) + ":CHS YEAR 17 PHONE")'
         age_at_condition_report:
           expr: 'round(({pht001452.phv00100487} * 365) + {phv00103780})'
         condition_concept:
