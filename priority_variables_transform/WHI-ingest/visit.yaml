@@ -625,43 +625,11 @@
 # corresponding Visit entity definition.
 # These are substudy/adjudication/extension tables that
 # do not have scheduled visit-year structure.
-# Age calculation uses the header's screening-AGE formula
-# where a DAYS variable is available; otherwise omitted.
+# Age: the header's cross-table formula on the table's own DAYS
+# variable (WHI LQ 155: F155DAYS; WHI MH 134: F134DAYS).
+# WHI UNC HEART FAILURE DETAILS has no age: its id is per woman,
+# not per hospital stay.
 # ------------------------------------------
-
-# WHI CAD MED
-# Source: pht006212
-- class_derivations:
-    Visit:
-      populated_from: pht006212
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00282951}) + ":WHI CAD MED")'
-        name:
-          value: WHI CAD MED
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00282951}) + ":WHI")'
-        visit_provenance:
-          value: STUDY_RECORD
-        visit_category:
-          value: STUDY_SITE_VISIT
-
-# WHI HRT MED
-# Source: pht006213
-- class_derivations:
-    Visit:
-      populated_from: pht006213
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00282964}) + ":WHI HRT MED")'
-        name:
-          value: WHI HRT MED
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00282964}) + ":WHI")'
-        visit_provenance:
-          value: STUDY_RECORD
-        visit_category:
-          value: STUDY_SITE_VISIT
 
 # WHI LQ 155
 # Source: pht006214
