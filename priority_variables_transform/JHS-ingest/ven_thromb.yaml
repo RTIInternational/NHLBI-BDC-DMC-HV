@@ -30,7 +30,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
-      filter_rows: "str({phv00400924}) in ['N', 'U', 'Y', 'K']"
+      filter_rows: "str({phv00400924}) in ['U', 'Y', 'K']"
       joins:
         pht008729:
           source_key: phv00400849
@@ -47,7 +47,6 @@
         condition_status:
           populated_from: phv00400924
           value_mappings:
-            N: ABSENT
             U: UNKNOWN
             Y: HISTORICAL
             'K': UNKNOWN
@@ -89,7 +88,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
-      filter_rows: "str({phv00400927}) in ['N', 'U', 'Y']"
+      filter_rows: "str({phv00400927}) in ['U', 'Y']"
       joins:
         pht008729:
           source_key: phv00400849
@@ -106,7 +105,6 @@
         condition_status:
           populated_from: phv00400927
           value_mappings:
-            N: ABSENT
             U: UNKNOWN
             Y: HISTORICAL
         condition_provenance:

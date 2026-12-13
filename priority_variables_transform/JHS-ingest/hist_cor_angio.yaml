@@ -1,7 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht008725
-      filter_rows: "str({phv00400937}) in ['K', 'N', 'R', 'U', 'Y']"
+      filter_rows: "str({phv00400937}) in ['K', 'R', 'U', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
@@ -15,7 +15,6 @@
           populated_from: phv00400937
           value_mappings:
             K: UNKNOWN
-            N: ABSENT
             R: UNKNOWN
             U: UNKNOWN
             Y: PRESENT
