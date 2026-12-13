@@ -21,11 +21,17 @@
     Condition:
       populated_from: pht001514
       filter_rows: "str({phv00111545}) in ['0', '1']"
+      joins:
+        pht000998:
+          source_key: phv00111539
+          lookup_key: phv00078435
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00111539}) + ":WHI")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00111539}) + ":WHI MH 134")'
+        age_at_condition_report:
+          expr: 'round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00111542})'
         condition_concept:
           value: MONDO:0005015
         condition_status:
