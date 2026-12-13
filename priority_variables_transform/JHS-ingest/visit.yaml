@@ -473,20 +473,6 @@
           value: STUDY_RECORD
 - class_derivations:
     Visit:
-      populated_from: pht008728
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401067}) + ":JHS STROKE")'
-        name:
-          value: "JHS STROKE"
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401067}) + ":JHS")'
-        visit_category:
-          value: UNKNOWN
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
       populated_from: pht001960
       slot_derivations:
         id:
@@ -509,20 +495,6 @@
           value: "JHS HEART FAILURE EVENTS"
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402839}) + ":JHS")'
-        visit_category:
-          value: UNKNOWN
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht008756
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00402848}) + ":JHS ISTROKE")'
-        name:
-          value: "JHS ISTROKE"
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402848}) + ":JHS")'
         visit_category:
           value: UNKNOWN
         visit_provenance:
