@@ -1591,49 +1591,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00506928}) + ":ARIC")'
         visit_provenance:
           value: STUDY_RECORD
-# --- Lab Form visits (sitting BP, UBMF, D-dimer) ---
-- class_derivations:
-    Visit:
-      populated_from: pht006480
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC Lab Form")'
-        name:
-          value: ARIC Lab Form
-        visit_category:
-          value: STUDY_SITE_VISIT
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht012826
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00515956}) + ":ARIC Lab Form")'
-        name:
-          value: ARIC Lab Form
-        visit_category:
-          value: STUDY_SITE_VISIT
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00515956}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht012850
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519695}) + ":ARIC Lab Form")'
-        name:
-          value: ARIC Lab Form
-        visit_category:
-          value: STUDY_SITE_VISIT
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519695}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
 # --- Medical Conditions Update Form visit ---
 - class_derivations:
     Visit:
