@@ -344,11 +344,17 @@
     MeasurementObservation:
       populated_from: pht004045
       filter_rows: "is_numeric({phv00203656}) and {phv00203656} < 999"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203668}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203668}) + ":ARIC POST EXAM 4")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203667})"
         observation_type:
           value: OBA:1001087
         body_position:
@@ -392,11 +398,17 @@
     MeasurementObservation:
       populated_from: pht004044
       filter_rows: "{phv00203508} is not None and str({phv00203508}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203520}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203520}) + ":ARIC POST EXAM 4")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203519})"
         observation_type:
           value: OBA:1001087
         body_position:
