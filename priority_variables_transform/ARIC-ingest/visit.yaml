@@ -322,6 +322,10 @@
 - class_derivations:
     Visit:
       populated_from: pht009479
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419900}) + ":ARIC Medical Conditions Update Form")'
@@ -331,6 +335,10 @@
           value: UNKNOWN
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419900}) + ":ARIC")'
+        age_at_visit_start:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00419937})'
+        age_at_visit_end:
+          expr: 'round({pht012853.phv00519795} * 365 + {phv00419937})'
         visit_provenance:
           value: STUDY_RECORD
 # --- Post Exam 4 visits (post-V4 ECG forms) ---
