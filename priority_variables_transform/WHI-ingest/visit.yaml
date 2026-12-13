@@ -646,23 +646,6 @@
         visit_category:
           value: STUDY_SITE_VISIT
 
-# WHI EXT 156
-# Source: pht006215
-- class_derivations:
-    Visit:
-      populated_from: pht006215
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283183}) + ":WHI EXT 156")'
-        name:
-          value: WHI EXT 156
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283183}) + ":WHI")'
-        visit_provenance:
-          value: STUDY_RECORD
-        visit_category:
-          value: UNKNOWN
-
 # WHI HRT MED
 # Source: pht006213
 - class_derivations:
