@@ -11,7 +11,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: "case(({phv00568813} == 0, 'TELEHEALTH'), ({phv00568811} == 'home', 'HOME_VISIT'), ({phv00568813} == 1, 'STUDY_SITE_VISIT'), ({phv00568811} == 'phone', 'TELEHEALTH'), (True, 'STUDY_SITE_VISIT'))"
         age_at_visit_start:
           expr: 'round(({phv00568807} * 365) + {phv00568802})'
         age_at_visit_end:
