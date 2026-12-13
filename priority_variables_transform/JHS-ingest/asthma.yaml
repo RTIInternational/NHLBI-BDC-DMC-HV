@@ -64,7 +64,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":" + case(({phv00400852} * 1 <= 0.5, ''JHS AFU 0''), ({phv00400852} * 1 <= 1.5, ''JHS AFU 1''), ({phv00400852} * 1 <= 2.5, ''JHS AFU 2''), ({phv00400852} * 1 <= 3.5, ''JHS AFU 3''), ({phv00400852} * 1 <= 4.5, ''JHS AFU 4''), ({phv00400852} * 1 <= 5.5, ''JHS AFU 5''), ({phv00400852} * 1 <= 6.5, ''JHS AFU 6''), ({phv00400852} * 1 <= 7.5, ''JHS AFU 7''), ({phv00400852} * 1 <= 8.5, ''JHS AFU 8''), ({phv00400852} * 1 <= 9.5, ''JHS AFU 9''), ({phv00400852} * 1 <= 10.5, ''JHS AFU 10''), ({phv00400852} * 1 <= 11.5, ''JHS AFU 11''), ({phv00400852} * 1 <= 12.5, ''JHS AFU 12''), ({phv00400852} * 1 <= 13.5, ''JHS AFU 13''), ({phv00400852} * 1 <= 14.5, ''JHS AFU 14''), ({phv00400852} * 1 <= 15.5, ''JHS AFU 15''), ({phv00400852} * 1 <= 16.5, ''JHS AFU 16'')))'
         condition_concept:
           value: MONDO:0004979
         age_at_condition_report:
