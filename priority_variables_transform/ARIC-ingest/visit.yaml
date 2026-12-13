@@ -1571,32 +1571,3 @@
           expr: 'round({pht012853.phv00519795} * 365 + {phv00419937})'
         visit_provenance:
           value: STUDY_RECORD
-# --- Post Exam 4 visits (post-V4 ECG forms) ---
-- class_derivations:
-    Visit:
-      populated_from: pht004044
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203520}) + ":ARIC POST EXAM 4")'
-        name:
-          value: ARIC POST EXAM 4
-        visit_category:
-          value: STUDY_SITE_VISIT
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203520}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht004045
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203668}) + ":ARIC POST EXAM 4")'
-        name:
-          value: ARIC POST EXAM 4
-        visit_category:
-          value: STUDY_SITE_VISIT
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203668}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
