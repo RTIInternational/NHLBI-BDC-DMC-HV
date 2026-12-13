@@ -290,6 +290,8 @@
           value: MONDO:0005098
         age_at_condition_start:
           expr: "case(({phv00402849} == 'Yes', round({pht008729.phv00401085} * 365 + {phv00402854})))"
+        age_at_condition_report:
+          expr: "case(({phv00402849} == 'No', round({pht008729.phv00401085} * 365 + {phv00402854})))"
         condition_status:
           populated_from: phv00402849
           value_mappings:
