@@ -683,9 +683,14 @@
 
 # WHI UNC HEART FAILURE DETAILS
 # Source: pht006223
+# Minted only for rows with a case day (CASEDY): every other row is a
+# per-woman follow-up summary, not a hospital stay. Every data block on
+# pht006223 guards its reference with this exact filter, so no row
+# points at a Visit that was not minted for that woman.
 - class_derivations:
     Visit:
       populated_from: pht006223
+      filter_rows: "{phv00283452} is not None and str({phv00283452}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'

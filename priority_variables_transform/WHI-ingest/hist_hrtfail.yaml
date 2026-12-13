@@ -268,7 +268,7 @@
         age_at_condition_report:
           expr: "case((str({phv00283463}) in ['2', '3', '4', '5'], round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452})))"
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         condition_concept:
           value: MONDO:0005252
         condition_status:
@@ -299,7 +299,7 @@
         age_at_condition_report:
           expr: 'round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452})'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         condition_concept:
           value: MONDO:0005252
         condition_status:
