@@ -1533,49 +1533,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
         visit_provenance:
           value: STUDY_RECORD
-# --- Death Event visits (coroner / death cert / informant interview) ---
-- class_derivations:
-    Visit:
-      populated_from: pht004047
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
-        name:
-          value: ARIC Death Event
-        visit_category:
-          value: UNKNOWN
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht004049
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203839}) + ":ARIC Death Event")'
-        name:
-          value: ARIC Death Event
-        visit_category:
-          value: UNKNOWN
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203839}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht004054
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204350}) + ":ARIC Death Event")'
-        name:
-          value: ARIC Death Event
-        visit_category:
-          value: UNKNOWN
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204350}) + ":ARIC")'
-        visit_provenance:
-          value: STUDY_RECORD
 # --- Chemistry Lab visit ---
 - class_derivations:
     Visit:
