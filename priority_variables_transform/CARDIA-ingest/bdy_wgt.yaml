@@ -62,7 +62,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117898}) + ":CARDIA")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117898}) + ":CARDIA YEAR 7")'
+          expr: 'case(({phv00117924} is not None and str({phv00117924}) != '''', uuid5("https://w3id.org/bdchm/Visit", str({phv00117898}) + ":CARDIA FOLLOW-UP MONTH 96")))'
         age_at_observation:
           expr: "round({pht001559.phv00112421} * 365 + {phv00117924} * 30.4375)"
         observation_type:

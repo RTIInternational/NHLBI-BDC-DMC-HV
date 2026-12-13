@@ -143,6 +143,52 @@
           expr: "None if str({phv00129493}) == 'M' else float({phv00129493}) * 365"
         visit_provenance:
           value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht001749
+      filter_rows: "{phv00117924} is not None and str({phv00117924}) != ''"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117898}) + ":CARDIA FOLLOW-UP MONTH 96")'
+        name:
+          value: CARDIA FOLLOW-UP MONTH 96
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117898}) + ":CARDIA")'
+        age_at_visit_start:
+          expr: "round({pht001559.phv00112421} * 365 + {phv00117924} * 30.4375)"
+        age_at_visit_end:
+          expr: "round({pht001559.phv00112421} * 365 + {phv00117924} * 30.4375)"
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht001749
+      filter_rows: "{phv00117962} is not None and str({phv00117962}) != ''"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117898}) + ":CARDIA FOLLOW-UP MONTH 108")'
+        name:
+          value: CARDIA FOLLOW-UP MONTH 108
+        visit_category:
+          value: TELEHEALTH
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117898}) + ":CARDIA")'
+        age_at_visit_start:
+          expr: "round({pht001559.phv00112421} * 365 + {phv00117962} * 30.4375)"
+        age_at_visit_end:
+          expr: "round({pht001559.phv00112421} * 365 + {phv00117962} * 30.4375)"
+        visit_provenance:
+          value: STUDY_RECORD
 # CARDIA Medical History visit: pht001869 (Y1MORB06) and pht001871 (YM106) are
 # companion hospitalization-review tables representing the same conceptual visit.
 # Both use Individual_ID as participant key, so uuid5 produces the same Visit ID
