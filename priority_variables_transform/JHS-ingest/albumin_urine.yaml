@@ -79,31 +79,6 @@
                   value: mg/L
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht001960
-      filter_rows: "{phv00127646} is not None and str({phv00127646}) != ''"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127641}) + ":JHS")'
-        associated_visit: 
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00127641}) + ":JHS URINE")'
-        observation_type: 
-          value: OBA:VT0002871
-        method_type:
-          value: "urine assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht001960
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00127646
-                  unit_conversion:
-                    source_unit: "mg/dL"
-                    target_unit: "mg/L"
-                unit: 
-                  value: mg/L
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht008729
       filter_rows: "{phv00401152} is not None and str({phv00401152}) != ''"
       slot_derivations:
