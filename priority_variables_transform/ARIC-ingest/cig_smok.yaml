@@ -100,7 +100,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004102
-      filter_rows: "{phv00206780} is not None and str({phv00206780}) != ''"
+      filter_rows: "str({phv00206780}) == 'Y'"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
