@@ -1,7 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004099
-      filter_rows: "{phv00206658} is not None and str({phv00206658}) != ''"
+      filter_rows: "is_numeric({phv00206658}) and str({phv00206658}) not in ('nan', 'NaN')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00206665}) + ":ARIC")'
@@ -25,7 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004098
-      filter_rows: "{phv00206650} is not None and str({phv00206650}) != ''"
+      filter_rows: "is_numeric({phv00206650}) and str({phv00206650}) not in ('nan', 'NaN')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00206655}) + ":ARIC")'
