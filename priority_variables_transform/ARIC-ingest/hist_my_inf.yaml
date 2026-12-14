@@ -600,7 +600,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006416
-      filter_rows: "str({phv00294655}) == 'Y' and str({phv00294621}) in ['C', 'R']"
+      filter_rows: "str({phv00294655}) in ['Y', 'U'] and str({phv00294621}) in ['C', 'R']"
       joins:
         pht012853:
           source_key: dbGaP_Subject_ID
@@ -618,6 +618,7 @@
           populated_from: phv00294655
           value_mappings:
             'Y': PRESENT
+            'U': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -658,7 +659,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006416
-      filter_rows: "str({phv00294786}) == 'Y' and str({phv00294621}) in ['C', 'R']"
+      filter_rows: "str({phv00294786}) in ['Y', 'U'] and str({phv00294621}) in ['C', 'R']"
       joins:
         pht012853:
           source_key: dbGaP_Subject_ID
@@ -676,6 +677,7 @@
           populated_from: phv00294786
           value_mappings:
             'Y': PRESENT
+            'U': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
