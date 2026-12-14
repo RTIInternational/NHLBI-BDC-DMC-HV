@@ -1,14 +1,14 @@
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht000030
-      filter_rows: "{pht000031.phv00008098} is not None and str({pht000031.phv00008098}) != '' and str({pht000031.phv00008098}) not in ['.']"
+      populated_from: pht000031
+      filter_rows: "{phv00008098} is not None and str({phv00008098}) != '' and str({phv00008098}) not in ['.'] and {pht003099.phv00177931} == 1"
       slot_derivations:
         associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007675}) + ":FHS OFFSPRING EXAM 1")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
         age_at_observation:
-          expr: '{pht003099.phv00177930} * 365'
+          expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:2050062
         value_quantity:
