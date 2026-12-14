@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087856}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -12,7 +13,6 @@
           expr: 'case(({phv00087856} == 1, ({pht001116.phv00084442} * 365) + {phv00087858}))'
         condition_concept:
           value: MONDO:0000745
-          range: string
         condition_status:
           populated_from: phv00087856
           value_mappings:
@@ -20,16 +20,15 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "event adjudication"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087890}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -41,7 +40,6 @@
           expr: 'case(({phv00087890} == 1, ({pht001116.phv00084442} * 365) + {phv00087891}))'
         condition_concept:
           value: HP:0002621
-          range: string
         condition_status:
           populated_from: phv00087890
           value_mappings:
@@ -49,16 +47,15 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "event adjudication"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087892}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -70,7 +67,6 @@
           expr: 'case(({phv00087892} == 1, ({pht001116.phv00084442} * 365) + {phv00087893}))'
         condition_concept:
           value: MONDO:0004995
-          range: string
         condition_status:
           populated_from: phv00087892
           value_mappings:
@@ -78,16 +74,15 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "event adjudication"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht002515
+      filter_rows: "str({phv00165065}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00165061}) + ":MESA")'
@@ -95,7 +90,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00165061}) + ":MESA ANCILLARY FET")'
         condition_concept:
           value: HP:0002621
-          range: string
         condition_status:
           populated_from: phv00165065
           value_mappings:
@@ -103,10 +97,8 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "event adjudication"
         #   range: string

@@ -1,17 +1,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001715
+      filter_rows: "str({phv00117068}) in ['1', '2', '8', 'M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00116953}) + ":CARDIA YEAR 7")'
-          range: string
         drug_concept:
           value: RxCUI:1191
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00117068
           value_mappings:
@@ -22,17 +21,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001761
+      filter_rows: "str({phv00118548}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118426}) + ":CARDIA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00118426}) + ":CARDIA YEAR 10")'
-          range: string
         drug_concept:
           value: RxCUI:1191
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00118548
           value_mappings:
@@ -42,17 +40,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001811
+      filter_rows: "str({phv00119943}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119801}) + ":CARDIA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00119801}) + ":CARDIA YEAR 15")'
-          range: string
         drug_concept:
           value: RxCUI:1191
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00119943
           value_mappings:

@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001112
+      filter_rows: "str({phv00083483}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
@@ -8,7 +9,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083440}) + ":MESA AIR SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083483
           value_mappings:
@@ -16,16 +16,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001112
+      filter_rows: "str({phv00083484}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
@@ -33,7 +32,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083440}) + ":MESA AIR SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083484
           value_mappings:
@@ -41,16 +39,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001112
+      filter_rows: "str({phv00083485}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
@@ -58,7 +55,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083440}) + ":MESA AIR SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083485
           value_mappings:
@@ -66,16 +62,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "spirometry"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001112
+      filter_rows: "str({phv00083545}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
@@ -85,7 +79,6 @@
           expr: case(({phv00083545} == 1, {phv00083546} * 365))
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083545
           value_mappings:
@@ -93,16 +86,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001112
+      filter_rows: "str({phv00083620}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
@@ -110,7 +102,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083440}) + ":MESA AIR SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083620
           value_mappings:
@@ -118,16 +109,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "spirometry"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001112
+      filter_rows: "str({phv00083486}) in ['0', '1', '2', '3', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
@@ -135,7 +124,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083440}) + ":MESA AIR SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083486
           value_mappings:
@@ -146,23 +134,22 @@
             '4': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         condition_severity:
           populated_from: phv00083486
           value_mappings:
             '1': OMOP:4116992
-            '2': OMOP:3272197
+            '2': OMOP:4285732
             '3': OMOP:4087703
             '4': OMOP:4087703
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001114
+      filter_rows: "str({phv00083718}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -170,7 +157,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083675}) + ":MESA LUNG SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083718
           value_mappings:
@@ -178,16 +164,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001114
+      filter_rows: "str({phv00083719}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -195,7 +180,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083675}) + ":MESA LUNG SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083719
           value_mappings:
@@ -203,16 +187,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001114
+      filter_rows: "str({phv00083720}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -220,7 +203,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083675}) + ":MESA LUNG SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083720
           value_mappings:
@@ -228,16 +210,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "spirometry"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001114
+      filter_rows: "str({phv00083721}) in ['0', '1', '2', '3', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -245,7 +225,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083675}) + ":MESA LUNG SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083721
           value_mappings:
@@ -256,23 +235,22 @@
             '4': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         condition_severity:
           populated_from: phv00083721
           value_mappings:
             '1': OMOP:4116992
-            '2': OMOP:3272197
+            '2': OMOP:4285732
             '3': OMOP:4087703
             '4': OMOP:4087703
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001114
+      filter_rows: "str({phv00083780}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -282,7 +260,6 @@
           expr: case(({phv00083780} == 1, {phv00083781} * 365))
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083780
           value_mappings:
@@ -290,16 +267,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001114
+      filter_rows: "str({phv00083850}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -307,7 +283,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083675}) + ":MESA LUNG SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00083850
           value_mappings:
@@ -315,23 +290,22 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         condition_severity:
           populated_from: phv00083851
           value_mappings:
             '1': OMOP:4116992
-            '2': OMOP:3272197
+            '2': OMOP:4285732
             '3': OMOP:4087703
             '4': OMOP:4087703
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001122
+      filter_rows: "str({phv00087709}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -339,7 +313,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087666}) + ":MESA FAMILY SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00087709
           value_mappings:
@@ -347,16 +320,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001122
+      filter_rows: "str({phv00087710}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -364,7 +336,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087666}) + ":MESA FAMILY SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00087710
           value_mappings:
@@ -372,16 +343,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001122
+      filter_rows: "str({phv00087771}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -391,7 +361,6 @@
           expr: case(({phv00087771} == 1, {phv00087772} * 365))
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00087771
           value_mappings:
@@ -399,16 +368,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
         relationship_to_participant:
           value: ONESELF
-          range: string          
 - class_derivations:
     Condition:
       populated_from: pht001122
+      filter_rows: "str({phv00087711}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -416,7 +384,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087666}) + ":MESA FAMILY SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00087711
           value_mappings:
@@ -424,16 +391,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "spirometry"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001122
+      filter_rows: "str({phv00087846}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -441,7 +406,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087666}) + ":MESA FAMILY SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00087846
           value_mappings:
@@ -449,23 +413,21 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         condition_severity:
           populated_from: phv00087847
           value_mappings:
             '1': OMOP:4116992
-            '2': OMOP:3272197
+            '2': OMOP:4285732
             '3': OMOP:4087703
             '4': OMOP:4087703
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "spirometry"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001122
+      filter_rows: "str({phv00087712}) in ['0', '1', '2', '3', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -473,7 +435,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087666}) + ":MESA FAMILY SPIROMETRY")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00087712
           value_mappings:
@@ -484,23 +445,22 @@
             '4': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         condition_severity:
           populated_from: phv00087712
           value_mappings:
             '1': OMOP:4116992
-            '2': OMOP:3272197
+            '2': OMOP:4285732
             '3': OMOP:4087703
             '4': OMOP:4087703
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht003086
+      filter_rows: "str({phv00175294}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -508,7 +468,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00174584}) + ":MESA AIR EXAM 5")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00175294
           value_mappings:
@@ -517,16 +476,15 @@
             '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht003091
+      filter_rows: "str({phv00176717}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -534,7 +492,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00176007}) + ":MESA CLASSIC EXAM 5")'
         condition_concept:
           value: MONDO:0005002
-          range: string
         condition_status:
           populated_from: phv00176717
           value_mappings:
@@ -543,10 +500,8 @@
             '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string

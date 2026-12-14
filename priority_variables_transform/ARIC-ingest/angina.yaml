@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004047
+      filter_rows: "str({phv00203789}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
@@ -24,6 +25,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004053
+      filter_rows: "str({phv00203904}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
@@ -47,6 +49,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004063
+      filter_rows: "str({phv00204724}) in ['1', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -63,12 +66,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "Rose Angina Questionnaire"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004102
+      filter_rows: "str({phv00206789}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -91,6 +94,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004102
+      filter_rows: "str({phv00207018}) in ['Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
@@ -112,6 +116,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004104
+      filter_rows: "str({phv00207159}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207191}) + ":ARIC")'
@@ -128,12 +133,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "self-report questionnaire"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004106
+      filter_rows: "str({phv00207199}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207252}) + ":ARIC")'
@@ -150,12 +155,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "self-report questionnaire"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht004144
+      filter_rows: "str({phv00208905}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208956}) + ":ARIC")'
@@ -172,12 +177,12 @@
           value: STUDY_RECORD
         associated_evidence:
           value: "self-report questionnaire"
-          range: string
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
     Condition:
       populated_from: pht006416
+      filter_rows: "str({phv00294727}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
@@ -201,6 +206,11 @@
 - class_derivations:
     Condition:
       populated_from: pht006416
+      filter_rows: "str({phv00294787}) == 'Y' or (str({phv00294787}) == 'N' and ({pht012853.phv00519795} * 365 + {phv00294817}) != None)"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
@@ -208,9 +218,14 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ")'
         condition_concept:
           value: HP:0001681
+        age_at_condition_start:
+          expr: "case(({phv00294787} == 'N' and str({phv00506085}) in ['A','B','C','D','E','F','G','H','I','J','K','L','M'], {pht012853.phv00519795} * 365 + {phv00294817} - 365), ({phv00294787} == 'N', {pht012853.phv00519795} * 365 + {phv00294817} - 182))"
+        age_at_condition_end:
+          expr: "case(({phv00294787} == 'N', {pht012853.phv00519795} * 365 + {phv00294817}))"
         condition_status:
           populated_from: phv00294787
           value_mappings:
+            N: ABSENT
             Y: PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED

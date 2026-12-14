@@ -1,17 +1,16 @@
 - class_derivations:
     Procedure:
       populated_from: pht004067
+      filter_rows: "str({phv00205047}) in ['N', 'Y', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205057}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00205057}) + ":ARIC EXAM 4")'
-          range: string
         procedure_concept:
           value: OMOP:45772840
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         procedure_status:
           populated_from: phv00205047
           value_mappings:
@@ -21,17 +20,16 @@
 - class_derivations:
     Procedure:
       populated_from: pht004102
+      filter_rows: "str({phv00206911}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207055}) + ":ARIC Hospital Form")'
-          range: string
         procedure_concept:
           value: OMOP:45772840
         procedure_provenance:
           value: EHR
-          range: string
         procedure_status:
           populated_from: phv00206911
           value_mappings:
@@ -40,17 +38,16 @@
 - class_derivations:
     Procedure:
       populated_from: pht004128
+      filter_rows: "str({phv00207815}) in ['N', 'Y']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207836}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207836}) + ":ARIC EXAM 3")'
-          range: string
         procedure_concept:
           value: OMOP:45772840
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         procedure_status:
           populated_from: phv00207815
           value_mappings:

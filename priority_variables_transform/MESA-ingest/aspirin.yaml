@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001111
+      filter_rows: "str({phv00083069}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -18,11 +19,11 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
 
 - class_derivations:
     DrugExposure:
       populated_from: pht001116
+      filter_rows: "str({phv00085306}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -40,11 +41,11 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
 
 - class_derivations:
     DrugExposure:
       populated_from: pht001118
+      filter_rows: "str({phv00085955}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085772}) + ":MESA")'
@@ -60,11 +61,11 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
 
 - class_derivations:
     DrugExposure:
       populated_from: pht001119
+      filter_rows: "str({phv00086437}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086258}) + ":MESA")'
@@ -80,11 +81,11 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
 
 - class_derivations:
     DrugExposure:
       populated_from: pht001120
+      filter_rows: "str({phv00086881}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086726}) + ":MESA")'
@@ -100,11 +101,11 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
 
 - class_derivations:
     DrugExposure:
       populated_from: pht001121
+      filter_rows: "str({phv00087222}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -122,11 +123,11 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
 
 - class_derivations:
     DrugExposure:
       populated_from: pht003086
+      filter_rows: "str({phv00175271}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -142,11 +143,11 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
 
 - class_derivations:
     DrugExposure:
       populated_from: pht003091
+      filter_rows: "str({phv00176694}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -162,4 +163,3 @@
             '9': UNKNOWN
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string

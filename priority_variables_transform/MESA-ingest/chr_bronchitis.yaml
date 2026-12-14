@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001112
+      filter_rows: "str({phv00083491}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083440}) + ":MESA")'
@@ -8,7 +9,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083440}) + ":MESA AIR SPIROMETRY")'
         condition_concept:
           value: MONDO:0005607
-          range: string
         condition_status:
           populated_from: phv00083491
           value_mappings:
@@ -16,16 +16,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "MRC-defined bronchitis from spirometry questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001114
+      filter_rows: "str({phv00083726}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -33,7 +32,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00083675}) + ":MESA LUNG SPIROMETRY")'
         condition_concept:
           value: MONDO:0005607
-          range: string
         condition_status:
           populated_from: phv00083726
           value_mappings:
@@ -41,16 +39,15 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "MRC-defined bronchitis from spirometry questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001122
+      filter_rows: "str({phv00087717}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -58,7 +55,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087666}) + ":MESA FAMILY SPIROMETRY")'
         condition_concept:
           value: MONDO:0005607
-          range: string
         condition_status:
           populated_from: phv00087717
           value_mappings:
@@ -66,10 +62,8 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "MRC-defined bronchitis from spirometry questionnaire"
         #   range: string

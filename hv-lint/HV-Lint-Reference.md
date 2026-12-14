@@ -8,7 +8,7 @@
 
 - **Run lint**: See [LOCAL-RUN-GUIDE.md](LOCAL-RUN-GUIDE.md) for step-by-step CLI instructions
 - **Update dbGaP indexes**: See [MAINTENANCE.md](MAINTENANCE.md) for data refresh procedures
-- **Dependencies**: PyYAML, yamllint (core); linkml-runtime (Phase 2 schema validation); requests-cache (optional, data fetch only)
+- **Dependencies**: PyYAML, yamllint (core); linkml-runtime (Phase 2 schema validation); linkml-map (Phase 2 check 2.12); requests-cache (optional, data fetch only)
 
 ---
 
@@ -73,7 +73,7 @@ Indexes are committed to this repo (4.66 MB as committed: 0.51 MB basic, 4.15 MB
 | `hv-lint/phase-1/check_cross_block_consistency.py` | 1 | Cross-block slot consistency (1.6) |
 | `hv-lint/phase-1/check_cross_file_pht_consistency.py` | 1 | Cross-file PHT visit label consistency (1.8) |
 | `hv-lint/phase-2/run_phase2.py` | 2 | Phase 2 manager -- orchestrates model conformance and PHV dedup |
-| `hv-lint/phase-2/validate_model_conformance.py` | 2 | BDC-HM model conformance checks (2.1-2.7, 2.5b, 2.10-2.11) |
+| `hv-lint/phase-2/validate_model_conformance.py` | 2 | BDC-HM model conformance checks (2.1-2.7, 2.5b, 2.10-2.12) |
 | `hv-lint/phase-2/check_phv_dedup.py` | 2 | PHV deduplication check (2.8) |
 | `hv-lint/phase-3/run_phase3.py` | 3 | Phase 3 manager -- orchestrates all dbGaP cross-reference and semantic checks |
 | `hv-lint/phase-3/validate_dbgap_crossref.py` | 3 | dbGaP cross-reference checks (3.1-3.5) |
@@ -98,7 +98,7 @@ Phase 2 loads the BDCHM schema directly from GitHub via URL at validation time, 
 
 ### A2: linkml-map Model Fields -- Live Import with Frozen Fallback
 
-`_derive_valid_keys()` in `validate_model_conformance.py` attempts a **live import** of `linkml_map.datamodel.transformer_model` at runtime to get valid key sets. If the import fails, it falls back to **frozen constants** captured from v0.3.9 and prints a `WARNING:` to stderr.
+`_derive_valid_keys()` in `validate_model_conformance.py` attempts a **live import** of `linkml_map.datamodel.transformer_model` at runtime to get valid key sets. If the import fails, it falls back to **frozen constants** captured from linkml-map 0.6.1 and prints a `WARNING:` to stderr.
 
 **Why the import can fail (Python 3.14):**
 `linkml_map/__init__.py` eagerly imports `ObjectTransformer` which crashes with `KeyError: 'millimeter_Hg'` on Python 3.14. The HV repo's `pyproject.toml` pins `requires-python = ">=3.12,<=3.13"` for this reason.
@@ -106,7 +106,7 @@ Phase 2 loads the BDCHM schema directly from GitHub via URL at validation time, 
 | Environment | Behavior |
 |---|---|
 | CI (Python 3.12, `linkml-map` installed) | Live import succeeds -- always accurate |
-| Local (Python 3.14, no `linkml-map`) | Falls back to frozen v0.3.9 constants -- prints WARNING |
+| Local (Python 3.14, no `linkml-map`) | Falls back to frozen 0.6.1 constants -- prints WARNING. Check 2.12 cannot run and reports one ERROR saying so |
 
 **Action required if `linkml-map` is upgraded:** Update both the frozen constants in `validate_model_conformance.py` and this assumption note.
 
@@ -269,8 +269,8 @@ Detect a slot derivation (at any nesting depth) that sets both `expr` and `value
 
 ## Phase 2: BDC-HM Model Conformance
 
-**Scripts**: `hv-lint/phase-2/validate_model_conformance.py` (checks 2.1-2.7, 2.5b, 2.10-2.11), `hv-lint/phase-2/check_phv_dedup.py` (2.8)
-**Dependencies**: PyYAML, linkml-runtime (for `SchemaView`)
+**Scripts**: `hv-lint/phase-2/validate_model_conformance.py` (checks 2.1-2.7, 2.5b, 2.10-2.12), `hv-lint/phase-2/check_phv_dedup.py` (2.8)
+**Dependencies**: PyYAML, linkml-runtime (for `SchemaView`), linkml-map (check 2.12 only, imported on first use)
 **Data required**: YAML files + BDCHM LinkML schema (fetched at runtime or local) + linkml-map model constants
 
 ### 2.1 LinkML-Map Key Validation
@@ -364,6 +364,23 @@ Flag Condition blocks where `age_at_condition_start` is populated unconditionall
 Flag Condition blocks where `condition_status.value_mappings` maps PRESENT or HISTORICAL but has no ABSENT mapping. Negative responses may be silently dropped.
 
 - **Severity**: WARNING
+
+### 2.12 Required Slot That Can Come Out Null
+
+Flag a block where a BDC-HM required slot can be null on a row the block emits. A block emits one record per source row that passes its `filter_rows`, so a required slot derived by `value_mappings`, or by a `case()` with no catch-all, turns a blank or unexpected answer into a record that fails validation.
+
+Nested objects are checked too. linkml-map drops a nested object whose slots are all null, but one with some slot set and a required slot null (a CauseOfDeath with an `order` and no `cause`) is emitted and is invalid.
+
+The check evaluates the block's `filter_rows` and derivations with linkml-map's own expression evaluator over invented source values: every literal the block compares a variable with, the numbers either side of a numeric literal, a blank, and stray values (`"Z"`, `99`). A block with more than 600 combinations is checked on a fixed sample, not exhaustively. It reports the slot with an example row. A variable used only inside `uuid5(...)` is treated as an id that is always present, and a joined table that supplies such an id is assumed to match; other joined tables are also tried with no matching row.
+
+An expression that raises on a row is reported as well, because linkml-map reports a row error there: ERROR when it raises on a blank or on a value the spec itself names, WARNING when it raises only on a stray value. This covers every slot of the block's own class, required or not, since one raise fails the row. A block whose filter no invented row passes is reported as "not evaluated" (ERROR), so an unchecked block cannot pass the gate.
+
+The check stops at the derived value. linkml-map then coerces it to the slot's datatype and applies `unit_conversion`, and either can raise on a stray value (text in a decimal slot). Those row errors are not modelled, so the WARNING count understates them.
+
+Fix a null with a `filter_rows` that keeps only the rows that give a value, or with `value_if_missing` / `value_if_unmapped` when the row should still be emitted. For a nested object, derive its slots from the same condition so it is dropped whole.
+
+- **Severity**: ERROR (null, or a raise on a named value); WARNING (a raise on a stray value); INFO (not evaluated)
+- **CI**: enforced, together with a missing required slot (2.4 ERROR)
 
 ---
 
@@ -638,7 +655,7 @@ python hv-lint/phase-5/run_phase5.py \
 | **Auto-fix suggestions** | Suggest YAML corrections for common error patterns |
 | **Config-driven severity** | Per-project or per-cohort severity overrides via config |
 | **Rule 2.9: Schema Version Compatibility** | Validate YAML schema version vs deployed BDCHM |
-| **Rule 2.12: Range Value Validation** | Validate `range` values against LinkML built-in types |
+| **Rule 2.13: Range Value Validation** | Validate `range` values against LinkML built-in types |
 | **Rule 3.6: Variable Name Cross-Check** | Compare dbGaP variable name against YAML usage context |
 | **Rule 3.8: Cross-Cohort Mapping Consistency** | Flag PHVs used differently across cohorts for same concept |
 | **Static type checking** | Validate that `populated_from`/`expr`/`value` types match expected slot types |

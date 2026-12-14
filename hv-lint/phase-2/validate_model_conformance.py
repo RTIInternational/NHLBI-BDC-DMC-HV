@@ -18,10 +18,11 @@ Checks:
          ext: Cross-file enum consistency (e.g., SELF vs ONESELF)
     2.10 Unconditional age_at_condition_start on binary Condition blocks
     2.11 Condition missing ABSENT in condition_status value_mappings
+    2.12 Required slot that can come out null on a row the block emits
 
 Usage:
     python hv-lint/phase-2/validate_model_conformance.py
-    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref v1.2.0 --cohort ARIC
+    python hv-lint/phase-2/validate_model_conformance.py --bdchm-ref v1.5.0 --cohort ARIC
     python hv-lint/phase-2/validate_model_conformance.py --bdchm-schema path/to/bdchm.yaml
 
 Extracted from hv-lint/validate_yaml_quality.py (HV branch feature/392-hv-lint).
@@ -48,6 +49,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _paths import find_transform_dir  # noqa: E402
 from _derivations import classify_derivation_item  # noqa: E402
 
+# Check 2.12 evaluates expressions with linkml-map, which cannot be imported
+# everywhere (Python 3.14). It is loaded on first use so --help and the other
+# checks still run; main() reports 2.12 as an ERROR when it could not run.
+find_issues = None
+_FIND_ISSUES_ERROR: str | None = None
+
+
+def _load_find_issues():
+    global find_issues, _FIND_ISSUES_ERROR
+    if find_issues is None and _FIND_ISSUES_ERROR is None:
+        try:
+            from _required_nulls import find_issues as _find_issues
+            find_issues = _find_issues
+        except Exception as exc:  # noqa: BLE001 - linkml-map's import raises KeyError on 3.14
+            _FIND_ISSUES_ERROR = f"{type(exc).__name__}: {exc}"
+    return find_issues
+
 TRANSFORM_DIR = find_transform_dir()
 
 
@@ -61,72 +79,61 @@ BDCHM_URL_TEMPLATE = (
 )
 
 # Valid keys for each linkml-map model level.
-# Derived from linkml_map.datamodel.transformer_model v0.3.9.
 # See HV-Lint-Reference.md Assumption A2 for rationale.
 #
-# Captured from NHLBI-BDC-DMC-HV/.venv (Python 3.12, linkml-map 0.3.9) by
-# reading transformer_model.py directly -- the import path crashes on Python 3.14
-# due to ucumvert/pint initializing at module level (KeyError: 'millimeter_Hg').
-# When the import fails, _derive_valid_keys() returns these frozen constants
-# and prints a warning.  CI (Python 3.12) always uses the live import.
-#
-# HV-specific extensions ('value', 'object_derivations') are added
-# manually -- see Assumption A3.
+# The frozen sets below are the model_fields of linkml-map 0.6.1. They are used
+# whenever linkml_map cannot be imported: on Python 3.14 (ucumvert/pint fails at
+# import) and in the hv-lint CI job, which does not install linkml-map.
+# hv-lint/tests/test_model_keys.py fails if they fall behind the installed model.
+_TS_FROZEN = frozenset({
+    "author", "class_defaults", "class_derivations", "comments", "content_url",
+    "copy_directives", "creator", "description", "documentation",
+    "enum_derivations", "id", "implements", "license", "mapping_method",
+    "mint_ids", "prefixes", "publication_date", "reviewer", "slot_derivations",
+    "source_schema", "source_schema_patches", "target_schema", "title", "version",
+})
+_CD_FROZEN = frozenset({
+    "comments", "copy_directives", "description", "expression_mappings",
+    "expression_to_expression_mappings", "expression_to_value_mappings",
+    "filter_rows", "implements", "is_a", "joins", "mint_ids", "mirror_source",
+    "mixins", "name", "overrides", "pivot_operation", "populated_from", "required_slots",
+    "slot_derivations", "sources", "target_definition", "value_mappings",
+})
+_SD_FROZEN = frozenset({
+    "aggregation_operation", "cast_collection_as", "class_derivations",
+    "comments", "copy_directives", "derived_from", "description",
+    "dictionary_key", "expr", "expression_mappings",
+    "expression_to_expression_mappings", "expression_to_value_mappings", "hide",
+    "implements", "inverse_of", "is_a", "mirror_source", "missing_values",
+    "mixins", "name", "object_derivations", "offset", "overrides",
+    "pivot_operation", "populated_from", "range", "sources", "stringification",
+    "target_definition", "type_designator", "unit_conversion", "value",
+    "value_if_missing", "value_if_unmapped", "value_mappings",
+})
+
+
 def _derive_valid_keys():
     """Derive valid key sets from the installed linkml-map model.
 
-    Tries a live import first (accurate, Python 3.12 / CI).  Falls back to
-    frozen constants captured from linkml-map v0.3.9 when the import fails
-    (e.g., Python 3.14 pint/ucumvert incompatibility -- Assumption A2).
+    Uses the live model when linkml_map imports; otherwise the frozen sets.
     """
-    # --- frozen fallback (linkml-map v0.3.9, extracted 2026-03-15) -----------
-    _TS_FROZEN = frozenset({
-        "class_derivations", "comments", "description", "enum_derivations",
-        "id", "implements", "prefixes", "slot_derivations", "source_schema",
-        "target_schema", "title",
-    })
-    _CD_FROZEN = frozenset({
-        "comments", "copy_directives", "description",
-        "expression_to_expression_mappings", "expression_to_value_mappings",
-        "implements", "is_a", "joins", "mirror_source", "mixins", "name",
-        "overrides", "populated_from", "slot_derivations", "sources",
-        "target_definition", "value_mappings",
-    })
-    _SD_FROZEN = frozenset({
-        "aggregation_operation", "cast_collection_as", "comments",
-        "copy_directives", "derived_from", "description", "dictionary_key",
-        "expression_to_expression_mappings", "expression_to_value_mappings",
-        "expr", "hide", "implements", "inverse_of", "is_a", "mirror_source",
-        "mixins", "name", "overrides", "populated_from", "range", "sources",
-        "stringification", "target_definition", "type_designator",
-        "unit_conversion", "value_mappings",
-        # HV extensions (not in base linkml-map model -- Assumption A3):
-        "value",               # Static value assignment
-        "class_derivations",   # Nested object structure, list-based (e.g., Quantity)
-        "object_derivations",  # Legacy nested object structure (deprecated)
-    })
-    # -------------------------------------------------------------------------
-
     try:
         from linkml_map.datamodel.transformer_model import (
             TransformationSpecification, ClassDerivation, SlotDerivation,
         )
-        ts_keys = frozenset(TransformationSpecification.model_fields.keys())
-        cd_keys = frozenset(ClassDerivation.model_fields.keys())
-        sd_keys = frozenset(SlotDerivation.model_fields.keys()) | {
-            "value",
-            "class_derivations",
-            "object_derivations",
-        }
-        return ts_keys, cd_keys, sd_keys
+        return (
+            frozenset(TransformationSpecification.model_fields.keys()),
+            frozenset(ClassDerivation.model_fields.keys()),
+            frozenset(SlotDerivation.model_fields.keys()),
+        )
     except Exception:
         print(
-            "WARNING: linkml_map import failed (likely Python 3.14 + ucumvert "
-            "incompatibility). Using frozen key sets from linkml-map v0.3.9. "
-            "Check results may be slightly stale if the model has changed.",
+            "WARNING: linkml_map is not importable (not installed, or Python 3.14 + "
+            "ucumvert). Using frozen key sets from linkml-map 0.6.1.",
             file=sys.stderr,
         )
         return _TS_FROZEN, _CD_FROZEN, _SD_FROZEN
+
 
 
 # Populated lazily in main() so --help works without linkml_map installed.
@@ -741,6 +748,50 @@ def validate_class_derivations(
                         f"'{rec_slot}'"
                     ))
 
+        # -- Check 2.12: required slot that can come out null on an emitted row --
+        # Run once per block, from its own class; find_issues walks the nested
+        # derivations itself because it has to evaluate them on the same row.
+        if not path_prefix and _load_find_issues() is not None:
+            for issue in find_issues(class_name, class_def, ctx.required_slots):
+                shown = ", ".join(
+                    f"{k}={'blank' if v is None else repr(v)}"
+                    for k, v in sorted(issue.example, key=lambda kv: (kv[1] == "K1", kv[0]))[:4]
+                )
+                where = f"{issue.path}{issue.class_name}.{issue.slot}"
+                if issue.kind == "null" and not issue.path:
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{where} is required but comes out null for a "
+                        f"row the block emits (e.g. {shown}) -- add a filter_rows "
+                        f"that keeps only rows that give a value, or a "
+                        f"value_if_missing / value_if_unmapped fallback"
+                    ))
+                elif issue.kind == "null":
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{where} is required but comes out null in a nested "
+                        f"object that is still emitted (e.g. {shown}) -- derive "
+                        f"its other slots from the same condition so the object "
+                        f"is dropped whole, or give the slot a fallback"
+                    ))
+                elif issue.kind == "raises":
+                    # raising on a value the spec itself names (or a blank) is a
+                    # definite row error; on an invented stray value it is a risk
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12",
+                        "WARNING" if issue.stray_only else "ERROR",
+                        f"{where} raises on a row"
+                        f"{'' if issue.slot == 'filter_rows' else ' the block emits'} "
+                        f"(e.g. {shown}): {issue.detail}"
+                    ))
+                else:
+                    # an unchecked block must not pass the gate unnoticed
+                    findings.append(Finding(
+                        rel_path, block_idx, "2.12", "ERROR",
+                        f"{class_name} not evaluated: no invented row passed "
+                        f"filter_rows, so its required slots were not checked"
+                    ))
+
         # -- Check 2.4 ext: Advisory age_at_observation on MeasurementObservation --
         # age_at_observation is optional (not required or recommended in
         # bdchm schema) but its absence is a completeness gap worth noting.
@@ -869,6 +920,11 @@ def check_cross_file_enum_consistency(
 # Main
 # ---------------------------------------------------------------------------
 
+KNOWN_CHECKS = frozenset(
+    ["2.0", "2.1", "2.2", "2.3", "2.4", "2.5", "2.5b", "2.6", "2.7", "2.10", "2.11", "2.12"]
+)
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="HV-Lint Phase 2: BDC-HM model conformance checks"
@@ -895,6 +951,16 @@ def parse_args() -> argparse.Namespace:
         help="Minimum severity to cause non-zero exit (default: error)"
     )
     p.add_argument(
+        "--check", action="append", default=None, metavar="ID",
+        help="Report only this check (e.g. 2.12); repeat for several. "
+             "Lets CI enforce one check while the rest stay advisory."
+    )
+    p.add_argument(
+        "--skip-check", action="append", default=None, metavar="ID",
+        help="Leave this check out of the report; repeat for several. "
+             "For a run whose findings a separate enforced step already reports."
+    )
+    p.add_argument(
         "--summary-file", default=None,
         help="Write a Markdown summary table to this file"
     )
@@ -902,7 +968,11 @@ def parse_args() -> argparse.Namespace:
         "--summary-limit", type=int, default=50,
         help="Max findings to include in the Markdown summary (default: 50)"
     )
-    return p.parse_args()
+    args = p.parse_args()
+    unknown = sorted(set((args.check or []) + (args.skip_check or [])) - KNOWN_CHECKS)
+    if unknown:
+        p.error(f"unknown check ID(s): {', '.join(unknown)} (known: {', '.join(sorted(KNOWN_CHECKS))})")
+    return args
 
 
 def main() -> int:
@@ -992,6 +1062,17 @@ def main() -> int:
 
     # Cross-file consistency checks (2.7 extension)
     all_findings.extend(check_cross_file_enum_consistency(enum_value_tracker))
+
+    if _load_find_issues() is None:
+        all_findings.append(Finding(
+            "hv-lint", 0, "2.12", "ERROR",
+            f"check 2.12 did not run: linkml-map could not be imported ({_FIND_ISSUES_ERROR})"
+        ))
+
+    if args.check:
+        all_findings = [f for f in all_findings if f.check in args.check]
+    if args.skip_check:
+        all_findings = [f for f in all_findings if f.check not in args.skip_check]
 
     # -----------------------------------------------------------------------
     # Report

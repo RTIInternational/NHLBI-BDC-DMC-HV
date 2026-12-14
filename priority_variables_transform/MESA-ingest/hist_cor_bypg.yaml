@@ -1,6 +1,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht001111
+      filter_rows: "str({phv00082876}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -15,10 +16,10 @@
             '1': PRESENT
         procedure_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
 - class_derivations:
     Procedure:
       populated_from: pht001123
+      filter_rows: "str({phv00087865}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -37,4 +38,3 @@
             '1': PRESENT
         procedure_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string

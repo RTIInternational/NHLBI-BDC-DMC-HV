@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087873}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -12,7 +13,6 @@
           expr: 'case(({phv00087873} == 1, ({pht001116.phv00084442} * 365) + {phv00087875}))'
         condition_concept:
           value: MONDO:0005294
-          range: string
         condition_status:
           populated_from: phv00087873
           value_mappings:
@@ -20,16 +20,15 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "event adjudication"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087852}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -41,7 +40,6 @@
           expr: '{pht001116.phv00084442} * 365'
         condition_concept:
           value: MONDO:0005294
-          range: string
         condition_status:
           populated_from: phv00087852
           value_mappings:
@@ -49,10 +47,8 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "event adjudication"
         #   range: string

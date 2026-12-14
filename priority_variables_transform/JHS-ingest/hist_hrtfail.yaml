@@ -1,15 +1,14 @@
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400957}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
-          range: string
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00400957
           value_mappings:
@@ -18,24 +17,21 @@
             U: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: "Annual Follow-Up"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400958}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
-          range: string
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00400958
           value_mappings:
@@ -44,24 +40,21 @@
             U: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Annual Follow-Up"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400959}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
-          range: string
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00400959
           value_mappings:
@@ -70,24 +63,21 @@
             U: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: "Annual Follow-Up"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008725
+      filter_rows: "str({phv00400960}) in ['Y', 'N', 'U']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
-          range: string
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00400960
           value_mappings:
@@ -96,24 +86,21 @@
             U: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Annual Follow-Up"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008755
+      filter_rows: "str({phv00402847}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402839}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00402839}) + ":JHS HEART FAILURE EVENTS")'
-          range: string
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00402847
           value_mappings:
@@ -121,24 +108,21 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Event Adjudication"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008768
+      filter_rows: "str({phv00403324}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403315}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403315}) + ":JHS Exam 2")'
-          range: string
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00403324
           value_mappings:
@@ -147,24 +131,21 @@
             '7': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Self-Report Questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht008769
+      filter_rows: "str({phv00403378}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403369}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403369}) + ":JHS Exam 3")'
-          range: string
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00403378
           value_mappings:
@@ -173,9 +154,7 @@
             '7': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         # associated_evidence:
         #   value: "Self-Report Questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string

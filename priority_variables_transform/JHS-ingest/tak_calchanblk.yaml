@@ -1,17 +1,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht008729
+      filter_rows: "str({phv00401107}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401078}) + ":JHS Exam 1")'
-          range: string
         drug_concept:
           value: ATC:C08
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00401107
           value_mappings:
@@ -20,17 +19,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht008730
+      filter_rows: "str({phv00401299}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401273}) + ":JHS Exam 2")'
-          range: string
         drug_concept:
           value: ATC:C08
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00401299
           value_mappings:
@@ -39,17 +37,16 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht008731
+      filter_rows: "str({phv00401400}) in ['No', 'Yes']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401370}) + ":JHS Exam 3")'
-          range: string
         drug_concept:
           value: ATC:C08
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00401400
           value_mappings:

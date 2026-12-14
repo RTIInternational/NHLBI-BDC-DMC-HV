@@ -8,6 +8,7 @@ both extract steps passed).
 
 from __future__ import annotations
 
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,6 +16,52 @@ from pathlib import Path
 import yaml
 
 from hv_dataqc.compare import known_issues
+
+# Prose or placeholder suffixes no dbGaP variable name carries: a token ending
+# in one names a group of pools rather than a pool, and matches no report row.
+_PSEUDO_TOKEN_RE = re.compile(
+    r"(_and_related\w*|_related|_sentinel|_pools?|_etc|_others?|_various|_multiple)$",
+    re.IGNORECASE,
+)
+_CHECK_ID_RE = re.compile(r"^C\d+$")
+
+
+def unreachable_reasons(entry: dict) -> list[str]:
+    """Reasons *entry* can never suppress a compare result; empty when it can.
+
+    Reachability is decided by the real matcher, ``known_issues._entry_matches``,
+    against the variable field the report renders for the pool the key names
+    (``tok1+tok2 [phv... / pht...]``).  On top of that, a token must look like a
+    source variable name: no ``[``/``]``/whitespace (a pasted enriched label)
+    and no prose or placeholder suffix (``_and_related``, ``_sentinel``, ...).
+    """
+    reasons: list[str] = []
+    key = str(entry.get("variable_key", "")).strip()
+    if not key:
+        return ["empty variable_key"]
+    tokens = [t.strip() for t in key.split("+")]
+    if not all(tokens):
+        reasons.append(f"empty token in variable_key '{key}'")
+    for tok in filter(None, tokens):
+        if "[" in tok or "]" in tok:
+            reasons.append(f"token '{tok}' contains a bracket (pasted enriched label)")
+        if any(c.isspace() for c in tok):
+            reasons.append(f"token '{tok}' contains whitespace")
+        if _PSEUDO_TOKEN_RE.search(tok):
+            reasons.append(f"token '{tok}' is a prose/placeholder pseudo-key, not a variable name")
+    checks = entry.get("checks") or []
+    if not checks:
+        reasons.append("no checks listed")
+    rendered = "+".join(t for t in tokens if t) + " [phv00000001.v1 / pht000001.v1]"
+    for check in checks:
+        if not isinstance(check, str) or not _CHECK_ID_RE.match(check):
+            reasons.append(f"check {check!r} is not a check ID like 'C2'")
+        elif check in known_issues._NEVER_SUPPRESSED_CHECKS:
+            reasons.append(f"check {check} is never suppressed")
+        elif not known_issues._entry_matches(entry, check, rendered):
+            reasons.append(f"does not match its own pool '{rendered}' under {check}")
+    return reasons
+
 
 
 class LoadKnownIssuesResilienceTests(unittest.TestCase):
@@ -87,41 +134,18 @@ class KnownIssuesConfigValidityTests(unittest.TestCase):
                     self.assertIn("variable_key", entry, f"{f.name}[{i}]: missing 'variable_key'")
 
     def test_all_variable_keys_are_match_reachable(self) -> None:
-        """Every variable_key must tokenise to clean identifiers that can appear
-        in a report's variable field.
+        """Every entry must be able to suppress a compare result.
 
-        A key token containing ``[``, ``]`` or whitespace (e.g. a pasted
-        ``name [phv / pht]`` enriched label) can never match — ``_variable_tokens``
-        strips the bracket suffix and whitespace — so it would silently suppress
-        nothing. Catch that class of authoring error at PR time.
+        See ``unreachable_reasons`` for the authoring errors rejected; each one
+        leaves an entry that silently suppresses nothing.
         """
         config_dir = known_issues._CONFIG_DIR
         for f in sorted(config_dir.glob("*.yaml")):
             data = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
             for i, entry in enumerate(data.get("known_issues") or []):
                 with self.subTest(config=f.name, entry=i):
-                    key = str(entry.get("variable_key", "")).strip()
-                    self.assertTrue(key, f"{f.name}[{i}]: empty variable_key")
-                    tokens = [t.strip() for t in key.split("+")]
-                    self.assertTrue(
-                        all(tokens),
-                        f"{f.name}[{i}]: empty token in variable_key '{key}'",
-                    )
-                    for tok in tokens:
-                        self.assertNotIn(
-                            "[", tok,
-                            f"{f.name}[{i}]: token '{tok}' contains '[' — unreachable "
-                            "(looks like a pasted enriched label)",
-                        )
-                        self.assertNotIn(
-                            "]", tok,
-                            f"{f.name}[{i}]: token '{tok}' contains ']' — unreachable",
-                        )
-                        self.assertFalse(
-                            any(c.isspace() for c in tok),
-                            f"{f.name}[{i}]: token '{tok}' contains whitespace — "
-                            "unreachable (report variable tokens never contain spaces)",
-                        )
+                    reasons = unreachable_reasons(entry)
+                    self.assertEqual(reasons, [], f"{f.name}[{i}]: " + "; ".join(reasons))
 
 
 class EntryMatchingTests(unittest.TestCase):

@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001111
+      filter_rows: "str({phv00082842}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -8,7 +9,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00082638}) + ":MESA AIR EXAM")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00082842
           value_mappings:
@@ -16,16 +16,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001116
+      filter_rows: "str({phv00084552}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -33,7 +31,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00084441}) + ":MESA CLASSIC EXAM 1")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00084552
           value_mappings:
@@ -41,16 +38,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht001116
+      filter_rows: "str({phv00174569}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -58,7 +53,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00084441}) + ":MESA CLASSIC EXAM 1")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00174569
           value_mappings:
@@ -66,16 +60,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003086
+      filter_rows: "str({phv00175080}) in ['0', '1', 'Left Ventricular Hypertrophy']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -83,7 +75,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00174584}) + ":MESA AIR EXAM 5")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00175080
           value_mappings:
@@ -92,16 +83,14 @@
             Left Ventricular Hypertrophy: PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003086
+      filter_rows: "str({phv00175124}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -109,7 +98,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00174584}) + ":MESA AIR EXAM 5")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00175124
           value_mappings:
@@ -117,16 +105,14 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003091
+      filter_rows: "str({phv00176503}) in ['0', '1', 'Left Ventricular Hypertrophy']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -134,7 +120,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00176007}) + ":MESA CLASSIC EXAM 5")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00176503
           value_mappings:
@@ -143,16 +128,14 @@
             Left Ventricular Hypertrophy: PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003091
+      filter_rows: "str({phv00176547}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -160,7 +143,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00176007}) + ":MESA CLASSIC EXAM 5")'
         condition_concept:
           value: HP:0001712
-          range: string
         condition_status:
           populated_from: phv00176547
           value_mappings:
@@ -168,10 +150,7 @@
             '1': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         associated_evidence:
           value: "Electrocardiogram"
-          range: string

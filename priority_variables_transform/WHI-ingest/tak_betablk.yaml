@@ -1,6 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht006223
+      filter_rows: "str({phv00283677}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00283451
@@ -12,12 +13,10 @@
           expr: 'case(({phv00283677} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
-          range: string
         drug_concept:
           value: ATC:C07A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00283677
           value_mappings:
@@ -26,6 +25,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht006223
+      filter_rows: "str({phv00283678}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00283451
@@ -37,12 +37,10 @@
           expr: 'case(({phv00283678} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
-          range: string
         drug_concept:
           value: ATC:C07A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
-          range: string
         exposure_status:
           populated_from: phv00283678
           value_mappings:

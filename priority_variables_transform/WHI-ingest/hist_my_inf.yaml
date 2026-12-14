@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000998
+      filter_rows: "str({phv00078482}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078435}) + ":WHI")'
@@ -8,10 +9,8 @@
           expr: case(({phv00078482} == 1, {phv00078483} * 365))
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00078435}) + ":WHI SCREENING")'
-          range: string
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00078482
           value_mappings:
@@ -19,15 +18,14 @@
             '1': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT_DR_CONFIRMED
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht003407
+      filter_rows: "str({phv00193169}) in ['0', '1']"
       joins:
         pht000998:
           source_key: phv00193141
@@ -39,7 +37,6 @@
           expr: 'case(({phv00193169} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193170}))'
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00193169
           value_mappings:
@@ -47,15 +44,14 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         # associated_evidence:
         #   value: "adjudicated event"
         relationship_to_participant:
           value: ONESELF
-          range: string
 - class_derivations:
     Condition:
       populated_from: pht006223
+      filter_rows: "str({phv00283527}) in ['1']"
       joins:
         pht000998:
           source_key: phv00283451
@@ -67,19 +63,15 @@
           expr: 'case(({phv00283527} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
-          range: string
         condition_concept:
           value: MONDO:0005068
-          range: string
         condition_status:
           populated_from: phv00283527
           value_mappings:
             '1': PRESENT
         condition_provenance:
           value: HEALTH_RECORD
-          range: string
         # associated_evidence:
         #   value: "hospital record abstraction"
         relationship_to_participant:
           value: ONESELF
-          range: string

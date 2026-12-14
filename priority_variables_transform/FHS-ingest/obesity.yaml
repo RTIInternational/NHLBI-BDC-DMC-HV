@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000012
+      filter_rows: "str({phv00001479}) in ['0', '1', '2', '3']"
       joins:
         pht003099:
           source_key: phv00001559
@@ -10,10 +11,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001559}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001559}) + ":FHS ORIGINAL EXAM 10")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00001479
           value_mappings:
@@ -23,22 +22,21 @@
             '3': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         condition_severity:
           populated_from: phv00001479
           value_mappings:
             '1': OMOP:4116992
-            '2': OMOP:3272197
+            '2': OMOP:4285732
             '3': OMOP:4087703
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00001479} != '0', {pht003099.phv00177948} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000013
+      filter_rows: "str({phv00001664}) in ['0', '1', '2', '3']"
       joins:
         pht003099:
           source_key: phv00001803
@@ -48,10 +46,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001803}) + ":FHS ORIGINAL EXAM 11")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00001664
           value_mappings:
@@ -61,22 +57,21 @@
             '3': PRESENT
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         condition_severity:
           populated_from: phv00001664
           value_mappings:
             '1': OMOP:4116992
-            '2': OMOP:3272197
+            '2': OMOP:4285732
             '3': OMOP:4087703
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00001664} != '0', {pht003099.phv00177950} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000013
+      filter_rows: "str({phv00001786}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00001803
@@ -86,10 +81,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001803}) + ":FHS ORIGINAL EXAM 11")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00001786
           value_mappings:
@@ -98,16 +91,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00001786} == '1', {pht003099.phv00177950} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000014
+      filter_rows: "str({phv00002017}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00002020
@@ -117,10 +109,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002020}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002020}) + ":FHS ORIGINAL EXAM 12")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00002017
           value_mappings:
@@ -129,16 +119,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00002017} == '1', {pht003099.phv00177952} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000015
+      filter_rows: "str({phv00002201}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00002204
@@ -148,10 +137,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002204}) + ":FHS ORIGINAL EXAM 13")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00002201
           value_mappings:
@@ -160,16 +147,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00002201} == '1', {pht003099.phv00177954} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000016
+      filter_rows: "str({phv00002398}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00002425
@@ -179,10 +165,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002425}) + ":FHS ORIGINAL EXAM 14")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00002398
           value_mappings:
@@ -191,16 +175,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00002398} == '1', {pht003099.phv00177956} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000017
+      filter_rows: "str({phv00002636}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00002668
@@ -210,10 +193,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002668}) + ":FHS ORIGINAL EXAM 15")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00002636
           value_mappings:
@@ -222,16 +203,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00002636} == '1', {pht003099.phv00177958} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000018
+      filter_rows: "str({phv00002842}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00002946
@@ -241,10 +221,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002946}) + ":FHS ORIGINAL EXAM 16")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00002842
           value_mappings:
@@ -253,16 +231,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00002842} == '1', {pht003099.phv00177960} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000019
+      filter_rows: "str({phv00003241}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00003261
@@ -272,10 +249,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003261}) + ":FHS ORIGINAL EXAM 17")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00003241
           value_mappings:
@@ -284,16 +259,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00003241} == '1', {pht003099.phv00177962} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000020
+      filter_rows: "str({phv00003662}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00003667
@@ -303,10 +277,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00003662
           value_mappings:
@@ -315,16 +287,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00003662} == '1', {pht003099.phv00177964} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000021
+      filter_rows: "str({phv00004071}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00004083
@@ -334,10 +305,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00004071
           value_mappings:
@@ -346,16 +315,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00004071} == '1', {pht003099.phv00177966} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000031
+      filter_rows: "str({phv00007949}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00008379
@@ -365,10 +333,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00007949
           value_mappings:
@@ -377,16 +343,15 @@
             '2': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00007949} == '1', {pht003099.phv00177932} * 365))"
 
 - class_derivations:
     Condition:
       populated_from: pht000032
+      filter_rows: "str({phv00008694}) in ['0', '1', '2']"
       joins:
         pht003099:
           source_key: phv00008743
@@ -396,10 +361,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008743}) + ":FHS OFFSPRING EXAM 3")'
-          range: string
         condition_concept:
           value: MONDO:0011122
-          range: string
         condition_status:
           populated_from: phv00008694
           value_mappings:
@@ -408,9 +371,7 @@
             '2': UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         age_at_condition_start:
           expr: "case(({phv00008694} == '1', {pht003099.phv00177934} * 365))"

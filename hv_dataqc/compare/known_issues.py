@@ -59,6 +59,8 @@ _CONFIG_DIR = Path(__file__).resolve().parent / "config" / "known_issues"
 
 # Statuses that known_issues suppression can downgrade to SKIP.
 _SUPPRESSIBLE = {"FAIL", "WARN"}
+# Release defects, never comparison artifacts: a known_issue may not hide them.
+_NEVER_SUPPRESSED_CHECKS = {"C18"}
 
 
 # ---------------------------------------------------------------------------
@@ -167,12 +169,17 @@ def apply_known_issues(
     suppressed = 0
     out: list[CheckResult] = []
     for r in results:
-        if r.status not in _SUPPRESSIBLE:
+        if r.status not in _SUPPRESSIBLE or r.check_id in _NEVER_SUPPRESSED_CHECKS:
             out.append(r)
             continue
 
         match: dict | None = None
         for entry in known_issues:
+            # A C17 entry that lists expected_removed_values has already been
+            # applied by the check itself; what is left is a value it does not
+            # list, which must stay visible.
+            if r.check_id == "C17" and entry.get("expected_removed_values"):
+                continue
             if _entry_matches(entry, r.check_id, r.variable):
                 match = entry
                 break

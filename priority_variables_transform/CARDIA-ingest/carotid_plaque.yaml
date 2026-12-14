@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001754
+      filter_rows: "{phv00118020} != None and str({phv00118020}) != 'M'"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118009}) + ":CARDIA")'
@@ -9,13 +10,10 @@
         condition_concept:
           value: OMOP:4102124
         condition_status:
-          expr: "case((str({phv00118020}) == 'M', 'UNKNOWN'), (float({phv00118020}) == 0, 'ABSENT'), (True, 'PRESENT'))"
+          expr: "case(({phv00118020} == 0, 'ABSENT'), (True, 'PRESENT'))"
         condition_provenance:
           value: STUDY_RECORD
-          range: string
         associated_evidence:
           value: "Electron Beam Computed Tomography (EBCT)"
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string

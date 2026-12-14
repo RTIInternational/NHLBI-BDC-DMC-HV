@@ -1,6 +1,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001121
+      filter_rows: "str({phv00087140}) in ['0', '1', '9']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -8,7 +9,6 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00087070}) + ":MESA FAMILY")'
         condition_concept:
           value: MONDO:0005252
-          range: string
         condition_status:
           populated_from: phv00087140
           value_mappings:
@@ -17,16 +17,15 @@
             '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "self-report questionnaire"
         #   range: string
 - class_derivations:
     Condition:
       populated_from: pht001123
+      filter_rows: "str({phv00087870}) in ['0', '1']"
       joins:
         pht001116:
           source_key: phv00087848
@@ -38,7 +37,6 @@
           expr: 'case(({phv00087870} == 1, ({pht001116.phv00084442} * 365) + {phv00087872}))'
         condition_concept:
           value: MONDO:0005009
-          range: string
         condition_status:
           populated_from: phv00087870
           value_mappings:
@@ -46,10 +44,8 @@
             '1': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
-          range: string
         relationship_to_participant:
           value: ONESELF
-          range: string
         # associated_evidence:
         #   value: "event adjudication"
         #   range: string
