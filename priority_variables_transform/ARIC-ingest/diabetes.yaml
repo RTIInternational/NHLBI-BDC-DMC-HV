@@ -667,7 +667,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: "str({phv00512095}) in ['1', 'T']"
+      filter_rows: "str({phv00512095}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -679,7 +679,6 @@
           populated_from: phv00512095
           value_mappings:
             '1': PRESENT
-            T: UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
         associated_evidence:
