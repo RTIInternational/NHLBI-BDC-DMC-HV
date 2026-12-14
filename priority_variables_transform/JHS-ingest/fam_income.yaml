@@ -1,7 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008729
-      filter_rows: "{phv00401228} is not None and str({phv00401228}) != ''"
+      filter_rows: "str({phv00401228}) in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -35,7 +35,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008731
-      filter_rows: "{phv00401479} is not None and str({phv00401479}) != ''"
+      filter_rows: "str({phv00401479}) in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
