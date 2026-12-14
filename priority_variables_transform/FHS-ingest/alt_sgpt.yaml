@@ -43,9 +43,11 @@
               slot_derivations:
                 value_decimal:
                   expr: 'case(({phv00172166} > 5.0, {phv00172166}), 
-                          ({phv00172202} == 1, None), 
+                          ({phv00172202} == 1, 5.0),
                           (is_numeric({phv00172166}), {phv00172166})
                         )'
+                operator:
+                  expr: 'case(({phv00172202} == 1, "LESS_THAN"))'
                 unit:
                   value: '[IU]/L'
         range_low:
@@ -80,9 +82,11 @@
                 value_decimal:
                   expr: 'case(
                           ({phv00227050} > 5.0, {phv00227050}),
-                          ({phv00227066} == 1, None), 
+                          ({phv00227066} == 1, 5.0),
                           (is_numeric({phv00227050}), {phv00227050})
                         )'
+                operator:
+                  expr: 'case(({phv00227066} == 1, "LESS_THAN"))'
                 unit:
                   value: '[IU]/L'
         range_low:
