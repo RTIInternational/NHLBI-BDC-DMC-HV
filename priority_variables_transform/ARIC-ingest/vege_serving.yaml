@@ -161,7 +161,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
-      filter_rows: "{phv00205075} is not None and str({phv00205075}) != ''"
+      filter_rows: "str({phv00205075}) in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
