@@ -296,7 +296,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht004063
-      filter_rows: "str({phv00204754}) in ['0', '1', 'T']"
+      filter_rows: "str({phv00204754}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -311,4 +311,3 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            T: UNKNOWN
