@@ -473,14 +473,15 @@
           value: STUDY_RECORD
 - class_derivations:
     Visit:
-      populated_from: pht001960
+      populated_from: pht008759
+      filter_rows: "{phv00403006} is not None and str({phv00403006}) != '' and (({phv00403004} is not None and str({phv00403004}) != '') or ({phv00403005} is not None and str({phv00403005}) != ''))"
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00127641}) + ":JHS URINE")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403002}) + ":JHS URINE")'
         name:
           value: "JHS URINE"
         associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127641}) + ":JHS")'
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403002}) + ":JHS")'
         visit_category:
           value: STUDY_SITE_VISIT
         visit_provenance:
