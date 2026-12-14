@@ -72,7 +72,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
-      filter_rows: "{phv00007968} is not None and str({phv00007968}) != '' and str({phv00007968}) not in ['.']"
+      filter_rows: "{phv00007968} is not None and str({phv00007968}) in ['0', '1', '3', '10', '1000', '2000', '3000']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -98,7 +98,7 @@
                     '3000': 30000
                     '2000': 20000
                     '1000': 10000
-                    # excluded: 1003, 3003, 9000 are not dipstick levels in dbGaP (B350 has no code list); left unmapped
+                    # excluded: 30, 200, 999, 1003, 2001, 2010, 3001, 3003, 9000 have no label in dbGaP (B350 has no code list); filter_rows writes no row for them
                 unit:
                   value: mg/L
         method_type: 
