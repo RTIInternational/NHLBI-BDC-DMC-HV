@@ -1285,7 +1285,9 @@ class CompareSourceHarmonizedTests(unittest.TestCase):
         self.assertEqual(results[0].status, "WARN")
         self.assertEqual(results[0].detail["comparison_confidence"], "unsupported")
 
-    def test_c8_synthesis_marks_multi_label_pht_unsupported(self) -> None:
+    def test_c8_synthesis_counts_each_unfiltered_label_in_full(self) -> None:
+        """Each Visit block runs over every row of its table (ARIC pht012853
+        emits EXAM 1 and EXAM 2 for all 15,064 rows)."""
         visit_yaml = """
 - class_derivations:
     Visit:
@@ -1309,10 +1311,9 @@ class CompareSourceHarmonizedTests(unittest.TestCase):
                 {"total_rows_by_pht": {"pht000001": 100}}, yaml_dir
             )
 
-        self.assertEqual(synthesized, {})
+        self.assertEqual(synthesized, {"VISIT A": 100, "VISIT B": 100})
         self.assertEqual(uncovered, [])
-        self.assertEqual(unsupported[0]["rows"], 100)
-        self.assertEqual(unsupported[0]["labels"], ["VISIT A", "VISIT B"])
+        self.assertEqual(unsupported, [])
 
     def test_c9_all_out_src_demoted_to_info(self) -> None:
         ranges = {

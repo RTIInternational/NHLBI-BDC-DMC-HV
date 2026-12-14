@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import gzip
 import itertools
 import logging
 import math
@@ -55,9 +56,17 @@ from hv_dataqc.hv_dataqc_common import (
     categorical_stats,
     continuous_stats,
     load_phv_name_map as _shared_load_phv_name_map,
+    load_phv_to_pht_map,
+    dbgap_variable_type,
     write_json_atomic,
 )
-from hv_dataqc.extract_source.scan_yaml_phv_pairs import scan_yaml_for_phv_pairs, scan_yaml_for_phvs
+from hv_dataqc.compare.expr_eval import source_value_after_spec
+from hv_dataqc.extract_source.scan_yaml_phv_pairs import (
+    scan_yaml_for_data_phvs,
+    scan_yaml_for_phv_pairs,
+    scan_yaml_for_phvs,
+    scan_yaml_for_value_rules,
+)
 
 # ---------------------------------------------------------------------------
 # Logging helpers
@@ -265,7 +274,10 @@ def _compute_joint_distributions(
             for (val_a, val_b), count in cross.items():
                 k_a = _normalize_dist_key(val_a)
                 k_b = _normalize_dist_key(val_b)
-                pair_dist.setdefault(k_a, {})[k_b] = int(count)
+                # Accumulate: cells that differ only in dtype (1 and "1" when the
+                # consent groups' copies of a table parse differently) share a key.
+                inner = pair_dist.setdefault(k_a, {})
+                inner[k_b] = inner.get(k_b, 0) + int(count)
 
             pair_key = f"{phv_a}+{phv_b}"
             joint_dists[pair_key] = pair_dist
@@ -290,8 +302,12 @@ def _compute_joint_distributions(
 # System / metadata column detection
 # ---------------------------------------------------------------------------
 
+# Bare per-consent-group columns: a MULTI file's copy in each consent group can
+# carry its own value here, so they are not part of a row's data identity.
+_CONSENT_COLUMNS: frozenset[str] = frozenset({"consent", "consent_short_name"})
+
 # These columns are never meaningful data variables
-_SKIP_EXACT: frozenset[str] = frozenset(
+_SKIP_EXACT: frozenset[str] = _CONSENT_COLUMNS | frozenset(
     {
         "dbgap_subject_id",
         "subject_id",
@@ -302,8 +318,6 @@ _SKIP_EXACT: frozenset[str] = frozenset(
         "share_id",
         "individual_id",
         "indiv_id",
-        "consent",
-        "consent_short_name",
         "_source_file",
         "_pht",
         "_phs",
@@ -330,6 +344,12 @@ def is_system_column(col: str) -> bool:
 # excluded from exported joint distributions. Extremely low risk of
 # reidentification, but excluding them is a simple and conservative safeguard.
 _QI_DATE_RE = re.compile(r"date|_dt$|\bdt$|visitdt|\bdob\b|birth", re.IGNORECASE)
+# Words that contain "date" but never name a date. Each is removed before the
+# date search, so a real date term elsewhere in the name still matches
+# ("candidate_date"). "update" is NOT listed: an update column usually holds a date.
+_QI_DATE_NON_DATE_WORDS = re.compile(
+    r"candidate|validate|mandate|accommodate|consolidate|sedate", re.IGNORECASE
+)
 _QI_AGE_RE = re.compile(r"(^|_)age($|_|\d)|\bage\b", re.IGNORECASE)
 
 
@@ -342,7 +362,8 @@ def is_quasi_identifier_column(col: str) -> bool:
     canon = (col or "").strip().lower()
     if not canon:
         return False
-    return bool(_QI_DATE_RE.search(canon) or _QI_AGE_RE.search(canon))
+    date_canon = _QI_DATE_NON_DATE_WORDS.sub(" ", canon)
+    return bool(_QI_DATE_RE.search(date_canon) or _QI_AGE_RE.search(canon))
 
 
 def is_join_unsafe_column(*names: str) -> bool:
@@ -367,6 +388,13 @@ def apply_quasi_identifier_suppression(summary: dict[str, Any], col: str) -> dic
         summary = dict(summary)
         summary["distribution"] = {}
         summary["distribution_suppressed"] = "quasi_identifier"
+        # The extremes are single values of the suppressed distribution.
+        summary.pop("numeric_min", None)
+        summary.pop("numeric_max", None)
+        if isinstance(summary.get("after_spec"), dict):
+            summary["after_spec"] = {
+                k: v for k, v in summary["after_spec"].items() if k not in ("min", "max")
+            }
     if summary.get("value_counts") and is_quasi_identifier_column(col):
         summary = dict(summary)
         summary.pop("value_counts")
@@ -390,8 +418,8 @@ def infer_variable_type(
     Rules (in priority order):
       1. String / object dtype → categorical
       2. Boolean dtype → categorical
-      3. n_distinct <= threshold → categorical
-            4. Otherwise → continuous
+      3. n_distinct <= threshold and every value a whole number → categorical
+      4. Otherwise → continuous
     """
     if series.dtype.kind in _CATEGORICAL_DTYPE_KINDS:
         return "categorical"
@@ -401,14 +429,12 @@ def infer_variable_type(
         return "continuous"  # can't tell; treat as numeric
 
     n_distinct = int(series.nunique(dropna=True))
-    if n_distinct <= n_distinct_threshold:
+    # Few distinct values mark a coded answer only when they are whole numbers:
+    # an ECG interval recorded in hundredths of a second (0.08, 0.10, ...) has
+    # few values but is a measurement, and typing it categorical drops it from
+    # pooled means (T9).
+    if n_distinct <= n_distinct_threshold and (non_null % 1 == 0).all():
         return "categorical"
-
-    # NOTE: A previous block here re-checked `n_distinct <= n_distinct_threshold`
-    # for integer-coded columns, which was unreachable dead code (the early
-    # return above already covers it). Removed; if a tighter integer-code
-    # threshold is wanted in the future, introduce a separate threshold
-    # rather than reusing `n_distinct_threshold`.
 
     return "continuous"
 
@@ -459,6 +485,19 @@ def discover_source_dirs(root: Path, cohort: str) -> list[Path]:
         if cohort_lower in name and _CONSENT_GROUP_RE.search(d.name):
             dirs.append(d)
     return dirs
+
+
+def _leading_comment_lines(path: Path) -> int:
+    """Number of lines before the header: leading lines that start with "#" or are blank."""
+    opener = gzip.open if path.suffix == ".gz" else open
+    count = 0
+    with opener(path, "rt", encoding="latin-1") as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                count += 1
+                continue
+            break
+    return count
 
 
 def load_source_data(
@@ -525,10 +564,13 @@ def load_source_data(
             src_dir_name = f.parent.name
             is_multi = pht_is_multi.get(pht_id, False)
             try:
+                # Skip only the leading "#" header block: comment="#" would also
+                # cut a data line at a "#" inside a free-text field, turning every
+                # later column of that row into NaN (T1).
                 df = pd.read_csv(
                     f,
                     sep="\t",
-                    comment="#",
+                    skiprows=_leading_comment_lines(f),
                     na_values=["", "NA", ".", "NaN"],
                     low_memory=False,
                     encoding="latin-1",
@@ -562,7 +604,11 @@ def load_source_data(
             # PRESERVING legitimately distinct rows -- e.g. long-format tables with
             # multiple visits/measurements per subject. Deduplicating on the
             # subject-ID column alone silently truncated repeated-measures tables.
-            data_cols = [c for c in combined.columns if not str(c).startswith("_")]
+            # Bare consent columns are provenance too: they can differ per group.
+            data_cols = [
+                c for c in combined.columns
+                if not str(c).startswith("_") and str(c).strip().lower() not in _CONSENT_COLUMNS
+            ]
             if data_cols:
                 combined = combined.drop_duplicates(subset=data_cols, keep="first")
                 log.info(
@@ -585,6 +631,104 @@ def load_source_data(
 # Statistics
 # ---------------------------------------------------------------------------
 
+def _spec_number(value: Any) -> int | float:
+    """*value* as dm-bip hands a number to an expression: an integer stays an int.
+
+    ``str({x}) in ['0', '1']`` must see ``'1'``, not ``'1.0'``, as the code
+    keys of the aggregate filter path do.
+    """
+    number = float(value)
+    return int(number) if number.is_integer() else number
+
+
+def summarize_after_spec(
+    series: pd.Series, apply: Any, keep_unchanged: bool = False,
+) -> dict[str, Any] | None:
+    """Moments of a column after the spec's own filter, null guards and constant remaps (T11).
+
+    *apply* maps one raw value to the value the spec emits, in source units,
+    or None (see ``expr_eval.source_value_after_spec``). Returns None when the
+    spec changes no value, so the plain summary already describes it, unless
+    *keep_unchanged*: a column typed categorical has no plain moments, so its
+    after-spec moments are the only ones it has. With *keep_unchanged*, returns
+    None unless over half of the column's values are numbers or text the spec
+    turns into numbers: a coded column is not a measurement.
+    """
+    numeric_all = pd.to_numeric(series, errors="coerce")
+    numeric = numeric_all.dropna()
+    if numeric.empty:
+        return None
+    mapping: dict[Any, Any] = {}
+    for value in numeric.unique():
+        try:
+            mapping[value] = apply(_spec_number(value))
+        except Exception:  # an evaluator failure means the rule does not describe this column
+            return None
+    emitted = numeric.map(mapping)
+    changed = int((emitted.isna() | (emitted != numeric)).sum())
+    # A text code the spec turns into a number (ARIC troponin 'U' -> 0.003, a
+    # below-detection substitute) enters the harmonized moments, so it must
+    # enter these too; text the spec drops is already outside the plain summary.
+    text = series[numeric_all.isna() & series.notna()].astype(str).str.strip()
+    text = text[text != ""]
+    substituted: list[pd.Series] = []
+    for code in text.unique():
+        try:
+            value = apply(code)
+        except Exception:
+            continue
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            n = int((text == code).sum())
+            substituted.append(pd.Series([float(value)] * n))
+            changed += n
+    if keep_unchanged:
+        n_numeric = len(numeric) + sum(len(part) for part in substituted)
+        if n_numeric * 2 <= len(numeric) + len(text):
+            return None
+    elif not changed:
+        return None
+    kept = pd.to_numeric(emitted, errors="coerce").dropna()
+    if substituted:
+        kept = pd.concat([kept, *substituted], ignore_index=True)
+    stats = continuous_stats(kept)
+    result = {
+        "n_valid": int(len(kept)),
+        "rows_changed": changed,
+        **{k: stats.get(k) for k in ("mean", "sd", "min", "max", "median")},
+    }
+    n_rows_kept = _rows_kept_by_filter(series, getattr(apply, "keeps_row", None))
+    if n_rows_kept is not None:
+        result["n_rows_kept"] = n_rows_kept
+    return result
+
+
+def _rows_kept_by_filter(series: pd.Series, keeps_row: Any) -> int | None:
+    """Rows of *series* the block's ``filter_rows`` keeps; None without a filter.
+
+    Each value is tested as ``summarize_after_spec`` passes it: a number as a
+    float, other text stripped, a blank as None. None also when the filter
+    cannot be evaluated on some value, so a partial count is never reported.
+    """
+    if keeps_row is None:
+        return None
+    raw = series.astype(object)
+    blank = raw.isna() | (raw.astype(str).str.strip() == "")
+    kept = 0
+    try:
+        if blank.any() and keeps_row(None):
+            kept += int(blank.sum())
+        for value, n in raw[~blank].astype(str).str.strip().value_counts().items():
+            try:
+                typed: Any = _spec_number(value)
+            except ValueError:
+                typed = value
+            if keeps_row(typed):
+                kept += int(n)
+    except Exception:  # noqa: BLE001 -- an evaluator failure means no exact count
+        return None
+    return kept
+
+
 def compute_variable_summary(
     series: pd.Series,
     forced_type: str | None = None,
@@ -593,7 +737,18 @@ def compute_variable_summary(
     """Compute summary statistics, auto-inferring type unless *forced_type* given."""
     var_type = forced_type or infer_variable_type(series, n_distinct_threshold)
     if var_type == "categorical":
-        return categorical_stats(series)
+        summary = categorical_stats(series)
+        if summary.get("distribution_truncated"):
+            # A truncated distribution hides its extreme codes in __other__, so
+            # the compare cannot bound the range from the codes; a column whose
+            # values are mostly numbers carries the numeric extremes instead.
+            text = series.dropna().astype(str).str.strip()
+            text = text[text != ""]
+            numeric = pd.to_numeric(text, errors="coerce").dropna()
+            if len(numeric) * 2 > len(text):
+                summary["numeric_min"] = round(float(numeric.min()), 4)
+                summary["numeric_max"] = round(float(numeric.max()), 4)
+        return summary
     summary = continuous_stats(series)
     # A numerically typed variable with few distinct values is usually a coded
     # answer (0/1/9).  Keep its per-value counts so the compare can tell which
@@ -621,36 +776,6 @@ def load_phv_name_map(cache_dir: Path) -> dict[str, str]:
     )
 
 
-_DBGAP_CONTINUOUS_TYPES: frozenset[str] = frozenset({
-    "integer", "decimal", "float", "num",
-    "continuous integer", "continuous decimal", "continuous",
-    "numeric", "integer decimal",
-})
-_DBGAP_CATEGORICAL_TYPES: frozenset[str] = frozenset({
-    "encoded", "string", "char", "character",
-    "enumerated integer", "encoded value", "text",
-})
-_DBGAP_CONTINUOUS_KEYWORDS: frozenset[str] = frozenset(
-    {"continuous", "numeric", "decimal", "float"}
-)
-_DBGAP_CATEGORICAL_KEYWORDS: frozenset[str] = frozenset(
-    {"encoded", "string", "text", "character", "char"}
-)
-
-
-def _normalize_dbgap_type(raw: str) -> str | None:
-    text = str(raw or "").strip().lower()
-    if text in _DBGAP_CONTINUOUS_TYPES:
-        return "continuous"
-    if text in _DBGAP_CATEGORICAL_TYPES:
-        return "categorical"
-    if any(kw in text for kw in _DBGAP_CONTINUOUS_KEYWORDS):
-        return "continuous"
-    if any(kw in text for kw in _DBGAP_CATEGORICAL_KEYWORDS):
-        return "categorical"
-    return None
-
-
 def load_source_type_map(cache_dir: Path) -> dict[str, str]:
     """Load source column/PHV -> dbGaP-derived continuous/categorical type.
 
@@ -670,7 +795,7 @@ def load_source_type_map(cache_dir: Path) -> dict[str, str]:
         try:
             tree = ET.parse(dd_file)
             for var in tree.getroot().findall(".//variable"):
-                inferred_type = _normalize_dbgap_type(var.findtext("type") or "")
+                inferred_type = dbgap_variable_type(var)
                 if not inferred_type:
                     continue
                 phv_id = _canonical_phv_id(var.get("id", ""))
@@ -866,11 +991,13 @@ def main(argv: list[str] | None = None) -> None:
         # 3. Optional PHV name map
         # ------------------------------------------------------------------
         phv_name_map: dict[str, str] = {}
+        phv_to_pht: dict[str, str] = {}
         source_type_map: dict[str, str] = {}
         if args.cache_dir:
             cache_path = Path(args.cache_dir)
             if cache_path.is_dir():
                 phv_name_map = load_phv_name_map(cache_path)
+                phv_to_pht = load_phv_to_pht_map(cache_path)
             source_type_map = load_source_type_map(cache_path)
 
         # ------------------------------------------------------------------
@@ -878,10 +1005,18 @@ def main(argv: list[str] | None = None) -> None:
         # ------------------------------------------------------------------
         phv_pairs: list[tuple[str, str]] = []
         yaml_phvs: set[str] = set()
+        data_yaml_phvs: set[str] = set()
+        after_spec_rules: dict[tuple[str, str], Any] = {}
         if args.yaml_dir:
             yaml_dir_path = Path(args.yaml_dir)
             if yaml_dir_path.is_dir():
                 yaml_phvs = scan_yaml_for_phvs(yaml_dir_path)
+                data_yaml_phvs = scan_yaml_for_data_phvs(yaml_dir_path)
+                for phv, (rule_expr, rule_filter, rule_missing) in scan_yaml_for_value_rules(yaml_dir_path).items():
+                    apply = source_value_after_spec(rule_expr, rule_filter, phv, rule_missing)
+                    name = phv_name_map.get(phv, "").lower()
+                    if apply and name and phv in phv_to_pht:
+                        after_spec_rules[(phv_to_pht[phv], name)] = apply
                 # Crosstabs are skippable: S4 only needs variables_by_pht, and
                 # the pair set can be huge (FHS ~33k pairs), dominating memory.
                 phv_pairs = (
@@ -899,13 +1034,15 @@ def main(argv: list[str] | None = None) -> None:
             else:
                 log.warning("--yaml-dir does not exist: %s — skipping joint distribution pre-scan", yaml_dir_path)
 
-        # If YAML pre-scan found pairs to crosstab but the PHV name map is
-        # empty (--cache-dir missing or cache empty), joint distributions
-        # cannot be computed and the compare step will SKIP those checks.
-        # Fail hard here rather than silently producing incomplete output.
-        if phv_pairs and not phv_name_map:
+        # An empty PHV name map (--cache-dir missing or cache empty) leaves
+        # crosstab pairs and --scope-to-yaml columns unresolvable: the extract
+        # comes out nearly empty, and a scoped one still records every spec PHV
+        # in scoped_to_phvs, so the S4 staleness check would reuse it as
+        # current.  Fail before any extract is written.
+        if (phv_pairs or args.scope_to_yaml) and not phv_name_map:
+            need = "multi-PHV pairs to crosstab" if phv_pairs else "--scope-to-yaml columns"
             raise SystemExit(
-                "ERROR: --yaml-dir found multi-PHV pairs to crosstab but "
+                f"ERROR: --yaml-dir needs PHV names for {need} but "
                 "--cache-dir was not provided or resolved no PHV names.\n"
                 "Provide --cache-dir pointing to the cohort's dbGaP cache so "
                 "PHV accessions can be resolved to TSV column names."
@@ -945,6 +1082,7 @@ def main(argv: list[str] | None = None) -> None:
         participant_ids: set[str] = set()
         participants_by_pht: dict[str, int] = {}   # unique participant count per PHT
         mapped_source_participant_ids: set[str] = set()
+        mapped_data_participant_ids: set[str] = set()
         mapped_source_phts: set[str] = set()
         mapped_participants_by_pht: dict[str, int] = {}
         rows_per_visit_combined: dict[str, int] = {}
@@ -1009,11 +1147,17 @@ def main(argv: list[str] | None = None) -> None:
 
                 if yaml_phvs:
                     cols_lower = {c.lower() for c in df.columns}
+                    # Match on the PHV's own table when the cache says which it
+                    # is: a bare column name such as SUBJID or SUBJECT_ID is in
+                    # every table, so name matching alone marks the subject
+                    # table (with its consent-0 rows) as mapped (T12).
                     table_phvs = {
                         phv for phv in yaml_phvs
-                        if phv in cols_lower
-                        or phv_name_map.get(phv, "").lower() in cols_lower
+                        if (phv_to_pht.get(phv, pht_label) == pht_label)
+                        and (phv in cols_lower or phv_name_map.get(phv, "").lower() in cols_lower)
                     }
+                    if table_phvs & data_yaml_phvs:
+                        mapped_data_participant_ids.update(pht_participant_ids)
                     if table_phvs:
                         mapped_source_phts.add(pht_label)
                         mapped_participants_by_pht[pht_label] = n_unique_here
@@ -1044,6 +1188,13 @@ def main(argv: list[str] | None = None) -> None:
                 )
                 if forced_type:
                     summary["_type_source"] = "dbGaP_data_dictionary"
+                rule = after_spec_rules.get((pht_label, col_key))
+                if rule and summary.get("type") in ("continuous", "categorical"):
+                    adjusted = summarize_after_spec(
+                        df[col], rule, keep_unchanged=summary.get("type") == "categorical",
+                    )
+                    if adjusted:
+                        summary["after_spec"] = adjusted
                 # Suppress value enumeration for date/age quasi-identifier
                 # columns (kept for aggregate stats, not per-value distribution).
                 summary = apply_quasi_identifier_suppression(summary, col)
@@ -1091,6 +1242,7 @@ def main(argv: list[str] | None = None) -> None:
             participant_denominators.update({
                 "mapped_source_phts": sorted(mapped_source_phts),
                 "mapped_source_union_n": len(mapped_source_participant_ids),
+                "mapped_data_union_n": len(mapped_data_participant_ids),
                 "mapped_source_max_pht": mapped_max_pht,
                 "mapped_source_max_pht_n": mapped_participants_by_pht[mapped_max_pht],
             })
