@@ -849,7 +849,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000009
-      filter_rows: "str({phv00000868}) in ['0', '1', '2', '3', '9999']"
+      filter_rows: "str({phv00000868}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -866,7 +866,6 @@
             '1': PRESENT
             '2': ABSENT
             '3': PRESENT
-            '9999': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000028
