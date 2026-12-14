@@ -658,7 +658,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006025
-      filter_rows: "str({phv00276986}) in ['0', '1', '.']"
+      filter_rows: "str({phv00276986}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276975}) + ":FHS")'
@@ -669,7 +669,6 @@
           value_mappings:
             '0': UNKNOWN
             '1': PRESENT
-            '.': UNKNOWN
         condition_provenance:
           value: HEALTH_RECORD
         # associated_evidence:
