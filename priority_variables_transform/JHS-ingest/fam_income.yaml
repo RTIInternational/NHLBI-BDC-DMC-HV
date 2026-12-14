@@ -69,7 +69,11 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht008776
-      filter_rows: "str({phv00403608}) in ['1. Yes', '2. No']"
+      filter_rows: "str({phv00403608}) in ['1. Yes', '2. No'] and ({pht008731.phv00401479} is None or str({pht008731.phv00401479}) not in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'])"
+      joins:
+        pht008731:
+          source_key: phv00403571
+          lookup_key: phv00401370
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403571}) + ":JHS")'
@@ -83,6 +87,8 @@
         # -> 27d >= $75K -> 27e >= $100K; No -> 27f >= $10K -> 27g >= $25K. One row: the
         # tightest interval -- closed as bracket text, open as a bound with operator.
         # Do not know / Refused narrows nothing; 27b Do not know / Refused writes no row.
+        # Written only when Exam 3 analysis fmlyinc (pht008731) holds no income code: fmlyinc
+        # already carries the bracket for the others (one source per measure per visit).
         value_quantity:
           class_derivations:
           - Quantity:
