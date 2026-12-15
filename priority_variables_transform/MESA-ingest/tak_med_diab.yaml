@@ -79,24 +79,6 @@
             '9': UNKNOWN
 - class_derivations:
     DrugExposure:
-      populated_from: pht003087
-      filter_rows: "str({phv00175870}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        drug_concept:
-          value: ATC:A10
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00175870
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht003091
       filter_rows: "str({phv00176715}) in ['1', '2', '9']"
       slot_derivations:

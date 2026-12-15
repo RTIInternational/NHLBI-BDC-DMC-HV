@@ -47,7 +47,7 @@
               populated_from: pht008782
               slot_derivations:
                 value_decimal:
-                  populated_from: phv00403806
+                  expr: "case((is_numeric({phv00403806}) and {phv00403806} == {phv00403806}, {phv00403806} * 2))"
                 unit:
                   value: "{beats}/min"
 - class_derivations:
@@ -125,7 +125,7 @@
               populated_from: pht001974
               slot_derivations:
                 value_decimal:
-                  populated_from: phv00128364
+                  expr: "case((is_numeric({phv00128364}) and {phv00128364} == {phv00128364}, {phv00128364} * 2))"
                 unit:
                   value: "{beats}/min"
 - class_derivations:
@@ -151,7 +151,7 @@
               populated_from: pht008783
               slot_derivations:
                 value_decimal:
-                  populated_from: phv00403844
+                  expr: "case((is_numeric({phv00403844}) and {phv00403844} == {phv00403844}, {phv00403844} * 2))"
                 unit:
                   value: "{beats}/min"
 - class_derivations:
