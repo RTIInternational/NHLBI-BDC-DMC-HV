@@ -2,7 +2,7 @@
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001450
-      filter_rows: "str({phv00099002}) in ['0', '1', '2', '3'] or str({phv00099003}) in ['0', '1', '2', '3'] or str({phv00099005}) in ['0', '1', '2', '3'] or str({phv00099004}) in ['0', '1', '2', '3'] or str({phv00099006}) in ['0', '1', '2', '3'] or str({phv00099007}) in ['0', '1', '2', '3'] or str({phv00099008}) in ['0', '1', '2', '3'] or str({phv00099009}) in ['0', '1', '2', '3'] or str({phv00099010}) in ['0', '1', '2', '3'] or str({phv00099011}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00099002}) in ['0', '1', '2', '3', '9'] or str({phv00099003}) in ['0', '1', '2', '3', '9'] or str({phv00099005}) in ['0', '1', '2', '3', '9'] or str({phv00099004}) in ['0', '1', '2', '3', '9'] or str({phv00099006}) in ['0', '1', '2', '3', '9'] or str({phv00099007}) in ['0', '1', '2', '3', '9'] or str({phv00099008}) in ['0', '1', '2', '3', '9'] or str({phv00099009}) in ['0', '1', '2', '3', '9'] or str({phv00099010}) in ['0', '1', '2', '3', '9'] or str({phv00099011}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00098771}) + "CESD10" + ":CHS BASELINE 2")'
@@ -16,7 +16,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099002}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099002}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -33,9 +33,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099003}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099003}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -52,9 +53,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099005}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099005}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -71,9 +73,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099004}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099004}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -90,9 +93,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099006}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099006}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -109,9 +113,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099007}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099007}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -128,9 +133,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099008}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099008}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -147,9 +153,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099009}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099009}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -166,9 +173,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099010}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099010}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -185,9 +193,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001450
-              filter_rows: "str({phv00099011}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00099011}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -204,11 +213,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 3 -- YR3 (pht001488)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001488
-      filter_rows: "str({phv00103901}) in ['0', '1', '2', '3'] or str({phv00103902}) in ['0', '1', '2', '3'] or str({phv00103904}) in ['0', '1', '2', '3'] or str({phv00103903}) in ['0', '1', '2', '3'] or str({phv00103905}) in ['0', '1', '2', '3'] or str({phv00103906}) in ['0', '1', '2', '3'] or str({phv00103907}) in ['0', '1', '2', '3'] or str({phv00103908}) in ['0', '1', '2', '3'] or str({phv00103909}) in ['0', '1', '2', '3'] or str({phv00103910}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00103901}) in ['0', '1', '2', '3', '9'] or str({phv00103902}) in ['0', '1', '2', '3', '9'] or str({phv00103904}) in ['0', '1', '2', '3', '9'] or str({phv00103903}) in ['0', '1', '2', '3', '9'] or str({phv00103905}) in ['0', '1', '2', '3', '9'] or str({phv00103906}) in ['0', '1', '2', '3', '9'] or str({phv00103907}) in ['0', '1', '2', '3', '9'] or str({phv00103908}) in ['0', '1', '2', '3', '9'] or str({phv00103909}) in ['0', '1', '2', '3', '9'] or str({phv00103910}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00103781}) + "CESD10" + ":CHS YEAR 3")'
@@ -222,7 +232,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103901}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103901}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -239,9 +249,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103902}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103902}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -258,9 +269,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103904}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103904}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -277,9 +289,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103903}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103903}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -296,9 +309,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103905}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103905}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -315,9 +329,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103906}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103906}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -334,9 +349,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103907}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103907}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -353,9 +369,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103908}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103908}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -372,9 +389,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103909}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103909}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -391,9 +409,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001488
-              filter_rows: "str({phv00103910}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00103910}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -410,11 +429,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 4 -- YR4 (pht001489)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001489
-      filter_rows: "str({phv00104588}) in ['0', '1', '2', '3'] or str({phv00104589}) in ['0', '1', '2', '3'] or str({phv00104591}) in ['0', '1', '2', '3'] or str({phv00104590}) in ['0', '1', '2', '3'] or str({phv00104592}) in ['0', '1', '2', '3'] or str({phv00104593}) in ['0', '1', '2', '3'] or str({phv00104594}) in ['0', '1', '2', '3'] or str({phv00104595}) in ['0', '1', '2', '3'] or str({phv00104596}) in ['0', '1', '2', '3'] or str({phv00104597}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00104588}) in ['0', '1', '2', '3', '9'] or str({phv00104589}) in ['0', '1', '2', '3', '9'] or str({phv00104591}) in ['0', '1', '2', '3', '9'] or str({phv00104590}) in ['0', '1', '2', '3', '9'] or str({phv00104592}) in ['0', '1', '2', '3', '9'] or str({phv00104593}) in ['0', '1', '2', '3', '9'] or str({phv00104594}) in ['0', '1', '2', '3', '9'] or str({phv00104595}) in ['0', '1', '2', '3', '9'] or str({phv00104596}) in ['0', '1', '2', '3', '9'] or str({phv00104597}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00104468}) + "CESD10" + ":CHS YEAR 4")'
@@ -428,7 +448,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104588}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104588}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -445,9 +465,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104589}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104589}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -464,9 +485,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104591}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104591}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -483,9 +505,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104590}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104590}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -502,9 +525,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104592}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104592}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -521,9 +545,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104593}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104593}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -540,9 +565,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104594}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104594}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -559,9 +585,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104595}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104595}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -578,9 +605,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104596}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104596}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -597,9 +625,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001489
-              filter_rows: "str({phv00104597}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00104597}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -616,11 +645,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 5 OLD -- YR5OLD (pht001491)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001491
-      filter_rows: "str({phv00106670}) in ['0', '1', '2', '3'] or str({phv00106671}) in ['0', '1', '2', '3'] or str({phv00106673}) in ['0', '1', '2', '3'] or str({phv00106672}) in ['0', '1', '2', '3'] or str({phv00106674}) in ['0', '1', '2', '3'] or str({phv00106675}) in ['0', '1', '2', '3'] or str({phv00106676}) in ['0', '1', '2', '3'] or str({phv00106677}) in ['0', '1', '2', '3'] or str({phv00106678}) in ['0', '1', '2', '3'] or str({phv00106679}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00106670}) in ['0', '1', '2', '3', '9'] or str({phv00106671}) in ['0', '1', '2', '3', '9'] or str({phv00106673}) in ['0', '1', '2', '3', '9'] or str({phv00106672}) in ['0', '1', '2', '3', '9'] or str({phv00106674}) in ['0', '1', '2', '3', '9'] or str({phv00106675}) in ['0', '1', '2', '3', '9'] or str({phv00106676}) in ['0', '1', '2', '3', '9'] or str({phv00106677}) in ['0', '1', '2', '3', '9'] or str({phv00106678}) in ['0', '1', '2', '3', '9'] or str({phv00106679}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00106520}) + "CESD10" + ":CHS YEAR 5 OLD")'
@@ -634,7 +664,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106670}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106670}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -651,9 +681,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106671}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106671}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -670,9 +701,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106673}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106673}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -689,9 +721,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106672}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106672}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -708,9 +741,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106674}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106674}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -727,9 +761,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106675}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106675}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -746,9 +781,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106676}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106676}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -765,9 +801,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106677}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106677}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -784,9 +821,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106678}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106678}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -803,9 +841,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001491
-              filter_rows: "str({phv00106679}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00106679}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -822,11 +861,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 5 NEW -- YR5NEW (pht001490)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001490
-      filter_rows: "str({phv00105286}) in ['0', '1', '2', '3'] or str({phv00105287}) in ['0', '1', '2', '3'] or str({phv00105289}) in ['0', '1', '2', '3'] or str({phv00105288}) in ['0', '1', '2', '3'] or str({phv00105290}) in ['0', '1', '2', '3'] or str({phv00105291}) in ['0', '1', '2', '3'] or str({phv00105292}) in ['0', '1', '2', '3'] or str({phv00105293}) in ['0', '1', '2', '3'] or str({phv00105294}) in ['0', '1', '2', '3'] or str({phv00105295}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00105286}) in ['0', '1', '2', '3', '9'] or str({phv00105287}) in ['0', '1', '2', '3', '9'] or str({phv00105289}) in ['0', '1', '2', '3', '9'] or str({phv00105288}) in ['0', '1', '2', '3', '9'] or str({phv00105290}) in ['0', '1', '2', '3', '9'] or str({phv00105291}) in ['0', '1', '2', '3', '9'] or str({phv00105292}) in ['0', '1', '2', '3', '9'] or str({phv00105293}) in ['0', '1', '2', '3', '9'] or str({phv00105294}) in ['0', '1', '2', '3', '9'] or str({phv00105295}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00105099}) + "CESD10" + ":CHS YEAR 5 NEW")'
@@ -840,7 +880,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105286}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105286}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -857,9 +897,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105287}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105287}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -876,9 +917,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105289}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105289}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -895,9 +937,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105288}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105288}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -914,9 +957,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105290}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105290}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -933,9 +977,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105291}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105291}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -952,9 +997,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105292}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105292}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -971,9 +1017,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105293}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105293}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -990,9 +1037,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105294}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105294}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -1009,9 +1057,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001490
-              filter_rows: "str({phv00105295}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00105295}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -1028,11 +1077,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 6 -- YR6 (pht001492)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001492
-      filter_rows: "str({phv00107639}) in ['0', '1', '2', '3'] or str({phv00107640}) in ['0', '1', '2', '3'] or str({phv00107642}) in ['0', '1', '2', '3'] or str({phv00107641}) in ['0', '1', '2', '3'] or str({phv00107643}) in ['0', '1', '2', '3'] or str({phv00107644}) in ['0', '1', '2', '3'] or str({phv00107645}) in ['0', '1', '2', '3'] or str({phv00107646}) in ['0', '1', '2', '3'] or str({phv00107647}) in ['0', '1', '2', '3'] or str({phv00107648}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00107639}) in ['0', '1', '2', '3', '9'] or str({phv00107640}) in ['0', '1', '2', '3', '9'] or str({phv00107642}) in ['0', '1', '2', '3', '9'] or str({phv00107641}) in ['0', '1', '2', '3', '9'] or str({phv00107643}) in ['0', '1', '2', '3', '9'] or str({phv00107644}) in ['0', '1', '2', '3', '9'] or str({phv00107645}) in ['0', '1', '2', '3', '9'] or str({phv00107646}) in ['0', '1', '2', '3', '9'] or str({phv00107647}) in ['0', '1', '2', '3', '9'] or str({phv00107648}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00107443}) + "CESD10" + ":CHS YEAR 6")'
@@ -1046,7 +1096,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107639}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107639}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -1063,9 +1113,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107640}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107640}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -1082,9 +1133,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107642}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107642}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -1101,9 +1153,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107641}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107641}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -1120,9 +1173,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107643}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107643}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -1139,9 +1193,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107644}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107644}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -1158,9 +1213,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107645}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107645}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -1177,9 +1233,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107646}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107646}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -1196,9 +1253,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107647}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107647}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -1215,9 +1273,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001492
-              filter_rows: "str({phv00107648}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00107648}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -1234,11 +1293,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 7 -- YR7 (pht001493)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001493
-      filter_rows: "str({phv00108815}) in ['0', '1', '2', '3'] or str({phv00108816}) in ['0', '1', '2', '3'] or str({phv00108818}) in ['0', '1', '2', '3'] or str({phv00108817}) in ['0', '1', '2', '3'] or str({phv00108819}) in ['0', '1', '2', '3'] or str({phv00108820}) in ['0', '1', '2', '3'] or str({phv00108821}) in ['0', '1', '2', '3'] or str({phv00108822}) in ['0', '1', '2', '3'] or str({phv00108823}) in ['0', '1', '2', '3'] or str({phv00108824}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00108815}) in ['0', '1', '2', '3', '9'] or str({phv00108816}) in ['0', '1', '2', '3', '9'] or str({phv00108818}) in ['0', '1', '2', '3', '9'] or str({phv00108817}) in ['0', '1', '2', '3', '9'] or str({phv00108819}) in ['0', '1', '2', '3', '9'] or str({phv00108820}) in ['0', '1', '2', '3', '9'] or str({phv00108821}) in ['0', '1', '2', '3', '9'] or str({phv00108822}) in ['0', '1', '2', '3', '9'] or str({phv00108823}) in ['0', '1', '2', '3', '9'] or str({phv00108824}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00108303}) + "CESD10" + ":CHS YEAR 7")'
@@ -1252,7 +1312,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108815}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108815}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -1269,9 +1329,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108816}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108816}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -1288,9 +1349,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108818}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108818}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -1307,9 +1369,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108817}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108817}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -1326,9 +1389,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108819}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108819}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -1345,9 +1409,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108820}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108820}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -1364,9 +1429,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108821}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108821}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -1383,9 +1449,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108822}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108822}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -1402,9 +1469,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108823}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108823}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -1421,9 +1489,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001493
-              filter_rows: "str({phv00108824}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00108824}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -1440,11 +1509,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 8 -- YR8 (pht001494)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001494
-      filter_rows: "str({phv00109148}) in ['0', '1', '2', '3'] or str({phv00109149}) in ['0', '1', '2', '3'] or str({phv00109151}) in ['0', '1', '2', '3'] or str({phv00109150}) in ['0', '1', '2', '3'] or str({phv00109152}) in ['0', '1', '2', '3'] or str({phv00109153}) in ['0', '1', '2', '3'] or str({phv00109154}) in ['0', '1', '2', '3'] or str({phv00109155}) in ['0', '1', '2', '3'] or str({phv00109156}) in ['0', '1', '2', '3'] or str({phv00109157}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00109148}) in ['0', '1', '2', '3', '9'] or str({phv00109149}) in ['0', '1', '2', '3', '9'] or str({phv00109151}) in ['0', '1', '2', '3', '9'] or str({phv00109150}) in ['0', '1', '2', '3', '9'] or str({phv00109152}) in ['0', '1', '2', '3', '9'] or str({phv00109153}) in ['0', '1', '2', '3', '9'] or str({phv00109154}) in ['0', '1', '2', '3', '9'] or str({phv00109155}) in ['0', '1', '2', '3', '9'] or str({phv00109156}) in ['0', '1', '2', '3', '9'] or str({phv00109157}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00109056}) + "CESD10" + ":CHS YEAR 8")'
@@ -1458,7 +1528,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109148}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109148}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -1475,9 +1545,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109149}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109149}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -1494,9 +1565,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109151}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109151}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -1513,9 +1585,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109150}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109150}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -1532,9 +1605,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109152}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109152}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -1551,9 +1625,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109153}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109153}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -1570,9 +1645,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109154}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109154}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -1589,9 +1665,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109155}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109155}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -1608,9 +1685,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109156}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109156}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -1627,9 +1705,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001494
-              filter_rows: "str({phv00109157}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109157}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -1646,11 +1725,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 9 -- YR9 (pht001495)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001495
-      filter_rows: "str({phv00109894}) in ['0', '1', '2', '3'] or str({phv00109895}) in ['0', '1', '2', '3'] or str({phv00109897}) in ['0', '1', '2', '3'] or str({phv00109896}) in ['0', '1', '2', '3'] or str({phv00109898}) in ['0', '1', '2', '3'] or str({phv00109899}) in ['0', '1', '2', '3'] or str({phv00109900}) in ['0', '1', '2', '3'] or str({phv00109901}) in ['0', '1', '2', '3'] or str({phv00109902}) in ['0', '1', '2', '3'] or str({phv00109903}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00109894}) in ['0', '1', '2', '3', '9'] or str({phv00109895}) in ['0', '1', '2', '3', '9'] or str({phv00109897}) in ['0', '1', '2', '3', '9'] or str({phv00109896}) in ['0', '1', '2', '3', '9'] or str({phv00109898}) in ['0', '1', '2', '3', '9'] or str({phv00109899}) in ['0', '1', '2', '3', '9'] or str({phv00109900}) in ['0', '1', '2', '3', '9'] or str({phv00109901}) in ['0', '1', '2', '3', '9'] or str({phv00109902}) in ['0', '1', '2', '3', '9'] or str({phv00109903}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00109768}) + "CESD10" + ":CHS YEAR 9")'
@@ -1664,7 +1744,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109894}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109894}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -1681,9 +1761,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109895}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109895}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -1700,9 +1781,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109897}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109897}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -1719,9 +1801,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109896}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109896}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -1738,9 +1821,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109898}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109898}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -1757,9 +1841,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109899}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109899}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -1776,9 +1861,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109900}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109900}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -1795,9 +1881,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109901}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109901}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -1814,9 +1901,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109902}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109902}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -1833,9 +1921,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001495
-              filter_rows: "str({phv00109903}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00109903}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -1852,11 +1941,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 10 -- YR10 (pht001474)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001474
-      filter_rows: "str({phv00101677}) in ['0', '1', '2', '3'] or str({phv00101678}) in ['0', '1', '2', '3'] or str({phv00101680}) in ['0', '1', '2', '3'] or str({phv00101679}) in ['0', '1', '2', '3'] or str({phv00101681}) in ['0', '1', '2', '3'] or str({phv00101682}) in ['0', '1', '2', '3'] or str({phv00101683}) in ['0', '1', '2', '3'] or str({phv00101684}) in ['0', '1', '2', '3'] or str({phv00101685}) in ['0', '1', '2', '3'] or str({phv00101686}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00101677}) in ['0', '1', '2', '3', '9'] or str({phv00101678}) in ['0', '1', '2', '3', '9'] or str({phv00101680}) in ['0', '1', '2', '3', '9'] or str({phv00101679}) in ['0', '1', '2', '3', '9'] or str({phv00101681}) in ['0', '1', '2', '3', '9'] or str({phv00101682}) in ['0', '1', '2', '3', '9'] or str({phv00101683}) in ['0', '1', '2', '3', '9'] or str({phv00101684}) in ['0', '1', '2', '3', '9'] or str({phv00101685}) in ['0', '1', '2', '3', '9'] or str({phv00101686}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00101324}) + "CESD10" + ":CHS YEAR 10")'
@@ -1870,7 +1960,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101677}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101677}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -1887,9 +1977,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101678}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101678}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -1906,9 +1997,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101680}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101680}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -1925,9 +2017,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101679}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101679}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -1944,9 +2037,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101681}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101681}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -1963,9 +2057,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101682}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101682}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -1982,9 +2077,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101683}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101683}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -2001,9 +2097,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101684}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101684}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -2020,9 +2117,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101685}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101685}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -2039,9 +2137,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001474
-              filter_rows: "str({phv00101686}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00101686}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -2058,11 +2157,12 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
 # CHS YEAR 11 -- YR11 (pht001475)
 - class_derivations:
     QuestionnaireResponse:
       populated_from: pht001475
-      filter_rows: "str({phv00102330}) in ['0', '1', '2', '3'] or str({phv00102331}) in ['0', '1', '2', '3'] or str({phv00102333}) in ['0', '1', '2', '3'] or str({phv00102332}) in ['0', '1', '2', '3'] or str({phv00102334}) in ['0', '1', '2', '3'] or str({phv00102335}) in ['0', '1', '2', '3'] or str({phv00102336}) in ['0', '1', '2', '3'] or str({phv00102337}) in ['0', '1', '2', '3'] or str({phv00102338}) in ['0', '1', '2', '3'] or str({phv00102339}) in ['0', '1', '2', '3']"
+      filter_rows: "str({phv00102330}) in ['0', '1', '2', '3', '9'] or str({phv00102331}) in ['0', '1', '2', '3', '9'] or str({phv00102333}) in ['0', '1', '2', '3', '9'] or str({phv00102332}) in ['0', '1', '2', '3', '9'] or str({phv00102334}) in ['0', '1', '2', '3', '9'] or str({phv00102335}) in ['0', '1', '2', '3', '9'] or str({phv00102336}) in ['0', '1', '2', '3', '9'] or str({phv00102337}) in ['0', '1', '2', '3', '9'] or str({phv00102338}) in ['0', '1', '2', '3', '9'] or str({phv00102339}) in ['0', '1', '2', '3', '9']"
       slot_derivations:
         id: 
           expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00102174}) + "CESD10" + ":CHS YEAR 11")'
@@ -2076,7 +2176,7 @@
           class_derivations:
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102330}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102330}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q1")'
@@ -2093,9 +2193,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102331}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102331}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q2")'
@@ -2112,9 +2213,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102333}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102333}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q3")'
@@ -2131,9 +2233,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102332}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102332}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q4")'
@@ -2150,9 +2253,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102334}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102334}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q5")'
@@ -2169,9 +2273,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102335}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102335}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q6")'
@@ -2188,9 +2293,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102336}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102336}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q7")'
@@ -2207,9 +2313,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102337}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102337}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q8")'
@@ -2226,9 +2333,10 @@
                             "1": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "2": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "3": "RARELY/NONE OF THE TIME(LESS THAN 1 DAY)"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102338}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102338}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q9")'
@@ -2245,9 +2353,10 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
           - QuestionnaireResponseItem:
               populated_from: pht001475
-              filter_rows: "str({phv00102339}) in ['0', '1', '2', '3']"
+              filter_rows: "str({phv00102339}) in ['0', '1', '2', '3', '9']"
               slot_derivations:
                 has_questionnaire_item: 
                   expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESD10Q10")'
@@ -2264,3 +2373,4 @@
                             "1": "SOME OR A LITTLE OF THE TIME(1 TO 2 DAY)"
                             "2": "A MODERATE AMOUNT OF TIME(3 TO 4 DAYS)"
                             "3": "MOST OF THE TIME"
+                            "9": "Unknown"
