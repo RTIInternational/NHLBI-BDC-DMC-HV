@@ -21,6 +21,8 @@
                 value_decimal:
                   populated_from: phv00120678
                   expr: "None if str({phv00120678}) in ('M', 'L', 'H', '') else float({phv00120678}) * 10"
+                operator:
+                  expr: 'case(({phv00120677} == 1, "LESS_THAN"))'
                 unit:
                   value: "mg/L"
 - class_derivations:

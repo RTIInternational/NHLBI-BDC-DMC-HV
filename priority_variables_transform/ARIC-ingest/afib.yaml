@@ -81,7 +81,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004061
-      filter_rows: "str({phv00204463}) == 'Y' or (str({phv00204463}) == 'N' and ({pht012853.phv00519795} * 365 + {phv00204590}) != None)"
+      filter_rows: "str({phv00204463}) == 'Y'"
       joins:
         pht012853:
           source_key: dbGaP_Subject_ID
@@ -98,7 +98,6 @@
         condition_status:
           populated_from: phv00204463
           value_mappings:
-            'N': ABSENT
             'Y': PRESENT
         condition_provenance:
           value: HEALTH_RECORD
@@ -288,7 +287,7 @@
 - class_derivations:
     Condition:
       populated_from: pht009479
-      filter_rows: "str({phv00419916}) == 'Y' or (str({phv00419916}) == 'N' and ({pht012853.phv00519795} * 365 + {phv00419937}) != None)"
+      filter_rows: "str({phv00419916}) == 'Y'"
       joins:
         pht012853:
           source_key: dbGaP_Subject_ID
@@ -305,7 +304,6 @@
         condition_status:
           populated_from: phv00419916
           value_mappings:
-            'N': ABSENT
             'Y': PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
