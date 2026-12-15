@@ -26,6 +26,7 @@
 - class_derivations:
     Visit:
       populated_from: pht001450
+      filter_rows: "{phv00098799} is not None and str({phv00098799}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00098771}) + ":CHS BASELINE 2")'
@@ -37,30 +38,6 @@
           expr: '{phv00098799} * 365'
         age_at_visit_end:
           expr: '{phv00098799} * 365'
-        visit_provenance:
-          value: STUDY_RECORD
-        visit_category:
-          value: STUDY_SITE_VISIT
-
-# CHS BASELINE 2 -- BASE2 (pht001451)
-- class_derivations:
-    Visit:
-      populated_from: pht001451
-      joins:
-        pht001450:
-          source_key: phv00099663
-          lookup_key: phv00098771
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00099663}) + ":CHS BASELINE 2")'
-        name:
-          value: CHS BASELINE 2
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00099663}) + ":CHS")'
-        age_at_visit_start:
-          expr: '{pht001450.phv00098799} * 365'
-        age_at_visit_end:
-          expr: '{pht001450.phv00098799} * 365'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
@@ -90,6 +67,7 @@
 - class_derivations:
     Visit:
       populated_from: pht001488
+      filter_rows: "{phv00104377} is not None and str({phv00104377}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103781}) + ":CHS YEAR 3")'
@@ -104,12 +82,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00104345} == 1 or {phv00104345} == 6, "STUDY_SITE_VISIT"), ({phv00104345} == 2, "HOME_VISIT"), ({phv00104345} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 4 -- YR4 (pht001489)
 - class_derivations:
     Visit:
       populated_from: pht001489
+      filter_rows: "{phv00104783} is not None and str({phv00104783}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00104468}) + ":CHS YEAR 4")'
@@ -124,12 +103,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00104699} == 1 or {phv00104699} == 6, "STUDY_SITE_VISIT"), ({phv00104699} == 2, "HOME_VISIT"), ({phv00104699} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 5 OLD -- YR5OLD (pht001491)
 - class_derivations:
     Visit:
       populated_from: pht001491
+      filter_rows: "{phv00106844} is not None and str({phv00106844}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00106520}) + ":CHS YEAR 5 OLD")'
@@ -144,12 +124,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00106843} == 1 or {phv00106843} == 6, "STUDY_SITE_VISIT"), ({phv00106843} == 2, "HOME_VISIT"), ({phv00106843} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 6 -- YR6 (pht001492)
 - class_derivations:
     Visit:
       populated_from: pht001492
+      filter_rows: "{phv00107780} is not None and str({phv00107780}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00107443}) + ":CHS YEAR 6")'
@@ -164,12 +145,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00107779} == 1 or {phv00107779} == 6, "STUDY_SITE_VISIT"), ({phv00107779} == 2, "HOME_VISIT"), ({phv00107779} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 7 -- YR7 (pht001493)
 - class_derivations:
     Visit:
       populated_from: pht001493
+      filter_rows: "{phv00108813} is not None and str({phv00108813}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00108303}) + ":CHS YEAR 7")'
@@ -184,12 +166,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00108573} == 1 or {phv00108573} == 6, "STUDY_SITE_VISIT"), ({phv00108573} == 2, "HOME_VISIT"), ({phv00108573} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 8 -- YR8 (pht001494)
 - class_derivations:
     Visit:
       populated_from: pht001494
+      filter_rows: "{phv00109604} is not None and str({phv00109604}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109056}) + ":CHS YEAR 8")'
@@ -204,12 +187,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00109313} == 1 or {phv00109313} == 6, "STUDY_SITE_VISIT"), ({phv00109313} == 2, "HOME_VISIT"), ({phv00109313} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 9 -- YR9 (pht001495)
 - class_derivations:
     Visit:
       populated_from: pht001495
+      filter_rows: "{phv00109855} is not None and str({phv00109855}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109768}) + ":CHS YEAR 9")'
@@ -224,12 +208,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00110514} == 1 or {phv00110514} == 6, "STUDY_SITE_VISIT"), ({phv00110514} == 2, "HOME_VISIT"), ({phv00110514} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 10 -- YR10 (pht001474)
 - class_derivations:
     Visit:
       populated_from: pht001474
+      filter_rows: "{phv00102006} is not None and str({phv00102006}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00101324}) + ":CHS YEAR 10")'
@@ -244,12 +229,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00101791} == 1 or {phv00101791} == 6, "STUDY_SITE_VISIT"), ({phv00101791} == 2, "HOME_VISIT"), ({phv00101791} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS YEAR 11 -- YR11 (pht001475)
 - class_derivations:
     Visit:
       populated_from: pht001475
+      filter_rows: "{phv00102583} is not None and str({phv00102583}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00102174}) + ":CHS YEAR 11")'
@@ -264,12 +250,13 @@
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
-          value: STUDY_SITE_VISIT
+          expr: 'case(({phv00102624} == 1 or {phv00102624} == 6, "STUDY_SITE_VISIT"), ({phv00102624} == 2, "HOME_VISIT"), ({phv00102624} == 3, "TELEHEALTH"), (True, "STUDY_SITE_VISIT"))'
 
 # CHS PSG 2 -- SHHS2_PSG (pht003700)
 - class_derivations:
     Visit:
       populated_from: pht003700
+      filter_rows: "{phv00198807} is not None and str({phv00198807}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00198805}) + ":CHS PSG 2")'
@@ -290,6 +277,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003699
+      filter_rows: "({phv00197644} is not None and str({phv00197644}) != '') or ({phv00197420} is not None and str({phv00197420}) != '') or ({phv00197634} is not None and str({phv00197634}) != '') or ({phv00198702} is not None and str({phv00198702}) != '')"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
@@ -318,289 +306,301 @@
         visit_category:
           value: STUDY_SITE_VISIT
 
-# CHS YEAR 12 -- YR12ANNUAL (pht001476)
+# CHS YEAR 12 ANNUAL -- YR12ANNUAL (pht001476)
 - class_derivations:
     Visit:
       populated_from: pht001476
+      filter_rows: "{phv00103206} is not None and str({phv00103206}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103155
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103155}) + ":CHS YEAR 12")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103155}) + ":CHS YEAR 12 ANNUAL")'
         name:
-          value: CHS YEAR 12
+          value: CHS YEAR 12 ANNUAL
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103155}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103206}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103206})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103206}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103206})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 13 -- YR13ANNUAL (pht001478)
+# CHS YEAR 13 ANNUAL -- YR13ANNUAL (pht001478)
 - class_derivations:
     Visit:
       populated_from: pht001478
+      filter_rows: "{phv00103311} is not None and str({phv00103311}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103260
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103260}) + ":CHS YEAR 13")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103260}) + ":CHS YEAR 13 ANNUAL")'
         name:
-          value: CHS YEAR 13
+          value: CHS YEAR 13 ANNUAL
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103260}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103311}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103311})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103311}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103311})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 14 -- YR14ANNUAL (pht001480)
+# CHS YEAR 14 ANNUAL -- YR14ANNUAL (pht001480)
 - class_derivations:
     Visit:
       populated_from: pht001480
+      filter_rows: "{phv00103416} is not None and str({phv00103416}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103365
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103365}) + ":CHS YEAR 14")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103365}) + ":CHS YEAR 14 ANNUAL")'
         name:
-          value: CHS YEAR 14
+          value: CHS YEAR 14 ANNUAL
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103365}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103416}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103416})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103416}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103416})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 15 -- YR15ANNUAL (pht001482)
+# CHS YEAR 15 ANNUAL -- YR15ANNUAL (pht001482)
 - class_derivations:
     Visit:
       populated_from: pht001482
+      filter_rows: "{phv00103521} is not None and str({phv00103521}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103470
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103470}) + ":CHS YEAR 15")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103470}) + ":CHS YEAR 15 ANNUAL")'
         name:
-          value: CHS YEAR 15
+          value: CHS YEAR 15 ANNUAL
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103470}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103521}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103521})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103521}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103521})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 16 -- YR16ANNUAL (pht001484)
+# CHS YEAR 16 ANNUAL -- YR16ANNUAL (pht001484)
 - class_derivations:
     Visit:
       populated_from: pht001484
+      filter_rows: "{phv00103626} is not None and str({phv00103626}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103575
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103575}) + ":CHS YEAR 16")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103575}) + ":CHS YEAR 16 ANNUAL")'
         name:
-          value: CHS YEAR 16
+          value: CHS YEAR 16 ANNUAL
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103575}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103626}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103626})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103626}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103626})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 17 -- YR17ANNUAL (pht001486)
+# CHS YEAR 17 ANNUAL -- YR17ANNUAL (pht001486)
 - class_derivations:
     Visit:
       populated_from: pht001486
+      filter_rows: "{phv00103729} is not None and str({phv00103729}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103680
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103680}) + ":CHS YEAR 17")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103680}) + ":CHS YEAR 17 ANNUAL")'
         name:
-          value: CHS YEAR 17
+          value: CHS YEAR 17 ANNUAL
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103680}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103729}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103729})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103729}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103729})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 12 -- YR12PH (pht001477)
+# CHS YEAR 12 PHONE -- YR12PH (pht001477)
 - class_derivations:
     Visit:
       populated_from: pht001477
+      filter_rows: "{phv00103259} is not None and str({phv00103259}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103207
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103207}) + ":CHS YEAR 12")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103207}) + ":CHS YEAR 12 PHONE")'
         name:
-          value: CHS YEAR 12
+          value: CHS YEAR 12 PHONE
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103207}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103259}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103259})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103259}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103259})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 13 -- YR13PH (pht001479)
+# CHS YEAR 13 PHONE -- YR13PH (pht001479)
 - class_derivations:
     Visit:
       populated_from: pht001479
+      filter_rows: "{phv00103364} is not None and str({phv00103364}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103312
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103312}) + ":CHS YEAR 13")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103312}) + ":CHS YEAR 13 PHONE")'
         name:
-          value: CHS YEAR 13
+          value: CHS YEAR 13 PHONE
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103312}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103364}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103364})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103364}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103364})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 14 -- YR14PH (pht001481)
+# CHS YEAR 14 PHONE -- YR14PH (pht001481)
 - class_derivations:
     Visit:
       populated_from: pht001481
+      filter_rows: "{phv00103469} is not None and str({phv00103469}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103417
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103417}) + ":CHS YEAR 14")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103417}) + ":CHS YEAR 14 PHONE")'
         name:
-          value: CHS YEAR 14
+          value: CHS YEAR 14 PHONE
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103417}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103469}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103469})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103469}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103469})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 15 -- YR15PH (pht001483)
+# CHS YEAR 15 PHONE -- YR15PH (pht001483)
 - class_derivations:
     Visit:
       populated_from: pht001483
+      filter_rows: "{phv00103574} is not None and str({phv00103574}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103522
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103522}) + ":CHS YEAR 15")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103522}) + ":CHS YEAR 15 PHONE")'
         name:
-          value: CHS YEAR 15
+          value: CHS YEAR 15 PHONE
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103522}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103574}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103574})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103574}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103574})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 16 -- YR16PH (pht001485)
+# CHS YEAR 16 PHONE -- YR16PH (pht001485)
 - class_derivations:
     Visit:
       populated_from: pht001485
+      filter_rows: "{phv00103679} is not None and str({phv00103679}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103627
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103627}) + ":CHS YEAR 16")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103627}) + ":CHS YEAR 16 PHONE")'
         name:
-          value: CHS YEAR 16
+          value: CHS YEAR 16 PHONE
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103627}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103679}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103679})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103679}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103679})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
           value: TELEHEALTH
 
-# CHS YEAR 17 -- YR17PH (pht001487)
+# CHS YEAR 17 PHONE -- YR17PH (pht001487)
 - class_derivations:
     Visit:
       populated_from: pht001487
+      filter_rows: "{phv00103780} is not None and str({phv00103780}) != ''"
       joins:
-        pht001450:
+        pht001452:
           source_key: phv00103730
-          lookup_key: phv00098771
+          lookup_key: phv00100285
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103730}) + ":CHS YEAR 17")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103730}) + ":CHS YEAR 17 PHONE")'
         name:
-          value: CHS YEAR 17
+          value: CHS YEAR 17 PHONE
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103730}) + ":CHS")'
         age_at_visit_start:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103780}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103780})'
         age_at_visit_end:
-          expr: '({pht001450.phv00098799} * 365) + {phv00103780}'
+          expr: 'round(({pht001452.phv00100487} * 365) + {phv00103780})'
         visit_provenance:
           value: STUDY_RECORD
         visit_category:
@@ -610,6 +610,7 @@
 - class_derivations:
     Visit:
       populated_from: pht001459
+      filter_rows: "({phv00100692} is not None and str({phv00100692}) != '') or ({phv00100691} is not None and str({phv00100691}) != '')"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00100690}) + ":CHS CAC")'
@@ -642,6 +643,7 @@
 - class_derivations:
     Visit:
       populated_from: pht001490
+      filter_rows: "{phv00105622} is not None and str({phv00105622}) != ''"
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00105099}) + ":CHS YEAR 5 NEW")'

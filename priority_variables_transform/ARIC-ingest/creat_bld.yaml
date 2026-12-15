@@ -186,11 +186,17 @@
     MeasurementObservation:
       populated_from: pht006427
       filter_rows: "{phv00295246} is not None and str({phv00295246}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00295244}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00295244}) + ":ARIC EXAM 5")'
+        age_at_observation:
+          expr: "{pht012853.phv00519799} * 365"
         observation_type:
           value: OBA:2050096
         method_type:
@@ -254,11 +260,17 @@
     MeasurementObservation:
       populated_from: pht004053
       filter_rows: "{phv00204188} is not None and str({phv00204188}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204290})"
         observation_type:
           value: OBA:2050096
         method_type:
@@ -276,11 +288,17 @@
     MeasurementObservation:
       populated_from: pht004061
       filter_rows: "{phv00295526} is not None and str({phv00295526}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204590})"
         observation_type:
           value: OBA:2050096
         method_type:
@@ -386,11 +404,17 @@
     MeasurementObservation:
       populated_from: pht004053
       filter_rows: "{phv00204187} is not None and str({phv00204187}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204289})"
         observation_type:
           value: OBA:2050096
         method_type:
@@ -523,11 +547,17 @@
     MeasurementObservation:
       populated_from: pht004053
       filter_rows: "{phv00204189} is not None and str({phv00204189}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204291})"
         observation_type:
           value: OBA:2050096
         method_type:
@@ -545,11 +575,17 @@
     MeasurementObservation:
       populated_from: pht004061
       filter_rows: "{phv00295525} is not None and str({phv00295525}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204590})"
         observation_type:
           value: OBA:2050096
         method_type:

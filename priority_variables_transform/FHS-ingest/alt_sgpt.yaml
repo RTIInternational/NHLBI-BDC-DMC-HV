@@ -1,13 +1,14 @@
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht000030
+      populated_from: pht000031
+      filter_rows: "{phv00008098} is not None and str({phv00008098}) != '' and str({phv00008098}) not in ['.'] and {pht003099.phv00177931} == 1"
       slot_derivations:
         associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007675}) + ":FHS OFFSPRING EXAM 1")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
         age_at_observation:
-          expr: '{pht003099.phv00177930} * 365'
+          expr: '{pht003099.phv00177932} * 365'
         observation_type:
           value: OBA:2050062
         value_quantity:
@@ -23,6 +24,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002889
+      filter_rows: "{phv00172166} is not None and str({phv00172166}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00172159}) + ":FHS")'
@@ -41,9 +43,11 @@
               slot_derivations:
                 value_decimal:
                   expr: 'case(({phv00172166} > 5.0, {phv00172166}), 
-                          ({phv00172202} == 1, None), 
+                          ({phv00172202} == 1, 5.0),
                           (is_numeric({phv00172166}), {phv00172166})
                         )'
+                operator:
+                  expr: 'case(({phv00172202} == 1, "LESS_THAN"))'
                 unit:
                   value: '[IU]/L'
         range_low:
@@ -58,6 +62,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004802
+      filter_rows: "{phv00227050} is not None and str({phv00227050}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227023}) + ":FHS")'
@@ -77,9 +82,11 @@
                 value_decimal:
                   expr: 'case(
                           ({phv00227050} > 5.0, {phv00227050}),
-                          ({phv00227066} == 1, None), 
+                          ({phv00227066} == 1, 5.0),
                           (is_numeric({phv00227050}), {phv00227050})
                         )'
+                operator:
+                  expr: 'case(({phv00227066} == 1, "LESS_THAN"))'
                 unit:
                   value: '[IU]/L'
         range_low:
@@ -94,6 +101,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001045
+      filter_rows: "{phv00081020} is not None and str({phv00081020}) != '' and str({phv00081020}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00081048}) + ":FHS")'

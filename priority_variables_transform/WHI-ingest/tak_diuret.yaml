@@ -9,10 +9,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283681} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
           value: ATC:C03
         exposure_provenance:
@@ -33,10 +31,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283682} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
           value: ATC:C03
         exposure_provenance:
@@ -57,10 +53,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283694} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
           value: ATC:C03
         exposure_provenance:

@@ -150,11 +150,17 @@
     MeasurementObservation:
       populated_from: pht012850
       filter_rows: "{phv00519705} is not None and str({phv00519705}) != '' and {phv00519706} is not None and str({phv00519706}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519695}) + ":ARIC")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519695}) + ":ARIC Lab Form")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519695}) + ":ARIC EXAM 3")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519797} * 365)"
         observation_type:
           value: OMOP:4138462
         value_quantity:

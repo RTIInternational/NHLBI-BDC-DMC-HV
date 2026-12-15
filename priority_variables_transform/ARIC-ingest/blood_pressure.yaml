@@ -892,19 +892,29 @@
     MeasurementObservationSet:
       populated_from: pht006480
       filter_rows: "({phv00298043} is not None and str({phv00298043}) != '') or ({phv00298044} is not None and str({phv00298044}) != '')"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC Lab Form")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC EXAM 7")'
         observations:
           class_derivations:
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298043} is not None and str({phv00298043}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4152194
                 body_position:
@@ -927,9 +937,15 @@
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298044} is not None and str({phv00298044}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4154790
                 body_position:
@@ -953,19 +969,29 @@
     MeasurementObservationSet:
       populated_from: pht006480
       filter_rows: "({phv00298034} is not None and str({phv00298034}) != '') or ({phv00298035} is not None and str({phv00298035}) != '')"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC Lab Form")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC EXAM 7")'
         observations:
           class_derivations:
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298034} is not None and str({phv00298034}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4152194
                 body_position:
@@ -986,9 +1012,15 @@
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298035} is not None and str({phv00298035}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4154790
                 body_position:
@@ -1010,19 +1042,29 @@
     MeasurementObservationSet:
       populated_from: pht006480
       filter_rows: "({phv00298037} is not None and str({phv00298037}) != '') or ({phv00298038} is not None and str({phv00298038}) != '')"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC Lab Form")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC EXAM 7")'
         observations:
           class_derivations:
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298037} is not None and str({phv00298037}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4152194
                 body_position:
@@ -1043,9 +1085,15 @@
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298038} is not None and str({phv00298038}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4154790
                 body_position:
@@ -1067,19 +1115,29 @@
     MeasurementObservationSet:
       populated_from: pht006480
       filter_rows: "({phv00298040} is not None and str({phv00298040}) != '') or ({phv00298041} is not None and str({phv00298041}) != '')"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC Lab Form")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00298028}) + ":ARIC EXAM 7")'
         observations:
           class_derivations:
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298040} is not None and str({phv00298040}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4152194
                 body_position:
@@ -1100,9 +1158,15 @@
           - MeasurementObservation:
               populated_from: pht006480
               filter_rows: "{phv00298041} is not None and str({phv00298041}) != ''"
+              joins:
+                pht012853:
+                  source_key: dbGaP_Subject_ID
+                  lookup_key: dbGaP_Subject_ID
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00298028}) + ":ARIC")'
+                age_at_observation:
+                  expr: "round({pht012853.phv00519795} * 365 + {phv00506617})"
                 observation_type:
                   value: OMOP:4154790
                 body_position:
