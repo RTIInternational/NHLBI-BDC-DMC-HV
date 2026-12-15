@@ -535,7 +535,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000010
-      filter_rows: "{phv00001174} is not None and str({phv00001174}) != ''"
+      filter_rows: "{phv00001174} is not None and str({phv00001174}) != '' and str({phv00001174}) not in ['0', '9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001187}) + ":FHS")'
