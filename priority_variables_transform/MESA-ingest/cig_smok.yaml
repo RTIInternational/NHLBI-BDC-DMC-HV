@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001111
+      filter_rows: "{phv00083241} is not None and str({phv00083241}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{phv00082639} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00083241
           value_mappings:
@@ -37,6 +38,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001114
+      filter_rows: "{phv00083708} is not None and str({phv00083708}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00083675}) + ":MESA")'
@@ -45,7 +47,7 @@
         age_at_observation:
           expr: '{phv00083687} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00083708
           value_mappings:
@@ -74,13 +76,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001116
+      filter_rows: "{phv00085545} is not None and str({phv00085545}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00084441}) + ":MESA CLASSIC EXAM 1")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00085545
           value_mappings:
@@ -110,6 +113,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001118
+      filter_rows: "{phv00086102} is not None and str({phv00086102}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085772}) + ":MESA")'
@@ -118,7 +122,7 @@
         age_at_observation:
           expr: '{phv00085773} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00086102
           value_mappings:
@@ -148,6 +152,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001119
+      filter_rows: "{phv00086586} is not None and str({phv00086586}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086258}) + ":MESA")'
@@ -156,7 +161,7 @@
         age_at_observation:
           expr: '{phv00086259} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00086586
           value_mappings:
@@ -186,6 +191,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001120
+      filter_rows: "{phv00087017} is not None and str({phv00087017}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086726}) + ":MESA")'
@@ -194,7 +200,7 @@
         age_at_observation:
           expr: '{phv00086727} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00087017
           value_mappings:
@@ -204,6 +210,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001121
+      filter_rows: "{phv00087082} is not None and str({phv00087082}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -212,7 +219,7 @@
         age_at_observation:
           expr: '{phv00087071} * 365'     
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00087082
           value_mappings:
@@ -241,6 +248,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001122
+      filter_rows: "{phv00087839} is not None and str({phv00087839}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087666}) + ":MESA")'
@@ -249,7 +257,7 @@
         age_at_observation:
           expr: '{phv00087678} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00087839
           value_mappings:
@@ -279,6 +287,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003086
+      filter_rows: "{phv00175450} is not None and str({phv00175450}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -287,7 +296,7 @@
         age_at_observation:
           expr: '{phv00174588} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00175450
           value_mappings:
@@ -353,6 +362,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003091
+      filter_rows: "{phv00176884} is not None and str({phv00176884}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
@@ -361,7 +371,7 @@
         age_at_observation:
           expr: '{phv00176011} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00176884
           value_mappings:

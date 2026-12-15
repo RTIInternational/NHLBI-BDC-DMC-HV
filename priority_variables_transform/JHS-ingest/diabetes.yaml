@@ -79,6 +79,7 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401078}) + ":JHS Exam 1")'
         condition_concept:
           expr: "case(({phv00401131} == 0, 'MONDO:0005015'), ({phv00401131} == 1, 'MONDO:0006920'), ({phv00401131} == 2, 'MONDO:0005015'))"
+          value: MONDO:0006920
         condition_status:
           expr: "case(({phv00401131} == 0, 'ABSENT'), ({phv00401131} == 1, 'PRESENT'), ({phv00401131} == 2, 'PRESENT'))"
         condition_provenance:
@@ -120,6 +121,7 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401273}) + ":JHS Exam 2")'
         condition_concept:
           expr: "case(({phv00401319} == 0, 'MONDO:0005015'), ({phv00401319} == 1, 'MONDO:0006920'), ({phv00401319} == 2, 'MONDO:0005015'))"
+          value: MONDO:0006920
         condition_status:
           expr: "case(({phv00401319} == 0, 'ABSENT'), ({phv00401319} == 1, 'PRESENT'), ({phv00401319} == 2, 'PRESENT'))"
         condition_provenance:
@@ -161,6 +163,7 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401370}) + ":JHS Exam 3")'
         condition_concept:
           expr: "case(({phv00401422} == 0, 'MONDO:0005015'), ({phv00401422} == 1, 'MONDO:0006920'), ({phv00401422} == 2, 'MONDO:0005015'))"
+          value: MONDO:0006920
         condition_status:
           expr: "case(({phv00401422} == 0, 'ABSENT'), ({phv00401422} == 1, 'PRESENT'), ({phv00401422} == 2, 'PRESENT'))"
         condition_provenance:
@@ -172,7 +175,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008753
-      filter_rows: "str({phv00402803}) in ['1', '2', '7', '9']"
+      filter_rows: "str({phv00402803}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402777}) + ":JHS")'
@@ -188,7 +191,6 @@
             '1': PRESENT
             '2': ABSENT
             '7': UNKNOWN
-            '9': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:

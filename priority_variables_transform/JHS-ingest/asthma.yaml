@@ -97,7 +97,7 @@
 - class_derivations:
     Condition:
       populated_from: pht008753
-      filter_rows: "str({phv00402795}) in ['1', '2', '7', '9']"
+      filter_rows: "str({phv00402795}) in ['1', '2', '7']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402777}) + ":JHS")'
@@ -113,7 +113,6 @@
             '1': PRESENT
             '2': ABSENT
             '7': UNKNOWN
-            '9': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
         associated_evidence:

@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht002239
+      filter_rows: "({phv00159590} is not None and str({phv00159590}) != '') or ({phv00159583} is not None and str({phv00159583}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -15,6 +16,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159590} is not None and str({phv00159590}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -44,6 +46,7 @@
                           value: 'mm[Hg]'
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159583} is not None and str({phv00159583}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'

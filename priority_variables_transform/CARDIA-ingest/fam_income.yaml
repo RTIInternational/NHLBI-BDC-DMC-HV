@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001653
+      filter_rows: "{phv00115383} is not None and str({phv00115383}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115353}) + ":CARDIA")'
@@ -30,10 +31,11 @@
                     '9': Don't know
                     '10': No response
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht001708
+      filter_rows: "{phv00116607} is not None and str({phv00116607}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116576}) + ":CARDIA")'
@@ -62,10 +64,11 @@
                     '8': $75,000 and greater
                     '9': Don't know
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht001758
+      filter_rows: "{phv00118339} is not None and str({phv00118339}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118304}) + ":CARDIA")'
@@ -94,10 +97,11 @@
                     '8': $75,000 and greater
                     '9': Don't know
                 unit:
-                  value: USD
+                  value: '{USD}'
 - class_derivations:
     SdohObservation:
       populated_from: pht001855
+      filter_rows: "{phv00120947} is not None and str({phv00120947}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00120930}) + ":CARDIA")'
@@ -127,4 +131,4 @@
                     '10': $75,000 through $99,999
                     '11': $100,000 and greater
                 unit:
-                  expr: "case(({phv00120947} != None, 'USD'))"
+                  expr: "case(({phv00120947} != None, '{USD}'))"

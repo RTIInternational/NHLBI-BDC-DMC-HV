@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002239
+      filter_rows: "{phv00568806} is not None and str({phv00568806}) != ''"
       slot_derivations:
         associated_visit:
           expr: case(({phv00568798} == 'P1', uuid5('https://w3id.org/bdchm/Visit',
@@ -14,7 +15,7 @@
         age_at_observation:
           expr: '{phv00568808} * 365'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00568806
           value_mappings:

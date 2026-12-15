@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012826
+      filter_rows: "{phv00515959} is not None and str({phv00515959}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00515956}) + ":ARIC")'

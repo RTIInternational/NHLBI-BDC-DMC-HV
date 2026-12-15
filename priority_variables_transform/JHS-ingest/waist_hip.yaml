@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008730
+      filter_rows: "{phv00401287} is not None and str({phv00401287}) != '' and {phv00401288} is not None and str({phv00401288}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
@@ -22,6 +23,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008731
+      filter_rows: "{phv00401388} is not None and str({phv00401388}) != '' and {phv00401389} is not None and str({phv00401389}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
@@ -40,6 +42,7 @@
                   expr: "{phv00401388} / {phv00401389}"
                 unit:
                   value: "{ratio}"
+
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008737

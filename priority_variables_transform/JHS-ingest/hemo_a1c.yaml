@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008731
+      filter_rows: "{phv00401414} is not None and str({phv00401414}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: "{phv00401379} * 365"
         observation_type:
-          value: OMOP:4184637
+          value: OBA:2100049
         method_type:
           value: "blood assay"
         value_quantity:
@@ -24,6 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008729
+      filter_rows: "{phv00401123} is not None and str({phv00401123}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -32,7 +34,7 @@
         age_at_observation:
           expr: "{phv00401085} * 365"
         observation_type:
-          value: OMOP:4184637
+          value: OBA:2100049
         method_type:
           value: "blood assay"
         value_quantity:
@@ -70,6 +72,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008730
+      filter_rows: "{phv00401312} is not None and str({phv00401312}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
@@ -78,7 +81,7 @@
         age_at_observation:
           expr: "{phv00401282} * 365"
         observation_type:
-          value: OMOP:4184637
+          value: OBA:2100049
         method_type:
           value: "blood assay"
         value_quantity:
@@ -90,6 +93,7 @@
                   populated_from: phv00401312
                 unit:
                   value: "%"
+
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008734

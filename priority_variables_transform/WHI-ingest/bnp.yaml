@@ -24,15 +24,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006223
+      filter_rows: "{phv00283646} is not None and str({phv00283646}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
-        # age_at_observation:
-          # expr: "{nan} * 365"
         observation_type:
-          value: OBA:2045303
+          value: OBA:2100274
         method_type:
           value: "blood assay"
         value_quantity:
@@ -47,15 +46,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006223
+      filter_rows: "{phv00283647} is not None and str({phv00283647}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
-        # age_at_observation:
-          # expr: "{nan} * 365"
         observation_type:
-          value: OBA:2045303
+          value: OBA:2100274
         method_type:
           value: "blood assay"
         value_quantity:

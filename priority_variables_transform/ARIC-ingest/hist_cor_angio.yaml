@@ -93,7 +93,7 @@
 - class_derivations:
     Procedure:
       populated_from: pht004143
-      filter_rows: "str({phv00208853}) in ['Y', 'N', 'T']"
+      filter_rows: "str({phv00208853}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208902}) + ":ARIC")'
@@ -106,13 +106,12 @@
           value_mappings:
             Y: PRESENT
             N: ABSENT
-            T: UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT
 - class_derivations:
     Procedure:
       populated_from: pht004143
-      filter_rows: "str({phv00208854}) in ['Y', 'N', 'T']"
+      filter_rows: "str({phv00208854}) in ['Y', 'N']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208902}) + ":ARIC")'
@@ -125,6 +124,5 @@
           value_mappings:
             Y: PRESENT
             N: ABSENT
-            T: UNKNOWN
         procedure_provenance:
           value: PATIENT_SELF_REPORT

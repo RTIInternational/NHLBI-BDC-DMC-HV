@@ -65,7 +65,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004064
-      filter_rows: "str({phv00204834}) in ['0', '1', 'T']"
+      filter_rows: "str({phv00204834}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -78,7 +78,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            'T': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
         relationship_to_participant:
@@ -197,7 +196,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012504
-      filter_rows: "str({phv00507407}) in ['0', '1', 'T']"
+      filter_rows: "str({phv00507407}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -210,7 +209,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            'T': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
         relationship_to_participant:
@@ -218,7 +216,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012504
-      filter_rows: "str({phv00507408}) in ['0', '1', 'T']"
+      filter_rows: "str({phv00507408}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -231,7 +229,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            'T': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
         relationship_to_participant:
@@ -239,7 +236,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012813
-      filter_rows: "str({phv00511958}) in ['0', '1', 'T']"
+      filter_rows: "str({phv00511958}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -252,7 +249,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            'T': UNKNOWN
         condition_provenance:
           value: STUDY_RECORD
         relationship_to_participant:
