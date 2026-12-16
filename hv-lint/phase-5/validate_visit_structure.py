@@ -1402,10 +1402,33 @@ def _status_not_from(phv: str, u: str) -> str:
             f"-> Condition rows with those slots empty")
 
 
+def _table_rows(detail_index: dict[str, dict], nonnull: dict[str, int],
+                ids: ParticipantIds | None) -> dict[str, int]:
+    """``{pht: row count}``: the largest non-null n of the table's participant-ID variables.
+
+    Every row carries the participant ID, so its n is the row count. A table whose participant
+    ID has no n is absent: 5.8 then exempts nothing there. Not the largest n of any variable --
+    on a table where every column has gaps, that variable would be exempted while it has nulls.
+    """
+    if ids is None:
+        ids = participant_ids(detail_index)
+    rows: dict[str, int] = {}
+    for phv, rec in detail_index.items():
+        if not isinstance(rec, dict):
+            continue
+        pht, name = rec.get("pht"), rec.get("name")
+        n = nonnull.get(phv)
+        if pht and name and n and ids.accepts(name, pht, rec.get("description") or ""):
+            rows[pht] = max(rows.get(pht, 0), n)
+    return rows
+
+
 def check_5_8_collection_interval(
     yaml_files: list[Path],
     hv_root: Path,
     detail_index: dict[str, dict],
+    nonnull: dict[str, int] | None = None,
+    ids: ParticipantIds | None = None,
 ) -> list[Finding]:
     """5.8: PHV collection interval vs visit case label mismatch.
 
@@ -1423,6 +1446,13 @@ def check_5_8_collection_interval(
     (:func:`_visit_ids.label_phase`). A label with no word, or several words, from it is not
     judged; each cohort with such labels gets one INFO saying 5.8 does not apply to them.
 
+    dbGaP's "Collected in" is sometimes narrower than the data. A variable whose var_report
+    non-null n (``nonnull``) equals its table's row count -- the n of the table's participant-ID
+    variable, which every row carries -- has a value on every row, so the uncollected phases are
+    not null: the mismatch is reported at INFO, not at its severity below. A table with no
+    participant-ID n, or a run with no ``nonnull``, exempts nothing. n counts a fill as a value,
+    so the INFO says to check that the value at those phases is real.
+
     Severity:
         CRITICAL -- Condition class mismatch whose status is written with a value the source did
                     not give: a value_if_missing fill, or an expr computing a value from the null
@@ -1433,6 +1463,7 @@ def check_5_8_collection_interval(
     """
     findings: list[Finding] = []
     intervals = [(v or {}).get("coll_interval") for v in detail_index.values()]
+    rows_of = _table_rows(detail_index, nonnull, ids) if nonnull else {}
     vocabularies: dict[str, set[str]] = {}
     unjudged: dict[str, set[str]] = {}       # cohort -> labels that name no phase
 
@@ -1495,6 +1526,19 @@ def check_5_8_collection_interval(
                     var_name = detail.get("name", phv)
                     covered_str = ", ".join(sorted(ci_phases))
                     uncovered_str = ", ".join(sorted(uncovered))
+
+                    rows = rows_of.get(detail.get("pht"))
+                    if rows and nonnull and nonnull.get(phv) == rows:
+                        findings.append(Finding(
+                            file=rel_path, block=idx, check="5.8", severity="INFO",
+                            message=(
+                                f"{class_name} visit case includes phases [{uncovered_str}] "
+                                f"that dbGaP does not list for {phv} ({var_name}, collected "
+                                f"at [{covered_str}]), but its var_report n ({rows}) equals "
+                                f"the rows of {detail.get('pht')}: it has a value on every "
+                                f"row. Check that the value at [{uncovered_str}] is real, not "
+                                f"a fill")))
+                        continue
 
                     if is_condition:
                         severity, impact = _null_status_impact(
@@ -1765,10 +1809,15 @@ def check_5_11_participant_seed(
     ``str({phv})`` seeds are read by the shared enumerator and checked BY NAME against the detail
     index:
 
-      (a) a seed that is not a participant ID (``idtype``, ``IDTYPE``, ...), as
+      (a) a participant seed, or a visit seed when the level has no participant seed to compare
+          with, that is not a participant ID (``idtype``, ``IDTYPE``, ...), as
           :func:`participant_ids` derives it from the same index;
-      (b) a visit seed set that differs from the participant seed set at the same level (the
+      (b) a visit seed set that does not contain the participant seed set at the same level (the
           participant is inherited from the enclosing class when a nested one has none);
+      (b') a visit seed beyond the participant seed -- a per-row key, for one Visit per contact on
+          a table with several rows per participant -- that is itself a participant ID, or is a
+          variable of another table than the class's own. An accepted per-row key is reported
+          once per table and key at INFO;
       (c) an unqualified seed linkml-map cannot read bare (``bare_reference_problem``, the rule
           3.5 applies: only the class's own or inherited table), so participant and visit are
           emitted empty or the row raises.
@@ -1781,6 +1830,8 @@ def check_5_11_participant_seed(
     if ids is None:
         ids = participant_ids(detail_idx)
     fallback_files: list[str] = []      # files whose seeds the fixed list decided
+    # (table, per-row visit seed) -> (first file, first block, name, every (file, block))
+    per_row: dict[tuple[str | None, str], tuple[str, int, str, set]] = {}
 
     def name_of(seed: _visit_ids.Seed) -> tuple[str | None, str | None, str]:
         if not seed.phv.startswith("phv"):
@@ -1809,23 +1860,47 @@ def check_5_11_participant_seed(
                                else slots.get("associated_visit"))
                 own_part = _seeds(slots.get("associated_participant"))
                 part = own_part or inherited
-                for seed in visit + own_part:
+                part_phvs = {s.phv for s in part}
+                visit_phvs = {s.phv for s in visit}
+                # Extras are judged only when the visit seed contains the participant seed;
+                # otherwise (b) reports the mismatch and each visit seed is judged by (a).
+                contained = bool(part_phvs) and part_phvs <= visit_phvs
+                own_table = tables[-1] if tables else None
+                tagged = [(s, True) for s in visit] + [(s, False) for s in own_part]
+                for seed, in_visit in tagged:
                     name, pht, desc = name_of(seed)
                     label = f"{{{seed.phv}}}" + (f" ({name}, {pht})" if pht else "")
                     if name is None:
                         continue
                     if ids.name is None:
                         fallback_files.append(rel)
-                    if not ids.accepts(name, pht, desc):
-                        reasons.append(f"seed {label} is not a participant ID")
                     problem = (bare_reference_problem(tables, pht)
                                if pht and not seed.table else None)
                     if problem:
                         reasons.append(f"seed {label} is read bare but {problem}")
-                if visit and part and {s.phv for s in visit} != {s.phv for s in part}:
+                    is_id = ids.accepts(name, pht, desc)
+                    # A visit id is the participant seed plus, on a table with a row per contact,
+                    # row-level keys (one Visit per contact; HV-Lint-Reference.md 5.11). An extra
+                    # must come from the rows the class reads and must not be a second
+                    # participant ID.
+                    extra = in_visit and contained and seed.phv not in part_phvs
+                    if not extra:
+                        if not is_id:
+                            reasons.append(f"seed {label} is not a participant ID")
+                    elif is_id:
+                        reasons.append(f"visit seed {label} is a second participant ID beside "
+                                       f"the participant seed {sorted(part_phvs)}")
+                    elif pht != own_table:
+                        reasons.append(f"visit seed {label} keys rows of another table than "
+                                       f"this class's {own_table}: a per-row key must come from "
+                                       f"the rows the class reads")
+                    else:
+                        per_row.setdefault((pht, seed.phv), (rel, idx, name, set()))[3].add(
+                            (rel, idx))
+                if visit and part and not contained:
                     reasons.append(
-                        f"visit seed {sorted({s.phv for s in visit})} differs from participant "
-                        f"seed {sorted({s.phv for s in part})}")
+                        f"visit seed {sorted(visit_phvs)} differs from participant "
+                        f"seed {sorted(part_phvs)}: it must contain it")
                 for slot_def in slots.values():
                     if isinstance(slot_def, dict):
                         for ncls, ndef in iter_nested_class_derivs(slot_def):
@@ -1841,6 +1916,14 @@ def check_5_11_participant_seed(
                     file=rel, block=idx, check="5.11", severity="ERROR",
                     message=f"participant / visit id seed: {reason}",
                 ))
+    # Per-row keying is accepted, not silent: one INFO per table and key, so a Visit split per
+    # row is visible. Nothing here checks that the key really varies per contact.
+    for (pht, phv), (rel, idx, name, sites) in sorted(per_row.items(), key=lambda kv: kv[1][:2]):
+        findings.append(Finding(
+            file=rel, block=idx, check="5.11", severity="INFO",
+            message=(f"participant / visit id seed: visit ids on {pht} key each row on {{{phv}}} "
+                     f"({name}) as well as the participant -- one Visit per row, not per "
+                     f"participant ({len(sites)} block(s))")))
     # A seed judged by the fixed list is not judged by the metadata: say so, once per cohort,
     # so a quiet 5.11 is not read as metadata-verified.
     if fallback_files:
@@ -2154,9 +2237,16 @@ def main() -> int:
             else:
                 # 5.11: participant / visit seeds, against the study subject ID the detail
                 # index names
+                ids = participant_ids(detail_idx)
                 all_findings.extend(
-                    check_5_11_participant_seed(yaml_files, hv_root, detail_idx)
+                    check_5_11_participant_seed(yaml_files, hv_root, detail_idx, ids)
                 )
+                # Every variable's non-null n, for 5.8's every-row test. Absent or unreadable,
+                # 5.8 exempts nothing, which is the rule's stricter reading.
+                try:
+                    nonnull = _css.load_nonnull_counts(Path(args.cache_dir), cache_key)
+                except _cohorts.CacheIntegrityError:
+                    nonnull = None
                 # 5.8 reads only the "Collected in: P1 P2" format; free-text intervals (FHS date
                 # ranges) name no visit, so a cohort holding only those is as unjudged as one
                 # holding none.
@@ -2164,7 +2254,7 @@ def main() -> int:
                         v.get("coll_interval") for v in detail_idx.values()):
                     all_findings.extend(
                         check_5_8_collection_interval(
-                            yaml_files, hv_root, detail_idx
+                            yaml_files, hv_root, detail_idx, nonnull, ids
                         )
                     )
                 else:

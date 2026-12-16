@@ -127,3 +127,50 @@ def test_no_finding_when_the_phase_is_covered_via_the_sub_phase_alias(tmp_path):
     detail_index = {phv: {"coll_interval": "Collected in: P3", "name": "currmedhighbp"}, **VOCAB}
 
     assert vvs.check_5_8_collection_interval([yaml_file], tmp_path, detail_index) == []
+
+
+# -- a variable with a value on every row (dbGaP "Collected in" narrower than the data) ----------
+# COPDGene days_since_baseline (phv00568802) reads "Collected in: P2 P3" but its n equals the
+# table's rows: 5.8 reports it at INFO. The row count is the participant ID's n, never the
+# largest n of any variable, so a table whose every column has gaps exempts nothing.
+
+_IDS = vvs.ParticipantIds("sid", frozenset({"pht000001"}))
+
+
+def _every_row(tmp_path, nonnull):
+    phv = "phv00568802"
+    case_expr = 'case((eq({phv00000002}, 1), "COPDGene P1"))'
+    yaml_file = _write_transform_file(tmp_path, "COPDGene", "MeasurementObservation", phv,
+                                      case_expr)
+    detail_index = {
+        phv: {"coll_interval": "Collected in: P2 P3", "name": "days_since_baseline",
+              "pht": "pht000001"},
+        "phv00000001": {"name": "sid", "pht": "pht000001", "description": "Subject ID"},
+        **VOCAB,
+    }
+    return vvs.check_5_8_collection_interval([yaml_file], tmp_path, detail_index, nonnull, _IDS)
+
+
+def test_a_variable_with_a_value_on_every_row_is_info_not_error(tmp_path):
+    (f,) = _every_row(tmp_path, {"phv00568802": 22022, "phv00000001": 22022})
+    assert (f.check, f.severity) == ("5.8", "INFO")
+    assert "has a value on every row" in f.message and "not a fill" in f.message
+
+
+def test_a_variable_with_fewer_values_than_rows_is_still_an_error(tmp_path):
+    (f,) = _every_row(tmp_path, {"phv00568802": 11303, "phv00000001": 22022})
+    assert f.severity == "ERROR"
+
+
+def test_the_row_count_is_the_participant_id_not_the_largest_column(tmp_path):
+    """No participant-ID n: the variable is the table's largest column, yet nothing proves it
+    complete, so it stays an ERROR."""
+    (f,) = _every_row(tmp_path, {"phv00568802": 22022})
+    assert f.severity == "ERROR"
+
+
+def test_table_rows_reads_the_participant_id_n():
+    detail = {"phv1": {"name": "sid", "pht": "pht1"}, "phv2": {"name": "x", "pht": "pht1"},
+              "phv3": {"name": "y", "pht": "pht2"}}
+    ids = vvs.ParticipantIds("sid", frozenset({"pht1"}))
+    assert vvs._table_rows(detail, {"phv1": 10, "phv2": 12, "phv3": 50}, ids) == {"pht1": 10}

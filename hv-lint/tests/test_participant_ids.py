@@ -221,3 +221,58 @@ def test_511_bare_enclosing_table_seed_in_a_nested_class_on_another_table(tmp_pa
     for nested_pht, seed in (("pht000002", "phv00000001"), ("pht000002", "phv00000003"),
                              (None, "phv00000001")):
         assert _511_novel(tmp_path, _nested_seed_block(nested_pht, seed), _novel_detail()) == []
+
+
+# 5.11 per-row visit keys: one Visit per contact on a table with several rows per participant
+# (JHS AFU: SUBJECT_ID + ':JHS AFU n:' + str({TIME})). The participant seed must stay in the
+# visit seed; an extra must come from the class's own table and must not be a participant ID.
+
+def _per_row_detail() -> dict:
+    d = _novel_detail()
+    d["phv00000904"] = {"name": "TIME", "pht": "pht000001", "description": "Time from V1DATE"}
+    d["phv00000905"] = {"name": "TIME2", "pht": "pht000002", "description": "Time from V1DATE"}
+    return d
+
+
+def _per_row_block(visit_expr: str, part_seed: str = "phv00000001") -> dict:
+    return {"class_derivations": {"MeasurementObservation": {
+        "populated_from": "pht000001",
+        "slot_derivations": {
+            "associated_participant": {
+                "expr": (f'uuid5("https://w3id.org/bdchm/Participant", '
+                         f'str({{{part_seed}}}) + ":NEW")')},
+            "associated_visit": {"expr": visit_expr},
+        }}}}
+
+
+_V = 'uuid5("https://w3id.org/bdchm/Visit", '
+
+
+def test_511_a_per_row_key_from_the_own_table_is_accepted_and_reported_once(tmp_path):
+    expr = _V + 'str({phv00000001}) + ":NEW AFU:" + str({phv00000904}))'
+    path = _write(tmp_path, "x.yaml", [_per_row_block(expr), _per_row_block(expr)])
+    f = vvs.check_5_11_participant_seed([path], tmp_path, _per_row_detail())
+    assert [(x.check, x.severity) for x in f] == [("5.11", "INFO")]
+    assert "phv00000904" in f[0].message and "2 block(s)" in f[0].message
+
+
+def test_511_a_per_row_key_without_the_participant_seed_still_errors(tmp_path):
+    expr = _V + 'str({phv00000904}) + ":NEW AFU")'
+    f = _511_novel(tmp_path, _per_row_block(expr), _per_row_detail())
+    assert {x.severity for x in f} == {"ERROR"}
+    assert any("not a participant ID" in x.message for x in f)
+    assert any("must contain it" in x.message for x in f)
+
+
+def test_511_a_per_row_key_from_another_table_errors(tmp_path):
+    expr = _V + 'str({phv00000001}) + ":NEW AFU:" + str({pht000002.phv00000905}))'
+    f = _511_novel(tmp_path, _per_row_block(expr), _per_row_detail())
+    assert [x.severity for x in f] == ["ERROR"]
+    assert "another table" in f[0].message
+
+
+def test_511_a_second_participant_id_as_per_row_key_errors(tmp_path):
+    expr = _V + 'str({phv00000001}) + ":NEW AFU:" + str({dbGaP_Subject_ID}))'
+    f = _511_novel(tmp_path, _per_row_block(expr), _per_row_detail())
+    assert [x.severity for x in f] == ["ERROR"]
+    assert "second participant ID" in f[0].message

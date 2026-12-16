@@ -304,6 +304,12 @@ def _identity_phvs(cds) -> tuple[set[str], set[str]]:
     return derived, filtered - derived
 
 
+def filter_only_phvs(node) -> set[str]:
+    """The phvs ``node`` reads only in ``filter_rows``: they select rows, they are not what the
+    record measures (:func:`value_phvs` minus these)."""
+    return _identity_phvs(node)[1]
+
+
 def _short(items: list[str]) -> str:
     if len(items) <= 3:
         return ",".join(items)

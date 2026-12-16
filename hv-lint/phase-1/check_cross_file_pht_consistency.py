@@ -20,8 +20,9 @@ Checks:
            at least MAJORITY_MIN_BLOCKS of the table's other single-label blocks, making up at
            least MAJORITY_MIN_SHARE of them (a copy-paste label on a single-exam table).
          - WARNING: two blocks of one table carry label sets that overlap while neither contains
-           the other, unless both are justified by dbGaP: every value variable of the block has
-           a "Collected in:" interval c, and the block's label phases ph satisfy
+           the other, unless both are justified by dbGaP: every value variable of the block (one
+           read only in filter_rows is not one) has a "Collected in:" interval c, and the block's
+           label phases ph satisfy
            c <= ph <= c plus the cohort's sub-phases of c (_visit_ids.SUB_PHASES_BY_COHORT).
            Two blocks that each label exactly the phases their variables were collected at
            overlap by design.
@@ -166,6 +167,7 @@ class PhtVisitRef:
     bdchm_class: str
     value_phvs: frozenset[str] = frozenset()
     identity: str = ""            # known-issue block identity (_known_issues.file_identities)
+    filter_only_phvs: frozenset[str] = frozenset()   # value_phvs read only in filter_rows
 
 
 # Rule 1.14: where a cohort's dbGaP metadata names a block's exam, and how its labels spell it.
@@ -268,7 +270,8 @@ def _extract_visit_refs(
         labels = frozenset(_visit_ids.labels(_visit_ids.slot_ids(visit)))
         if labels:
             refs.append(PhtVisitRef(pht, labels, rel_path, block_idx, cls_name,
-                                    frozenset(_known_issues.value_phvs(cls_def)), identity))
+                                    frozenset(_known_issues.value_phvs(cls_def)), identity,
+                                    frozenset(_known_issues.filter_only_phvs(cls_def))))
     return refs
 
 
@@ -321,14 +324,19 @@ def _justified(ref: PhtVisitRef, coll_intervals: dict[str, str]) -> bool:
     phases ``ph`` must satisfy ``c <= ph <= expand(c)``: every collected phase is labelled, and
     every labelled phase is collected (directly or as a declared sub-phase). A missing or
     unparseable interval, a label with no phase token, or no value variable is not justified.
+
+    A variable read only in ``filter_rows`` is not a value variable here: it selects which rows
+    the block takes, so its own interval says nothing about the labels (a COPDGene P1/P2 block
+    filtering on ``phase_study``, collected P1-P3, is justified by its value variables alone).
     """
-    if not ref.value_phvs:
+    measured = ref.value_phvs - ref.filter_only_phvs
+    if not measured:
         return False
     ph = {_visit_ids.visit_phase_token(label) for label in ref.labels}
     if None in ph:
         return False
     sub = _visit_ids.sub_phases(_cohort_of(ref.file))
-    for phv in ref.value_phvs:
+    for phv in measured:
         c = _visit_ids.parse_coll_interval_phases(coll_intervals.get(phv))
         if c is None or not c <= ph <= _visit_ids.expand_ci_phases(c, sub):
             return False

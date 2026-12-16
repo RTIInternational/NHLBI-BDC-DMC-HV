@@ -293,3 +293,49 @@ def test_18_fhs_table_name_rule_runs_only_for_a_table_name_cohort():
     assert c18.check_cross_file_pht_consistency([other], tables) == []
     fhs = _ref("FHS-ingest/a.yaml", {"FHS OFFSPRING EXAM 4"}, set(), pht="pht000500")
     assert checks(c18.check_cross_file_pht_consistency([fhs], tables)) == [("1.8", "ERROR")]
+
+
+_V1, _V2, _F = "phv00000011", "phv00000012", "phv00000019"   # real-format ids: blocks are parsed
+
+
+def _copd_block(labels, value_phv, filter_phv=None):
+    arms = ", ".join(f'(eq({{phv00000099}}, {i}), "{lab}")' for i, lab in enumerate(sorted(labels)))
+    cls = {"populated_from": "pht002239", "slot_derivations": {
+        "associated_visit": {"expr": f"case({arms})"},
+        "condition_status": {"populated_from": value_phv}}}
+    if filter_phv:
+        cls["filter_rows"] = f"str({{{filter_phv}}}) in ['1', '2']"
+    return {"class_derivations": {"Condition": cls}}
+
+
+def test_18_a_variable_read_only_in_filter_rows_does_not_unjustify_an_overlap():
+    """COPDGene P1/P2 history blocks filter on phase_study (collected P1-P3): the filter picks
+    rows, so the block is justified by its value variable alone, through the real extractor."""
+    intervals = {_V1: INTERVALS['phv1'], _V2: INTERVALS['phv2'], _F: "Collected in: P1 P2 P3"}
+    (a,) = c18._extract_visit_refs(
+        _copd_block({"COPDGene P1", "COPDGene P2"}, _V1, _F), 0, "COPDGene-ingest/a.yaml")
+    (b,) = c18._extract_visit_refs(
+        _copd_block({"COPDGene P2", "COPDGene P3", "COPDGene P3B"}, _V2), 0,
+        "COPDGene-ingest/b.yaml")
+    assert a.filter_only_phvs == {_F}
+    assert c18.check_cross_file_pht_consistency([a, b], None, intervals) == []
+
+
+def test_18_a_filter_variable_that_is_also_a_value_still_counts():
+    intervals = {_V1: INTERVALS['phv1'], _V2: INTERVALS['phv2'], _F: "Collected in: P1 P2 P3"}
+    (a,) = c18._extract_visit_refs(
+        _copd_block({"COPDGene P1", "COPDGene P2"}, _F, _F), 0, "COPDGene-ingest/a.yaml")
+    (b,) = c18._extract_visit_refs(
+        _copd_block({"COPDGene P2", "COPDGene P3", "COPDGene P3B"}, _V2), 0,
+        "COPDGene-ingest/b.yaml")
+    assert a.filter_only_phvs == frozenset()
+    assert checks(c18.check_cross_file_pht_consistency([a, b], None, intervals)) == [
+        ("1.8", "WARNING")]
+
+
+def test_18_a_block_that_reads_only_filter_variables_is_not_justified():
+    intervals = {_V1: INTERVALS['phv1'], _V2: INTERVALS['phv2'], _F: "Collected in: P1 P2"}
+    a = c18.PhtVisitRef("pht002239", frozenset({"COPDGene P1", "COPDGene P2"}),
+                        "COPDGene-ingest/a.yaml", 0, "Condition", frozenset({_F}), "",
+                        frozenset({_F}))
+    assert not c18._justified(a, intervals)
