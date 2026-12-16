@@ -43,6 +43,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
 import _known_issues  # noqa: E402
+import _missing_codes  # noqa: E402
 import _cohorts  # noqa: E402
 import _labels  # noqa: E402
 from _derivations import (  # noqa: E402
@@ -401,8 +402,13 @@ def check_value_mappings_completeness(
     detail_idx: DetailIndex,
     stats: dict | None = None,
     followup_idx=None,
+    missing_codes: frozenset[str] = frozenset(),
 ) -> list[Finding]:
     """Check 3.9: values the source holds that ``value_mappings`` drops (silent data loss).
+
+    ``missing_codes`` are the cohort's owner-approved unlabelled missing codes
+    (``_missing_codes``): such a code, on a variable whose dbGaP codes do not label it, is read
+    as a labelled missing code.
 
     The universe is the var_report's OBSERVED values (``stats``); declared codes are a fallback
     capped at WARNING, and a PHV with neither is reported at INFO as not validatable. A declared
@@ -491,6 +497,8 @@ def check_value_mappings_completeness(
             if code in sibling:
                 continue
             res = _value_keys.resolve_key(code, declared, observed)
+            if code in missing_codes and code not in declared:
+                res = _value_keys.KeyLabel("", "Missing (cohort missing code)", "cohort")
             kind = res.kind if res else None
             documented = bool(res and res.documented)
             polarity = _status_polarity(slot_name, code, kind, declared, observed)
@@ -1298,6 +1306,12 @@ def main() -> int:
     enabled_checks = set(args.check) if args.check else {
         "3.9", "3.10", "3.12", "3.14", "3.15", "3.16", "3.19"}
 
+    try:
+        missing_codes = _missing_codes.load()
+    except (ValueError, yaml.YAMLError) as exc:
+        print(f"ERROR: {exc} -- check 3.9 cannot read the cohort missing codes", file=sys.stderr)
+        return 1
+
     if not cache_dir.is_dir():
         print(f"ERROR: Cache directory not found: {cache_dir}", file=sys.stderr)
         print("Run build_phv_detail_index.py first.", file=sys.stderr)
@@ -1427,7 +1441,8 @@ def main() -> int:
             if "3.9" in enabled_checks:
                 all_findings.extend(
                     check_value_mappings_completeness(
-                        block, idx, rel_path, detail_idx, stats, followup_idx[cohort]
+                        block, idx, rel_path, detail_idx, stats, followup_idx[cohort],
+                        _missing_codes.for_cohort(missing_codes, cohort),
                     )
                 )
             if "3.10" in enabled_checks:

@@ -1,0 +1,14 @@
+# Codes a cohort uses for "missing" that dbGaP leaves unlabelled. Owner-approved: each entry
+# names its evidence and its ruling. Rule 3.9 reads a listed code as a labelled missing code
+# ("missing -> no row", Anne 2026-10-15), so a spec that drops or filters it out is INFO and
+# needs no known_issues.yaml entry. Only on a variable whose own dbGaP codes do not label the
+# code: a dbGaP label always wins. Missing only -- a don't-know or refused code is UNKNOWN under
+# the same ruling and never belongs here. Schema and loader: hv-lint/_missing_codes.py.
+CARDIA:
+  - code: "M"
+    evidence: "phs000285.v3: unlabelled in 1,246 coded variables (19,945 rows); labelled in none"
+    ruling: "Anne 2026-10-15 (missing -> no row); owner 2026-12-12 Part C item 1 (CARDIA M emits no row)"
+ARIC:
+  - code: "T"
+    evidence: "phs000280.v8: labelled 'Missing' in 283 variables and 'Missing value' in 9; unlabelled in 31 (11,328 rows), e.g. RPOSMI01, ROSEIC03, HYPTMD01"
+    ruling: "owner 2026-12-16 (#894 review)"

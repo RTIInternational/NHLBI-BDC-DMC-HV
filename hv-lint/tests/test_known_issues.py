@@ -540,3 +540,27 @@ def test_deleting_one_of_several_blocks_on_a_table_is_removed(tree, monkeypatch)
     monkeypatch.setenv("HVLINT_RUN_ALL", "1")
     assert [x for x in _run([], tree, mode="prune") if "refusing to prune" in x.message]
     assert len(K.load_entries()) == 1
+
+
+# -- an entry whose finding fell to INFO --------------------------------------------------------
+# A rule that learns a case (a cohort missing code, a relaxed rule) reports it at INFO, which
+# needs no entry. The entry is stale and says why, so the list shrinks instead of carrying it.
+
+def test_an_entry_matched_only_by_an_info_finding_is_stale_and_says_why(tree):
+    f = _at(tree["afib"], 0, sev="WARNING")
+    _list(tree, f)
+    f.severity = "INFO"
+    extra = _run([f], tree)
+    assert [(x.check, x.severity) for x in extra] == [("KI", "ERROR")]
+    assert "INFO now" in extra[0].message and K.PRUNE_CMD in extra[0].message
+    assert "#882" not in f.message
+
+
+def test_prune_removes_an_entry_whose_finding_is_info(tree, monkeypatch):
+    monkeypatch.setenv("HVLINT_RUN_ALL", "1")
+    f = _at(tree["afib"], 0, sev="WARNING")
+    _list(tree, f)
+    f.severity = "INFO"
+    extra = _run([f], tree, mode="prune")
+    assert [x for x in extra if x.severity == "ERROR"] == []
+    assert K.load_entries() == []

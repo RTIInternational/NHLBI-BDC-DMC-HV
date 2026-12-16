@@ -27,6 +27,7 @@ is rejected when the file is read. What keeps the list honest, each an ERROR:
 
 * **stale entry** (check ``KI``): an entry for a rule this component ran, on a file it scanned
   (or a cohort it ran in full), that matched nothing -- the defect was fixed, so the entry goes;
+  or that matched only INFO findings, which need no entry (the rule now reads the case itself);
 * **removed entry/row** (``KI`` / ``RATCHET``): one that matches nothing because its file or its
   block no longer exists. That is lost data, not a fix: :data:`PRUNE_CMD` refuses it, and only
   :data:`PRUNE_REMOVED_CMD` removes it, naming each one in the run log and appending it to
@@ -944,10 +945,17 @@ def finalize(
         if k is not None and k.rule not in checks and f.severity in (
                 *RATCHETED, "ERROR", "CRITICAL"):
             unchecked[k.rule] = unchecked.get(k.rule, 0) + 1
+    # An entry whose only matches are INFO findings accepts nothing: INFO never fails a run or
+    # enters the ratchet. It is stale -- typically a rule that learned the case (a cohort missing
+    # code, a relaxed rule) -- so it is pruned rather than kept as a dead annotation.
+    info_only: set[Key] = set()
     for f in findings:
         k = keys.get(id(f))
         e = by_key.get(k) if k else None
         if e is None:
+            continue
+        if f.severity == "INFO" and not getattr(f, "unrun", False):
+            info_only.add(k)
             continue
         matched.add(k)
         if getattr(f, "unrun", False):
@@ -1088,6 +1096,11 @@ def finalize(
                         f"because its {stale_removed[e.key]}. That is lost data, not a fix: "
                         f"restore it; or, if the removal is intended and reviewed, prune it "
                         f"with {PRUNE_REMOVED_CMD}")
+            elif e.key in info_only:
+                text = (f"stale known-issue entry {e.describe()} (#{e.issue}): its finding is "
+                        f"INFO now, which needs no entry (an entry accepts WARNING or above). "
+                        f"Remove it (and every other stale entry or WARNING row) with: "
+                        f"{PRUNE_CMD}")
             else:
                 text = (f"stale known-issue entry {e.describe()} (#{e.issue}): it matches no "
                         f"finding any more, so the issue is fixed here. Remove it (and every "
