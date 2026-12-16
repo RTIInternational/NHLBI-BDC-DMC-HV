@@ -2053,7 +2053,7 @@
 - class_derivations:
     Condition:
       populated_from: pht005142
-      filter_rows: "str({phv00255312}) in ['0', '1', '8']"
+      filter_rows: "str({phv00255312}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254989}) + ":FHS")'
@@ -2064,9 +2064,7 @@
         condition_status:
           populated_from: phv00255312
           value_mappings:
-            '0': ABSENT
             '1': PRESENT
-            '8': UNKNOWN
         condition_provenance:
           value: HEALTH_RECORD
         # associated_evidence:
