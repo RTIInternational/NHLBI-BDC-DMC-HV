@@ -8,7 +8,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519789}) + ":ARIC EXAM 2")'
         age_at_observation:
-          expr: "{phv00519796} * 365"
+          expr: "round({phv00519796} * 365)"
         observation_type:
           value: OBA:2052375
         method_type:
@@ -32,7 +32,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519789}) + ":ARIC EXAM 4")'
         age_at_observation:
-          expr: "{phv00519798} * 365"
+          expr: "round({phv00519798} * 365)"
         observation_type:
           value: OBA:2052375
         method_type:
@@ -60,7 +60,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00295531}) + ":ARIC EXAM 5")'
         age_at_observation:
-          expr: "{pht012853.phv00519799} * 365"
+          expr: "round({pht012853.phv00519799} * 365)"
         observation_type:
           value: OBA:2052375
         method_type:

@@ -1467,9 +1467,9 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519789}) + ":ARIC")'
         age_at_visit_start:
-          expr: '{phv00519795} * 365'
+          expr: 'round({phv00519795} * 365)'
         age_at_visit_end:
-          expr: '{phv00519795} * 365'
+          expr: 'round({phv00519795} * 365)'
         visit_provenance:
           value: STUDY_RECORD
 - class_derivations:
@@ -1486,9 +1486,9 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519789}) + ":ARIC")'
         age_at_visit_start:
-          expr: '{phv00519796} * 365'
+          expr: 'round({phv00519796} * 365)'
         age_at_visit_end:
-          expr: '{phv00519796} * 365'
+          expr: 'round({phv00519796} * 365)'
         visit_provenance:
           value: STUDY_RECORD
 - class_derivations:

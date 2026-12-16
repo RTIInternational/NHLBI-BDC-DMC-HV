@@ -52,7 +52,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519789}) + ":ARIC EXAM 4")'
         age_at_observation:
-          expr: "{phv00519798} * 365"
+          expr: "round({phv00519798} * 365)"
         observation_type:
           value: OMOP:4208414
         method_type:
