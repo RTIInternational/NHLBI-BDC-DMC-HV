@@ -58,4 +58,4 @@
                 value_decimal:
                   expr: '{phv00276869}'
                 unit:
-                  expr: "case(({phv00276875} == 3, 'ng/mL'))"
+                  expr: "case(({phv00276875} == 1, None), (True, 'ng/mL'))"
