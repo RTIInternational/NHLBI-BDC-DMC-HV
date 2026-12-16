@@ -131,6 +131,11 @@
     "ARIC-ingest/visit.yaml | Visit@pht004102:ARIC Hospital Form | duplicate Visit rows: same id and same age from # tables -- Visit id 'ARIC Hospital Form' emitted by # tables (pht004053, pht004061, pht004102); first in block #; age expression: no age",
     "ARIC-ingest/visit.yaml | Visit@pht012853:ARIC EXAM 1 | conflicting Visit rows: same id with different ages -- Visit id 'ARIC EXAM 1' emitted by # tables (pht004063, pht012853); first in block #; age expressions: pht004063 '{phv00204712} * 365'; pht012853 'round({phv00519795} * 365)'"
    ]
+  },
+  "5.11": {
+   "JHS": [
+    "JHS-ingest/afib.yaml | Condition@pht008725:phv00400967 | participant / visit id seed: visit ids on pht008725 key each row on {phv00400852} (TIME) as well as the participant -- one Visit per row, not per participant (# block(s))"
+   ]
   }
  }
 }

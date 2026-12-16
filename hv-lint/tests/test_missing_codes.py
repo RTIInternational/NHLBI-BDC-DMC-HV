@@ -35,7 +35,8 @@ def _39(mappings, counts, codes=YN, missing=frozenset(), filter_rows=None, **slo
     f = vs.check_value_mappings_completeness(
         {"class_derivations": {"Condition": cls_def}}, 0, "CARDIA-ingest/x.yaml", detail, stats,
         css.DetailIndex.from_records(detail.records), missing)
-    return [(x.severity, x.message) for x in f if x.check == "3.9" and "'M'" in x.message]
+    return [(x.severity, x.message) for x in f if x.check == "3.9"
+            and ("'M'" in x.message or "'T'" in x.message)]
 
 
 COUNTS = {"2": 168, "1": 164, "M": 3}
@@ -88,5 +89,21 @@ def test_a_malformed_file_raises(tmp_path, text):
         _missing_codes.load(p)
 
 
-def test_an_absent_file_is_an_empty_list(tmp_path):
-    assert _missing_codes.load(tmp_path / "none.yaml") == {}
+def test_an_absent_file_raises(tmp_path):
+    with pytest.raises(ValueError, match="not found"):
+        _missing_codes.load(tmp_path / "none.yaml")
+
+
+def test_a_cohort_listed_twice_raises(tmp_path):
+    p = tmp_path / "missing_codes.yaml"
+    entry = "  - {code: M, evidence: x, ruling: y}\n"
+    p.write_text("CARDIA:\n" + entry + "cardia:\n" + entry, encoding="utf-8")
+    with pytest.raises(ValueError, match="twice"):
+        _missing_codes.load(p)
+
+
+def test_an_uncoded_variable_is_never_overridden():
+    """ARIC holds T/F (True/False) in 149 uncoded variables: a dropped T there is real data."""
+    tf = {"T": 33, "F": 19}
+    listed = _39({"F": "ABSENT"}, tf, codes={}, missing=frozenset({"T"}))
+    assert listed == _39({"F": "ABSENT"}, tf, codes={})

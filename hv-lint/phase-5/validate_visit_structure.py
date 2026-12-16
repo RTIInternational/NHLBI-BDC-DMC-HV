@@ -1448,10 +1448,13 @@ def check_5_8_collection_interval(
 
     dbGaP's "Collected in" is sometimes narrower than the data. A variable whose var_report
     non-null n (``nonnull``) equals its table's row count -- the n of the table's participant-ID
-    variable, which every row carries -- has a value on every row, so the uncollected phases are
-    not null: the mismatch is reported at INFO, not at its severity below. A table with no
-    participant-ID n, or a run with no ``nonnull``, exempts nothing. n counts a fill as a value,
-    so the INFO says to check that the value at those phases is real.
+    variable, which every row carries -- has a value on every row of its table. When the table
+    also holds rows at the uncovered phases (another of its variables was collected there), the
+    variable is not null at them, and the mismatch is reported at INFO, not at its severity
+    below. Not on a single-phase table: there a complete variable under the wrong label is
+    exactly the defect. Not for a PHV that feeds a Condition's status, where a fill is what the
+    severities below judge. A table with no participant-ID n, or a run with no ``nonnull``,
+    exempts nothing. n counts a fill as a value, so the INFO says to check the value is real.
 
     Severity:
         CRITICAL -- Condition class mismatch whose status is written with a value the source did
@@ -1464,6 +1467,12 @@ def check_5_8_collection_interval(
     findings: list[Finding] = []
     intervals = [(v or {}).get("coll_interval") for v in detail_index.values()]
     rows_of = _table_rows(detail_index, nonnull, ids) if nonnull else {}
+    # pht -> the phases any of its variables was collected at: a table with rows at a phase
+    collected_by_pht: dict[str, set[str]] = {}
+    for rec in detail_index.values():
+        ph = parse_coll_interval_phases((rec or {}).get("coll_interval")) if rec else None
+        if ph and rec.get("pht"):
+            collected_by_pht.setdefault(rec["pht"], set()).update(ph)
     vocabularies: dict[str, set[str]] = {}
     unjudged: dict[str, set[str]] = {}       # cohort -> labels that name no phase
 
@@ -1528,7 +1537,12 @@ def check_5_8_collection_interval(
                     uncovered_str = ", ".join(sorted(uncovered))
 
                     rows = rows_of.get(detail.get("pht"))
-                    if rows and nonnull and nonnull.get(phv) == rows:
+                    table_phases = expand_ci_phases(
+                        collected_by_pht.get(detail.get("pht"), set()), sub)
+                    feeds_status = is_condition and phv in str(
+                        (class_def.get("slot_derivations") or {}).get("condition_status", ""))
+                    if (rows and nonnull and nonnull.get(phv) == rows
+                            and uncovered <= table_phases and not feeds_status):
                         findings.append(Finding(
                             file=rel_path, block=idx, check="5.8", severity="INFO",
                             message=(
@@ -1718,6 +1732,8 @@ _NOT_PARTICIPANT_TOKENS = frozenset({
     "sample", "samp", "sampid", "sampleid", "family", "famid", "vial", "analyte",
     "cohort", "type", "idtype", "group", "visit", "exam",
 })
+#: Tokens of a code that can never be a per-row visit key (5.11 b'). A visit or exam number can.
+_CODE_TOKENS = _NOT_PARTICIPANT_TOKENS - {"visit", "exam"}
 
 
 def _tokens(text: str) -> set[str]:
@@ -1815,9 +1831,10 @@ def check_5_11_participant_seed(
       (b) a visit seed set that does not contain the participant seed set at the same level (the
           participant is inherited from the enclosing class when a nested one has none);
       (b') a visit seed beyond the participant seed -- a per-row key, for one Visit per contact on
-          a table with several rows per participant -- that is itself a participant ID, or is a
-          variable of another table than the class's own. An accepted per-row key is reported
-          once per table and key at INFO;
+          a table with several rows per participant -- that is itself a participant ID, is a
+          variable of another table than the class's own, or reads as a code (sample, family,
+          cohort, type, group: FHS idtype). An accepted per-row key is a WARNING once per table
+          and key, so each new one is reviewed into the baseline;
       (c) an unqualified seed linkml-map cannot read bare (``bare_reference_problem``, the rule
           3.5 applies: only the class's own or inherited table), so participant and visit are
           emitted empty or the row raises.
@@ -1894,6 +1911,9 @@ def check_5_11_participant_seed(
                         reasons.append(f"visit seed {label} keys rows of another table than "
                                        f"this class's {own_table}: a per-row key must come from "
                                        f"the rows the class reads")
+                    elif (_tokens(name) | _tokens(desc)) & _CODE_TOKENS:
+                        reasons.append(f"visit seed {label} is a code (sample, family, cohort, "
+                                       f"type or group), not a per-row contact key")
                     else:
                         per_row.setdefault((pht, seed.phv), (rel, idx, name, set()))[3].add(
                             (rel, idx))
@@ -1916,11 +1936,12 @@ def check_5_11_participant_seed(
                     file=rel, block=idx, check="5.11", severity="ERROR",
                     message=f"participant / visit id seed: {reason}",
                 ))
-    # Per-row keying is accepted, not silent: one INFO per table and key, so a Visit split per
-    # row is visible. Nothing here checks that the key really varies per contact.
+    # Per-row keying is accepted, not silent: one WARNING per table and key, so every new key
+    # needs a reviewed baseline row. Nothing here checks that the key varies per contact, so an
+    # INFO would let a wrong key (a measurement value) pass unseen.
     for (pht, phv), (rel, idx, name, sites) in sorted(per_row.items(), key=lambda kv: kv[1][:2]):
         findings.append(Finding(
-            file=rel, block=idx, check="5.11", severity="INFO",
+            file=rel, block=idx, check="5.11", severity="WARNING",
             message=(f"participant / visit id seed: visit ids on {pht} key each row on {{{phv}}} "
                      f"({name}) as well as the participant -- one Visit per row, not per "
                      f"participant ({len(sites)} block(s))")))

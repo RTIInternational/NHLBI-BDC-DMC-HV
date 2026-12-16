@@ -407,8 +407,8 @@ def check_value_mappings_completeness(
     """Check 3.9: values the source holds that ``value_mappings`` drops (silent data loss).
 
     ``missing_codes`` are the cohort's owner-approved unlabelled missing codes
-    (``_missing_codes``): such a code, on a variable whose dbGaP codes do not label it, is read
-    as a labelled missing code.
+    (``_missing_codes``): such a code, on a coded variable whose dbGaP codes do not label it, is
+    read as a labelled missing code. An uncoded variable is never overridden.
 
     The universe is the var_report's OBSERVED values (``stats``); declared codes are a fallback
     capped at WARNING, and a PHV with neither is reported at INFO as not validatable. A declared
@@ -497,7 +497,9 @@ def check_value_mappings_completeness(
             if code in sibling:
                 continue
             res = _value_keys.resolve_key(code, declared, observed)
-            if code in missing_codes and code not in declared:
+            # Only on a coded variable: an uncoded one says nothing about its letters, and ARIC
+            # flags hold T/F (True/False) in 149 uncoded variables.
+            if code in missing_codes and declared and code not in declared:
                 res = _value_keys.KeyLabel("", "Missing (cohort missing code)", "cohort")
             kind = res.kind if res else None
             documented = bool(res and res.documented)

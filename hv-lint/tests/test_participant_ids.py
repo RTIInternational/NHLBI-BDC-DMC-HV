@@ -252,8 +252,29 @@ def test_511_a_per_row_key_from_the_own_table_is_accepted_and_reported_once(tmp_
     expr = _V + 'str({phv00000001}) + ":NEW AFU:" + str({phv00000904}))'
     path = _write(tmp_path, "x.yaml", [_per_row_block(expr), _per_row_block(expr)])
     f = vvs.check_5_11_participant_seed([path], tmp_path, _per_row_detail())
-    assert [(x.check, x.severity) for x in f] == [("5.11", "INFO")]
+    assert [(x.check, x.severity) for x in f] == [("5.11", "WARNING")]
     assert "phv00000904" in f[0].message and "2 block(s)" in f[0].message
+
+
+def test_511_fhs_idtype_as_a_per_row_key_errors(tmp_path):
+    """FHS idtype is the cohort code, the case 5.11 exists for: never a per-row key."""
+    b = case("fhs_albumin_bld_b0")
+    (cls,) = b["class_derivations"].values()
+    pht = cls["populated_from"]
+    idtype = next(p for p, r in fhs_detail().items()
+                  if r.get("pht") == pht and (r.get("name") or "").casefold() == "idtype")
+    visit = cls["slot_derivations"]["associated_visit"]
+    visit["expr"] = visit["expr"].replace(" + ", f" + str({{{idtype}}}) + ", 1)
+    f = _511(tmp_path, b)
+    assert [x.severity for x in f] == ["ERROR"] and "is a code" in f[0].message
+
+
+def test_511_a_measurement_as_a_per_row_key_is_a_warning_to_review(tmp_path):
+    d = _per_row_detail()
+    d["phv00000906"] = {"name": "SBP", "pht": "pht000001", "description": "Systolic pressure"}
+    expr = _V + 'str({phv00000001}) + ":NEW AFU:" + str({phv00000906}))'
+    f = _511_novel(tmp_path, _per_row_block(expr), d)
+    assert [x.severity for x in f] == ["WARNING"]
 
 
 def test_511_a_per_row_key_without_the_participant_seed_still_errors(tmp_path):

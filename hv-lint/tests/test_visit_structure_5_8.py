@@ -137,15 +137,19 @@ def test_no_finding_when_the_phase_is_covered_via_the_sub_phase_alias(tmp_path):
 _IDS = vvs.ParticipantIds("sid", frozenset({"pht000001"}))
 
 
-def _every_row(tmp_path, nonnull):
+def _every_row(tmp_path, nonnull, *, table_phases="Collected in: P1 P2 P3",
+               cls="MeasurementObservation", slot="value_string"):
     phv = "phv00568802"
     case_expr = 'case((eq({phv00000002}, 1), "COPDGene P1"))'
-    yaml_file = _write_transform_file(tmp_path, "COPDGene", "MeasurementObservation", phv,
-                                      case_expr)
+    yaml_file = _write_transform_file(tmp_path, "COPDGene", cls, phv, case_expr)
+    yaml_file.write_text(yaml_file.read_text(encoding="utf-8").replace(
+        "value_string:", f"{slot}:"), encoding="utf-8")
     detail_index = {
         phv: {"coll_interval": "Collected in: P2 P3", "name": "days_since_baseline",
               "pht": "pht000001"},
         "phv00000001": {"name": "sid", "pht": "pht000001", "description": "Subject ID"},
+        "phv00000003": {"name": "phase_study", "pht": "pht000001",
+                        "coll_interval": table_phases},
         **VOCAB,
     }
     return vvs.check_5_8_collection_interval([yaml_file], tmp_path, detail_index, nonnull, _IDS)
@@ -174,3 +178,21 @@ def test_table_rows_reads_the_participant_id_n():
               "phv3": {"name": "y", "pht": "pht2"}}
     ids = vvs.ParticipantIds("sid", frozenset({"pht1"}))
     assert vvs._table_rows(detail, {"phv1": 10, "phv2": 12, "phv3": 50}, ids) == {"pht1": 10}
+
+
+def test_a_complete_variable_on_a_table_without_rows_at_the_phase_stays_an_error(tmp_path):
+    """A single-phase (P2/P3) table read under a P1 label is the wrong-label defect itself."""
+    (f,) = _every_row(tmp_path, {"phv00568802": 22022, "phv00000001": 22022},
+                      table_phases="Collected in: P2 P3")
+    assert f.severity == "ERROR"
+
+
+def test_a_complete_variable_feeding_a_condition_status_keeps_its_severity(tmp_path):
+    """The Condition severities judge a fill reaching the status; the every-row test does not."""
+    (f,) = _every_row(tmp_path, {"phv00568802": 22022, "phv00000001": 22022}, cls="Condition",
+                      slot="condition_status")
+    assert f.severity != "INFO"
+    # the same variable on a Condition slot other than the status is exempted
+    (g,) = _every_row(tmp_path / "b", {"phv00568802": 22022, "phv00000001": 22022},
+                      cls="Condition")
+    assert g.severity == "INFO"
