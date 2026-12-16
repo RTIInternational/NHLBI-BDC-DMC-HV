@@ -1,0 +1,142 @@
+# A small BDC-HM look-alike for the checker's tests: the same shapes as bdchm.yaml (is_a, slots,
+# attributes, slot_usage, CURIE- and name-keyed enums, include / inherits / reachable_from), with a
+# handful of values. Not the model: tests that need the real schema fetch the pinned ref.
+id: https://w3id.org/bdchm
+name: bdchm
+default_range: string
+prefixes:
+  OMOP: https://athena.ohdsi.org/search-terms/terms/
+  MONDO: http://purl.obolibrary.org/obo/MONDO_
+  OBA: http://purl.obolibrary.org/obo/OBA_
+  rxnorm: https://bioregistry.io/rxnorm:/
+classes:
+  Entity:
+    abstract: true
+    slots: [id]
+  Participant:
+    is_a: Entity
+  Visit:
+    is_a: Entity
+  Person:
+    is_a: Entity
+    attributes:
+      vital_status: {range: VitalStatusEnum}
+      age_at_death: {range: integer}
+  Demography:
+    is_a: Entity
+    slots: [associated_participant]
+    attributes:
+      sex: {range: SexEnum}
+  Condition:
+    is_a: Entity
+    slots: [associated_participant]
+    attributes:
+      condition_concept: {range: ConditionConceptEnum, required: true}
+      condition_status: {range: HistoricalStatusEnum, required: true}
+  Procedure:
+    is_a: Entity
+    attributes:
+      procedure_concept: {range: ProcedureConceptEnum, required: true}
+  Exposure:
+    is_a: Entity
+    attributes:
+      exposure_status: {range: HistoricalStatusEnum, required: true}
+  DrugExposure:
+    is_a: Exposure
+    attributes:
+      drug_concept: {range: DrugExposureConceptEnum, required: true}
+  Observation:
+    is_a: Entity
+    slots: [associated_participant]
+    attributes:
+      category: {range: string}
+      observation_type: {range: BaseEnum, required: true}
+      value_quantity: {range: Quantity}
+      value_enum: {range: BaseObservationValueEnum}
+      context: {range: Context, multivalued: true}
+    slot_usage:
+      associated_participant: {required: true}
+  MeasurementObservation:
+    is_a: Observation
+    attributes:
+      observation_type: {range: MeasurementObservationTypeEnum, required: true}
+      body_position: {range: BodyPositionEnum}
+  SdohObservation:
+    is_a: Observation
+    slot_usage:
+      category: {range: GravityDomainEnum}
+      observation_type: {range: SdohEnum}
+  ObservationSet:
+    is_a: Entity
+    slots: [observations]
+  MeasurementObservationSet:
+    is_a: ObservationSet
+    slot_usage:
+      observations: {range: MeasurementObservation}
+  Quantity:
+    attributes:
+      value_decimal: {range: decimal}
+      unit: {range: UnitOfMeasurementEnum}
+  Context:
+    attributes:
+      activity: {range: Activity, required: true}
+      relative_timing: {range: RelativeTimingEnum}
+  Activity:
+    attributes:
+      activity_type: {range: ActivityTypeEnum}
+      time_duration: {range: Quantity}
+slots:
+  id: {identifier: true, range: uriorcurie}
+  associated_participant: {range: Participant}
+  observations: {range: Observation, multivalued: true}
+enums:
+  BaseEnum: {}
+  VitalStatusEnum:
+    permissible_values:
+      OMOP:4230556: {title: ALIVE, meaning: OMOP:4230556}
+      OMOP:434489: {title: DEAD, meaning: OMOP:434489}
+  SexEnum:
+    permissible_values:
+      OMOP:8507: {title: MALE, meaning: OMOP:8507}
+      OMOP:8532: {title: FEMALE, meaning: OMOP:8532}
+  MondoHumanDiseaseEnum:
+    include:
+      - concepts: [OMOP:4102124]
+      - reachable_from: {source_ontology: obo:mondo}
+  ConditionConceptEnum:
+    inherits: [MondoHumanDiseaseEnum]
+  StatusEnum:
+    permissible_values: {PRESENT: {}, ABSENT: {}, UNKNOWN: {}}
+  HistoricalStatusEnum:
+    inherits: [StatusEnum]
+    include:
+      - permissible_values: {HISTORICAL: {}}
+  ProcedureConceptEnum:
+    permissible_values:
+      OMOP:4184832: {meaning: OMOP:4184832}
+  DrugExposureConceptEnum:
+    reachable_from: {source_ontology: bioregistry:rxnorm}
+  MeasurementObservationTypeEnum:
+    permissible_values:
+      OBA:2050068: {meaning: OBA:2050068}
+      OMOP:3004249: {meaning: OMOP:3004249}
+      OMOP:3012888: {meaning: OMOP:3012888}
+  BodyPositionEnum:
+    permissible_values:
+      SITTING_POSITION: {meaning: OMOP:4142787}
+  RelativeTimingEnum:
+    permissible_values: {AFTER: {}, BEFORE: {}}
+  ActivityTypeEnum:
+    permissible_values: {FASTING: {}, BRONCHODILATOR_MEDICATION_USE: {}}
+  SdohEnum:
+    permissible_values:
+      OMOP:4022643: {title: EDUCATIONAL_ATTAINMENT, meaning: OMOP:4022643}
+  SmokingStatusObservationTypeEnum:
+    permissible_values:
+      OMOP:40766945: {title: CURRENT_SMOKER, meaning: OMOP:40766945}
+  BaseObservationValueEnum:
+    inherits: [SmokingStatusObservationTypeEnum]
+  GravityDomainEnum:
+    permissible_values: {EDUCATION_ACCESS: {}}
+  UnitOfMeasurementEnum:
+    reachable_from: {source_ontology: UCUM}
