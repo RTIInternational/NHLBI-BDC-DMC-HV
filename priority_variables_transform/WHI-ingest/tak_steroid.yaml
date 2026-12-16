@@ -6,7 +6,7 @@
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00169602}) + ":WHI")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00169602}) + ":WHI MAIN 44")'
+          expr: "case(({phv00169603} == 1, uuid5('https://w3id.org/bdchm/Visit', str({phv00169602}) + ':WHI SCREENING')), (True, None))"
         drug_concept:
           value: VANDF:HS051
         exposure_provenance:

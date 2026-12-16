@@ -22,6 +22,29 @@
           value: ONESELF
 - class_derivations:
     Condition:
+      populated_from: pht001569
+      filter_rows: "str({phv00112992}) in ['1', '8']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00112975}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00112975}) + ":CARDIA YEAR 0")'
+        condition_concept:
+          value: MONDO:0005044
+        condition_status:
+          populated_from: phv00112992
+          value_mappings:
+            '1': ABSENT
+            '8': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
       populated_from: pht001606
       filter_rows: "{phv00114387} == 5 or {phv00114385} == 2"
       slot_derivations:
@@ -44,8 +67,31 @@
           value: ONESELF
 - class_derivations:
     Condition:
+      populated_from: pht001601
+      filter_rows: "str({phv00114340}) in ['1', '8']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00114324}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00114324}) + ":CARDIA YEAR 2")'
+        condition_concept:
+          value: MONDO:0005044
+        condition_status:
+          populated_from: phv00114340
+          value_mappings:
+            '1': ABSENT
+            '8': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
       populated_from: pht001656
-      filter_rows: "str({phv00115424}) in ['1', '2', '8', 'M']"
+      filter_rows: "str({phv00115424}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115423}) + ":CARDIA")'
@@ -61,7 +107,6 @@
             '1': ABSENT
             '2': PRESENT
             '8': UNKNOWN
-            'M': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -72,7 +117,7 @@
 - class_derivations:
     Condition:
       populated_from: pht001715
-      filter_rows: "str({phv00116954}) in ['1', '2', '8', 'M']"
+      filter_rows: "str({phv00116954}) in ['1', '2', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
@@ -88,7 +133,6 @@
             '1': ABSENT
             '2': PRESENT
             '8': UNKNOWN
-            'M': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -99,14 +143,20 @@
 - class_derivations:
     Condition:
       populated_from: pht001749
-      filter_rows: "str({phv00117935}) in ['1', '2', '8', 'M']"
+      filter_rows: "str({phv00117935}) in ['1', '2', '8']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117898}) + ":CARDIA")'
         age_at_condition_start:
-          expr: case(({phv00117935} == 2, {phv00117936} * 365))
+          expr: round(case(({phv00117935} == 2, {phv00117936} * 365)))
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + {phv00117924} * 30.4375)"
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117898}) + ":CARDIA YEAR 7")'
+          expr: 'case(({phv00117924} is not None and str({phv00117924}) != '''', uuid5("https://w3id.org/bdchm/Visit", str({phv00117898}) + ":CARDIA FOLLOW-UP MONTH 96")))'
         condition_concept:
           value: MONDO:0005044
         condition_status:
@@ -115,7 +165,6 @@
             '1': ABSENT
             '2': PRESENT
             '8': UNKNOWN
-            'M': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -179,11 +228,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "{phv00121369} == 2 or {phv00121371} == 2 or {phv00121372} == 2"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00121257}) + ":CARDIA MEDICAL HISTORY")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: MONDO:0005044
         condition_status:
@@ -199,11 +252,15 @@
     Condition:
       populated_from: pht001869
       filter_rows: "str({phv00121370}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121257}) + ":CARDIA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00121257}) + ":CARDIA MEDICAL HISTORY")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121453}), 'FU'), substr(str({phv00121453}), 2) * 30.4375), (startswith(str({phv00121453}), 'YR'), substr(str({phv00121453}), 2) * 365.25)))"
         condition_concept:
           value: MONDO:0005044
         condition_status:
@@ -221,11 +278,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "{phv00121588} == 2 or {phv00121590} == 2 or {phv00121591} == 2 or {phv00121592} == 2"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00121473}) + ":CARDIA MEDICAL HISTORY")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: MONDO:0005044
         condition_status:
@@ -241,11 +302,15 @@
     Condition:
       populated_from: pht001871
       filter_rows: "str({phv00121589}) in ['2']"
+      joins:
+        pht001559:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00121473}) + ":CARDIA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00121473}) + ":CARDIA MEDICAL HISTORY")'
+        age_at_condition_report:
+          expr: "round({pht001559.phv00112421} * 365 + case((startswith(str({phv00121677}), 'FU'), substr(str({phv00121677}), 2) * 30.4375), (startswith(str({phv00121677}), 'YR'), substr(str({phv00121677}), 2) * 365.25)))"
         condition_concept:
           value: MONDO:0005044
         condition_status:

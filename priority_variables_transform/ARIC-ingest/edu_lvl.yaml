@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht004063
+      filter_rows: "{phv00204745} is not None and str({phv00204745}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'

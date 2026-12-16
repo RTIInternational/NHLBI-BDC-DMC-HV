@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001849
+      filter_rows: "{phv00120678} is not None and str({phv00120678}) != '' and str({phv00120678}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00120674}) + ":CARDIA")'
@@ -20,11 +21,14 @@
                 value_decimal:
                   populated_from: phv00120678
                   expr: "None if str({phv00120678}) in ('M', 'L', 'H', '') else float({phv00120678}) * 10"
+                operator:
+                  expr: 'case(({phv00120677} == 1, "LESS_THAN"))'
                 unit:
                   value: "mg/L"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001803
+      filter_rows: "{phv00119618} is not None and str({phv00119618}) != '' and str({phv00119618}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119617}) + ":CARDIA")'

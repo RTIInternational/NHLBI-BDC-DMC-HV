@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008792
+      filter_rows: "{phv00404253} is not None and str({phv00404253}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00404241}) + ":JHS")'
@@ -24,6 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008729
+      filter_rows: "{phv00401136} is not None and str({phv00401136}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -47,6 +49,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008741
+      filter_rows: "{phv00401720} is not None and str({phv00401720}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401710}) + ":JHS")'
@@ -70,6 +73,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008731
+      filter_rows: "{phv00401427} is not None and str({phv00401427}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
@@ -93,6 +97,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008730
+      filter_rows: "{phv00401322} is not None and str({phv00401322}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
@@ -116,6 +121,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001945
+      filter_rows: "{phv00125933} is not None and str({phv00125933}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00125925}) + ":JHS")'
@@ -138,30 +144,8 @@
                   value: "mg/dL"
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht008734
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401565}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401565}) + ":JHS Exam 3")'
-        age_at_observation:
-          expr: "{phv00401572} * 365"
-        observation_type:
-          value: OBA:VT0002644
-        method_type:
-          value: "blood assay"
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht008734
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00401579
-                unit:
-                  value: "mg/dL"
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht008742
+      filter_rows: "{phv00401739} is not None and str({phv00401739}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401725}) + ":JHS")'
@@ -185,6 +169,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008748
+      filter_rows: "{phv00402740} is not None and str({phv00402740}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402732}) + ":JHS")'
