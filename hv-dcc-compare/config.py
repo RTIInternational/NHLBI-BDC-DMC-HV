@@ -1177,13 +1177,15 @@ BDC_MEASUREMENT_MAP: dict[str, dict] = {
         "plausible_lo": 0.0,
         "plausible_hi": 500.0,
     },
-    "OMOP:4284103": {
+    "OBA:2100050": {
         "topmed_var": "icam1_1",
         "bdc_label": "ICAM1",
         "var_type": "continuous",
         "unit": "ng/mL",
         "plausible_lo": 0.0,
         "plausible_hi": 2000.0,
+        # Extracts made before the BDC-HM OBA switch carry OMOP:4284103.
+        "aliases": ["OMOP:4284103"],
     },
     # ── Sleep ─────────────────────────────────────────────────────────────────
     "OBA:2040171": {
@@ -1473,7 +1475,7 @@ _OTHER_COHORT_MEASUREMENT_VISITS: dict[str, dict[str, list[str]]] = {
     "CARDIA": {
         "OMOP:4208414": ["CARDIA YEAR 15"],  # crp_1.json: "Year 15/Exam 6"
         "OBA:2052890": ["CARDIA YEAR 15"],   # il6_1.json: "Year 15/Exam 6"
-        "OMOP:4284103": ["CARDIA YEAR 5"],   # icam1_1.json: "Year 5/Exam 3"
+        "OBA:2100050": ["CARDIA YEAR 5"],   # icam1_1.json: "Year 5/Exam 3"
         "OBA:2040171": ["CARDIA YEAR 15"],   # sleep_duration_1.json: "Year 15"
     },
     "CHS": {
