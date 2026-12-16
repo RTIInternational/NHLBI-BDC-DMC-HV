@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008729
+      filter_rows: "{phv00401250} is not None and str({phv00401250}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
@@ -18,6 +19,6 @@
               populated_from: pht008729
               slot_derivations:
                 value_decimal:
-                  expr: "{phv00401250} * 7"
+                  expr: "{phv00401250}"
                 unit:
-                  value: "{#}/wk"
+                  value: "{#}/d"

@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000395
+      filter_rows: "{phv00055263} is not None and str({phv00055263}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
@@ -23,33 +24,8 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht002889
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00172159}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00172159}) + ":" + case(({phv00172160} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00172160} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00172160} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
-        age_at_observation:
-          expr: '{pht003099.phv00177932} * 365'  
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht002889
-              slot_derivations:
-                value_decimal:
-                  expr: 'case(
-                           ({phv00172176} > 16.0, {phv00172176}),
-                           ({phv00172201} == 1, None)
-                        )'
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht004801
+      filter_rows: "{phv00227018} is not None and str({phv00227018}) != '' and str({phv00227018}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227012}) + ":FHS")'
@@ -73,64 +49,8 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht004802
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227023}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00227023}) + ":" + case(({phv00227024} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00227024} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
-        age_at_observation:
-          expr: case(({phv00227024} == 1, {pht003099.phv00177946} * 365), ({phv00227024} == 7, {pht003099.phv00177936} * 365))
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004802
-              slot_derivations:
-                value_decimal:
-                  expr: case(({phv00227059} > 16.0, {phv00227059}),({phv00227068}
-                    == 1, None))
-                unit:
-                  value: mg/dL
-        range_low:
-          class_derivations:
-          - Quantity:
-              populated_from: pht004802
-              slot_derivations:
-                value_decimal:
-                  value: '16'
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht005143
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00255339}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00255339}) + ":" + case(({phv00255340} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 1''), ({phv00255340} == ''72'', ''FHS OMNI 2 EXAM 1''), (True, ''FHS UNKNOWN VISIT'')))'
-        age_at_observation:
-          expr: '{pht003099.phv00177930} * 365'  
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht005143
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00255345
-                  missing_values: ['.']
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht006010
+      filter_rows: "{phv00275405} is not None and str({phv00275405}) != '' and str({phv00275405}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275400}) + ":FHS")'
@@ -154,31 +74,8 @@
                   value: mg/dL
 - class_derivations:
     MeasurementObservation:
-      populated_from: pht006011
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275410}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275410}) + ":FHS OMNI 1 EXAM 3")'
-        age_at_observation:
-          expr: '{pht003099.phv00177934} * 365'
-        observation_type:
-          value: OMOP:4041720
-        method_type:
-          value: fasted for minimum 12 hrs
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht006011
-              slot_derivations:
-                value_decimal:
-                  populated_from: phv00275414
-                  missing_values: ['.']
-                unit:
-                  value: mg/dL
-- class_derivations:
-    MeasurementObservation:
       populated_from: pht006026
+      filter_rows: "{phv00277040} is not None and str({phv00277040}) != '' and str({phv00277040}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00277015}) + ":FHS")'
@@ -203,6 +100,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006026
+      filter_rows: "{phv00277041} is not None and str({phv00277041}) != '' and str({phv00277041}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00277015}) + ":FHS")'
@@ -227,6 +125,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00544810} is not None and str({phv00544810}) != '' and str({phv00544810}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -251,6 +150,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00544811} is not None and str({phv00544811}) != '' and str({phv00544811}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -275,6 +175,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00544812} is not None and str({phv00544812}) != '' and str({phv00544812}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -299,6 +200,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00544813} is not None and str({phv00544813}) != '' and str({phv00544813}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -323,6 +225,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00544814} is not None and str({phv00544814}) != '' and str({phv00544814}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -347,6 +250,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369935} is not None and str({phv00369935}) != '' and str({phv00369935}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -371,6 +275,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369936} is not None and str({phv00369936}) != '' and str({phv00369936}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -395,6 +300,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369937} is not None and str({phv00369937}) != '' and str({phv00369937}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -419,6 +325,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369938} is not None and str({phv00369938}) != '' and str({phv00369938}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -443,6 +350,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369939} is not None and str({phv00369939}) != '' and str({phv00369939}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -467,6 +375,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369940} is not None and str({phv00369940}) != '' and str({phv00369940}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -491,6 +400,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369941} is not None and str({phv00369941}) != '' and str({phv00369941}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -515,6 +425,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369942} is not None and str({phv00369942}) != '' and str({phv00369942}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -539,6 +450,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht007777
+      filter_rows: "{phv00369943} is not None and str({phv00369943}) != '' and str({phv00369943}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00369651}) + ":FHS")'
@@ -563,6 +475,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009755
+      filter_rows: "{phv00423781} is not None and str({phv00423781}) != '' and str({phv00423781}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423778}) + ":FHS")'
@@ -587,6 +500,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00423914} is not None and str({phv00423914}) != '' and str({phv00423914}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -611,6 +525,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00423915} is not None and str({phv00423915}) != '' and str({phv00423915}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -635,6 +550,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00423916} is not None and str({phv00423916}) != '' and str({phv00423916}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -659,6 +575,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht009761
+      filter_rows: "{phv00423917} is not None and str({phv00423917}) != '' and str({phv00423917}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423868}) + ":FHS")'
@@ -683,6 +600,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
+      filter_rows: "{phv00007973} is not None and str({phv00007973}) != '' and str({phv00007973}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -707,6 +625,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000013
+      filter_rows: "{phv00001582} is not None and str({phv00001582}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
@@ -734,6 +653,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000013
+      filter_rows: "{phv00001589} is not None and str({phv00001589}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'

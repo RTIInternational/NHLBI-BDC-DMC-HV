@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000742
+      filter_rows: "{phv00071897} is not None and str({phv00071897}) != '' and str({phv00071897}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00071899}) + ":FHS")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{pht003099.phv00177944} * 365'
         observation_type:
-          value: OMOP:4184637
+          value: OBA:2100049
         method_type:
           value: 'blood assay'
         value_quantity:
@@ -25,6 +26,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002889
+      filter_rows: "{phv00172163} is not None and str({phv00172163}) != '' and str({phv00172163}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00172159}) + ":FHS")'
@@ -33,7 +35,7 @@
         age_at_observation:
           expr: '{pht003099.phv00177932} * 365' 
         observation_type:
-          value: OMOP:4184637
+          value: OBA:2100049
         method_type:
           value: 'blood assay'
         value_quantity:
@@ -49,6 +51,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004802
+      filter_rows: "{phv00227047} is not None and str({phv00227047}) != '' and str({phv00227047}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227023}) + ":FHS")'
@@ -57,7 +60,7 @@
         age_at_observation:
           expr: case(({phv00227024} == 1, {pht003099.phv00177946} * 365), ({phv00227024} == 7, {pht003099.phv00177936} * 365))
         observation_type:
-          value: OMOP:4184637
+          value: OBA:2100049
         method_type:
           value: 'blood assay'
         value_quantity:
@@ -73,6 +76,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006011
+      filter_rows: "{phv00275420} is not None and str({phv00275420}) != '' and str({phv00275420}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275410}) + ":FHS")'
@@ -81,7 +85,7 @@
         age_at_observation:
           expr: '{pht003099.phv00177934} * 365'
         observation_type:
-          value: OMOP:4184637
+          value: OBA:2100049
         method_type:
           value: 'blood assay'
         value_quantity:

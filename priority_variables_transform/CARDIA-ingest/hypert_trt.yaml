@@ -5,7 +5,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001571
-      filter_rows: "({phv00113154} == 'HBP' and {phv00113155} == 1) or ({phv00113154} == 'HBP' and {phv00113155} == 2) or ({phv00113154} == 'HBP' and {phv00113155} == 'M')"
+      filter_rows: "({phv00113154} == 'HBP' and {phv00113155} == 1) or ({phv00113154} == 'HBP' and {phv00113155} == 2)"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113153}) + ":CARDIA")'
@@ -16,4 +16,4 @@
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
-          expr: "case(({phv00113154} == 'HBP' and {phv00113155} == 1, 'ABSENT'), ({phv00113154} == 'HBP' and {phv00113155} == 2, 'PRESENT'), ({phv00113154} == 'HBP' and {phv00113155} == 'M', 'UNKNOWN'))"
+          expr: "case(({phv00113154} == 'HBP' and {phv00113155} == 1, 'ABSENT'), ({phv00113154} == 'HBP' and {phv00113155} == 2, 'PRESENT'))"

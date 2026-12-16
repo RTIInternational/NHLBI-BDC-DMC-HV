@@ -1,13 +1,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002140
+      filter_rows: "{phv00156621} is not None and str({phv00156621}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00156620}) + ":MESA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00156620}) + ":MESA BNP")'
         observation_type:
-          value: OMOP:4189511
+          value: OBA:2045349
         method_type:
           value: "blood assay"
         value_quantity:
@@ -22,13 +23,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002140
+      filter_rows: "{phv00156622} is not None and str({phv00156622}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00156620}) + ":MESA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00156620}) + ":MESA BNP")'
         observation_type:
-          value: OMOP:4189511
+          value: OBA:2045349
         method_type:
           value: "blood assay"
         value_quantity:

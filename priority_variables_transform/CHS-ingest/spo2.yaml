@@ -1,30 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001495
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109768}) + ":CHS YEAR 9")'
-        age_at_observation:
-          expr: '{phv00109855} * 365' 
-        observation_type:
-          value: OBA:2045443
-        value_quantity:
-          class_derivations:
-          - Quantity:
-              populated_from: pht001495
-              slot_derivations:
-                value_concept:
-                  populated_from: phv00110401
-                  value_mappings:
-                    '0': '<90'
-                    '1': '>90'
-                unit:
-                  value: '%'
-- class_derivations:
-    MeasurementObservation:
-      populated_from: pht001495
+      filter_rows: "{phv00110402} is not None and str({phv00110402}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
@@ -48,6 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001495
+      filter_rows: "{phv00110418} is not None and str({phv00110418}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'

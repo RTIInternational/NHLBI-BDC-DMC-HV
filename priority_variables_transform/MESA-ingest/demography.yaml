@@ -14,6 +14,9 @@
         ethnicity:
           populated_from: phv00082641
           value_mappings:
+            '1': OMOP:38003564
+            '2': OMOP:38003564
+            '3': OMOP:38003564
             '4': OMOP:38003563
         race:
           populated_from: phv00082641
@@ -38,87 +41,12 @@
         ethnicity:
           populated_from: phv00084444
           value_mappings:
+            '1': OMOP:38003564
+            '2': OMOP:38003564
+            '3': OMOP:38003564
             '4': OMOP:38003563
         race:
           populated_from: phv00084444
-          value_mappings:
-            '1': OMOP:8527
-            '2': OMOP:8515
-            '3': OMOP:8516
-            '4': OMOP:45877986
-- class_derivations:
-    Demography:
-      populated_from: pht001118
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00085772}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00085772}) + ":MESA CLASSIC EXAM 2")'
-        sex:
-          populated_from: phv00085782
-          value_mappings:
-            '1': OMOP:8507
-            '0': OMOP:8532
-        ethnicity:
-          expr: 'case(({phv00085775} == 4, "OMOP:38003563"),({phv00085776}
-            == 1, "OMOP:38003563"),({phv00085777} == 1, "OMOP:38003563"),({phv00085778}
-            == 1, "OMOP:38003563"),({phv00085779} == 1, "OMOP:38003563"),({phv00085780}
-            == 1, "OMOP:38003563"))'
-        race:
-          populated_from: phv00085775
-          value_mappings:
-            '1': OMOP:8527
-            '2': OMOP:8515
-            '3': OMOP:8516
-            '4': OMOP:45877986
-- class_derivations:
-    Demography:
-      populated_from: pht001119
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086258}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00086258}) + ":MESA CLASSIC EXAM 3")'
-        sex:
-          populated_from: phv00086268
-          value_mappings:
-            '1': OMOP:8507
-            '0': OMOP:8532
-        ethnicity:
-          expr: 'case(({phv00086261} == 4, "OMOP:38003563"),({phv00086262}
-            == 1, "OMOP:38003563"),({phv00086263} == 1, "OMOP:38003563"),({phv00086264}
-            == 1, "OMOP:38003563"),({phv00086265} == 1, "OMOP:38003563"),({phv00086266}
-            == 1, "OMOP:38003563"))'
-        race:
-          populated_from: phv00086261
-          value_mappings:
-            '1': OMOP:8527
-            '2': OMOP:8515
-            '3': OMOP:8516
-            '4': OMOP:45877986
-- class_derivations:
-    Demography:
-      populated_from: pht001120
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086726}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00086726}) + ":MESA CLASSIC EXAM 4")'
-        sex:
-          populated_from: phv00086736
-          value_mappings:
-            '1': OMOP:8507
-            '0': OMOP:8532
-        ethnicity:
-          expr: 'case(({phv00086729} == 4, "OMOP:38003563"),
-                      ({phv00086730} == 1, "OMOP:38003563"),
-                      ({phv00086731} == 1, "OMOP:38003563"),
-                      ({phv00086732} == 1, "OMOP:38003563"),
-                      ({phv00086733} == 1, "OMOP:38003563"),
-                      ({phv00086734} == 1, "OMOP:38003563")
-                )'
-        race:
-          populated_from: phv00086729
           value_mappings:
             '1': OMOP:8527
             '2': OMOP:8515
@@ -148,30 +76,6 @@
             '4': OMOP:45877986
 - class_derivations:
     Demography:
-      populated_from: pht003086
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00174584}) + ":MESA AIR EXAM 5")'
-        sex:
-          populated_from: phv00174586
-          value_mappings:
-            '1': OMOP:8507
-            '0': OMOP:8532
-        ethnicity:
-          populated_from: phv00174585
-          value_mappings:
-            '4': OMOP:38003563
-        race:
-          populated_from: phv00174585
-          value_mappings:
-            '1': OMOP:8527
-            '2': OMOP:8515
-            '3': OMOP:8516
-            '4': OMOP:45877986
-- class_derivations:
-    Demography:
       populated_from: pht003087
       slot_derivations:
         associated_participant:
@@ -190,12 +94,18 @@
           expr: 'case(({phv00175941} == 4, "OMOP:38003563"),
                       ({phv00175855} == 4, "OMOP:38003563"),
                       ({phv00175876} == 4, "OMOP:38003563"),
-                      ({phv00175941} == 4, "OMOP:38003563"))'
+                      ({phv00175941} == 4, "OMOP:38003563"),
+                      ({phv00175941} == 3, "OMOP:38003564"),
+                      ({phv00175855} == 3, "OMOP:38003564"),
+                      ({phv00175876} == 3, "OMOP:38003564"))'
         race:
           expr: 'case(({phv00175941} == 3, "OMOP:8516"),
                       ({phv00175855} == 3, "OMOP:8516"),
                       ({phv00175876} == 3, "OMOP:8516"),
-                      ({phv00175941} == 3, "OMOP:8516"))'
+                      ({phv00175941} == 3, "OMOP:8516"),
+                      ({phv00175941} == 4, "OMOP:45877986"),
+                      ({phv00175855} == 4, "OMOP:45877986"),
+                      ({phv00175876} == 4, "OMOP:45877986"))'
 - class_derivations:
     Demography:
       populated_from: pht003088
@@ -208,55 +118,9 @@
           populated_from: phv00175967
           value_mappings:
             Hispanic: OMOP:38003563
+            Black: OMOP:38003564
         race:
           populated_from: phv00175967
           value_mappings:
             Black: OMOP:8516
-- class_derivations:
-    Demography:
-      populated_from: pht003091
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00176007}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00176007}) + ":MESA CLASSIC EXAM 5")'
-        sex:
-          populated_from: phv00176009
-          value_mappings:
-            '1': OMOP:8507
-            '0': OMOP:8532
-        ethnicity:
-          populated_from: phv00176008
-          value_mappings:
-            '4': OMOP:38003563
-        race:
-          populated_from: phv00176008
-          value_mappings:
-            '1': OMOP:8527
-            '2': OMOP:8515
-            '3': OMOP:8516
-            '4': OMOP:45877986
-- class_derivations:
-    Demography:
-      populated_from: pht004326
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00219018}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00219018}) + ":MESA STRESS")'
-        sex:
-          populated_from: phv00219022
-          value_mappings:
-            '1': OMOP:8507
-            '0': OMOP:8532
-        ethnicity:
-          populated_from: phv00219021
-          value_mappings:
-            '4': OMOP:38003563
-        race:
-          populated_from: phv00219021
-          value_mappings:
-            '1': OMOP:8527
-            '2': OMOP:8515
-            '3': OMOP:8516
-            '4': OMOP:45877986
+            Hispanic: OMOP:45877986

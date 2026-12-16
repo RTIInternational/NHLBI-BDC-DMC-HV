@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205297} is not None and str({phv00205297}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -18,20 +19,21 @@
                 value_decimal:
                   populated_from: phv00205297
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205295} is not None and str({phv00205295}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -49,20 +51,21 @@
                 value_decimal:
                   populated_from: phv00205295
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205298} is not None and str({phv00205298}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -80,20 +83,21 @@
                 value_decimal:
                   populated_from: phv00205298
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205080} is not None and str({phv00205080}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -111,20 +115,21 @@
                 value_decimal:
                   populated_from: phv00205080
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205205} is not None and str({phv00205205}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -142,20 +147,21 @@
                 value_decimal:
                   populated_from: phv00205205
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "str({phv00205075}) in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -173,20 +179,21 @@
                 value_decimal:
                   populated_from: phv00205075
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205079} is not None and str({phv00205079}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -204,20 +211,21 @@
                 value_decimal:
                   populated_from: phv00205079
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205084} is not None and str({phv00205084}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -235,20 +243,21 @@
                 value_decimal:
                   populated_from: phv00205084
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205074} is not None and str({phv00205074}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -266,20 +275,21 @@
                 value_decimal:
                   populated_from: phv00205074
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205301} is not None and str({phv00205301}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -297,20 +307,21 @@
                 value_decimal:
                   populated_from: phv00205301
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205203} is not None and str({phv00205203}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -328,20 +339,21 @@
                 value_decimal:
                   populated_from: phv00205203
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205197} is not None and str({phv00205197}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -359,20 +371,21 @@
                 value_decimal:
                   populated_from: phv00205197
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205199} is not None and str({phv00205199}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -390,20 +403,21 @@
                 value_decimal:
                   populated_from: phv00205199
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205303} is not None and str({phv00205303}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -421,20 +435,21 @@
                 value_decimal:
                   populated_from: phv00205303
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205198} is not None and str({phv00205198}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -452,20 +467,21 @@
                 value_decimal:
                   populated_from: phv00205198
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205296} is not None and str({phv00205296}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -483,20 +499,21 @@
                 value_decimal:
                   populated_from: phv00205296
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205081} is not None and str({phv00205081}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -514,20 +531,21 @@
                 value_decimal:
                   populated_from: phv00205081
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205083} is not None and str({phv00205083}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -545,20 +563,21 @@
                 value_decimal:
                   populated_from: phv00205083
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205078} is not None and str({phv00205078}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -576,20 +595,21 @@
                 value_decimal:
                   populated_from: phv00205078
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205304} is not None and str({phv00205304}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -607,20 +627,21 @@
                 value_decimal:
                   populated_from: phv00205304
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205077} is not None and str({phv00205077}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -638,20 +659,21 @@
                 value_decimal:
                   populated_from: phv00205077
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205300} is not None and str({phv00205300}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -669,20 +691,21 @@
                 value_decimal:
                   populated_from: phv00205300
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205076} is not None and str({phv00205076}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -700,20 +723,21 @@
                 value_decimal:
                   populated_from: phv00205076
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205201} is not None and str({phv00205201}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -731,20 +755,21 @@
                 value_decimal:
                   populated_from: phv00205201
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205200} is not None and str({phv00205200}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -762,20 +787,21 @@
                 value_decimal:
                   populated_from: phv00205200
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205195} is not None and str({phv00205195}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -793,20 +819,21 @@
                 value_decimal:
                   populated_from: phv00205195
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205294} is not None and str({phv00205294}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -824,20 +851,21 @@
                 value_decimal:
                   populated_from: phv00205294
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205202} is not None and str({phv00205202}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -855,20 +883,21 @@
                 value_decimal:
                   populated_from: phv00205202
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205299} is not None and str({phv00205299}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -886,20 +915,21 @@
                 value_decimal:
                   populated_from: phv00205299
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205204} is not None and str({phv00205204}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -917,20 +947,21 @@
                 value_decimal:
                   populated_from: phv00205204
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004070
+      filter_rows: "{phv00205302} is not None and str({phv00205302}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205385}) + ":ARIC")'
@@ -948,20 +979,21 @@
                 value_decimal:
                   populated_from: phv00205302
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004068
+      filter_rows: "{phv00205082} is not None and str({phv00205082}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205178}) + ":ARIC")'
@@ -979,20 +1011,21 @@
                 value_decimal:
                   populated_from: phv00205082
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004069
+      filter_rows: "{phv00205196} is not None and str({phv00205196}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00205279}) + ":ARIC")'
@@ -1010,14 +1043,14 @@
                 value_decimal:
                   populated_from: phv00205196
                   value_mappings:
-                    'A': 42
-                    'B': 35
-                    'C': 17.5
-                    'D': 7
-                    'E': 5.5
-                    'F': 3
-                    'G': 1
-                    'H': 0.5
+                    'A': 6
+                    'B': 5
+                    'C': 2.5
+                    'D': 1
+                    'E': 0.7857
+                    'F': 0.4286
+                    'G': 0.1429
+                    'H': 0.0714
                     'I': 0
                 unit: 
-                  value: "{servings}/wk"
+                  value: "{#}/d"

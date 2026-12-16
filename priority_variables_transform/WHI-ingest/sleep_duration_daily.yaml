@@ -1,13 +1,18 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006214
+      filter_rows: "{phv00283093} is not None and str({phv00283093}) != ''"
+      joins:
+        pht000998:
+          source_key: phv00282977
+          lookup_key: phv00078435
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00282977}) + ":WHI")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00282977}) + ":WHI LQ 155")'
-        # age_at_observation:
-          # expr: "{nan} * 365"
+        age_at_observation:
+          expr: 'round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00282978})'
         observation_type:
           value: OBA:2040171
         method_type:
@@ -35,6 +40,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001006
+      filter_rows: "{phv00079193} is not None and str({phv00079193}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00079085}) + ":WHI")'
@@ -69,6 +75,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001005
+      filter_rows: "{phv00079041} is not None and str({phv00079041}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078867}) + ":WHI")'
