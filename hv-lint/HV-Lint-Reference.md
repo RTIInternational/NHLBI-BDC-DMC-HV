@@ -215,6 +215,8 @@ The `--fail-on` flag controls the threshold. CI runs every phase at `--fail-on e
 
 Check 2.6 validates the **format** of CURIEs but does **not** verify the code actually exists in its ontology. For example, `OMOP:12345678` passes format validation but may not be a real OMOP concept. Ontology existence checking requires expert review.
 
+`MeasurementObservation.body_site` is not validated at all. 382 blocks across 10 cohorts write free text there ("Right arm", "Abdomen", "Hip"), while BDC-HM gives the slot range `BodySite`, whose `site` is `AnatomicSiteEnum` (any UBERON term under anatomic site) with laterality as a `qualifier`. No rule checks it until a controlled vocabulary and a spec pattern for `BodySite` are agreed (owner decision 2026-12-16).
+
 ### A11: Cohort Detection from Directory Name
 
 Scripts detect which cohort a file belongs to by extracting the directory name before `-ingest`:

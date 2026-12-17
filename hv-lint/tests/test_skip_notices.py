@@ -23,7 +23,7 @@ import _e2e as E  # noqa: E402
 import _visit_ids  # noqa: E402
 
 P1 = "phase-1/check_cross_file_pht_consistency.py"
-FHS_VISIT = E.visit_block("pht000012", "phv00001558", "FHS ORIGINAL EXAM 10")
+FHS_VISIT = E.visit_block("pht000012", "phv00001559", "FHS ORIGINAL EXAM 10")
 
 
 def _cache_without(t: E.Tree, *names: str) -> Path:
@@ -113,6 +113,8 @@ def test_58_reports_not_applicable_as_info_not_a_ratcheted_warning(tmp_path):
                 if "[5.8]" in x and ("WARNING" in x or "ERROR" in x
                                      or x.startswith(("::warning", "::error")))]
     assert "new WARNING [5.8]" not in res.stdout
+    # The inputs are a correct visit and domain block: a 5.11 here means the fixture drifted.
+    assert "[5.11]" not in res.stdout, res.stdout[-2000:]
 
 
 def test_58_says_nothing_for_copdgene(tmp_path):

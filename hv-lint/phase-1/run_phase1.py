@@ -37,7 +37,9 @@ COMPONENTS = {
         "script": SCRIPT_DIR / "run_yamllint.py",
         "label": "yamllint",
         "cohort_flag": "--cohort",
-        "extra_args": ["--summary"],
+        # Never --summary here: CI reads this output, and the summary prints counts with no
+        # file or line. Parsable keeps each finding on one `file:line:col` line.
+        "extra_args": ["--format", "parsable"],
         "supports_fail_on": False,
         "supports_cache_dir": False,
     },
@@ -45,7 +47,9 @@ COMPONENTS = {
         "script": SCRIPT_DIR / "check_quoting_rules.py",
         "label": "Quoting Rules (Issue #387)",
         "cohort_flag": "--cohort",
-        "extra_args": ["--summary"],
+        # Never --summary here (see yamllint above): the full mode prints each finding's
+        # file and line, then the same summary.
+        "extra_args": [],
         "supports_fail_on": False,
         "supports_cache_dir": False,
     },

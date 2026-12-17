@@ -1,12 +1,14 @@
-# fhs_afib_b24: copied verbatim from HV main 731984f5 as a fixed test case for #885.
+# fhs_afib_b24: copied from HV main 731984f5 as a fixed test case for #885, with the seed set to
+# shareid (phv00001559) as the live spec has it, so the block is correct under 5.11. The idtype
+# seed (phv00001559) is the 5.11 defect, and fhs_afib_b0 is the case that keeps it.
 class_derivations:
   Condition:
     populated_from: pht000012
     slot_derivations:
       associated_participant:
-        expr: uuid5("https://w3id.org/bdchm/Participant", str({phv00001558}) + ":FHS")
+        expr: uuid5("https://w3id.org/bdchm/Participant", str({phv00001559}) + ":FHS")
       associated_visit:
-        expr: uuid5("https://w3id.org/bdchm/Visit", str({phv00001558}) + ":FHS ORIGINAL EXAM 10")
+        expr: uuid5("https://w3id.org/bdchm/Visit", str({phv00001559}) + ":FHS ORIGINAL EXAM 10")
       condition_concept:
         value: MONDO:0004981
         range: string
