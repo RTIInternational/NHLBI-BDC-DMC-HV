@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000031
+      filter_rows: "{phv00008108} is not None and str({phv00008108}) != '' and str({phv00008108}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -25,6 +26,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002889
+      filter_rows: "{phv00172178} is not None and str({phv00172178}) != '' and str({phv00172178}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00172159}) + ":FHS")'
@@ -49,6 +51,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004802
+      filter_rows: "{phv00227025} is not None and str({phv00227025}) != '' and str({phv00227025}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227023}) + ":FHS")'
@@ -73,6 +76,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001045
+      filter_rows: "{phv00081030} is not None and str({phv00081030}) != '' and str({phv00081030}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00081048}) + ":FHS")'
@@ -97,6 +101,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006018
+      filter_rows: "{phv00276855} is not None and str({phv00276855}) != '' and str({phv00276855}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
@@ -120,6 +125,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000030
+      filter_rows: "{phv00007640} is not None and str({phv00007640}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'

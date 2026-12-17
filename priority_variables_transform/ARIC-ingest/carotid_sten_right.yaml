@@ -1,11 +1,18 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004061
+      filter_rows: "{phv00204552} is not None and str({phv00204552}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204599})"
         observation_type:
           value: OMOP:43021859
         body_position:

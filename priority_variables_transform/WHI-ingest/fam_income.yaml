@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht000990
+      filter_rows: "{phv00077579} is not None and str({phv00077579}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00077450}) + ":WHI")'
@@ -29,10 +30,11 @@
                     '7': $100,000 - $149,999
                     '8': '> $150,000'
                 unit:
-                  value: USD
+                  value: "{USD}"
 - class_derivations:
     SdohObservation:
       populated_from: pht000993
+      filter_rows: "{phv00078072} is not None and str({phv00078072}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00077907}) + ":WHI")'
@@ -66,10 +68,11 @@
                     '12': $100,000 - $149,999
                     '13': '> $150,000'
                 unit:
-                  value: USD
+                  value: "{USD}"
 - class_derivations:
     SdohObservation:
       populated_from: pht000997
+      filter_rows: "{phv00078409} is not None and str({phv00078409}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00078385}) + ":WHI")'
@@ -98,4 +101,4 @@
                     '7': $100,000 - $149,999
                     '8': '> $150,000'
                 unit:
-                  value: USD
+                  value: "{USD}"

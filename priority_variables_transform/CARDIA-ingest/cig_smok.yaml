@@ -1,13 +1,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001573
+      filter_rows: "{phv00113224} is not None and str({phv00113224}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113211}) + ":CARDIA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00113211}) + ":CARDIA YEAR 0")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00113224
           value_mappings:

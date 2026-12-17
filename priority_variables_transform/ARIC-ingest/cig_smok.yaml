@@ -1,13 +1,18 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004047
+      filter_rows: "{phv00203798} is not None and str({phv00203798}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203808}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203808}) + ":ARIC Death Event")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00203807})"
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00203798
           value_mappings:
@@ -17,13 +22,20 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004053
+      filter_rows: "{phv00203911} is not None and str({phv00203911}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00204276})"
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00203911
           value_mappings:
@@ -35,13 +47,12 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004054
+      filter_rows: "{phv00204312} is not None and str({phv00204312}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204350}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204350}) + ":ARIC Death Event")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00204312
           value_mappings:
@@ -51,6 +62,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004063
+      filter_rows: "{phv00204713} is not None and str({phv00204713}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -59,7 +71,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204812}) + ":ARIC EXAM 1")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00204713
           value_mappings:
@@ -70,13 +82,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004064
+      filter_rows: "{phv00204859} is not None and str({phv00204859}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204919}) + ":ARIC EXAM 3")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00204859
           value_mappings:
@@ -87,13 +100,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004102
+      filter_rows: "str({phv00206780}) == 'Y'"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207055}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207055}) + ":ARIC Hospital Form")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00206780
           value_mappings:
@@ -101,65 +115,70 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004103
+      filter_rows: "{phv00207119} == 'N' or {phv00207120} == 'Y' or ({phv00207119} == 'Y' and {phv00207120} == 'N')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207155}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207155}) + ":ARIC EXAM 2")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           expr: 'case(({phv00207119} == "N", "OMOP:45883537"), ({phv00207120} == "Y", "OMOP:40766945"),
             ({phv00207119} == "Y" and {phv00207120} == "N", "OMOP:45883458"), (True, None))'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004111
+      filter_rows: "{phv00207368} == 'N' or {phv00207370} == 'Y' or ({phv00207368} == 'Y' and {phv00207370} == 'N')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207407}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00207407}) + ":ARIC EXAM 1")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           expr: 'case(({phv00207368} == "N", "OMOP:45883537"), ({phv00207370} == "Y", "OMOP:40766945"),
             ({phv00207368} == "Y" and {phv00207370} == "N", "OMOP:45883458"), (True, None))'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004145
+      filter_rows: "{phv00208996} == 'N' or {phv00208998} == 'Y' or ({phv00208996} == 'Y' and {phv00208998} == 'N')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209045}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209045}) + ":ARIC EXAM 3")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           expr: 'case(({phv00208996} == "N", "OMOP:45883537"), ({phv00208998} == "Y", "OMOP:40766945"),
             ({phv00208996} == "Y" and {phv00208998} == "N", "OMOP:45883458"), (True, None))'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004146
+      filter_rows: "{phv00209072} == 'N' or {phv00209073} == 'Y' or ({phv00209072} == 'Y' and {phv00209073} == 'N')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209097}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209097}) + ":ARIC EXAM 4")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           expr: 'case(({phv00209072} == "N", "OMOP:45883537"), ({phv00209073} == "Y", "OMOP:40766945"),
             ({phv00209072} == "Y" and {phv00209073} == "N", "OMOP:45883458"), (True, None))'
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012504
+      filter_rows: "{phv00507404} is not None and str({phv00507404}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00507300}) + ":ARIC EXAM 7")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00507404
           value_mappings:
@@ -170,13 +189,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012813
+      filter_rows: "{phv00511992} is not None and str({phv00511992}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00511942}) + ":ARIC EXAM 4")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00511992
           value_mappings:
@@ -187,13 +207,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012814
+      filter_rows: "{phv00512115} is not None and str({phv00512115}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00512039}) + ":ARIC EXAM 5")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00512115
           value_mappings:
@@ -204,13 +225,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012815
+      filter_rows: "{phv00512398} is not None and str({phv00512398}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00512222}) + ":ARIC EXAM 6")'
         observation_type:
-          value: OMOP:4282779
+          value: OMOP:43054909
         value_enum:
           populated_from: phv00512398
           value_mappings:

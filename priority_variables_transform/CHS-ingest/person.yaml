@@ -8,6 +8,9 @@
         pht001466:
           source_key: phv00098755
           lookup_key: phv00100808
+        pht001452:
+          source_key: phv00098755
+          lookup_key: phv00100285
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
@@ -17,6 +20,8 @@
           value: NCBITaxon:9606
         vital_status:
           expr: 'case(({pht001464.phv00100774} == 1, "OMOP:434489"), ({pht001464.phv00100774} == 0, "OMOP:4230556"))'
+        age_at_death:
+          expr: 'case(({pht001464.phv00100774} == 1, round(({pht001452.phv00100487} * 365) + {pht001464.phv00100776})))'
         cause_of_death:
           class_derivations:
           - CauseOfDeath:

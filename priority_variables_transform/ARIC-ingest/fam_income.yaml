@@ -1,6 +1,7 @@
 - class_derivations:
     Observation:
       populated_from: pht004111
+      filter_rows: "str({phv00207402}) in ['1', '2', '3', '4', '5', '6', '7', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00207407}) + ":ARIC")'
@@ -25,10 +26,11 @@
                     '7': $35,999 - $49,999
                     '8': '> $50,000'
                 unit:
-                  value: USD
+                  value: "{USD}"
 - class_derivations:
     Observation:
       populated_from: pht004145
+      filter_rows: "str({phv00209018}) in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209045}) + ":ARIC")'
@@ -55,4 +57,4 @@
                     I: $75,000 - $99,999
                     J: '> $100,000'
                 unit:
-                  value: USD
+                  value: "{USD}"

@@ -28,11 +28,13 @@ import random
 import re
 from dataclasses import dataclass
 
+from _derivations import IMPLICIT_SOURCE, iter_nested_class_derivs, missing_values_of, winning_source
 from linkml_map.utils.dynamic_object import DynObj
 from linkml_map.utils.eval_utils import eval_expr_with_mapping
 
 TOKEN = re.compile(r"\{([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)?)\}")
 MAX_COMBOS = 600
+PASSED_BASES = 4  # rows that passed filter_rows in a sample, each varied alone (2.12)
 KEY = "K1"  # the value given to a variable that is only ever used to mint an id
 STRAYS = ("Z", 99)  # values no spec mentions: an unexpected code, text in a numeric column
 UNKNOWN = object()  # a derivation this module does not model; never reported
@@ -50,6 +52,7 @@ class Issue:
     example: tuple  # ((source variable, value), ...)
     detail: str = ""
     stray_only: bool = False  # seen only on a value the spec never mentions ("Z", 99)
+    expr: str = ""  # the expression that raised (kind "raises")
 
 
 def _py(expr: str) -> tuple[ast.AST | None, dict[str, str]]:
@@ -121,19 +124,11 @@ class _Vars:
 
 
 def _nested_items(sd: dict) -> list[tuple[str, dict]]:
-    """(class name, class derivation) for each nested derivation on a slot."""
-    out = []
-    cds = sd.get("class_derivations")
-    for cd in cds if isinstance(cds, list) else []:
-        if not isinstance(cd, dict):
-            continue
-        if isinstance(cd.get("name"), str):
-            out.append((cd["name"], cd))
-        elif len(cd) == 1:
-            (name, spec), = cd.items()
-            if isinstance(spec, dict):
-                out.append((name, spec))
-    return out
+    """(class name, class derivation) for each nested derivation on a slot, in every form
+    linkml-map loads, read by the shared ``_derivations.iter_nested_class_derivs``. A malformed
+    container or item is rule 2.5's and is left out here."""
+    return [(name, spec) for name, spec in iter_nested_class_derivs(sd)
+            if isinstance(name, str) and isinstance(spec, dict)]
 
 
 def _collect(class_def: dict, slots: list[str] | None, v: _Vars) -> None:
@@ -144,16 +139,16 @@ def _collect(class_def: dict, slots: list[str] | None, v: _Vars) -> None:
     for slot, sd in (sds if isinstance(sds, dict) else {}).items():
         if not isinstance(sd, dict):
             continue
-        nested = _nested_items(sd)
-        if nested:
-            for _, spec in nested:
+        src = winning_source(sd)
+        if src in ("class_derivations", "object_derivations"):
+            for _, spec in _nested_items(sd):
                 _collect(spec, None, v)
         elif slots is None or slot in slots:
-            if "expr" in sd:
+            if src == "expr":
                 v.add_expr(sd["expr"])
-            elif isinstance(sd.get("populated_from"), str):
+            elif src == "populated_from" and isinstance(sd.get("populated_from"), str):
                 keys = [str(k) for k in (sd.get("value_mappings") or {})] if isinstance(sd.get("value_mappings"), dict) else []
-                v.add_source(sd["populated_from"], keys + [str(m) for m in (sd.get("missing_values") or [])])
+                v.add_source(sd["populated_from"], keys + sorted(missing_values_of(sd)))
 
 
 def _bindings(order: list[str], combo: tuple, unmatched: frozenset) -> dict:
@@ -181,39 +176,52 @@ class _Run:
         self.example: tuple = ()
         self.stray: bool = False
 
-    def report(self, kind: str, path: str, cls: str, slot: str, detail: str = "") -> None:
+    def report(self, kind: str, path: str, cls: str, slot: str, detail: str = "",
+               expr: str = "") -> None:
         key = (kind, path, cls, slot)
         if key not in self.found or (self.found[key].stray_only and not self.stray):
-            self.found[key] = Issue(kind, path, cls, slot, self.example, detail, self.stray)
+            self.found[key] = Issue(kind, path, cls, slot, self.example, detail, self.stray, expr)
 
     def ev(self, expr: str, b: dict, path: str, cls: str, slot: str):
         try:
             return eval_expr_with_mapping(str(expr), b)
         except Exception as exc:  # noqa: BLE001 - whatever linkml-map raises is a row error
-            self.report("raises", path, cls, slot, f"{type(exc).__name__}: {exc}"[:160])
+            self.report("raises", path, cls, slot, f"{type(exc).__name__}: {exc}"[:160], str(expr))
             return UNKNOWN
 
     def slot_value(self, cls: str, slot: str, sd, b: dict, path: str):
+        if sd is None:
+            # a null body loads as a slot with no source: always null (see IMPLICIT_SOURCE below)
+            return None
         if not isinstance(sd, dict):
             return UNKNOWN
-        nested = _nested_items(sd)
-        if nested:
+        # the source linkml-map reads is the first one set (_derivations.SOURCE_KEYS)
+        key = winning_source(sd)
+        if key in ("class_derivations", "object_derivations"):
+            nested = _nested_items(sd)
+            if not nested:
+                return UNKNOWN
             objs = [self.emit(n, spec, b, f"{path}{cls}.{slot} -> ", None) for n, spec in nested]
             if any(o is UNKNOWN for o in objs):
                 return UNKNOWN
             return True if any(o is not None and o is not SKIPPED for o in objs) else None
-        if "value" in sd:
+        if key == "value":
             return None if _null(sd["value"]) else sd["value"]
-        if "expr" in sd:
+        if key == "expr":
             return self.ev(sd["expr"], b, path, cls, slot)
-        src = sd.get("populated_from")
+        if key == IMPLICIT_SOURCE:
+            # No source is set (`value: null`, `expr: ""`, `populated_from: ""`, `{}`, only
+            # modifiers): linkml-map reads the source column named like the slot. A dbGaP table's
+            # columns are phv accessions, never a BDC-HM slot name, so the slot is always null.
+            return None
+        src = sd.get("populated_from") if key == "populated_from" else None
         if isinstance(src, str):
             if "." in src:  # a joined table's column
                 t, col = src.split(".", 1)
                 v = getattr(b.get(t), col, None)
             else:
                 v = b.get(src)
-            if _null(v) or str(v) in {str(m) for m in (sd.get("missing_values") or [])}:
+            if _null(v) or str(v) in missing_values_of(sd):
                 return sd.get("value_if_missing")
             vm = sd.get("value_mappings")
             if isinstance(vm, dict):
@@ -274,7 +282,8 @@ def find_issues(class_name: str, class_def: dict, required: dict[str, list[str]]
     total = 1
     for c in cands:
         total *= len(c)
-    if total <= MAX_COMBOS:
+    sampled = total > MAX_COMBOS
+    if not sampled:
         combos = list(itertools.product(*cands))
     else:
         # too many to try all: each variable varied alone around two base rows, then a
@@ -289,12 +298,26 @@ def find_issues(class_name: str, class_def: dict, required: dict[str, list[str]]
 
     run = _Run(required)
     emitted = False
-    for combo in combos:
+    passed: list[tuple] = []
+
+    def evaluate(combo: tuple) -> None:
+        nonlocal emitted
         for unmatched in [frozenset()] + [frozenset([t]) for t in tables]:
             run.example = tuple(zip(order, combo)) + tuple((f"{t} row", "none") for t in sorted(unmatched))
             run.stray = any(val in STRAYS and val not in literal[t] for t, val in zip(order, combo))
             if run.emit(class_name, class_def, _bindings(order, combo, unmatched), "", top) is not SKIPPED:
                 emitted = True
+                if sampled and len(passed) < PASSED_BASES and combo not in passed:
+                    passed.append(combo)
+
+    for combo in combos:
+        evaluate(combo)
+    # a sampled filter that admits few rows is passed by the sample only by chance; each row
+    # that did pass is a base, with every variable varied alone around it
+    for base in list(passed):
+        for i, c in enumerate(cands):
+            for val in c:
+                evaluate(base[:i] + (val,) + base[i + 1:])
     issues = sorted(run.found.values(), key=lambda i: (i.kind, i.path, i.class_name, i.slot))
     if not emitted and not any(i.slot == "filter_rows" for i in issues):
         issues.append(Issue("not_evaluated", "", class_name, "filter_rows", ()))

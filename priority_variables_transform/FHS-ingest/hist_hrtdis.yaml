@@ -85,9 +85,9 @@
             '2': PRESENT
             '3': PRESENT
             '4': UNKNOWN
-            '5': HISTORICAL
+            '5': PRESENT
             '6': UNKNOWN
-            '7': HISTORICAL
+            '7': PRESENT
             '8': UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
@@ -414,7 +414,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000015
-      filter_rows: "str({phv00002182}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002182}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
@@ -428,7 +428,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -439,7 +438,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000015
-      filter_rows: "str({phv00002184}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002184}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
@@ -453,7 +452,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -464,7 +462,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000015
-      filter_rows: "str({phv00002187}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002187}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
@@ -478,7 +476,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -489,7 +486,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000016
-      filter_rows: "str({phv00002377}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002377}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
@@ -503,7 +500,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -514,7 +510,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000016
-      filter_rows: "str({phv00002379}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002379}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
@@ -528,7 +524,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -539,7 +534,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000016
-      filter_rows: "str({phv00002382}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002382}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
@@ -553,7 +548,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -564,7 +558,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000017
-      filter_rows: "str({phv00002616}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002616}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
@@ -578,7 +572,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -589,7 +582,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000017
-      filter_rows: "str({phv00002619}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002619}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
@@ -603,7 +596,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -614,7 +606,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000018
-      filter_rows: "str({phv00002822}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002822}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
@@ -628,7 +620,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -639,7 +630,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000018
-      filter_rows: "str({phv00002825}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00002825}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
@@ -653,7 +644,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -664,7 +654,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000019
-      filter_rows: "str({phv00003220}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00003220}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
@@ -678,7 +668,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -689,7 +678,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000019
-      filter_rows: "str({phv00003223}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00003223}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
@@ -703,7 +692,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -714,7 +702,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000020
-      filter_rows: "str({phv00003636}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00003636}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -728,7 +716,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -739,7 +726,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000020
-      filter_rows: "str({phv00003638}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00003638}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -753,7 +740,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -764,7 +750,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000020
-      filter_rows: "str({phv00003641}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00003641}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -778,7 +764,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -789,7 +774,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000021
-      filter_rows: "str({phv00004046}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00004046}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
@@ -803,7 +788,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -814,7 +798,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000021
-      filter_rows: "str({phv00004049}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00004049}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
@@ -828,7 +812,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -839,7 +822,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000022
-      filter_rows: "str({phv00004468}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00004468}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
@@ -853,7 +836,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -864,7 +846,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000022
-      filter_rows: "str({phv00004471}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00004471}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
@@ -878,7 +860,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -889,7 +870,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000023
-      filter_rows: "str({phv00004905}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00004905}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
@@ -903,7 +884,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -914,7 +894,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000023
-      filter_rows: "str({phv00004908}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00004908}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
@@ -928,7 +908,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -939,7 +918,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000024
-      filter_rows: "str({phv00005266}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00005266}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
@@ -953,7 +932,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -964,7 +942,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000024
-      filter_rows: "str({phv00005269}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00005269}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
@@ -978,7 +956,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -989,7 +966,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000025
-      filter_rows: "str({phv00005893}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00005893}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
@@ -1003,7 +980,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1014,7 +990,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000025
-      filter_rows: "str({phv00005896}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00005896}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
@@ -1028,7 +1004,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1039,7 +1014,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000031
-      filter_rows: "str({phv00007928}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00007928}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -1053,7 +1028,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -1064,7 +1038,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000031
-      filter_rows: "str({phv00007929}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00007929}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -1078,7 +1052,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -1089,7 +1062,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000031
-      filter_rows: "str({phv00007932}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00007932}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -1103,7 +1076,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -1114,7 +1086,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000032
-      filter_rows: "str({phv00008678}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00008678}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -1128,7 +1100,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1139,7 +1110,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000032
-      filter_rows: "str({phv00008680}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00008680}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -1153,7 +1124,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1164,7 +1134,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000032
-      filter_rows: "str({phv00008683}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00008683}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -1178,7 +1148,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1189,7 +1158,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000033
-      filter_rows: "str({phv00009072}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00009072}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
@@ -1203,7 +1172,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1214,7 +1182,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000033
-      filter_rows: "str({phv00009075}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00009075}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
@@ -1228,7 +1196,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1239,7 +1206,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000034
-      filter_rows: "str({phv00009524}) in ['0', '1', '2', '.', '3', '4']"
+      filter_rows: "str({phv00009524}) in ['0', '1', '2', '3', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
@@ -1253,7 +1220,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': PRESENT
-            .: UNKNOWN
             '3': PRESENT
             '4': UNKNOWN
         condition_provenance:
@@ -1266,7 +1232,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000034
-      filter_rows: "str({phv00009527}) in ['0', '1', '2', '.', '3', '4']"
+      filter_rows: "str({phv00009527}) in ['0', '1', '2', '3', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
@@ -1280,7 +1246,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': PRESENT
-            .: UNKNOWN
             '3': PRESENT
             '4': UNKNOWN
         condition_provenance:
@@ -1293,7 +1258,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000035
-      filter_rows: "str({phv00010038}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00010038}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
@@ -1307,7 +1272,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1318,7 +1282,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000035
-      filter_rows: "str({phv00010041}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00010041}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
@@ -1332,7 +1296,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1343,7 +1306,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000036
-      filter_rows: "str({phv00010471}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00010471}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
@@ -1357,7 +1320,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1368,7 +1330,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000036
-      filter_rows: "str({phv00010474}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00010474}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
@@ -1382,7 +1344,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1393,7 +1354,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000074
-      filter_rows: "str({phv00021187}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00021187}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
@@ -1407,7 +1368,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1418,7 +1378,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000074
-      filter_rows: "str({phv00021190}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00021190}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
@@ -1432,7 +1392,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1443,7 +1402,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000747
-      filter_rows: "str({phv00072296}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00072296}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
@@ -1457,7 +1416,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1468,7 +1426,7 @@
 - class_derivations:
     Condition:
       populated_from: pht000747
-      filter_rows: "str({phv00072299}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00072299}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
@@ -1482,7 +1440,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1493,7 +1450,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003094
-      filter_rows: "str({phv00177497}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00177497}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
@@ -1507,7 +1464,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1518,7 +1474,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003094
-      filter_rows: "str({phv00177501}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00177501}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
@@ -1532,7 +1488,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1543,7 +1498,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004813
-      filter_rows: "str({phv00565837}) in ['0', '1', '2', '.', '3', '4']"
+      filter_rows: "str({phv00565837}) in ['0', '1', '2', '3', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250282}) + ":FHS")'
@@ -1557,7 +1512,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': PRESENT
-            .: UNKNOWN
             '3': PRESENT
             '4': UNKNOWN
         condition_provenance:
@@ -1570,7 +1524,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004813
-      filter_rows: "str({phv00565840}) in ['0', '1', '2', '.', '3', '4']"
+      filter_rows: "str({phv00565840}) in ['0', '1', '2', '3', '4']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250282}) + ":FHS")'
@@ -1584,7 +1538,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': PRESENT
-            .: UNKNOWN
             '3': PRESENT
             '4': UNKNOWN
         condition_provenance:
@@ -1597,7 +1550,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004814
-      filter_rows: "str({phv00251032}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00251032}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
@@ -1611,7 +1564,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1622,7 +1574,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004814
-      filter_rows: "str({phv00251035}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00251035}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
@@ -1636,7 +1588,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1647,7 +1598,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004815
-      filter_rows: "str({phv00251492}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00251492}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00251262}) + ":FHS")'
@@ -1661,7 +1612,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1672,7 +1622,7 @@
 - class_derivations:
     Condition:
       populated_from: pht004815
-      filter_rows: "str({phv00251495}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00251495}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00251262}) + ":FHS")'
@@ -1686,7 +1636,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1697,7 +1646,7 @@
 - class_derivations:
     Condition:
       populated_from: pht005140
-      filter_rows: "str({phv00254241}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00254241}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
@@ -1711,7 +1660,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1722,7 +1670,7 @@
 - class_derivations:
     Condition:
       populated_from: pht005140
-      filter_rows: "str({phv00254245}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00254245}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
@@ -1736,7 +1684,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1747,7 +1694,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006005
-      filter_rows: "str({phv00274009}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00274009}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
@@ -1761,7 +1708,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1772,7 +1718,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006005
-      filter_rows: "str({phv00274012}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00274012}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
@@ -1786,7 +1732,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1797,7 +1742,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006006
-      filter_rows: "str({phv00566172}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00566172}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274193}) + ":FHS")'
@@ -1811,7 +1756,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:
@@ -1822,7 +1766,7 @@
 - class_derivations:
     Condition:
       populated_from: pht006006
-      filter_rows: "str({phv00566175}) in ['0', '1', '2', '.']"
+      filter_rows: "str({phv00566175}) in ['0', '1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274193}) + ":FHS")'
@@ -1836,7 +1780,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': UNKNOWN
-            .: UNKNOWN
         condition_provenance:
           value: WORKING_DIAGNOSIS
         # associated_evidence:

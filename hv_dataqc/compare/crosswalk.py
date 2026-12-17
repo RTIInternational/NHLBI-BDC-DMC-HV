@@ -40,6 +40,7 @@ from hv_dataqc.compare.cache_maps import (  # noqa: F401
     authoritative_source_type_for_match,
     determine_comparison_type,
     load_phv_name_map,
+    load_phv_declared_missing_codes,
     load_phv_to_pht_map,
     load_phv_type_map,
     load_phv_value_codes_map,
@@ -130,6 +131,7 @@ def build_variable_crosswalk(
 
     phv_names = load_phv_name_map(cache_dir)
     phv_to_pht = load_phv_to_pht_map(cache_dir)
+    declared_missing = load_phv_declared_missing_codes(cache_dir)
 
     # Hard-fail when the cache directory produced no PHV->name mappings.
     # This catches typo'd paths, wrong-cohort caches, and caches that exist
@@ -397,6 +399,8 @@ def build_variable_crosswalk(
 
             if resolved_summary is not None:
                 entry["_source_summary"] = dict(resolved_summary)
+                if phv_id and declared_missing.get(_canonical_phv_id(phv_id)):
+                    entry["_declared_missing_codes"] = declared_missing[_canonical_phv_id(phv_id)]
                 if phv_id:
                     summaries_by_phv[_canonical_phv_id(phv_id)] = dict(resolved_summary)
                 stamped = dict(resolved_summary)
@@ -491,6 +495,7 @@ def build_variable_crosswalk(
                 "Concept routing and value mapping use different PHVs; aggregate summaries cannot compute joint counts"
             ]
         merged["_per_pht_src"] = per_pht_summaries
+        merged["_entry_conversion_factors"] = [e.get("conversion_factor") for e in entries]
         merged["_source_phts"] = source_phts
         merged["_source_keys"] = source_keys_used
         merged["_phv_ids"] = list(dict.fromkeys(phv_ids))
@@ -511,8 +516,11 @@ def build_variable_crosswalk(
                 "entity_class": e.get("entity_class"),
                 "harmonized_key": e.get("harmonized_key"),
                 "value_map": e.get("value_map"),
+                "value_map_slot": e.get("value_map_slot"),
                 "concept_value_map": e.get("concept_value_map"),
                 "value_exprs": e.get("value_exprs"),
+                "filter_rows": e.get("filter_rows"),
+                "visit_expr": e.get("visit_expr"),
                 "source_phv_roles": e.get("source_phv_roles"),
                 "source_summary": e.get("_source_summary"),
                 "match_mode": merged["match_mode"],
