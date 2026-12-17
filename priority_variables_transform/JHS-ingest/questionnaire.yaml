@@ -1,0 +1,395 @@
+- class_derivations:
+    QuestionnaireResponse:
+      populated_from: pht001946
+      filter_rows: "str({phv00125963}) in ['1', '2', '3', '4'] or str({phv00125964}) in ['1', '2', '3', '4'] or str({phv00125965}) in ['1', '2', '3', '4'] or str({phv00125966}) in ['1', '2', '3', '4'] or str({phv00125967}) in ['1', '2', '3', '4'] or str({phv00125968}) in ['1', '2', '3', '4'] or str({phv00125969}) in ['1', '2', '3', '4'] or str({phv00125970}) in ['1', '2', '3', '4'] or str({phv00125971}) in ['1', '2', '3', '4'] or str({phv00125972}) in ['1', '2', '3', '4'] or str({phv00125973}) in ['1', '2', '3', '4'] or str({phv00125974}) in ['1', '2', '3', '4'] or str({phv00125975}) in ['1', '2', '3', '4'] or str({phv00125976}) in ['1', '2', '3', '4'] or str({phv00125977}) in ['1', '2', '3', '4'] or str({phv00125978}) in ['1', '2', '3', '4'] or str({phv00125979}) in ['1', '2', '3', '4'] or str({phv00125980}) in ['1', '2', '3', '4'] or str({phv00125981}) in ['1', '2', '3', '4'] or str({phv00125982}) in ['1', '2', '3', '4']"
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00125961}) + "CESD" + ":JHS Exam 1")'
+        has_questionnaire:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", "CESD")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00125961}) + ":JHS Exam 1")'
+        age_at_response:
+          expr: '{pht008729.phv00401085} * 365'
+        items:
+          class_derivations:
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125963}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ1")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125963
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125964}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ2")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125964
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125965}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ3")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125965
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125966}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ4")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125966
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125967}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ5")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125967
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125968}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ6")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125968
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125969}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125969
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125970}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ8")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125970
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125971}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ9")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125971
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125972}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ10")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125972
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125973}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ11")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125973
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125974}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ12")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125974
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125975}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ13")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125975
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125976}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ14")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125976
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125977}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ15")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125977
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125978}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ16")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125978
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125979}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ17")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125979
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125980}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ18")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125980
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125981}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ19")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125981
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "str({phv00125982}) in ['1', '2', '3', '4']"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          populated_from: phv00125982
+                          value_if_unmapped: "Unknown"
+                          value_mappings:
+                            "1": "Rarely or None of the time (Less than 1 day)"
+                            "2": "Some or Little of the time (1-2 days)"
+                            "3": "Occasionally or a Moderate Amount of the Time (3-4 days)"
+                            "4": "Most or All of the Time (5-7 days)"

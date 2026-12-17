@@ -804,3 +804,17 @@
           value: STUDY_RECORD
         visit_category:
           value: STUDY_SITE_VISIT
+- class_derivations:
+    Visit:
+      populated_from: pht009758
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00423821}) + ":FHS CESD CALLBACK")'
+        name:
+          value: FHS CESD CALLBACK
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00423821}) + ":FHS")'
+        visit_provenance:
+          value: STUDY_RECORD
+        visit_category:
+          value: STUDY_SITE_VISIT
