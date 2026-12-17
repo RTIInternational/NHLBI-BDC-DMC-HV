@@ -124,3 +124,29 @@ def test_58_says_nothing_for_copdgene(tmp_path):
     res = E.phase5(t)
     assert "1 cohort(s) processed" in res.stdout, res.stdout[-2000:]
     assert "5.8 not applicable" not in res.stdout
+
+
+# -- Phase 3 without a value-count index -----------------------------------------------------------
+
+def test_phase3_needs_the_stats_index_only_for_the_rules_that_read_it(tmp_path):
+    """3.9 and 3.15 compare against observed counts and refuse to run without
+    ``<release>_stats.json.gz``. A ``--check`` run of rules that read only the detail index
+    (3.10, 3.12, 3.14, 3.16) must not need it."""
+    t = E.Tree(tmp_path, "FHS")
+    t.write("afib.yaml", [E.fixture_block("fhs_afib_b24.yaml")])
+    cache = _cache_without(t, "phs000007.v35_stats.json.gz")
+
+    def run(*checks):
+        args = [a for c in checks for a in ("--check", c)]
+        return t.run("phase-3/validate_semantic.py", "--cohort", "FHS", "--cache-dir", str(cache),
+                     "--fail-on", "error", *args, run_all=False)
+
+    res = run("3.10", "3.12", "3.14", "3.16")
+    assert res.returncode == 0, res.stdout[-1500:] + res.stderr[-800:]
+    assert "Files checked:  1" in res.stdout
+    for check in ("3.9", "3.15"):
+        res = run("3.10", check)
+        assert res.returncode == 1, res.stdout[-1500:]
+        assert f"no phs000007.v35_stats.json.gz for FHS: {check} compare" in res.stderr, res.stderr
+    res = run("3.19")
+    assert res.returncode == 1 and "3.19 cannot run" in res.stderr, res.stderr[-800:]

@@ -97,6 +97,22 @@ def test_yes_to_absent_is_error_on_any_status_slot():
     assert len(f) == 1 and "'1'" in f[0].message
 
 
+@pytest.mark.parametrize("winner", [
+    {"expr": "case(({phv00103169} == 2, 'PRESENT'))"},
+    {"value": "PRESENT"},
+])
+def test_a_mapping_linkml_map_never_applies_is_not_judged(winner):
+    """Beside an ``expr`` or ``value``, linkml-map evaluates that and ignores ``populated_from``
+    and its ``value_mappings``: a wrong mapping there emits nothing, so 3.17 and 3.18 stay quiet.
+    The same mapping as the winning source is an ERROR (test_never_told_to_present_is_error)."""
+    block = _block("phv00103169", {"1": "PRESENT"})
+    block["class_derivations"]["Condition"]["slot_derivations"]["condition_status"].update(winner)
+    assert css.check_status_polarity(block, 0, "x.yaml", _index(DIABET32), None) == []
+    follow = _block("phv00101487", {"0": "ABSENT", "1": "PRESENT"})
+    follow["class_derivations"]["Condition"]["slot_derivations"]["condition_status"].update(winner)
+    assert css.check_followup_absent(follow, 0, "x.yaml", _index(YR10), _stats(YR10_STATS)) == []
+
+
 def test_slot_not_named_status_is_ignored():
     block = _block("phv00103169", {"1": "PRESENT"}, slot="value_enum")
     assert css.check_status_polarity(block, 0, "x.yaml", _index(DIABET32), None) == []

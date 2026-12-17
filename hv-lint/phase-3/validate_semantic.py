@@ -1297,6 +1297,12 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+# The checks that read the value-count index's per-code counts. 3.19 reads its non-null n and
+# has its own guard. Every other check reads only the detail index, so a run of those alone must
+# not require the stats file.
+STATS_CHECKS = frozenset({"3.9", "3.15"})
+
+
 def main() -> int:
     args = parse_args()
     # The file scan matches `<cohort>-ingest`, so an alias (`hchs_sol`, `HCHS-SOL`) must name
@@ -1330,10 +1336,11 @@ def main() -> int:
         try:
             indexes[cohort_name] = load_detail_index(cache_dir, cache_key)
             stats_by_cohort[cohort_name] = _css.load_stats_index(cache_dir, cache_key)
-            if stats_by_cohort[cohort_name] is None:
-                print(f"ERROR: no {cache_key}_stats.json.gz for {cohort_name}: 3.9 / 3.15 "
-                      f"compare against observed values and cannot run without it.",
-                      file=sys.stderr)
+            needs_stats = sorted(enabled_checks & STATS_CHECKS)
+            if stats_by_cohort[cohort_name] is None and needs_stats:
+                print(f"ERROR: no {cache_key}_stats.json.gz for {cohort_name}: "
+                      f"{' / '.join(needs_stats)} compare against observed values and cannot "
+                      f"run without it.", file=sys.stderr)
                 return 1
             count = len(indexes[cohort_name].records)
             coded = sum(1 for r in indexes[cohort_name].records.values() if r.codes)
@@ -1364,8 +1371,8 @@ def main() -> int:
             # After the release check: the n it reads must be the pinned release's.
             nonnull = _css.load_nonnull_counts(cache_dir, cache_key)
             if nonnull is None and "3.19" in enabled_checks:
-                print(f"ERROR: {cache_key}_stats.json.gz for {cohort_name} has no n for uncoded "
-                      f"variables: 3.19 cannot run. Rebuild it with "
+                print(f"ERROR: {cache_key}_stats.json.gz for {cohort_name} is absent or has no "
+                      f"n for uncoded variables: 3.19 cannot run. Rebuild it with "
                       f"{_cohorts.stats_rebuild_command(cache_key)}", file=sys.stderr)
                 return 1
             nonnull_by_cohort[cohort_name] = nonnull or {}

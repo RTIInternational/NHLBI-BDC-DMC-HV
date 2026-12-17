@@ -54,7 +54,7 @@ import _expr  # noqa: E402
 import _known_issues  # noqa: E402
 import _labels  # noqa: E402
 from _derivations import (  # noqa: E402
-    iter_class_derivations, iter_nested_class_derivs, walk_slot_derivations,
+    iter_class_derivations, iter_nested_class_derivs, walk_slot_derivations, winning_source,
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -451,8 +451,10 @@ def iter_status_sites(block: dict):
     """Yield (site, phv, value_mappings, filters) for each status slot, at every depth.
 
     A status slot (``_value_keys.is_status_slot``) is read when it reads one PHV through
-    ``populated_from`` and maps its codes with ``value_mappings``. ``filters`` are the ``filter_rows`` of the class
-    derivations that enclose it (``enclosing_filters``).
+    ``populated_from`` and maps its codes with ``value_mappings``, and ``populated_from`` is the
+    source linkml-map evaluates (``winning_source``): beside an ``expr`` or ``value`` the mapping
+    is never applied, so judging it would report a defect no record can carry. ``filters`` are
+    the ``filter_rows`` of the class derivations that enclose it (``enclosing_filters``).
     """
     filters = None
     for site in walk_slot_derivations(block):
@@ -464,6 +466,8 @@ def iter_status_sites(block: dict):
         if not isinstance(vm, dict) or not vm:
             continue
         if not isinstance(pf, str) or not PHV_RE.fullmatch(pf):
+            continue
+        if winning_source(slot_def) != "populated_from":
             continue
         if filters is None:
             filters = enclosing_filters(block)
