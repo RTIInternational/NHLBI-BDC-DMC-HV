@@ -29,13 +29,11 @@ import yaml
 # ---------------------------------------------------------------------------
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
-from _derivations import iter_nested_class_derivs  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
+import _known_issues  # noqa: E402
+from _derivations import iter_class_derivations, iter_nested_class_derivs  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
-
-# Cohort detection: directory name before "-ingest" -> cohort key
-COHORT_DIR_PATTERN = "-ingest"
 
 # Severity ranking for --fail-on filtering
 SEVERITY_RANK = {"CRITICAL": 5, "ERROR": 4, "HIGH": 3, "WARNING": 2, "INFO": 1}
@@ -73,13 +71,26 @@ class Finding:
 # ---------------------------------------------------------------------------
 
 def _get_cohort_from_path(file_path: Path) -> str:
-    """Extract cohort name from file path (e.g., ARIC-ingest/bmi.yaml -> ARIC)."""
-    for part in file_path.parts:
-        if COHORT_DIR_PATTERN in part:
-            return part.split(COHORT_DIR_PATTERN)[0]
-    return "UNKNOWN"
+    """The cohort of a spec file (ARIC-ingest/bmi.yaml -> ARIC): ``_paths.cohort_of_path``, the
+    innermost ``<cohort>-ingest`` directory, or "UNKNOWN"."""
+    return cohort_of_path(file_path) or "UNKNOWN"
 
 
+
+
+def _slots(class_def) -> dict:
+    """A class derivation's ``slot_derivations`` mapping; ``{}`` when absent or null.
+
+    Any other form (the list form linkml-map also loads) raises instead of reading as no slots:
+    a PHV this check cannot see is not a PHV that is unique. Rule 2.4 names the block.
+    """
+    slots = class_def.get("slot_derivations") if isinstance(class_def, dict) else None
+    if slots is None:
+        return {}
+    if not isinstance(slots, dict):
+        raise TypeError(f"slot_derivations is {type(slots).__name__}; check 2.8 reads only the "
+                        f"mapping form (see rule 2.4)")
+    return slots
 
 
 def _measurement_value_phvs(slots, block_index):
@@ -92,7 +103,7 @@ def _measurement_value_phvs(slots, block_index):
     for qty_name, qty in iter_nested_class_derivs(slots.get("value_quantity")):
         if qty_name != "Quantity":
             continue
-        qty_slots = qty.get("slot_derivations") or {}
+        qty_slots = _slots(qty)
         # value_concept carries the measured value for coded quantities; slots
         # that also declare value_mappings or expr are skipped below, so only
         # raw populated_from concepts are counted.
@@ -115,10 +126,9 @@ def extract_value_phvs(block: dict, block_index: int):
     except (KeyError, TypeError):
         return
 
-    for class_name, class_def in class_derivs.items():
-        if not isinstance(class_def, dict):
-            continue
-        slots = class_def.get("slot_derivations") or {}
+    # mapping or list form, as linkml-map loads it
+    for class_name, class_def in iter_class_derivations(class_derivs):
+        slots = _slots(class_def)
 
         if class_name == "Condition":
             concept = (slots.get("condition_concept") or {}).get("value")
@@ -139,9 +149,7 @@ def extract_value_phvs(block: dict, block_index: int):
             for obs_name, obs in iter_nested_class_derivs(slots.get("observations")):
                 if obs_name != "MeasurementObservation":
                     continue
-                yield from _measurement_value_phvs(
-                    obs.get("slot_derivations") or {}, block_index
-                )
+                yield from _measurement_value_phvs(_slots(obs), block_index)
 
 
 # ---------------------------------------------------------------------------
@@ -149,17 +157,9 @@ def extract_value_phvs(block: dict, block_index: int):
 # ---------------------------------------------------------------------------
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    """Find all *-ingest/*.yaml files, optionally filtered by cohort."""
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.startswith("_")
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads for ``cohort`` (or every cohort), settings-only ``_``
+    files left out (``_paths.spec_files``)."""
+    return spec_files(base_dir, cohort)
 
 
 # ---------------------------------------------------------------------------
@@ -206,10 +206,10 @@ def main() -> int:
         return 1
     print(f"Found {len(yaml_files)} YAML files to check for PHV deduplication")
 
-    # Collect PHV -> (concept, file, block) mappings per cohort
-    # phv -> [(concept, file_path, block_index), ...]
-    phv_hits: dict[str, dict[str, list[tuple[str | None, str, int]]]] = {}
+    # Collect PHV -> (concept, file, block, block identity) mappings per cohort
+    phv_hits: dict[str, dict[str, list[tuple[str | None, str, int, str]]]] = {}
     parse_errors: list[tuple[str, str]] = []
+    unread_blocks: list[tuple[str, int, str]] = []
 
     for file_path in yaml_files:
         try:
@@ -224,7 +224,7 @@ def main() -> int:
         try:
             with file_path.open(encoding="utf-8") as f:
                 data = yaml.safe_load(f)
-        except (OSError, yaml.YAMLError) as exc:
+        except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
             parse_errors.append((rel_path, str(exc)))
             continue
 
@@ -232,11 +232,17 @@ def main() -> int:
             continue
 
         blocks = data if isinstance(data, list) else [data]
+        ids = _known_issues.file_identities(blocks)
         for i, block in enumerate(blocks):
             if not isinstance(block, dict):
                 continue
-            for phv, concept, block_index in extract_value_phvs(block, i):
-                phv_hits[cohort][phv].append((concept, rel_path, block_index))
+            try:
+                hits = list(extract_value_phvs(block, i))
+            except TypeError as exc:
+                unread_blocks.append((rel_path, i, str(exc)))
+                continue
+            for phv, concept, block_index in hits:
+                phv_hits[cohort][phv].append((concept, rel_path, block_index, ids[i]))
 
     # Identify duplicates: PHVs mapped to multiple distinct concepts
     all_findings: list[Finding] = []
@@ -244,26 +250,40 @@ def main() -> int:
 
     for cohort in sorted(phv_hits):
         for phv in sorted(phv_hits[cohort]):
-            hits = phv_hits[cohort][phv]
-            concepts = {c for c, _, _ in hits}
+            # Listed by (file, block identity) and reported on the hit with the smallest
+            # identity, not in scan order: reordering files or blocks must not move the ERROR or
+            # reorder its message, which would re-key its known-issue entry.
+            hits = sorted(phv_hits[cohort][phv], key=lambda h: (h[1], h[3], h[2]))
+            concepts = {c for c, _, _, _ in hits}
             if len(concepts) > 1:
-                # Build a human-readable message
                 details = []
-                for concept, fpath, block_idx in hits:
+                for concept, fpath, block_idx, _ident in hits:
                     short = fpath.replace("priority_variables_transform/", "")
                     details.append(f"{concept} in {short} block {block_idx}")
                 msg = (f"PHV {phv} mapped to {len(concepts)} concepts in {cohort}: "
                        f"{'; '.join(details)}")
-                # Report on the first file that uses this PHV
-                first_file = hits[0][1]
-                first_block = hits[0][2]
+                _c, anchor_file, anchor_block, _i = min(hits, key=lambda h: (h[3], h[1], h[2]))
                 all_findings.append(Finding(
-                    first_file, first_block, "2.8", "WARNING", msg
+                    anchor_file, anchor_block, "2.8", "ERROR", msg
                 ))
+
+    # A file that does not parse was not checked; that is a failure, not a pass.
+    for rel_path, err in parse_errors:
+        first_line = err.strip().splitlines()[0] if err.strip() else err
+        all_findings.append(_known_issues.mark_unrun(Finding(
+            rel_path, -1, "2.8", "ERROR", f"YAML parse error, file not checked: {first_line}"
+        )))
+    for rel_path, block_idx, err in unread_blocks:
+        all_findings.append(_known_issues.mark_unrun(Finding(
+            rel_path, block_idx, "2.8", "ERROR", f"block not checked: {err}")))
 
     # -----------------------------------------------------------------------
     # Report
     # -----------------------------------------------------------------------
+    # Known issues, stale entries and the WARNING ratchet (hv-lint/_known_issues.py).
+    all_findings.extend(_known_issues.finalize(
+        all_findings, checks={"2.8"}, scanned_files=yaml_files, make_finding=Finding))
+
     fail_rank = SEVERITY_RANK[args.fail_on.upper()]
 
     counts: dict[str, int] = {}
@@ -277,7 +297,7 @@ def main() -> int:
     print(f"Unique PHVs:    {total_phvs}")
 
     if parse_errors:
-        print(f"Parse errors:   {len(parse_errors)}")
+        print(f"Parse errors:   {len(parse_errors)} (each reported as an ERROR below)")
 
     parts = []
     for sev in ("CRITICAL", "ERROR", "HIGH", "WARNING", "INFO"):

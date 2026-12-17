@@ -11,7 +11,9 @@ Requires:
     (if absent, uses an embedded lookup of ~100 common HV concepts)
 
 Check:
-    3.11  value_mappings label <-> OMOP concept semantic alignment
+    3.11  value_mappings label <-> OMOP concept semantic alignment (ERROR). Walks every slot at
+          every depth; skips status slots (``_value_keys.STATUS_SLOTS``), whose polarity is
+          rule 3.17's.
 
 Usage:
     python hv-lint/phase-3/check_value_semantic.py --cache-dir hv-lint/dbgap-cache
@@ -31,8 +33,13 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
+import _known_issues  # noqa: E402
 import _cohorts  # noqa: E402
+from _derivations import walk_slot_derivations  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _value_keys  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -44,7 +51,7 @@ PHV_RE = re.compile(r"phv\d{8}")
 OMOP_RE = re.compile(r"OMOP:(\d+)")
 
 # Contradictory keyword pairs: if source label contains A and target
-# concept name contains B (or vice versa), flag as HIGH.
+# concept name contains B (or vice versa), flag as ERROR.
 CONTRADICTORY_PAIRS: list[tuple[set[str], set[str]]] = [
     ({"current"}, {"past", "former", "never", "ex-"}),
     ({"past", "former", "ex-"}, {"current", "every day", "some days"}),
@@ -86,7 +93,7 @@ EMBEDDED_CONCEPT_NAMES: dict[int, str] = {
     8516: "Black or African American",
     8515: "Asian",
     8557: "Native Hawaiian or Other Pacific Islander",
-    8567: "American Indian or Alaska Native",
+    8657: "American Indian or Alaska Native",
     8552: "Unknown",
     # Ethnicity (Athena-verified 2026-03-31: 38003563=Hispanic, 38003564=Not Hispanic)
     38003563: "Hispanic or Latino",
@@ -117,7 +124,7 @@ EMBEDDED_CONCEPT_NAMES: dict[int, str] = {
     4329847: "Myocardial infarction",
     321318: "Heart failure",
     # Other common
-    4282779: "COPD",
+    4282779: "Cigarette smoking tobacco",
     4195665: "Asthma",
     40481531: "Peripheral arterial disease",
     321052: "Peripheral vascular disease",
@@ -218,22 +225,13 @@ def load_detail_index(cache_dir: Path, cache_key: str) -> DetailIndex:
 
 
 def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
-    files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
-    if cohort.lower() != "all":
-        pattern = f"{cohort}-ingest".lower()
-        files = [f for f in files if any(part.lower() == pattern for part in f.parts)]
-    return files
+    """The spec files linkml-map reads (``_paths.spec_files``)."""
+    return spec_files(base_dir, cohort)
 
 
-def detect_cohort(file_path: Path) -> str:
-    for part in file_path.parts:
-        if part.endswith("-ingest"):
-            return part.replace("-ingest", "")
-    return "UNKNOWN"
+def detect_cohort(file_path: Path, base_dir: Path | None = None) -> str:
+    """The cohort whose ingest directory holds ``file_path`` (``_paths.cohort_of_path``)."""
+    return cohort_of_path(file_path, base_dir) or "UNKNOWN"
 
 
 # ---------------------------------------------------------------------------
@@ -273,72 +271,68 @@ def check_value_semantic_alignment(
     detail_idx: DetailIndex,
     omop_lookup: dict[int, str],
 ) -> list[Finding]:
-    """Check 3.11: Flag value_mappings where source label contradicts target."""
+    """Check 3.11: Flag value_mappings where source label contradicts target.
+
+    A key's source label is what ``_value_keys.resolve_key`` reads it as: its code's label, the
+    declared label it spells ('Yes', '1. Yes'), or its own text.
+    """
     findings: list[Finding] = []
-    class_derivs = block.get("class_derivations")
-    if not isinstance(class_derivs, dict):
-        return findings
-
-    for cls_name, cls_def in class_derivs.items():
-        if not isinstance(cls_def, dict):
+    for site in walk_slot_derivations(block):
+        cls_name, slot_name, slot_def = site.class_name, site.slot_name, site.slot_def
+        # Status polarity (yes/no -> PRESENT/ABSENT) belongs to 3.17, which reads the enum
+        # targets and the observed counts; this rule covers OMOP-valued slots only.
+        if _value_keys.is_status_slot(slot_name):
             continue
-        slot_derivs = cls_def.get("slot_derivations")
-        if not isinstance(slot_derivs, dict):
+        vm = slot_def.get("value_mappings")
+        if not isinstance(vm, dict) or not vm:
             continue
 
-        for slot_name, slot_def in slot_derivs.items():
-            if not isinstance(slot_def, dict):
+        # Get source PHV to look up code labels
+        pf = slot_def.get("populated_from")
+        if not isinstance(pf, str) or not PHV_RE.fullmatch(pf):
+            continue
+
+        detail = detail_idx.records.get(pf)
+        if not detail or not detail.codes:
+            continue
+
+        for source_key, target_val in vm.items():
+            source_key_str = str(source_key)
+            resolved = _value_keys.resolve_key(source_key_str, detail.codes)
+            source_label = resolved.label if resolved else ""
+            if not source_label:
                 continue
 
-            vm = slot_def.get("value_mappings")
-            if not isinstance(vm, dict) or not vm:
+            # Extract OMOP concept ID from target (e.g., "OMOP:45883458")
+            if not isinstance(target_val, str):
+                continue
+            omop_match = OMOP_RE.search(target_val)
+            if not omop_match:
                 continue
 
-            # Get source PHV to look up code labels
-            pf = slot_def.get("populated_from")
-            if not isinstance(pf, str) or not PHV_RE.fullmatch(pf):
+            concept_id = int(omop_match.group(1))
+            concept_name = omop_lookup.get(concept_id)
+            if not concept_name:
                 continue
 
-            detail = detail_idx.records.get(pf)
-            if not detail or not detail.codes:
-                continue
-
-            for source_key, target_val in vm.items():
-                source_key_str = str(source_key)
-                source_label = detail.codes.get(source_key_str, "")
-                if not source_label:
-                    continue
-
-                # Extract OMOP concept ID from target (e.g., "OMOP:45883458")
-                if not isinstance(target_val, str):
-                    continue
-                omop_match = OMOP_RE.search(target_val)
-                if not omop_match:
-                    continue
-
-                concept_id = int(omop_match.group(1))
-                concept_name = omop_lookup.get(concept_id)
-                if not concept_name:
-                    continue
-
-                contradictions = _find_contradictions(source_label, concept_name)
-                if contradictions:
-                    pairs_str = ", ".join(
-                        f"'{s}' vs '{t}'" for s, t in contradictions
-                    )
-                    findings.append(Finding(
-                        file=rel_path,
-                        block=block_idx,
-                        check="3.11",
-                        severity="HIGH",
-                        message=(
-                            f"value_mappings on {cls_name}.{slot_name}: "
-                            f"code '{source_key_str}' "
-                            f"(\"{source_label}\") -> "
-                            f"{target_val} (\"{concept_name}\") -- "
-                            f"contradictory keywords: {pairs_str}"
-                        ),
-                    ))
+            contradictions = _find_contradictions(source_label, concept_name)
+            if contradictions:
+                pairs_str = ", ".join(
+                    f"'{s}' vs '{t}'" for s, t in contradictions
+                )
+                findings.append(Finding(
+                    file=rel_path,
+                    block=block_idx,
+                    check="3.11",
+                    severity="ERROR",
+                    message=(
+                        f"value_mappings on {cls_name}.{slot_name}: "
+                        f"code '{source_key_str}' "
+                        f"(\"{source_label}\") -> "
+                        f"{target_val} (\"{concept_name}\") -- "
+                        f"contradictory keywords: {pairs_str}"
+                    ),
+                ))
 
     return findings
 
@@ -467,14 +461,14 @@ def main() -> int:
 
     for file_path in yaml_files:
         rel_path = file_path.relative_to(hv_root).as_posix()
-        cohort = detect_cohort(file_path)
+        cohort = detect_cohort(file_path, base_dir)
         if cohort not in indexes:
             continue
 
         try:
             with file_path.open(encoding="utf-8") as f:
                 data = yaml.safe_load(f)
-        except (OSError, yaml.YAMLError):
+        except (OSError, UnicodeDecodeError, yaml.YAMLError):
             continue
 
         if data is None:
@@ -495,6 +489,10 @@ def main() -> int:
             )
 
     # Report
+    # Known issues, stale entries and the WARNING ratchet (hv-lint/_known_issues.py).
+    all_findings.extend(_known_issues.finalize(
+        all_findings, checks={"3.11"}, scanned_files=yaml_files, make_finding=Finding))
+
     fail_rank = SEVERITY_RANK[args.fail_on.upper()]
 
     counts: dict[str, int] = {}

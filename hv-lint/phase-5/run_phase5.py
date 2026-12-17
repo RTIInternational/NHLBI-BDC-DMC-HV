@@ -2,7 +2,7 @@
 """HV-Lint Phase 5 Manager: Run visit structure validation.
 
 Orchestrates the Phase 5 sub-components:
-  1. Visit structure validation (validate_visit_structure.py) -- checks 5.1-5.10
+  1. Visit structure validation (validate_visit_structure.py) -- checks 5.0-5.4, 5.6, 5.8-5.12
 
 Usage:
     python hv-lint/phase-5/run_phase5.py
@@ -26,7 +26,7 @@ import _cohorts  # noqa: E402
 COMPONENTS = {
     "visit-structure": {
         "script": SCRIPT_DIR / "validate_visit_structure.py",
-        "label": "Visit Structure Validation (5.1-5.10)",
+        "label": "Visit Structure Validation (5.0-5.4, 5.6, 5.8-5.12)",
         "cohort_flag": "--cohort",
         "extra_args": [],
     },

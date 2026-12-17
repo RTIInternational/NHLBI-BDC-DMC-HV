@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import importlib.util
 import re
 import subprocess
 import sys
@@ -19,7 +20,7 @@ from pathlib import Path
 
 # Path resolution -- works in both control center and HV repo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir, YAMLLINT_CONFIG  # noqa: E402
+from _paths import find_transform_dir, spec_files, YAMLLINT_CONFIG  # noqa: E402
 import _cohorts  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
@@ -29,6 +30,23 @@ TRANSFORM_DIR = find_transform_dir()
 def get_ingest_dir(cohort: str) -> Path:
     """Return the *-ingest directory for a cohort."""
     return TRANSFORM_DIR / f"{cohort}-ingest"
+
+
+#: A yamllint directive in a spec. The config is the only duplicate-key guard (PyYAML keeps the
+#: last of two equal keys), and a directive in the file switches it off for that file.
+DIRECTIVE_RE = re.compile(r"#\s*yamllint\s+disable")
+
+
+def report_directives(files: list[Path]) -> int:
+    """Print each yamllint directive in ``files`` as an error; 1 when there is one, else 0."""
+    hits = 0
+    for f in files:
+        for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if DIRECTIVE_RE.search(line):
+                hits += 1
+                print(f"{f}:{n}:1: [error] yamllint directive in a spec: the repo config "
+                      f"applies to every spec; remove it and fix the finding (directive)")
+    return 1 if hits else 0
 
 
 def run_yamllint(targets: list[Path], fmt: str = "standard") -> int:
@@ -45,7 +63,7 @@ def run_yamllint(targets: list[Path], fmt: str = "standard") -> int:
     worst_exit = 0
     for t in targets:
         if t.is_dir():
-            yaml_files = sorted(t.glob("*.yaml"))
+            yaml_files = spec_files(t, specs_only=False)
         elif t.suffix in (".yaml", ".yml"):
             yaml_files = [t]
         else:
@@ -56,7 +74,7 @@ def run_yamllint(targets: list[Path], fmt: str = "standard") -> int:
 
         cmd = base_cmd + [str(f) for f in yaml_files]
         result = subprocess.run(cmd, capture_output=False)
-        worst_exit = max(worst_exit, result.returncode)
+        worst_exit = max(worst_exit, result.returncode, report_directives(yaml_files))
 
     return worst_exit
 
@@ -79,7 +97,7 @@ def run_yamllint_summary(targets: list[Path]) -> int:
 
     for t in targets:
         if t.is_dir():
-            yaml_files = sorted(t.glob("*.yaml"))
+            yaml_files = spec_files(t, specs_only=False)
         elif t.suffix in (".yaml", ".yml"):
             yaml_files = [t]
         else:
@@ -92,7 +110,7 @@ def run_yamllint_summary(targets: list[Path]) -> int:
         cmd = base_cmd + [str(f) for f in yaml_files]
         result = subprocess.run(cmd, capture_output=True, text=True)
         all_output += result.stdout + result.stderr
-        worst_exit = max(worst_exit, result.returncode)
+        worst_exit = max(worst_exit, result.returncode, report_directives(yaml_files))
 
     # Parse aggregated output
     counts = {"error": 0, "warning": 0}
@@ -170,6 +188,13 @@ def main():
 
     if not YAMLLINT_CONFIG.is_file():
         print(f"ERROR: yamllint config not found at {YAMLLINT_CONFIG}", file=sys.stderr)
+        sys.exit(2)
+
+    # A linter that did not run must not print a clean summary: the summary parses yamllint's
+    # output, and "No module named yamllint" has no parsable lines, so it read as 0 findings.
+    if importlib.util.find_spec("yamllint") is None:
+        print("ERROR: yamllint is not installed in this Python, so the yamllint component DID "
+              "NOT RUN. Install it (pip install yamllint).", file=sys.stderr)
         sys.exit(2)
 
     # Determine targets. `--cohort` is normalised here as well as in the managers, because
