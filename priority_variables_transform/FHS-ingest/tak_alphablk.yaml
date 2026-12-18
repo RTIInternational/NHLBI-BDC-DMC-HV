@@ -218,24 +218,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht000395
-      filter_rows: "str({phv00055364}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00056635}) + ":" + case(({phv00056607} == ''1'', ''FHS OFFSPRING SHHS EXAM 1''), ({phv00056607} == ''7'', ''FHS OMNI 1 SHHS EXAM 1''), (True, ''FHS UNKNOWN VISIT'')))'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00055364
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht000397
       filter_rows: "str({phv00056930}) in ['0', '1']"
       slot_derivations:
@@ -254,6 +236,24 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
+      populated_from: pht000395
+      filter_rows: "str({phv00055364}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00056635}) + ":" + case(({phv00056607} == ''1'', ''FHS OFFSPRING SHHS EXAM 1''), ({phv00056607} == ''7'', ''FHS OMNI 1 SHHS EXAM 1''), (True, ''FHS UNKNOWN VISIT'')))'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00055364
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
       populated_from: pht000397
       filter_rows: "str({phv00056931}) in ['0', '1']"
       slot_derivations:
@@ -262,7 +262,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00057982}) + ":" + case(({phv00057968} == ''1'', ''FHS OFFSPRING SHHS EXAM 2''), ({phv00057968} == ''7'', ''FHS OMNI 1 SHHS EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
         drug_concept:
-          value: ATC:C03
+          value: VANDF:CV150
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:

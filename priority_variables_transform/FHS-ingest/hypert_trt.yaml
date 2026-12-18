@@ -235,63 +235,6 @@
             '2': UNKNOWN
 - class_derivations:
     DrugExposure:
-      populated_from: pht000016
-      filter_rows: "str({phv00002223}) in ['0', '1', '2']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002425}) + ":FHS ORIGINAL EXAM 14")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00002223
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': HISTORICAL
-- class_derivations:
-    DrugExposure:
-      populated_from: pht000017
-      filter_rows: "str({phv00002446}) in ['0', '1', '2']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002668}) + ":FHS ORIGINAL EXAM 15")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00002446
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': HISTORICAL
-- class_derivations:
-    DrugExposure:
-      populated_from: pht000018
-      filter_rows: "str({phv00002700}) in ['3', '4', '5']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002946}) + ":FHS ORIGINAL EXAM 16")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00002700
-          value_mappings:
-            '3': ABSENT
-            '4': PRESENT
-            '5': HISTORICAL
-- class_derivations:
-    DrugExposure:
       populated_from: pht000019
       filter_rows: "str({phv00002965}) in ['0', '1', '2', '3']"
       slot_derivations:
@@ -687,25 +630,6 @@
         relationship_to_participant:
           value: ONESELF
 - class_derivations:
-    DrugExposure:
-      populated_from: pht000031
-      filter_rows: "str({phv00007709}) in ['3', '4', '5']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00007709
-          value_mappings:
-            '3': ABSENT
-            '4': PRESENT
-            '5': HISTORICAL
-- class_derivations:
     Condition:
       populated_from: pht000031
       filter_rows: "str({phv00007991}) in ['0', '1']"
@@ -1032,27 +956,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht000020
-      filter_rows: "(str({phv00003348}) in ['0', '1', '2', '3']) and ({phv00003349} != None and (str({phv00003349}).upper().strip(\" _.\") == \"LOZOL\" or str({phv00003349}).upper().strip(\" _.\") == \"CAPDOPEN\" or str({phv00003349}).upper().strip(\" _.\") == \"CAPTROPI\" or str({phv00003349}).upper().strip(\" _.\") == \"TRANDATE\" or str({phv00003349}).upper().strip(\" _.\") == \"VISKEN\" or str({phv00003349}).upper().strip(\" _.\") == \"ESIDRIX\"))"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
-        drug_concept:
-          # FK101 is free text (drug name); the five mapped names keep their codes. The ATC:C02 record comes from the FK100 (phv00003348) block, so NONE, U, blank and other names name no drug here.
-          expr: 'None if {phv00003349} is None else case((str({phv00003349}).upper().strip(" _.") == "LOZOL", "RxCUI:5764"), (str({phv00003349}).upper().strip(" _.") == "CAPDOPEN", "RxCUI:1998"), (str({phv00003349}).upper().strip(" _.") == "CAPTROPI", "RxCUI:1998"), (str({phv00003349}).upper().strip(" _.") == "TRANDATE", "RxCUI:152440"), (str({phv00003349}).upper().strip(" _.") == "VISKEN", "RxCUI:8332"), (str({phv00003349}).upper().strip(" _.") == "ESIDRIX", "RxCUI:5487"))'
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00003348
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': HISTORICAL
-            '3': UNKNOWN
-- class_derivations:
-    DrugExposure:
       populated_from: pht004813
       filter_rows: "str({phv00565505}) in ['0', '1']"
       slot_derivations:
@@ -1107,3 +1010,23 @@
             '0': ABSENT
             '1': PRESENT
             '2': HISTORICAL
+- class_derivations:
+    DrugExposure:
+      populated_from: pht000024
+      filter_rows: "str({phv00004960}) in ['0', '2', '1', '3']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
+        drug_concept:
+          value: RxCUI:9260
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00004960
+          value_mappings:
+            '0': ABSENT
+            '2': HISTORICAL
+            '1': PRESENT
+            '3': UNKNOWN

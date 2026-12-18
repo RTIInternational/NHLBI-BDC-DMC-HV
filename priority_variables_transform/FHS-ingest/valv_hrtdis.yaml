@@ -241,3 +241,53 @@
           value: Laboratory Test
         relationship_to_participant:
           value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht000013
+      filter_rows: "str({phv00001774}) in ['0', '1', '2', '9']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001803}) + ":FHS ORIGINAL EXAM 11")'
+        condition_concept:
+          value: MONDO:0003803
+        condition_status:
+          populated_from: phv00001774
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+            '2': UNKNOWN
+            '9': UNKNOWN
+        condition_provenance:
+          value: WORKING_DIAGNOSIS
+        # associated_evidence:
+        #   value: Clinical Diagnostic Impression
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht000013
+      filter_rows: "str({phv00001775}) in ['0', '1', '2', '9']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001803}) + ":FHS ORIGINAL EXAM 11")'
+        condition_concept:
+          value: MONDO:0003767
+        condition_status:
+          populated_from: phv00001775
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+            '2': UNKNOWN
+            '9': UNKNOWN
+        condition_provenance:
+          value: WORKING_DIAGNOSIS
+        # associated_evidence:
+        #   value: Clinical Diagnostic Impression
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF

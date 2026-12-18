@@ -1,0 +1,15 @@
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001728
+      filter_rows: "({phv00117471} != None and str({phv00117471}).strip() != 'M') and (str({phv00117471}).lower().strip() in (\"hydrochlorothiazide\", \"hydrochlorothiazide 50mg\"))"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117468}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117468}) + ":CARDIA YEAR 7")'
+        drug_concept:
+          expr: 'case((str({phv00117471}).lower().strip() in ("hydrochlorothiazide", "hydrochlorothiazide 50mg"), "RxCUI:5487"))'
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          expr: "None if str({phv00117471}).strip() == 'M' else 'PRESENT'"
