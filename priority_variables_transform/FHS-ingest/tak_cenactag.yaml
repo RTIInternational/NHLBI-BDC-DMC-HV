@@ -120,21 +120,6 @@
             '3': UNKNOWN
 - class_derivations:
     DrugExposure:
-      populated_from: pht000020
-      filter_rows: '({phv00003343} != None and str({phv00003343}).strip() != "") and (str({phv00003343}).lower().strip() == "none" or str({phv00003343}).lower().strip() == "catapres" or str({phv00003343}).lower().strip() == "ctapres." or str({phv00003343}).lower().strip() == "0.1mg dd" or str({phv00003343}).lower().strip() == "hydrazal")'
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
-        drug_concept:
-          expr: 'None if {phv00003343} is None or str({phv00003343}).strip() == "" else case((str({phv00003343}).lower().strip() == "none", "RxCUI:2599"), (str({phv00003343}).lower().strip() in ("catapres", "ctapres."), "RxCUI:202941"), (str({phv00003343}).lower().strip() == "0.1mg dd", "RxCUI:2599"), (str({phv00003343}).lower().strip() == "hydrazal", "RxCUI:5470"))'
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          expr: 'None if {phv00003343} is None or str({phv00003343}).strip() == "" else case((str({phv00003343}).lower().strip() == "none", "ABSENT"), (str({phv00003343}).lower().strip() == "catapres", "PRESENT"), (str({phv00003343}).lower().strip() == "ctapres.", "PRESENT"), (str({phv00003343}).lower().strip() == "0.1mg dd", "PRESENT"), (str({phv00003343}).lower().strip() == "hydrazal", "PRESENT"))'
-- class_derivations:
-    DrugExposure:
       populated_from: pht000021
       filter_rows: "str({phv00003776}) in ['0', '1', '2', '3']"
       slot_derivations:
@@ -653,3 +638,18 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
+- class_derivations:
+    DrugExposure:
+      populated_from: pht000020
+      filter_rows: '({phv00003343} != None and str({phv00003343}).strip() != "") and (str({phv00003343}).lower().strip() == "none" or str({phv00003343}).lower().strip() == "catapres" or str({phv00003343}).lower().strip() == "ctapres." or str({phv00003343}).lower().strip() == "0.1mg dd")'
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
+        drug_concept:
+          expr: 'None if {phv00003343} is None or str({phv00003343}).strip() == "" else case((str({phv00003343}).lower().strip() == "none", "RxCUI:2599"), (str({phv00003343}).lower().strip() in ("catapres", "ctapres."), "RxCUI:202941"), (str({phv00003343}).lower().strip() == "0.1mg dd", "RxCUI:2599"))'
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          expr: 'None if {phv00003343} is None or str({phv00003343}).strip() == "" else case((str({phv00003343}).lower().strip() == "none", "ABSENT"), (str({phv00003343}).lower().strip() == "catapres", "PRESENT"), (str({phv00003343}).lower().strip() == "ctapres.", "PRESENT"), (str({phv00003343}).lower().strip() == "0.1mg dd", "PRESENT"))'

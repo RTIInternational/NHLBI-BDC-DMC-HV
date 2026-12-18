@@ -159,3 +159,75 @@
         # associated_evidence:
         #   value: "hospital record abstraction"
         #   range: string
+- class_derivations:
+    Condition:
+      populated_from: pht001116
+      filter_rows: "str({phv00085314}) in ['0', '1', '9']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00084441}) + ":MESA CLASSIC EXAM 1")'
+        condition_concept:
+          value: MONDO:0005098
+        condition_status:
+          populated_from: phv00085314
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+            '9': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        relationship_to_participant:
+          value: OMOP:4029630
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+- class_derivations:
+    Condition:
+      populated_from: pht001116
+      filter_rows: "str({phv00085316}) in ['0', '1', '9']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00084441}) + ":MESA CLASSIC EXAM 1")'
+        condition_concept:
+          value: MONDO:0005098
+        condition_status:
+          populated_from: phv00085316
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+            '9': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        relationship_to_participant:
+          value: OMOP:4218412
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+- class_derivations:
+    Condition:
+      populated_from: pht001116
+      filter_rows: "str({phv00085319}) in ['0', '1', '9']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00084441}) + ":MESA CLASSIC EXAM 1")'
+        condition_concept:
+          value: MONDO:0005098
+        condition_status:
+          populated_from: phv00085319
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+            '9': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        relationship_to_participant:
+          value: OMOP:4326600
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
