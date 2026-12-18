@@ -56,6 +56,11 @@ PHASES = {
         "label": "Phase 5 -- Visit Structure Validation",
         "needs_cache": True,
     },
+    "phase6": {
+        "script": SCRIPT_DIR / "phase-6" / "run_phase6.py",
+        "label": "Phase 6 -- Study-Guide Conformance",
+        "needs_cache": False,
+    },
 }
 
 

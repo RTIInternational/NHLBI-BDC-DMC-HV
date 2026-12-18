@@ -193,6 +193,7 @@ def _detect(tmp_path, changed: list[str], fail_pathspec: str = "",
 @pytest.mark.parametrize("tooling", ["hv-lint/phase-3/validate_semantic.py",
                                      "hv-lint/baselines/known_issues.yaml",
                                      "hv-lint/baselines/warning_baseline.json",
+                                     "study_guide_VT/Codes.tsv",
                                      ".github/workflows/hv_lint.yml"])
 def test_detect_lints_all_when_hv_lint_itself_changed(tmp_path, tooling):
     """Review round 2 B F1: a rule change shipped beside one cohort's specs was linted for that
@@ -256,7 +257,7 @@ def test_every_phase_runs_and_every_phase_failure_fails_the_job():
     job = wf["jobs"]["hv-lint"]
     assert not job.get("continue-on-error"), job.get("continue-on-error")
     steps = _phase_steps(wf)
-    assert [s["id"] for s in steps] == ["phase1", "phase2", "phase3", "phase5"]
+    assert [s["id"] for s in steps] == ["phase1", "phase2", "phase3", "phase5", "phase6"]
     for i, step in enumerate(steps):
         assert not step.get("continue-on-error"), step["id"]
         if i:

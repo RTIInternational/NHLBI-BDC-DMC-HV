@@ -28,7 +28,7 @@ HV-Lint validates against **authoritative schemas** (linkml-map model, BDCHM) ra
 
 ## Architecture
 
-HV-Lint is organized into four phases with increasing data requirements:
+HV-Lint is organized into phases with increasing data requirements (Phase 4 is planned):
 
 | Phase | Name | Data Required | Status |
 |-------|------|--------------|--------|
@@ -37,6 +37,7 @@ HV-Lint is organized into four phases with increasing data requirements:
 | **Phase 3** | dbGaP Structure & Cross-Reference | YAML files + dbGaP PHV indexes | Active |
 | **Phase 4** | Regression Detection | Phase 1-3 outputs + git diff | Planned |
 | **Phase 5** | Visit Structure Validation | YAML files (the cohort's Visit blocks) + dbGaP PHV and detail indexes | Active |
+| **Phase 6** | Study-Guide Conformance | YAML files + the study guides in `study_guide_VT/` (no network) | Active |
 
 ### dbGaP Cache Architecture
 
@@ -93,6 +94,8 @@ Indexes are committed to this repo (4.66 MB as committed: 0.51 MB basic, 4.15 MB
 | `hv-lint/build_phv_detail_index.py` | -- | Builds extended PHV detail indexes from FTP data_dict.xml files |
 | `hv-lint/phase-5/run_phase5.py` | 5 | Phase 5 manager -- orchestrates visit structure validation |
 | `hv-lint/phase-5/validate_visit_structure.py` | 5 | Visit structure checks (5.0-5.4, 5.6, 5.8-5.12; 5.5 and 5.7 removed) |
+| `hv-lint/phase-6/run_phase6.py` | 6 | Phase 6 manager -- orchestrates study-guide conformance |
+| `hv-lint/phase-6/validate_guide_conformance.py` | 6 | Study-guide conformance checks (6.0-6.6); `--inventory <file>` writes every finding to a TSV |
 | `hv-lint/tests/` | -- | pytest suite (`python -m pytest hv-lint/tests/`) for the resolver, builders, visit-id enumerator, each rule on its known cases, known issues, and the validator entry points |
 
 ---
@@ -171,7 +174,7 @@ A matching finding within the entry's severity is reported at INFO with `[known 
 - **removed entry or row** (`KI` / `RATCHET`): one that matches nothing because its file no longer exists (deleted or renamed), or because no block of its file still has its class and table (deleted, moved to another file, or repointed to another table), or because no block of its file still reads any phv its block identity names (one of several blocks on a table deleted), or because no block still filters on the phvs its `~filter:` suffix names, or -- for a Visit block, whose identity names labels rather than phvs -- because no Visit block of its file on the same table still emits any label it names, or because its whole cohort directory no longer exists. A file or a cohort directory counts as deleted only under the transform root of the repo that holds `known_issues.yaml`, and a cohort directory with no spec file in it counts as deleted. A staged tree (the AI repo's lint stage copies some files of one cohort) lacks the other files and cohorts by design, so their entries and rows stay out of scope there. That is lost data, not a fix, so it is reported as "file removed" / "block removed" / "cohort removed" and a plain prune refuses it. A block whose identity changed but still reads one of those phvs (a 3.5 fix qualifies or joins on it; a repoint keeps the source) counts as fixed. So does a block that names no phv (`Class@pht:name~X` or `Class@pht:-`) when the file now has `Class@:name~X` -- the same items with no table: it dropped its `populated_from`, which a literal-only block (ResearchStudy) does not need. Deleting one of two such blocks on different tables, or of two same-name blocks on different tables, and repointing one to another table, still read as removed. An entry for the k-th of several identical blocks (`X#k`) whose file now has fewer than k blocks with identity `X` is removed: one of the identical blocks was deleted, and the survivors keep `X` .. `X#(k-1)`. The count compares identities without their `~filter:` tie-break, so adding or editing a filter on one of the identical blocks (which gives every member of the group a `~filter:` suffix) reads as a fix, not a removal. Two gaps remain until a base-vs-head inventory (gate review B2): deleting a block whose phvs another block of the file also reads still reads as fixed (as does dropping a nested observation from a Set that stays), and a fix that replaces a block's only value phv reads as removed;
 - **new WARNING** (`RATCHET`): a WARNING or HIGH fingerprint that `hv-lint/baselines/warning_baseline.json` does not list. The ratchet compares fingerprints, so fixing one WARNING and adding another of the same rule fails;
 - **fixed WARNING** (`RATCHET`): a baseline fingerprint, in scope, that no finding has;
-- **a check that did not run** (`KI`, CRITICAL): a finding that reports a check not run -- a spec that does not parse (1.0, 2.0, 2.8, 3.0, 5.0), a block whose `slot_derivations` 2.8 cannot read, a cohort with no dbGaP index (3.0), and every Phase 5 missing input (no Visit block, the release check, a missing value-count, PHV or detail index, no `--cache-dir`) -- is never matched to an entry and never downgraded. An entry whose fingerprint matches one is itself a `KI` ERROR ("a did-not-run finding cannot be listed as a known issue"). Each component adds one `KI` CRITICAL per run listing every such finding ("N check(s) did not run: ..."), so the run fails at every `--fail-on` level, `critical` included. The real defects the same rules report (2.8 duplicate PHVs, a 3.0 `joins` or `slot_derivations` of the wrong type) are ordinary findings and can be listed;
+- **a check that did not run** (`KI`, CRITICAL): a finding that reports a check not run -- a spec that does not parse (1.0, 2.0, 2.8, 3.0, 5.0, 6.0), a block whose `slot_derivations` 2.8 cannot read, a cohort with no dbGaP index (3.0), and every Phase 5 missing input (no Visit block, the release check, a missing value-count, PHV or detail index, no `--cache-dir`) -- is never matched to an entry and never downgraded. An entry whose fingerprint matches one is itself a `KI` ERROR ("a did-not-run finding cannot be listed as a known issue"). Each component adds one `KI` CRITICAL per run listing every such finding ("N check(s) did not run: ..."), so the run fails at every `--fail-on` level, `critical` included. The real defects the same rules report (2.8 duplicate PHVs, a 3.0 `joins` or `slot_derivations` of the wrong type) are ordinary findings and can be listed;
 - **a WARNING or HIGH of a rule outside the component's checks** (`KI`): a finding whose rule is not in the `checks` set the component passes to `finalize` has no baseline row in scope, so the ratchet would never hold it. It is an ERROR naming the rule ("rule X reported a finding but is not in this component's checks set").
 
 Fingerprints are unique per run (two findings with one fingerprint get ` (#2)`), so an entry matches at most one finding; a duplicate entry is rejected when the file is read.
@@ -985,6 +988,80 @@ The value-count index feeds the fallback halves of 5.1 and 5.2 and the observed-
 
 ---
 
+## Phase 6: Study-Guide Conformance
+
+**Scripts**: `hv-lint/phase-6/validate_guide_conformance.py` (checks 6.0-6.6)
+**Dependencies**: PyYAML
+**Data**: the study guides (`--guides-dir`, default `<HV root>/study_guide_VT`): every `* Concepts.tsv`, `Codes.tsv` and `manifest.tsv`, read as `study_guide_VT/tools/check_guides.py` reads them (tab-split, no quoting). No network.
+**Files read**: the spec files of each cohort, through `_paths.spec_files` (settings-only files left out), as Phase 5.
+
+Phase 6 compares every spec block with the study guides, the authority of record for which code, unit, status class, observation set and output file a concept has (#1025). Every rule is an ERROR. A finding is one per top-level block, rule, slot and offending code or value, however many nested classes of the block write it, so its fingerprint (A7) is the block's identity and a message that quotes the code or value.
+
+**What the guide says.** A code belongs to a concept when it is the concept's `curie` in its `* Concepts.tsv` row, or the `curie` of a `Codes.tsv` row of that concept (every role: observation_type, category, alternates). Only concepts with `lifecycle` `active` count. The **file stem** of a spec (`hdl` for `MESA-ingest/hdl.yaml`) is compared with a concept's `output_file`.
+
+**What a block writes.** Each slot is read from the source linkml-map evaluates (`_derivations.winning_source`), at every depth of nested `class_derivations` (a MeasurementObservationSet's `observations`, a Quantity under `value_quantity`):
+
+- a `value`;
+- a `populated_from`'s `value_mappings` targets (a `populated_from` with no `value_mappings` writes the source value, which is not known statically);
+- an `expr`: for a concept slot, every quoted CURIE in it (`'MONDO:0005068'`, `"RxCUI:6472"`; a quoted URL is not a CURIE); for `condition_status`, a quoted `HISTORICAL`; for a `unit`, the expression's string results (a bare constant, both branches of a conditional, element `[1]` of each `case()` arm; `None` writes nothing). A unit expression any of whose results is something else is not known statically;
+- the `value_if_missing` / `value_if_unmapped` fallbacks.
+
+**Not resolvable statically: skipped, never guessed.** A value Phase 6 cannot read (a concept slot with no quoted code, a unit read from a column), a block whose `observation_type` resolves to no guide concept or to several, a Condition whose concept spans several status classes, and a set member whose set the file name does not identify (6.5) produce no finding. Each is counted under "Skipped, not statically resolvable" in the run summary.
+
+### 6.0 Guide or Spec Not Read
+
+The guide directory, `Codes.tsv`, `manifest.tsv` or every `* Concepts.tsv` is missing or unreadable: one finding per cohort in scope (`<C>-ingest/ | cohort`), "study guide not read, so Phase 6 DID NOT RUN". A spec that does not parse, and a named cohort with no ingest directory, are reported the same way. Each is marked with `_known_issues.mark_unrun`, so no entry can silence it and the run fails at every `--fail-on` level (A7).
+
+- **Severity**: ERROR, a check that did not run
+
+### 6.1 Concept Code Not in the Guide
+
+Every code a block can write into `observation_type`, `condition_concept`, `procedure_concept`, `drug_concept` or `observation_concept`, in any class at any depth, must be a code of an active guide concept. The message names the class, the slot and the code; a code only a retired concept has says so.
+
+- **Includes**: codes the guide holds for the concept under another vocabulary (platelet count, SpO2, mean arterial pressure, and the FVC, FEV1/FVC, PR and QT members of spirometry and pr_qrs_qt sets), and individual drug codes where the guide lists only the class or the ingredient. Each needs a decision: fix the spec, add the code to the guide, or keep the entry with a note.
+- **Severity**: ERROR
+
+### 6.2 Code of a Concept of Another Output File
+
+The code is in the guide, but no active concept that has it has `output_file` equal to the spec's file stem. The message names the concepts and their output files. This reads the file the block is in, not its class: a family-history file (`fam_stroke`) writing the stroke concept, or a file named differently from the guide's `output_file` (`spirometry_pre_bd`, `qrs_ekg`), is reported until the guide or the file name agrees.
+
+- **Severity**: ERROR
+
+### 6.3 Unit Is Not the Concept's target_unit
+
+For a MeasurementObservation or SdohObservation whose `observation_type` codes all belong to one active concept with a `target_unit`, every unit its `value_quantity` Quantity can write must equal that `target_unit`, compared as exact strings. Specs write units as UCUM codes, the same spelling as `target_unit`, and BDC-HM's `UnitOfMeasurementEnum` lists no static values in `_generated/bdchm_slots.tsv`, so there is no enum key or meaning to normalise through: `mg/dl` is not `mg/dL`. `Conversions.tsv` is not read: a conversion changes the source value, and the unit written is still the target unit. A block with no `unit` slot is rule 3.16's.
+
+- **Severity**: ERROR
+
+### 6.4 HISTORICAL Status on a Permanent Concept
+
+A Condition whose `condition_concept` codes all belong to concepts with `status_class` `permanent` (as MI and stroke) must not be able to write `HISTORICAL` in `condition_status`: a permanent condition, once present, stays present. One finding per concept code.
+
+- **Severity**: ERROR
+
+### 6.5 Observation-Set Membership
+
+A MeasurementObservationSet is identified by its file stem when the stem is one of the guide's `observation_set` values (`blood_pressure`, `spirometry`, `pr_qrs_qt`): every concept of a set has that set as its `output_file`, and a set block carries no code of its own. Two checks:
+
+- each member MeasurementObservation's code must belong to a concept whose `observation_set` is the set. In a set whose file stem is not a set name (`spirometry_pre_bd`, which 6.2 reports), only a member whose concept has no `observation_set` is reported; any other member is skipped and counted;
+- a concept with an `observation_set` must not be written as a top-level MeasurementObservation outside a set.
+
+- **Severity**: ERROR
+
+### 6.6 Guide and HV-Lint Read Different BDC-HM
+
+`study_guide_VT/manifest.tsv`'s `bdchm_ref` must equal `BDCHM_REF` in `hv-lint/phase-2/validate_model_conformance.py`, so rule 2.7 (enum membership, which Phase 6 does not repeat) and the guide's `_generated/bdchm_slots.tsv` read one model. Reported once, on `study_guide_VT/manifest.tsv`, a file outside every cohort: it has no fingerprint and cannot be listed in `known_issues.yaml`, so a mismatch fails every run until both pins move together.
+
+- **Severity**: ERROR
+
+### 6.7 Mechanical Rules from Rules.tsv (planned)
+
+> **Status**: NOT YET IMPLEMENTED
+
+Rules in `Rules.tsv` and cohort clauses in `Cohort Rules.tsv` that can be checked mechanically, such as `may_refer_to_relative`.
+
+---
+
 ## CLI Reference
 
 All phase runners accept `--hv-root` to specify an alternate HV repo clone and `--cohort` to filter to a single cohort (default: `all`).
@@ -1022,6 +1099,16 @@ python hv-lint/phase-5/run_phase5.py \
   --fail-on error \
   --cache-dir hv-lint/dbgap-cache
 ```
+
+**Phase 6:**
+```bash
+python hv-lint/phase-6/run_phase6.py \
+  --cohort ARIC \
+  --fail-on error \
+  --guides-dir study_guide_VT
+```
+
+`--guides-dir` is optional (default `<HV root>/study_guide_VT`). `run_all.py` runs Phase 6 with the default.
 
 ### Output Format
 
