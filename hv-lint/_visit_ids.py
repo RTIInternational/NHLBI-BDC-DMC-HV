@@ -100,7 +100,7 @@ def _encode(expr: str) -> tuple[str, dict[str, Seed]]:
         names[name] = Seed(m.group(2), m.group(1))
         return name
 
-    return _REF_RE.sub(sub, str(expr)), names
+    return _expr.sub_refs(_REF_RE, sub, str(expr)), names
 
 
 def _merge(parts) -> tuple:

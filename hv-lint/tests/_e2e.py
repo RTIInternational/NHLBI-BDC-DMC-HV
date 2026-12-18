@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -51,6 +52,11 @@ class Tree:
         self.ki = baselines / "known_issues.yaml"
         self.baseline = baselines / "warning_baseline.json"
         self.ki.write_text("", encoding="utf-8")
+        # The study guides Phase 6 reads, as the repo holds them.
+        guides = self.root / "study_guide_VT"
+        guides.mkdir()
+        for f in (HVLINT.parent / "study_guide_VT").glob("*.tsv"):
+            shutil.copy2(f, guides / f.name)
 
     def write(self, name: str, blocks: list) -> Path:
         p = self.dir / name

@@ -38,14 +38,15 @@
             # emitted the literal string "UNKNOWN" as the concept, producing
             # 141 harmonized rows with condition_concept="UNKNOWN" (invalid
             # CURIE, tallied by hv-dataqc as condition_UNKNOWN sentinel).
-            # Multi-territory codes 4 (A+I), 5 (A+TP), 6 (I+TP) and 7 (ALL3)
-            # take the generic MI CURIE until MONDO has location codes (#943);
-            # 5 and 6 are declared in the data dictionary but unobserved.
+            # Code 4 (A+I) is anteroinferior MI, MONDO:1060340. Codes 5 (A+TP),
+            # 6 (I+TP) and 7 (ALL3) take the generic MI CURIE: MONDO has no term
+            # for them (#943). 5 and 6 are declared in the data dictionary but
+            # unobserved.
             '0': MONDO:0005068
             '1': MONDO:0006652
             '2': MONDO:0006803
             '3': MONDO:0003672
-            '4': MONDO:0005068
+            '4': MONDO:1060340
             '5': MONDO:0005068
             '6': MONDO:0005068
             '7': MONDO:0005068
@@ -83,14 +84,15 @@
             # Same fix as pht000019 block above -- code 8 ("MAYBE") maps to
             # the generic MI CURIE with condition_status=UNKNOWN (rather than
             # emitting the literal string "UNKNOWN" as the concept).
-            # Multi-territory codes 4 (A+I), 5 (A+TP), 6 (I+TP) and 7 (ALL3)
-            # take the generic MI CURIE until MONDO has location codes (#943);
-            # 5 and 6 are declared in the data dictionary but unobserved.
+            # Code 4 (A+I) is anteroinferior MI, MONDO:1060340. Codes 5 (A+TP),
+            # 6 (I+TP) and 7 (ALL3) take the generic MI CURIE: MONDO has no term
+            # for them (#943). 5 and 6 are declared in the data dictionary but
+            # unobserved.
             '0': MONDO:0005068
             '1': MONDO:0006652
             '2': MONDO:0006803
             '3': MONDO:0003672
-            '4': MONDO:0005068
+            '4': MONDO:1060340
             '5': MONDO:0005068
             '6': MONDO:0005068
             '7': MONDO:0005068

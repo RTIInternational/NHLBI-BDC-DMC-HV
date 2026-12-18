@@ -10,12 +10,29 @@ import ast
 import re
 
 _REF_RE = re.compile(r"\{(?:pht\d{6}\.)?([A-Za-z_][A-Za-z0-9_]*)\}")
+_STRING_RE = re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*\"""")
+
+
+def sub_refs(pattern: re.Pattern, repl, expr: str) -> str:
+    """``pattern.sub(repl, expr)`` applied outside string literals only.
+
+    linkml-map reads ``{ref}`` as a column only in code: ``'{USD}'`` is the literal
+    ``{USD}``, so a ref inside quotes must stay as written.
+    """
+    out: list[str] = []
+    pos = 0
+    for m in _STRING_RE.finditer(expr):
+        out.append(pattern.sub(repl, expr[pos:m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(pattern.sub(repl, expr[pos:]))
+    return "".join(out)
 
 
 def parse(expr: str) -> ast.expr | None:
     """The expression's AST with each ``{ref}`` replaced by a name, or None if it does not parse."""
     try:
-        return ast.parse(_REF_RE.sub(r"\1", str(expr)).strip(), mode="eval").body
+        return ast.parse(sub_refs(_REF_RE, r"\1", str(expr)).strip(), mode="eval").body
     except SyntaxError:
         return None
 
