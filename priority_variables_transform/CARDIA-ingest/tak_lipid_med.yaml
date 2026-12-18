@@ -105,3 +105,60 @@
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
           expr: "None if str({phv00118672}).strip() == 'M' else 'PRESENT'"
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001715
+      filter_rows: "str({phv00117065}) in ['1', '2', '8']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116953}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00116953}) + ":CARDIA YEAR 7")'
+        drug_concept:
+          value: ATC:C10A
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00117065
+          value_mappings:
+            '1': ABSENT
+            '2': PRESENT
+            '8': UNKNOWN
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001761
+      filter_rows: "str({phv00118545}) in ['1', '2', '8']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118426}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00118426}) + ":CARDIA YEAR 10")'
+        drug_concept:
+          value: ATC:C10A
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00118545
+          value_mappings:
+            '1': ABSENT
+            '2': PRESENT
+            '8': UNKNOWN
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001811
+      filter_rows: "str({phv00119934}) in ['1', '2', '8']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119801}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00119801}) + ":CARDIA YEAR 15")'
+        drug_concept:
+          value: ATC:C10A
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00119934
+          value_mappings:
+            '1': ABSENT
+            '2': PRESENT
+            '8': UNKNOWN
