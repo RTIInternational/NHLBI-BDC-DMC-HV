@@ -106,3 +106,57 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht012504
+      filter_rows: "str({phv00507371}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00507300}) + ":ARIC EXAM 7")'
+        drug_concept:
+          value: ATC:C03DA
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00507371
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht012814
+      filter_rows: "str({phv00512215}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00512039}) + ":ARIC EXAM 5")'
+        drug_concept:
+          value: ATC:C03DA
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00512215
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht012815
+      filter_rows: "str({phv00512280}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00512222}) + ":ARIC EXAM 6")'
+        drug_concept:
+          value: ATC:C03DA
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00512280
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT

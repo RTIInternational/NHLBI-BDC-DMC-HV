@@ -78,14 +78,14 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001659
-      filter_rows: "({phv00115510} != None and str({phv00115510}).strip() != 'M') and (str({phv00115510}).lower().strip() == \"fred meyers fish oil\" or str({phv00115510}).lower().strip() == \"lorelco\")"
+      filter_rows: "({phv00115510} != None and str({phv00115510}).strip() != 'M') and (str({phv00115510}).lower().strip() == \"fred meyers fish oil\" or str({phv00115510}).lower().strip() == \"lorelco\" or str({phv00115510}).lower().strip() == \"niacin\" or str({phv00115510}).lower().strip() in (\"questian\", \"qestian\", \"questran\") or str({phv00115510}).lower().strip() == \"lopid\")"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00115507}) + ":CARDIA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00115507}) + ":CARDIA YEAR 5")'
         drug_concept:
-          expr: 'case((str({phv00115510}).lower().strip() == "fred meyers fish oil", "RxCUI:2053495"), (str({phv00115510}).lower().strip() == "lorelco", "RxCUI:8699"))'
+          expr: 'case((str({phv00115510}).lower().strip() == "fred meyers fish oil", "RxCUI:2053495"), (str({phv00115510}).lower().strip() == "lorelco", "RxCUI:8699"), (str({phv00115510}).lower().strip() == "niacin", "RxCUI:7393"), (str({phv00115510}).lower().strip() in ("questian", "qestian", "questran"), "RxCUI:2447"), (str({phv00115510}).lower().strip() == "lopid", "RxCUI:4719"))'
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -93,14 +93,14 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001768
-      filter_rows: "({phv00118672} != None and str({phv00118672}).strip() != 'M') and (str({phv00118672}).lower().strip() in (\"gemfibrozil\", \"lopid\", \"gemfibrozil / lopid\") or str({phv00118672}).lower().strip() == \"niacin 500mg tablets\")"
+      filter_rows: "({phv00118672} != None and str({phv00118672}).strip() != 'M') and (str({phv00118672}).lower().strip() in (\"gemfibrozil\", \"lopid\", \"gemfibrozil / lopid\") or str({phv00118672}).lower().strip() == \"niacin 500mg tablets\" or str({phv00118672}).lower().strip() == \"cholestid\" or str({phv00118672}).lower().strip() == \"niacin\")"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118664}) + ":CARDIA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00118664}) + ":CARDIA YEAR 10")'
         drug_concept:
-          expr: 'case((str({phv00118672}).lower().strip() in ("gemfibrozil", "lopid", "gemfibrozil / lopid"), "RxCUI:4719"), (str({phv00118672}).lower().strip() == "niacin 500mg tablets", "RxCUI:198024"))'
+          expr: 'case((str({phv00118672}).lower().strip() in ("gemfibrozil", "lopid", "gemfibrozil / lopid"), "RxCUI:4719"), (str({phv00118672}).lower().strip() == "niacin 500mg tablets", "RxCUI:198024"), (str({phv00118672}).lower().strip() == "cholestid", "RxCUI:2685"), (str({phv00118672}).lower().strip() == "niacin", "RxCUI:7393"))'
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -162,3 +162,18 @@
             '1': ABSENT
             '2': PRESENT
             '8': UNKNOWN
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001728
+      filter_rows: "({phv00117471} != None and str({phv00117471}).strip() != 'M') and (str({phv00117471}).lower().strip() == \"lopid\" or str({phv00117471}).lower().strip() == \"questran\")"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117468}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00117468}) + ":CARDIA YEAR 7")'
+        drug_concept:
+          expr: 'case((str({phv00117471}).lower().strip() == "lopid", "RxCUI:4719"), (str({phv00117471}).lower().strip() == "questran", "RxCUI:2447"))'
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          expr: "None if str({phv00117471}).strip() == 'M' else 'PRESENT'"

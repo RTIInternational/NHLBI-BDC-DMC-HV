@@ -426,7 +426,7 @@
         age_at_exposure_start:
           expr: 'case(({phv00083128} == 1, {phv00083003} * 365))'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00083128
           value_mappings:
@@ -447,7 +447,7 @@
         age_at_exposure_start:
           expr: 'case(({phv00085373} == 1, {phv00085240} * 365))'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00085373
           value_mappings:
@@ -466,7 +466,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00085772}) + ":MESA CLASSIC EXAM 2")'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00086052
           value_mappings:
@@ -485,7 +485,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00086258}) + ":MESA CLASSIC EXAM 3")'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00086534
           value_mappings:
@@ -504,7 +504,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00086726}) + ":MESA CLASSIC EXAM 4")'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00086971
           value_mappings:
@@ -525,7 +525,7 @@
         age_at_exposure_start:
           expr: 'case(({phv00087349} == 1, {phv00087157} * 365))'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00087349
           value_mappings:
@@ -544,7 +544,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00174584}) + ":MESA AIR EXAM 5")'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00175375
           value_mappings:
@@ -563,7 +563,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00176007}) + ":MESA CLASSIC EXAM 5")'
         drug_concept:
-          value: ATC:C10AD
+          value: RxCUI:7393
         exposure_status:
           populated_from: phv00176798
           value_mappings:

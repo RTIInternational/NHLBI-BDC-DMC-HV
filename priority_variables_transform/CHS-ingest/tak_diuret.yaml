@@ -1312,3 +1312,21 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht003699
+      filter_rows: "str({phv00197550}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00197394}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
+        drug_concept:
+          value: ATC:C03
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00197550
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT

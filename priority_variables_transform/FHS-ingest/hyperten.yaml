@@ -278,3 +278,71 @@
         #   range: string
         relationship_to_participant:
           value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht000021
+      filter_rows: "str({phv00004044}) in ['0', '1', '2']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
+        condition_concept:
+          value: MONDO:0005044
+        condition_status:
+          populated_from: phv00004044
+          value_mappings:
+            '0': ABSENT
+            '1': HISTORICAL
+            '2': HISTORICAL
+        condition_provenance:
+          value: WORKING_DIAGNOSIS
+        # associated_evidence:
+        #   value: Clinical Diagnostic Impression
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht000031
+      filter_rows: "str({phv00007991}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
+        condition_concept:
+          value: MONDO:0005044
+        condition_status:
+          populated_from: phv00007991
+          value_mappings:
+            '0': ABSENT
+            '1': HISTORICAL
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht000032
+      filter_rows: "str({phv00008676}) in ['0', '1', '2']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008743}) + ":FHS OFFSPRING EXAM 3")'
+        condition_concept:
+          value: MONDO:0005044
+        condition_status:
+          populated_from: phv00008676
+          value_mappings:
+            '0': ABSENT
+            '1': HISTORICAL
+            '2': HISTORICAL
+        condition_provenance:
+          value: WORKING_DIAGNOSIS
+        # associated_evidence:
+        #   value: Clinical Diagnostic Impression
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF

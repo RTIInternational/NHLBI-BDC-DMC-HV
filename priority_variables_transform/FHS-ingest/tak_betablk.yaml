@@ -671,7 +671,7 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
         drug_concept:
           # FK101 is free text (drug name); each mapped name is written in its class file (tak_diuret, tak_aceinhib, tak_betablk). The ATC:C02 record comes from the FK100 (phv00003348) block, so NONE, U, blank and other names name no drug here.
-          expr: 'None if {phv00003349} is None else case((str({phv00003349}).upper().strip(" _.") == "TRANDATE", "RxCUI:152440"), (str({phv00003349}).upper().strip(" _.") == "VISKEN", "RxCUI:8332"))'
+          expr: 'None if {phv00003349} is None else case((str({phv00003349}).upper().strip(" _.") == "TRANDATE", "RxCUI:6185"), (str({phv00003349}).upper().strip(" _.") == "VISKEN", "RxCUI:8332"))'
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:

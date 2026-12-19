@@ -37,14 +37,6 @@
 - {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203321", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203322", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
 
-# ARIC-ingest/carotid_imt.yaml
-- {rule: "6.1", file: ARIC-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht004207:phv00211053,phv00211054,+10~35b72a", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht004207:phv00211095,phv00211096,+4~3288d2", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht004213:phv00212559,phv00212560,+4~159d2e", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht004213:phv00212601,phv00212602,+4~8253dc", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht004223:phv00213911,phv00213912", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht004223:phv00213941,phv00213942", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht012850:phv00519705,phv00519706", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 # ARIC-ingest/creat_bld.yaml
@@ -52,8 +44,6 @@
 - {rule: "3.19", file: ARIC-ingest/creat_bld.yaml, block: "MeasurementObservation@pht004100:phv00296343", message: "Every source variable of this block has no value at phs000280.v8 (var_report n = #): phv00296343 (CELB15J1) -- each row emits a record with no value. Remove the block, or repoint it to a variable that has data", issue: 922, status: pending, severity: ERROR, note: "n = 0 at the pinned v8, so each row emits a record with no value; kept for now by owner decision 2026-10-14; decide keep or delete at the ARIC migration (#922)"}
 
 
-# ARIC-ingest/d_dimer.yaml
-- {rule: "6.1", file: ARIC-ingest/d_dimer.yaml, block: "MeasurementObservation@pht012826:phv00515959", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/demography.yaml
 - {rule: "3.9", file: ARIC-ingest/demography.yaml, block: "Demography@pht004148:phv00511016,phv00511017", message: "value_mappings on Demography.race (phv00511017) drops observed value 'N' (\"Otherwise\"): # of # rows (#) emit no value -- possible data loss", issue: 873, status: pending, severity: WARNING, note: "'N' (\"Otherwise\": not white, no race given) is unmapped; open in #873 (Q22)"}
@@ -73,18 +63,11 @@
 - {rule: "3.9", file: ARIC-ingest/diabetes.yaml, block: "Condition@pht012815:phv00512377", message: "value_mappings on Condition.condition_status (phv00512377): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: ARIC-ingest/diabetes.yaml, block: "Condition@pht012815:phv00512379", message: "value_mappings on Condition.condition_status (phv00512379): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
-# ARIC-ingest/factor_8.yaml
-- {rule: "6.1", file: ARIC-ingest/factor_8.yaml, block: "MeasurementObservation@pht004098:phv00206649", message: "MeasurementObservation.observation_type writes 'OBA:2041536', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/fam_income.yaml
 - {rule: "3.9", file: ARIC-ingest/fam_income.yaml, block: "Observation@pht004111:phv00207402", message: "value_mappings on Quantity.value_concept (phv00207402): filter_rows excludes observed value 'A': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
 
 
-# ARIC-ingest/fast_gluc_bld.yaml
-- {rule: "6.1", file: ARIC-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht004124:phv00207678", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht006444:phv00296695", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht012504:phv00507387", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht012815:phv00512301", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/fruit_serving.yaml
 - {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205069", message: "value_mappings on Quantity.value_decimal (phv00205069): filter_rows excludes observed value 'Y': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
@@ -92,8 +75,6 @@
 - {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205071", message: "value_mappings on Quantity.value_decimal (phv00205071): filter_rows excludes observed value 'S': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
 
 
-# ARIC-ingest/hist_cor_angio.yaml
-- {rule: "6.1", file: ARIC-ingest/hist_cor_angio.yaml, block: "Procedure@pht004143:phv00208853", message: "Procedure.procedure_concept writes 'OMOP:4044550', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
@@ -120,8 +101,6 @@
 
 
 
-# ARIC-ingest/mn_art_pres.yaml
-- {rule: "6.1", file: ARIC-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht004102:phv00206929", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/pad.yaml
 - {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht004027:phv00202848", message: "value_mappings on Condition.condition_status (phv00202848): filter_rows excludes observed value '0' (\"Absent\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
@@ -130,47 +109,16 @@
 - {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht004063:phv00204796", message: "value_mappings on Condition.condition_status (phv00204796): filter_rows excludes observed value '0': # rows emit no record", issue: 897, status: false-positive, severity: WARNING, note: "ARIC PAD definition 1 (PAD01): '0' is dbGaP's 'Otherwise' (not definition 1), not a clean No, so the block writes Yes only (#1010 review)"}
 - {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht012813:phv00512027", message: "value_mappings on Condition.condition_status (phv00512027): filter_rows excludes observed value 'S': # rows emit no record", issue: 989, status: pending, severity: WARNING, note: "INCPAD 'S' (2,226 rows, the variable's largest value) is excluded and writes no row; what S means is open in #989"}
 
-# ARIC-ingest/platelet_ct.yaml
-- {rule: "6.1", file: ARIC-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht004107:phv00207258", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht004108:phv00207273", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht004109:phv00207294", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht004110:phv00207306", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht006422:phv00294958", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# ARIC-ingest/pr_qrs_qt.yaml
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004231:phv00215631,phv00215632,phv00215633", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004231:phv00215631,phv00215632,phv00215633", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004232:phv00216048,phv00216049,phv00216050", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004232:phv00216048,phv00216049,phv00216050", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004233:phv00216465,phv00216466,phv00216467", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004233:phv00216465,phv00216466,phv00216467", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004234:phv00216882,phv00216883,phv00216884", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004234:phv00216882,phv00216883,phv00216884", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht006436:phv00295778,phv00295779,phv00295780", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht006436:phv00295778,phv00295779,phv00295780", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# ARIC-ingest/qt_ekg.yaml
-- {rule: "6.1", file: ARIC-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht004080:phv00205943", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# ARIC-ingest/rdw.yaml
-- {rule: "6.1", file: ARIC-ingest/rdw.yaml, block: "MeasurementObservation@pht004109:phv00207292", message: "MeasurementObservation.observation_type writes 'OMOP:37397924', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/rdw.yaml, block: "MeasurementObservation@pht004110:phv00207304", message: "MeasurementObservation.observation_type writes 'OMOP:37397924', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/rdw.yaml, block: "MeasurementObservation@pht006422:phv00294962", message: "MeasurementObservation.observation_type writes 'OMOP:37397924', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# ARIC-ingest/sodium_intak.yaml
-- {rule: "6.1", file: ARIC-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht004036:phv00203258", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht004137:phv00208361", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht004139:phv00208588", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/spirometry.yaml
-- {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht004142:phv00208817,phv00208819,+4~cb5b3b", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht004142:phv00208817,phv00208819,+4~cb5b3b", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht006467:phv00297568,phv00297572,+3~1ccfb7", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht006468:phv00297614,phv00297618,+6~5cd8a4", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht012835:phv00209116,phv00209121,+3~087ffc", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht012835:phv00209116,phv00209121,+3~087ffc", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/stroke.yaml
 - {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004047:phv00203754", message: "value_mappings on Condition.condition_status (phv00203754): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "coroner / informant report checklist: a box is marked only when the event is reported, with no time window, so an unmarked 'No' is not ABSENT and correctly emits no record"}
@@ -185,19 +133,8 @@
 
 
 
-# ARIC-ingest/tak_aldorecepblk.yaml
-- {rule: "6.1", file: ARIC-ingest/tak_aldorecepblk.yaml, block: "DrugExposure@pht012504:phv00507371", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/tak_aldorecepblk.yaml, block: "DrugExposure@pht012814:phv00512215", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/tak_aldorecepblk.yaml, block: "DrugExposure@pht012815:phv00512280", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# ARIC-ingest/troponin.yaml
-- {rule: "6.1", file: ARIC-ingest/troponin.yaml, block: "MeasurementObservation@pht004102:phv00206952", message: "MeasurementObservation.observation_type writes 'OMOP:4021291', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/troponin.yaml, block: "MeasurementObservation@pht004102:phv00206953", message: "MeasurementObservation.observation_type writes 'OMOP:4021291', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/troponin.yaml, block: "MeasurementObservation@pht004102:phv00206955", message: "MeasurementObservation.observation_type writes 'OMOP:4021291', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/troponin.yaml, block: "MeasurementObservation@pht004102:phv00206956", message: "MeasurementObservation.observation_type writes 'OMOP:4021291', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/troponin.yaml, block: "MeasurementObservation@pht012853:phv00519841", message: "MeasurementObservation.observation_type writes 'OMOP:4021291', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/troponin.yaml, block: "MeasurementObservation@pht012853:phv00519842", message: "MeasurementObservation.observation_type writes 'OMOP:4021291', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/vege_serving.yaml
 - {rule: "3.9", file: ARIC-ingest/vege_serving.yaml, block: "MeasurementObservation@pht004068:phv00205075", message: "value_mappings on Quantity.value_decimal (phv00205075): filter_rows excludes observed value 'R': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
@@ -205,24 +142,10 @@
 # ARIC-ingest/ven_thromb.yaml
 - {rule: "3.9", file: ARIC-ingest/ven_thromb.yaml, block: "Condition@pht006416:phv00294793", message: "value_mappings on Condition.condition_status (phv00294793): filter_rows excludes observed value 'N': # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
-# ARIC-ingest/waist_hip.yaml
-- {rule: "6.1", file: ARIC-ingest/waist_hip.yaml, block: "MeasurementObservation@pht004063:phv00204723", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/waist_hip.yaml, block: "MeasurementObservation@pht004064:phv00204872", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/waist_hip.yaml, block: "MeasurementObservation@pht012504:phv00507315", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/waist_hip.yaml, block: "MeasurementObservation@pht012813:phv00511974", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/waist_hip.yaml, block: "MeasurementObservation@pht012814:phv00512059", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: ARIC-ingest/waist_hip.yaml, block: "MeasurementObservation@pht012815:phv00512232", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# CARDIA-ingest/albumin_creatinine.yaml
-- {rule: "6.1", file: CARDIA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht001803:phv00119620", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht001849:phv00120679", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# CARDIA-ingest/ast_sgot.yaml
-- {rule: "6.1", file: CARDIA-ingest/ast_sgot.yaml, block: "MeasurementObservation@pht001557:phv00112406", message: "MeasurementObservation.observation_type writes 'OMOP:4263457', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# CARDIA-ingest/bilirubin_tot.yaml
-- {rule: "6.1", file: CARDIA-ingest/bilirubin_tot.yaml, block: "MeasurementObservation@pht001557:phv00112405", message: "MeasurementObservation.observation_type writes 'OMOP:4230543', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
 
 
 
@@ -242,24 +165,13 @@
 - {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
-# CARDIA-ingest/factor_8.yaml
-- {rule: "6.1", file: CARDIA-ingest/factor_8.yaml, block: "MeasurementObservation@pht001694:phv00116362", message: "MeasurementObservation.observation_type writes 'OBA:2041536', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/factor_8.yaml, block: "MeasurementObservation@pht001739:phv00117557", message: "MeasurementObservation.observation_type writes 'OBA:2041536', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
 
-# CARDIA-ingest/fast_gluc_bld.yaml
-- {rule: "6.1", file: CARDIA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001799:phv00119598", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001845:phv00120661", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# CARDIA-ingest/isoprostane_8_epi_pgf2a.yaml
-- {rule: "6.1", file: CARDIA-ingest/isoprostane_8_epi_pgf2a.yaml, block: "MeasurementObservation@pht001847:phv00120666", message: "MeasurementObservation.observation_type writes 'OMOP:3011888', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# CARDIA-ingest/mn_art_pres.yaml
-- {rule: "6.1", file: CARDIA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001633:phv00114868", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001684:phv00116215", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
 
 # CARDIA-ingest/pselectin.yaml
 - {rule: "1.8", file: CARDIA-ingest/pselectin.yaml, block: "MeasurementObservation@pht003298:phv00190595", message: "pht003298: this MeasurementObservation block labels its rows 'CARDIA YEAR 15', but # of the # other single-label blocks of this table label theirs 'CARDIA YEAR 0' -- likely a copy-paste visit label", issue: 872, status: false-positive, severity: ERROR, note: "pht003298 is the CARDIA ESP summary table: its items belong to YEAR 0 and YEAR 15 (#916 commits 21-22), so one table legitimately carries two visit labels"}
@@ -267,91 +179,37 @@
 
 
 
-# CARDIA-ingest/sodium_intak.yaml
-- {rule: "6.1", file: CARDIA-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht001591:phv00113867", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht001638:phv00115050", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht001745:phv00117628", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# CARDIA-ingest/spirometry.yaml
-- {rule: "6.1", file: CARDIA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001575:phv00113402,phv00113403", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001627:phv00114615,phv00114616,+11~88f3c4", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001667:phv00115620,phv00115621,+9~b1a933", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001781:phv00118839,phv00118840,+16~460029", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001782:phv00118970,phv00118971", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
 
 # CARDIA-ingest/tak_statin.yaml
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001659:phv00115510", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001659:phv00115510", message: "DrugExposure.drug_concept writes 'RxCUI:202582', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001659:phv00115510", message: "DrugExposure.drug_concept writes 'RxCUI:202999', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001728:phv00117471", message: "DrugExposure.drug_concept writes 'RxCUI:202582', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001728:phv00117471", message: "DrugExposure.drug_concept writes 'RxCUI:202908', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001728:phv00117471", message: "DrugExposure.drug_concept writes 'RxCUI:202999', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001768:phv00118672", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001768:phv00118672", message: "DrugExposure.drug_concept writes 'RxCUI:151533', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001768:phv00118672", message: "DrugExposure.drug_concept writes 'RxCUI:196503', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001768:phv00118672", message: "DrugExposure.drug_concept writes 'RxCUI:203333', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# CARDIA-ingest/waist_hip.yaml
-- {rule: "6.1", file: CARDIA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht003298:phv00190567", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# CHS-ingest/carotid_imt.yaml
-- {rule: "6.1", file: CHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001468:phv00100864", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001468:phv00100865", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001473:phv00101238,phv00101239,+2~5fc47a", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001473:phv00101264,phv00101265,+2~d6a0d3", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001473:phv00101265,phv00101277", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# CHS-ingest/d_dimer.yaml
-- {rule: "6.1", file: CHS-ingest/d_dimer.yaml, block: "MeasurementObservation@pht001449:phv00098765", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/d_dimer.yaml, block: "MeasurementObservation@pht001449:phv00098768", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# CHS-ingest/factor_8.yaml
-- {rule: "6.1", file: CHS-ingest/factor_8.yaml, block: "MeasurementObservation@pht001451:phv00100039", message: "MeasurementObservation.observation_type writes 'OBA:2041536', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# CHS-ingest/fast_gluc_bld.yaml
-- {rule: "6.1", file: CHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001495:phv00110485", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
 
 
 
-# CHS-ingest/lppla2_act.yaml
-- {rule: "6.1", file: CHS-ingest/lppla2_act.yaml, block: "MeasurementObservation@pht001449:phv00098770", message: "MeasurementObservation.observation_type writes 'OMOP:36305170', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# CHS-ingest/platelet_ct.yaml
-- {rule: "6.1", file: CHS-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht001452:phv00100414", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht001491:phv00106921", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
-# CHS-ingest/sodium_intak.yaml
-- {rule: "6.1", file: CHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht001451:phv00100131", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht001494:phv00109552", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# CHS-ingest/spirometry.yaml
-- {rule: "6.1", file: CHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001451:phv00099664,phv00099665,+7~1dea6c", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001451:phv00099664,phv00099665,+7~1dea6c", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001492:phv00107762,phv00107763,+2~b7c9f3", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001495:phv00110359,phv00110360,+2~17468e", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# CHS-ingest/spo2.yaml
-- {rule: "6.1", file: CHS-ingest/spo2.yaml, block: "MeasurementObservation@pht001495:phv00110402", message: "MeasurementObservation.observation_type writes 'OBA:2045443', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/spo2.yaml, block: "MeasurementObservation@pht001495:phv00110418", message: "MeasurementObservation.observation_type writes 'OBA:2045443', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
+
+
+
+
+
 
 
 
 # CHS-ingest/tak_betablk.yaml
-- {rule: "6.1", file: CHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht001450:phv00099332,phv00099333", message: "DrugExposure.drug_concept writes 'RxCUI:151549', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht001450:phv00099332,phv00099333", message: "DrugExposure.drug_concept writes 'RxCUI:151890', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht001450:phv00099332,phv00099333", message: "DrugExposure.drug_concept writes 'RxCUI:152413', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht001450:phv00099332,phv00099333", message: "DrugExposure.drug_concept writes 'RxCUI:203344', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht003699:phv00197550", message: "DrugExposure.drug_concept writes 'ATC:C07D', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
@@ -380,49 +238,19 @@
 
 
 
-# COPDGene-ingest/platelet_ct.yaml
-- {rule: "6.1", file: COPDGene-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht002239:phv00569150", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# COPDGene-ingest/spirometry.yaml
-- {rule: "6.1", file: COPDGene-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht002239:phv00159848,phv00159849,+3~ee7c3a", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: COPDGene-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht002239:phv00159848,phv00159849,+3~ee7c3a", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: COPDGene-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht002239:phv00159853,phv00159854,+4~f8e7b2", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: COPDGene-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht002239:phv00159853,phv00159854,+4~f8e7b2", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# COPDGene-ingest/spo2.yaml
-- {rule: "6.1", file: COPDGene-ingest/spo2.yaml, block: "MeasurementObservation@pht002239:phv00159589", message: "MeasurementObservation.observation_type writes 'OBA:2045443', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
 
 
-# FHS-ingest/ast_sgot.yaml
-- {rule: "6.1", file: FHS-ingest/ast_sgot.yaml, block: "MeasurementObservation@pht000030:phv00007567", message: "MeasurementObservation.observation_type writes 'OMOP:4263457', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/ast_sgot.yaml, block: "MeasurementObservation@pht000031:phv00008093", message: "MeasurementObservation.observation_type writes 'OMOP:4263457', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/ast_sgot.yaml, block: "MeasurementObservation@pht001045:phv00081021", message: "MeasurementObservation.observation_type writes 'OMOP:4263457', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/ast_sgot.yaml, block: "MeasurementObservation@pht002889:phv00172165", message: "MeasurementObservation.observation_type writes 'OMOP:4263457', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/ast_sgot.yaml, block: "MeasurementObservation@pht004802:phv00227049", message: "MeasurementObservation.observation_type writes 'OMOP:4263457', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/asthma.yaml
-- {rule: "6.1", file: FHS-ingest/asthma.yaml, block: "Condition@pht000009:phv00000484#2", message: "Condition.condition_concept writes 'HP:0012393', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/bilirubin_tot.yaml
-- {rule: "6.1", file: FHS-ingest/bilirubin_tot.yaml, block: "MeasurementObservation@pht000030:phv00007564", message: "MeasurementObservation.observation_type writes 'OMOP:4230543', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/bilirubin_tot.yaml, block: "MeasurementObservation@pht000031:phv00008090", message: "MeasurementObservation.observation_type writes 'OMOP:4230543', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/bilirubin_tot.yaml, block: "MeasurementObservation@pht001045:phv00081026", message: "MeasurementObservation.observation_type writes 'OMOP:4230543', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/bilirubin_tot.yaml, block: "MeasurementObservation@pht002889:phv00172167", message: "MeasurementObservation.observation_type writes 'OMOP:4230543', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/bilirubin_tot.yaml, block: "MeasurementObservation@pht004802:phv00227051", message: "MeasurementObservation.observation_type writes 'OMOP:4230543', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/carotid_imt.yaml
-- {rule: "6.1", file: FHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht000083:phv00021728", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht000083:phv00021729", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht000907:phv00076366", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht000907:phv00076367", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# FHS-ingest/d_dimer.yaml
-- {rule: "6.1", file: FHS-ingest/d_dimer.yaml, block: "MeasurementObservation@pht000085:phv00021744", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
+
+
+
 
 # FHS-ingest/edu_lvl.yaml
 - {rule: "2.7", file: FHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht000009:phv00000480", message: "value_mappings target '8TH_GRADE_OR_LESS' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:1990362'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
@@ -446,20 +274,6 @@
 - {rule: "3.9", file: FHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004374:phv00220824", message: "value_mappings on SdohObservation.value_enum (phv00220824) drops observed value '16' (\"None/4th grade or less/5th, 6th, or 7th grades/Grade school graduate, no high school/High school, did not graduate\"): # of # rows (#) emit no value -- possible data loss", issue: 906, status: defect, severity: WARNING, note: "code 16 spans grade 4 through high school without a diploma (8 rows), so no single value fits; parked in #906 (873-edu-code16)"}
 
 
-# FHS-ingest/fast_gluc_bld.yaml
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht006026:phv00277038", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht006026:phv00277039", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht006026:phv00520299", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00423910", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00423911", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00423912", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00423913", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00544804", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00544805", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00544806", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00544807", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00544808", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht009761:phv00544809", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 # FHS-ingest/hist_hrtdis.yaml
@@ -471,17 +285,8 @@
 - {rule: "3.15", file: FHS-ingest/hist_my_inf.yaml, block: "Condition@pht005142:phv00255312", message: "value_mappings on Condition.condition_status (phv00255312, fw582): no key matches any observed value -- every row emits no value. Keys ['1']; observed ['0', '8']", issue: 897, status: false-positive, severity: ERROR, note: "fw582 (since the last FHS exam) keeps only Yes; v35 has no Yes (8 x119, 0 x22), so it writes 0 rows today. Kept so a Yes in a later release writes PRESENT (#1010 c2167061; guide Condition rule 8)"}
 - {rule: "3.9", file: FHS-ingest/hist_my_inf.yaml, block: "Condition@pht005142:phv00255312", message: "value_mappings on Condition.condition_status (phv00255312): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
-# FHS-ingest/hypert_trt.yaml
-- {rule: "6.1", file: FHS-ingest/hypert_trt.yaml, block: "Condition@pht000021:phv00004044", message: "Condition.condition_concept writes 'HP:0000822', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/hypert_trt.yaml, block: "Condition@pht000021:phv00004044#2", message: "Condition.condition_concept writes 'HP:0000822', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/hypert_trt.yaml, block: "Condition@pht000031:phv00007991", message: "Condition.condition_concept writes 'HP:0000822', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/hypert_trt.yaml, block: "Condition@pht000032:phv00008676", message: "Condition.condition_concept writes 'HP:0000822', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/hypert_trt.yaml, block: "Condition@pht003094:phv00177249", message: "Condition.condition_concept writes 'HP:0000822', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/hypert_trt.yaml, block: "Condition@pht005140:phv00254023", message: "Condition.condition_concept writes 'HP:0000822', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# FHS-ingest/il18.yaml
-- {rule: "6.1", file: FHS-ingest/il18.yaml, block: "MeasurementObservation@pht012881:phv00520385", message: "MeasurementObservation.observation_type writes 'OMOP:3043144', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 # FHS-ingest/lvh_ekg.yaml
@@ -489,88 +294,14 @@
 - {rule: "3.9", file: FHS-ingest/lvh_ekg.yaml, block: "Condition@pht000031:phv00008367", message: "value_mappings on Condition.condition_status (phv00008367): filter_rows excludes observed value '33': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "code '33' looks like Minnesota code 3-3 (LVH), 2 rows, outside the 0/. code list; parked in #906"}
 
 
-# FHS-ingest/mean_art_press.yaml
-- {rule: "6.1", file: FHS-ingest/mean_art_press.yaml, block: "MeasurementObservation@pht000194:phv00024414", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/mean_art_press.yaml, block: "MeasurementObservation@pht000195:phv00024481", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/mean_art_press.yaml, block: "MeasurementObservation@pht000209:phv00024780", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/mean_art_press.yaml, block: "MeasurementObservation@pht000210:phv00024826", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/mean_art_press.yaml, block: "MeasurementObservation@pht000211:phv00024867", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/med_use.yaml
-- {rule: "6.1", file: FHS-ingest/med_use.yaml, block: "DrugExposure@pht000024:phv00004967", message: "DrugExposure.drug_concept writes 'ATC:C01B', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/med_use.yaml, block: "DrugExposure@pht000024:phv00004980", message: "DrugExposure.drug_concept writes 'MeSH:D013974', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/platelet_ct.yaml
-- {rule: "6.1", file: FHS-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht001045:phv00081034", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht002889:phv00172186", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht004802:phv00227033", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/pr_qrs_qt.yaml
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000014:phv00001978,phv00001979", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000015:phv00002158,phv00002159", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000016:phv00002353,phv00002354", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000017:phv00002593,phv00002594", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000019:phv00003180,phv00003181", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000020:phv00003595,phv00003596", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000030:phv00007649,phv00007650", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000031:phv00007889,phv00007890", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000032:phv00008635,phv00008636", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000149:phv00023257,phv00023258", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000299:phv00036353,phv00036354,+10~ad7e99", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht000299:phv00036353,phv00036354,+10~ad7e99", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# FHS-ingest/rdw.yaml
-- {rule: "6.1", file: FHS-ingest/rdw.yaml, block: "MeasurementObservation@pht002889:phv00172185", message: "MeasurementObservation.observation_type writes 'OMOP:37397924', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/rdw.yaml, block: "MeasurementObservation@pht004802:phv00227032", message: "MeasurementObservation.observation_type writes 'OMOP:37397924', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# FHS-ingest/sodium_intak.yaml
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht000680:phv00070229", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht000681:phv00068636", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht000682:phv00068753", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht002150:phv00157001", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht002151:phv00157335", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht002152:phv00157809", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht002153:phv00158129", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht002350:phv00162361", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht002900:phv00172710", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# FHS-ingest/spirometry.yaml
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000018:phv00002682,phv00002684", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000019:phv00003249,phv00003251", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000101:phv00022555,phv00022556,phv00022565", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000101:phv00022555,phv00022556,phv00022565", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000102:phv00022569,phv00022571", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022584,phv00022585,phv00022586", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022584,phv00022585,phv00022586", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022597,phv00022598,phv00022600", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022597,phv00022598,phv00022600", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022610,phv00022611,phv00022613", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022610,phv00022611,phv00022613", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022623,phv00022624,phv00022626", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022623,phv00022624,phv00022626", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022636,phv00022637,phv00022639", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022636,phv00022637,phv00022639", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022651,phv00022652,phv00022654", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000103:phv00022651,phv00022652,phv00022654", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000104:phv00022664,phv00022665,phv00022674", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000104:phv00022664,phv00022665,phv00022674", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000105:phv00022678,phv00022679,phv00022681", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000105:phv00022678,phv00022679,phv00022681", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000106:phv00022689,phv00022690,phv00022699", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000106:phv00022689,phv00022690,phv00022699", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000395:phv00055265,phv00055266", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000832:phv00073829,phv00073832,phv00073837", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht000832:phv00073829,phv00073832,phv00073837", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht003632:phv00196549,phv00196552,phv00196557", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht003632:phv00196549,phv00196552,phv00196557", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht005169:phv00257835,phv00257838,phv00257841", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht005169:phv00257835,phv00257838,phv00257841", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht005170:phv00257850,phv00257853,phv00257858", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht005170:phv00257850,phv00257853,phv00257858", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# FHS-ingest/spo2.yaml
-- {rule: "6.1", file: FHS-ingest/spo2.yaml, block: "MeasurementObservation@pht006018:phv00276851", message: "MeasurementObservation.observation_type writes 'OBA:2045443', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
 
 # FHS-ingest/tak_aceinhib.yaml
 - {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000021:phv00003780", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
@@ -588,63 +319,14 @@
 - {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000036:phv00010172", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# FHS-ingest/tak_alphablk.yaml
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000023:phv00004607", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000024:phv00004963", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000025:phv00005583", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000026:phv00006135", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000027:phv00006475", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000028:phv00006865", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000029:phv00007302", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000035:phv00009691", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht000036:phv00010171", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_alphablk.yaml, block: "DrugExposure@pht004814:phv00250745", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175553', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/tak_betablk.yaml
-- {rule: "6.1", file: FHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht000028:phv00006854,phv00006855", message: "DrugExposure.drug_concept writes 'RxCUI:20352', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht000029:phv00007291,phv00007292", message: "DrugExposure.drug_concept writes 'RxCUI:20352', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht000036:phv00010160,phv00010161", message: "DrugExposure.drug_concept writes 'RxCUI:20352', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht004814:phv00250734,phv00250735", message: "DrugExposure.drug_concept writes 'RxCUI:20352', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/tak_cenactag.yaml
-- {rule: "6.1", file: FHS-ingest/tak_cenactag.yaml, block: "DrugExposure@pht000020:phv00003343", message: "DrugExposure.drug_concept writes 'RxCUI:202941', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# FHS-ingest/tak_insulin.yaml
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000014:phv00001827", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000015:phv00002046", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000016:phv00002229", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000017:phv00002451", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000018:phv00002705", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000019:phv00002970", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000020:phv00003358", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000021:phv00003789", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000022:phv00004224", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000023:phv00004620", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000024:phv00004981", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000025:phv00005601", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000026:phv00006152", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000027:phv00006492", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000028:phv00006887", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000029:phv00007324", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000031:phv00007718", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000032:phv00008404", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000033:phv00008805", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000034:phv00009207", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000035:phv00009708", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000036:phv00010193", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000395:phv00055345", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht000397:phv00056962", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht004814:phv00250767", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
-# FHS-ingest/valv_hrtdis.yaml
-- {rule: "6.1", file: FHS-ingest/valv_hrtdis.yaml, block: "Condition@pht006018:phv00276884", message: "Condition.condition_concept writes 'HP:0001718', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/valv_hrtdis.yaml, block: "Condition@pht007776:phv00369620", message: "Condition.condition_concept writes 'HP:0001718', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# HCHS-ingest/albumin_creatinine.yaml
-- {rule: "6.1", file: HCHS-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht004715:phv00226309", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
 
 # HCHS-ingest/asthma.yaml
 - {rule: "3.9", file: HCHS-ingest/asthma.yaml, block: "Condition@pht004715:phv00526179,phv00526182", message: "value_mappings on Condition.condition_status (phv00526182): filter_rows excludes observed value '1' (\"Never\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
@@ -666,57 +348,21 @@
 
 
 
-# HCHS-ingest/fasting_blood_gluc.yaml
-- {rule: "6.1", file: HCHS-ingest/fasting_blood_gluc.yaml, block: "MeasurementObservation@pht004715:phv00253229", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# HCHS-ingest/platelet_ct.yaml
-- {rule: "6.1", file: HCHS-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht004715:phv00226310", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# HCHS-ingest/pr_qrs_qt.yaml
-- {rule: "6.1", file: HCHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004715:phv00226263,phv00226265,phv00226275", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: HCHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht004715:phv00226263,phv00226265,phv00226275", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# HCHS-ingest/qt_ekg.yaml
-- {rule: "6.1", file: HCHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht004715:phv00226266", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# HCHS-ingest/rdw.yaml
-- {rule: "6.1", file: HCHS-ingest/rdw.yaml, block: "MeasurementObservation@pht004715:phv00226308", message: "MeasurementObservation.observation_type writes 'OMOP:37397924', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# HCHS-ingest/spirometry.yaml
-- {rule: "6.1", file: HCHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht004715:phv00226278,phv00226383,+4~a4b4a1", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: HCHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht004715:phv00226278,phv00226383,+4~a4b4a1", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# HCHS-ingest/spo2.yaml
-- {rule: "6.1", file: HCHS-ingest/spo2.yaml, block: "MeasurementObservation@pht004715:phv00226395", message: "MeasurementObservation.observation_type writes 'OBA:2045443', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# HCHS-ingest/tak_insulin.yaml
-- {rule: "6.1", file: HCHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht004715:phv00226345", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: HCHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht004715:phv00226360", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: HCHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht004715:phv00226361", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# HCHS-ingest/waist_hip.yaml
-- {rule: "6.1", file: HCHS-ingest/waist_hip.yaml, block: "MeasurementObservation@pht004715:phv00226399", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# JHS-ingest/albumin_creatinine.yaml
-- {rule: "6.1", file: JHS-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht008741:phv00401721", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht008742:phv00401740", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# JHS-ingest/carotid_imt.yaml
-- {rule: "6.1", file: JHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht008791:phv00404195", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht008791:phv00404196", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht008791:phv00404197", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht008791:phv00404198", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht008791:phv00404199", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht008791:phv00404200", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
-# JHS-ingest/fast_gluc_bld.yaml
-- {rule: "6.1", file: JHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht008729:phv00401124", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht008730:phv00401313", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht008731:phv00401415", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
+
+
+
+
+
+
+
+
+
 
 # JHS-ingest/hist_cor_angio.yaml
 - {rule: "3.9", file: JHS-ingest/hist_cor_angio.yaml, block: "Procedure@pht008725:phv00400937", message: "value_mappings on Procedure.procedure_status (phv00400937): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
@@ -729,78 +375,30 @@
 - {rule: "3.9", file: JHS-ingest/hist_hrtfail.yaml, block: "Condition@pht008725:phv00400960", message: "value_mappings on Condition.condition_status (phv00400960): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 
 
-# JHS-ingest/platelet_ct.yaml
-- {rule: "6.1", file: JHS-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht001959:phv00127616", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# JHS-ingest/pr_qrs_qt.yaml
-- {rule: "6.1", file: JHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht008746:phv00402208,phv00402209,+22~e87363", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht008747:phv00402515,phv00402516,+10~400b52", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# JHS-ingest/qt_ekg.yaml
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008729:phv00401178", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008729:phv00401195", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008729:phv00401196", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008729:phv00401197", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008729:phv00401198", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008731:phv00401443", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008731:phv00401460", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008731:phv00401461", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008731:phv00401462", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/qt_ekg.yaml, block: "MeasurementObservation@pht008731:phv00401463", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# JHS-ingest/spirometry.yaml
-- {rule: "6.1", file: JHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001969:phv00128209,phv00128210,phv00128214", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001969:phv00128209,phv00128210,phv00128214", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001969:phv00128219,phv00128220,phv00128224", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001969:phv00128219,phv00128220,phv00128224", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001969:phv00128229,phv00128230,phv00128234", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001969:phv00128229,phv00128230,phv00128234", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht008729:phv00401162,phv00401163", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # JHS-ingest/stroke.yaml
 - {rule: "3.9", file: JHS-ingest/stroke.yaml, block: "Condition@pht008725:phv00400912", message: "value_mappings on Condition.condition_status (phv00400912): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 
-# JHS-ingest/tak_insulin.yaml
-- {rule: "6.1", file: JHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht008729:phv00401102", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht008730:phv00401294", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/tak_insulin.yaml, block: "DrugExposure@pht008731:phv00401395", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # JHS-ingest/ven_thromb.yaml
 - {rule: "3.9", file: JHS-ingest/ven_thromb.yaml, block: "Condition@pht008725:phv00400924", message: "value_mappings on Condition.condition_status (phv00400924): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 - {rule: "3.9", file: JHS-ingest/ven_thromb.yaml, block: "Condition@pht008725:phv00400927", message: "value_mappings on Condition.condition_status (phv00400927): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 
-# JHS-ingest/waist_hip.yaml
-- {rule: "6.1", file: JHS-ingest/waist_hip.yaml, block: "MeasurementObservation@pht008730:phv00401287,phv00401288", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: JHS-ingest/waist_hip.yaml, block: "MeasurementObservation@pht008731:phv00401388,phv00401389", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
 
 
-# LTRC-ingest/labs_cbc.yaml
-- {rule: "6.1", file: LTRC-ingest/labs_cbc.yaml, block: "MeasurementObservation@pht010059:phv00429082", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
-# MESA-ingest/albumin_creatinine.yaml
-- {rule: "6.1", file: MESA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht001111:phv00083437", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht001116:phv00085746", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht001118:phv00085929", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht001119:phv00086412", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht003086:phv00175607", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/albumin_creatinine.yaml, block: "MeasurementObservation@pht003091:phv00177041", message: "MeasurementObservation.observation_type writes 'OMOP:4154347', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# MESA-ingest/basophil_ncnc_bld.yaml
-- {rule: "6.1", file: MESA-ingest/basophil_ncnc_bld.yaml, block: "MeasurementObservation@pht001984:phv00128700", message: "MeasurementObservation.observation_type writes 'OMOP:3006315', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/basophil_ncnc_bld.yaml, block: "MeasurementObservation@pht004319:phv00219002", message: "MeasurementObservation.observation_type writes 'OMOP:3006315', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
-# MESA-ingest/carotid_imt.yaml
-- {rule: "6.1", file: MESA-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001116:phv00084966", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001121:phv00128698", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht001528:phv00111973,phv00112049", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/carotid_imt.yaml, block: "MeasurementObservation@pht003086:phv00175623,phv00175683", message: "MeasurementObservation.observation_type writes 'OMOP:4138462', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 # MESA-ingest/chd.yaml
@@ -810,12 +408,6 @@
 
 
 
-# MESA-ingest/d_dimer.yaml
-- {rule: "6.1", file: MESA-ingest/d_dimer.yaml, block: "MeasurementObservation@pht001111:phv00082971", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/d_dimer.yaml, block: "MeasurementObservation@pht001116:phv00085017", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/d_dimer.yaml, block: "MeasurementObservation@pht001120:phv00086829", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/d_dimer.yaml, block: "MeasurementObservation@pht001121:phv00087663", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/d_dimer.yaml, block: "MeasurementObservation@pht002105:phv00160521", message: "MeasurementObservation.observation_type writes 'OMOP:37393605', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # MESA-ingest/edu_lvl.yaml
 - {rule: "2.7", file: MESA-ingest/edu_lvl.yaml, block: "SdohObservation@pht001111:phv00083223", message: "value_mappings target '8TH_GRADE_OR_LESS' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:1990362'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
@@ -834,107 +426,26 @@
 
 
 
-# MESA-ingest/eosinophil_ncnc_bld.yaml
-- {rule: "6.1", file: MESA-ingest/eosinophil_ncnc_bld.yaml, block: "MeasurementObservation@pht001984:phv00128702", message: "MeasurementObservation.observation_type writes 'OMOP:3013115', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/eosinophil_ncnc_bld.yaml, block: "MeasurementObservation@pht004319:phv00219001", message: "MeasurementObservation.observation_type writes 'OMOP:3013115', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/factor_8.yaml
-- {rule: "6.1", file: MESA-ingest/factor_8.yaml, block: "MeasurementObservation@pht001116:phv00084463", message: "MeasurementObservation.observation_type writes 'OBA:2041536', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/factor_8.yaml, block: "MeasurementObservation@pht001116:phv00085019", message: "MeasurementObservation.observation_type writes 'OBA:2041536', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/factor_8.yaml, block: "MeasurementObservation@pht002105:phv00160522", message: "MeasurementObservation.observation_type writes 'OBA:2041536', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# MESA-ingest/fast_gluc_bld.yaml
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001111:phv00082953", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001111:phv00082954", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001116:phv00084969", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001116:phv00084970", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001118:phv00085932", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001119:phv00086415", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001120:phv00086834", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht001121:phv00087088", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht003086:phv00175240", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht003091:phv00176663", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/fast_gluc_bld.yaml, block: "MeasurementObservation@pht004326:phv00219026", message: "MeasurementObservation.observation_type writes 'OMOP:4156660', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/hist_cvd.yaml
-- {rule: "6.1", file: MESA-ingest/hist_cvd.yaml, block: "Condition@pht001123:phv00087890", message: "Condition.condition_concept writes 'HP:0002621', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/hist_cvd.yaml, block: "Condition@pht002515:phv00165065", message: "Condition.condition_concept writes 'HP:0002621', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/il10.yaml
-- {rule: "6.1", file: MESA-ingest/il10.yaml, block: "MeasurementObservation@pht002099:phv00142666", message: "MeasurementObservation.observation_type writes 'OMOP:3004578', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/il10.yaml, block: "MeasurementObservation@pht002105:phv00160519", message: "MeasurementObservation.observation_type writes 'OMOP:3004578', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/isoprostane_8_epi_pgf2a.yaml
-- {rule: "6.1", file: MESA-ingest/isoprostane_8_epi_pgf2a.yaml, block: "MeasurementObservation@pht001116:phv00085074", message: "MeasurementObservation.observation_type writes 'OMOP:3011888', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/lppla2_act.yaml
-- {rule: "6.1", file: MESA-ingest/lppla2_act.yaml, block: "MeasurementObservation@pht002512:phv00165052", message: "MeasurementObservation.observation_type writes 'OMOP:36305170', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/mmp9.yaml
-- {rule: "6.1", file: MESA-ingest/mmp9.yaml, block: "MeasurementObservation@pht001116:phv00085027", message: "MeasurementObservation.observation_type writes 'OMOP:40761106', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/mn_art_pres.yaml
-- {rule: "6.1", file: MESA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001116:phv00085705", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001116:phv00085710", message: "MeasurementObservation.observation_type writes 'OBA:VT2000000', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/neutro_ct.yaml
-- {rule: "6.1", file: MESA-ingest/neutro_ct.yaml, block: "MeasurementObservation@pht004319:phv00218999", message: "MeasurementObservation.observation_type writes 'OMOP:37208699', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/platelet_ct.yaml
-- {rule: "6.1", file: MESA-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht001984:phv00128760", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht004319:phv00218991", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# MESA-ingest/pr_qrs_qt.yaml
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001111:phv00082714,phv00082715,phv00082716", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001111:phv00082714,phv00082715,phv00082716", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001116:phv00084566,phv00084567,phv00084568", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001116:phv00084566,phv00084567,phv00084568", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht003086:phv00174884,phv00174885,phv00174886", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht003086:phv00174884,phv00174885,phv00174886", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht003091:phv00176307,phv00176308,phv00176309", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht003091:phv00176307,phv00176308,phv00176309", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/sodium_intak.yaml
-- {rule: "6.1", file: MESA-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht004317:phv00218866", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# MESA-ingest/spirometry.yaml
-- {rule: "6.1", file: MESA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001112:phv00083474,phv00083475,+2~6eb547", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001112:phv00083474,phv00083475,+2~6eb547", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001114:phv00083709,phv00083710,+4~28e947", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001114:phv00083709,phv00083710,+4~28e947", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001122:phv00087700,phv00087701,+3~465f08", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht001122:phv00087700,phv00087701,+3~465f08", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-
-# MESA-ingest/tak_insulin.yaml
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001111:phv00083119", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001111:phv00083302", message: "DrugExposure.drug_concept writes 'VANDF:HS500', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001116:phv00084979", message: "DrugExposure.drug_concept writes 'VANDF:HS500', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001116:phv00085364", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001118:phv00085926", message: "DrugExposure.drug_concept writes 'VANDF:HS500', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001118:phv00086008", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001119:phv00086409", message: "DrugExposure.drug_concept writes 'VANDF:HS500', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001119:phv00086490", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001120:phv00086841", message: "DrugExposure.drug_concept writes 'VANDF:HS500', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht001120:phv00086927", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht003086:phv00175366", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht003086:phv00175455", message: "DrugExposure.drug_concept writes 'VANDF:HS500', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht003091:phv00176789", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_insulin.yaml, block: "DrugExposure@pht003091:phv00176889", message: "DrugExposure.drug_concept writes 'VANDF:HS500', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
 
-# MESA-ingest/waist_hip.yaml
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht001111:phv00082687,phv00082688", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht001116:phv00084486,phv00084489", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht001118:phv00085801,phv00085802", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht001119:phv00086300,phv00086301", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht001120:phv00086753,phv00086754", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht001121:phv00087518,phv00087519", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht003086:phv00174634,phv00174635", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/waist_hip.yaml, block: "MeasurementObservation@pht003091:phv00176057,phv00176058", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -952,43 +463,15 @@
 
 
 
-# WHI-ingest/pad.yaml
-- {rule: "6.1", file: WHI-ingest/pad.yaml, block: "Condition@pht003405:phv00193037", message: "Condition.condition_concept writes 'HP:0002621', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/pad.yaml, block: "Condition@pht003406:phv00193101", message: "Condition.condition_concept writes 'HP:0002621', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# WHI-ingest/platelet_ct.yaml
-- {rule: "6.1", file: WHI-ingest/platelet_ct.yaml, block: "MeasurementObservation@pht000986:phv00077367", message: "MeasurementObservation.observation_type writes 'OMOP:4267147', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# WHI-ingest/pr_qrs_qt.yaml
-- {rule: "6.1", file: WHI-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht002118:phv00155286,phv00155364,phv00155366", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht002118:phv00155286,phv00155364,phv00155366", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# WHI-ingest/sodium_intak.yaml
-- {rule: "6.1", file: WHI-ingest/sodium_intak.yaml, block: "MeasurementObservation@pht002125:phv00156452", message: "MeasurementObservation.observation_type writes 'OMOP:606729', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# WHI-ingest/stroke.yaml
-- {rule: "6.1", file: WHI-ingest/stroke.yaml, block: "Condition@pht003402:phv00192504", message: "Condition.condition_concept writes 'HP:0001342', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/stroke.yaml, block: "Condition@pht003407:phv00193184", message: "Condition.condition_concept writes 'HP:0001342', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/stroke.yaml, block: "Condition@pht003415:phv00193801", message: "Condition.condition_concept writes 'HP:0001342', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/stroke.yaml, block: "Condition@pht003415:phv00193804", message: "Condition.condition_concept writes 'HP:0001297', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/stroke.yaml, block: "Condition@pht003416:phv00193822", message: "Condition.condition_concept writes 'HP:0001342', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/stroke.yaml, block: "Condition@pht003416:phv00193825", message: "Condition.condition_concept writes 'HP:0001297', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# WHI-ingest/tak_insulin.yaml
-- {rule: "6.1", file: WHI-ingest/tak_insulin.yaml, block: "DrugExposure@pht000998:phv00078469", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/tak_insulin.yaml, block: "DrugExposure@pht002769:phv00170601", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/tak_insulin.yaml, block: "DrugExposure@pht002770:phv00170683", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/tak_insulin.yaml, block: "DrugExposure@pht003413:phv00193671", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: WHI-ingest/tak_insulin.yaml, block: "DrugExposure@pht003414:phv00193783", message: "DrugExposure.drug_concept writes 'MeSH:D007328', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-
-# WHI-ingest/troponin.yaml
-- {rule: "3.16", file: WHI-ingest/troponin.yaml, block: "MeasurementObservation@pht006223:phv00283653", message: "Quantity (in MeasurementObservation.value_quantity) has value_decimal but no unit (observation_type OMOP:4021291) -- the measured value cannot be interpreted. Add the unit, or '1' for a dimensionless value", issue: 884, status: defect, severity: ERROR, note: "measured value without a unit (section 5)"}
-- {rule: "6.1", file: WHI-ingest/troponin.yaml, block: "MeasurementObservation@pht006223:phv00283653", message: "MeasurementObservation.observation_type writes 'OMOP:4021291', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 
-# WHI-ingest/waist_hip.yaml
-- {rule: "6.1", file: WHI-ingest/waist_hip.yaml, block: "MeasurementObservation@pht001019:phv00079869", message: "MeasurementObservation.observation_type writes 'OMOP:4087501', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
+
+
 
 - {rule: "3.9", file: ARIC-ingest/hyperten.yaml, block: "Condition@pht009479:phv00419903", message: "value_mappings on Condition.condition_status (phv00419903): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004111:phv00207337", message: "value_mappings on Condition.condition_status (phv00207337): filter_rows excludes observed value 'S': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code 'S' (7 rows or fewer); parked as low impact in #906 (873-strays)"}
@@ -1001,101 +484,46 @@
 - {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113378", message: "value_mappings on Condition.condition_status (phv00113378): filter_rows excludes observed value '7': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '7' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
 - {rule: "3.9", file: CARDIA-ingest/stroke.yaml, block: "Condition@pht001666:phv00115616", message: "value_mappings on Condition.condition_status (phv00115616): filter_rows excludes observed value '88': # rows emit no record", issue: 873, status: false-positive, severity: WARNING}
 - {rule: "3.9", file: CARDIA-ingest/stroke.yaml, block: "Condition@pht001666:phv00115617", message: "value_mappings on Condition.condition_status (phv00115617): filter_rows excludes observed value '88': # rows emit no record", issue: 873, status: false-positive, severity: WARNING, note: "88 is don't know / don't remember on a sibling count; the guide's sibling-stroke rule writes no row for it (#1010 3c16ed6c)"}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservation@pht001451:phv00100058", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservation@pht001490:phv00106350", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001452:phv00100450,phv00100451", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001474:phv00101973,phv00101974,phv00101976", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001474:phv00101973,phv00101974,phv00101976", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001475:phv00102595,phv00102596,phv00102977", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001475:phv00102595,phv00102596,phv00102977", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001488:phv00104329,phv00104330,phv00104332", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001488:phv00104329,phv00104330,phv00104332", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001489:phv00104983,phv00104984,phv00104986", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001489:phv00104983,phv00104984,phv00104986", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001491:phv00107289,phv00107290,phv00107292", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001491:phv00107289,phv00107290,phv00107292", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001492:phv00108165,phv00108166,phv00108168", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001492:phv00108165,phv00108166,phv00108168", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001493:phv00108788,phv00108789,phv00108791", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001493:phv00108788,phv00108789,phv00108791", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001494:phv00109319,phv00109320,phv00109322", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001494:phv00109319,phv00109320,phv00109322", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001495:phv00109865,phv00109866,phv00109868", message: "MeasurementObservation.observation_type writes 'OMOP:4273023', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/pr_qrs_qt.yaml, block: "MeasurementObservationSet@pht001495:phv00109865,phv00109866,phv00109868", message: "MeasurementObservation.observation_type writes 'OMOP:4274406', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001452:phv00100529", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001452:phv00100560", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001474:phv00102107", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001474:phv00102138", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001475:phv00103080", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001475:phv00103111", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001488:phv00104398", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001488:phv00104429", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001489:phv00105028", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001489:phv00105059", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001491:phv00107374", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001491:phv00107405", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001492:phv00108235", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001492:phv00108266", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001493:phv00108989", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001493:phv00109020", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001494:phv00109700", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001494:phv00109731", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001495:phv00110642", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001495:phv00110673", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003699:phv00197544", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003699:phv00197545", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003700:phv00199045", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003700:phv00199076", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_betablk.yaml, block: "DrugExposure@pht000020:phv00003348,phv00003349", message: "DrugExposure.drug_concept writes 'RxCUI:152440', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000021:phv00003774#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000023:phv00004602#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000027:phv00006472", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000028:phv00006860#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000029:phv00007297#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000032:phv00008394#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000033:phv00008790#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000035:phv00009686#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht000036:phv00010166#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_diuret.yaml, block: "DrugExposure@pht004814:phv00250740#2", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175557', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000024:phv00004972", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000024:phv00004973", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000025:phv00005592", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000025:phv00005593", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000026:phv00006143", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000026:phv00006144", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000027:phv00006483", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000027:phv00006484", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000028:phv00006878", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000028:phv00006879", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000029:phv00007315", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000029:phv00007316", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000034:phv00009198", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000034:phv00009199", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000035:phv00009699", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000035:phv00009700", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000036:phv00010184", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000036:phv00010185", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000395:phv00055369", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000395:phv00055370", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000397:phv00056940", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000397:phv00056971", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht004813:phv00565529", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht004813:phv00565530", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht004814:phv00250758", message: "DrugExposure.drug_concept writes 'NDFRT:N0000180292', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 - {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht004814:phv00250759", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: LTRC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht010064:phv00429461,phv00429462,phv00429463", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: LTRC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht010064:phv00429461,phv00429462,phv00429463", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: LTRC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht010064:phv00429464,phv00429465,phv00429466", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: LTRC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht010064:phv00429464,phv00429465,phv00429466", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001111:phv00083128", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001116:phv00085373", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001118:phv00086052", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001119:phv00086534", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001120:phv00086971", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001121:phv00087349", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003086:phv00175375", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: MESA-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003091:phv00176798", message: "DrugExposure.drug_concept writes 'ATC:C10AD', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: SPIROMICS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht013308:phv00528821,phv00528822,+4~5ea8f3", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: SPIROMICS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht013308:phv00528821,phv00528822,+4~5ea8f3", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: SPIROMICS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht013308:phv00528833,phv00528834,+7~637329", message: "MeasurementObservation.observation_type writes 'OMOP:3011505', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
-- {rule: "6.1", file: SPIROMICS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht013308:phv00528833,phv00528834,+7~637329", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "2.7", file: ARIC-ingest/hist_card_proc.yaml, block: "Procedure@pht004143:phv00208853", message: "Value 'OMOP:4174456' is not a valid member of the enum for Procedure.procedure_concept (valid: OMOP:1242799, OMOP:4044550, OMOP:4178405, OMOP:4184832, OMOP:4223020, OMOP:4336464, OMOP:45772840)", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: CARDIA-ingest/iso_8_epi_pgf2a.yaml, block: "MeasurementObservation@pht001847:phv00120666", message: "Value 'OMOP:3022371' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: CARDIA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001633:phv00114868", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: CARDIA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001684:phv00116215", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: COPDGene-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht002239:phv00159848,phv00159849,+3~ee7c3a", message: "Value 'OMOP:42868459' is not a valid member of the enum for MeasurementObservationSet.observations.MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000194:phv00024414", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000195:phv00024481", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000209:phv00024780", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000210:phv00024826", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000211:phv00024867", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: LTRC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht010064:phv00429464,phv00429465,phv00429466", message: "Value 'OMOP:42868459' is not a valid member of the enum for MeasurementObservationSet.observations.MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: MESA-ingest/iso_8_epi_pgf2a.yaml, block: "MeasurementObservation@pht001116:phv00085074", message: "Value 'OMOP:3022371' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: MESA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001116:phv00085705", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: MESA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001116:phv00085710", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: SPIROMICS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht013308:phv00528821,phv00528822,+4~5ea8f3", message: "Value 'OMOP:42868459' is not a valid member of the enum for MeasurementObservationSet.observations.MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "3.16", file: WHI-ingest/troponin.yaml, block: "MeasurementObservation@pht006223:phv00283653", message: "Quantity (in MeasurementObservation.value_quantity) has value_decimal but no unit (observation_type OBA:2100051) -- the measured value cannot be interpreted. Add the unit, or '1' for a dimensionless value", issue: 884, status: defect, severity: ERROR, note: "measured value without a unit (section 5)"}
+- {rule: "3.9", file: MESA-ingest/hist_cvd.yaml, block: "Condition@pht001123:phv00087890", message: "value_mappings on Condition.condition_status (phv00087890): filter_rows excludes observed value '0' (\"NO\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1025, status: false-positive, severity: WARNING, note: "MESA rule CND-condition_status-7: hard CVD is a narrower item, so No writes no row."}
+- {rule: "3.9", file: MESA-ingest/hist_cvd.yaml, block: "Condition@pht002515:phv00165065", message: "value_mappings on Condition.condition_status (phv00165065): filter_rows excludes observed value '0' (\"NO\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1025, status: false-positive, severity: WARNING, note: "MESA rule CND-condition_status-7: hard CVD is a narrower item, so No writes no row."}

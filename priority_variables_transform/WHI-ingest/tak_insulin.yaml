@@ -8,7 +8,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00078435}) + ":WHI SCREENING")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -30,7 +30,7 @@
         age_at_exposure_start:
           expr: 'case(({phv00170601} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00170602}))'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -52,7 +52,7 @@
         age_at_exposure_start:
           expr: 'case(({phv00170683} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00170684}))'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -74,7 +74,7 @@
         age_at_exposure_start:
           expr: 'case(({phv00193671} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193672}))'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -96,7 +96,7 @@
         age_at_exposure_start:
           expr: 'case(({phv00193783} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00193784}))'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:

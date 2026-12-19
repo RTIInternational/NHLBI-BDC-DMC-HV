@@ -1,27 +1,4 @@
 - class_derivations:
-    Condition:
-      populated_from: pht003094
-      filter_rows: "str({phv00177249}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177237}) + ":" + case(({phv00177238} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00177238} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00177238} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
-        condition_concept:
-          value: HP:0000822
-        condition_status:
-          populated_from: phv00177249
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-        condition_provenance:
-          value: PATIENT_SELF_REPORT_DR_CONFIRMED
-        # associated_evidence:
-        #   value: Medical History
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
     DrugExposure:
       populated_from: pht003094
       filter_rows: "str({phv00177250}) in ['0', '1']"
@@ -97,29 +74,6 @@
             '0': ABSENT
             '1': PRESENT
             '2': HISTORICAL
-- class_derivations:
-    Condition:
-      populated_from: pht005140
-      filter_rows: "str({phv00254023}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254010}) + ":" + case(({phv00254011} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00254011} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
-        condition_concept:
-          value: HP:0000822
-        condition_status:
-          populated_from: phv00254023
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-        condition_provenance:
-          value: PATIENT_SELF_REPORT_DR_CONFIRMED
-        # associated_evidence:
-        #   value: Medical History
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
 - class_derivations:
     DrugExposure:
       populated_from: pht005140
@@ -293,30 +247,6 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-- class_derivations:
-    Condition:
-      populated_from: pht000021
-      filter_rows: "str({phv00004044}) in ['0', '1', '2']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
-        condition_concept:
-          value: HP:0000822
-        condition_status:
-          populated_from: phv00004044
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '2': PRESENT
-        condition_provenance:
-          value: WORKING_DIAGNOSIS
-        # associated_evidence:
-        #   value: Clinical Diagnostic Impression
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
 - class_derivations:
     DrugExposure:
       populated_from: pht000022
@@ -606,50 +536,6 @@
             '1': PRESENT
             '2': HISTORICAL
 - class_derivations:
-    Condition:
-      populated_from: pht000021
-      filter_rows: "str({phv00004044}) in ['0', '1', '2']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
-        condition_concept:
-          value: HP:0000822
-        condition_status:
-          populated_from: phv00004044
-          value_mappings:
-            '0': ABSENT
-            '1': HISTORICAL
-            '2': HISTORICAL
-        condition_provenance:
-          value: WORKING_DIAGNOSIS
-        # associated_evidence:
-        #   value: Clinical Diagnostic Impression
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
-    Condition:
-      populated_from: pht000031
-      filter_rows: "str({phv00007991}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
-        condition_concept:
-          value: HP:0000822
-        condition_status:
-          populated_from: phv00007991
-          value_mappings:
-            '0': ABSENT
-            '1': HISTORICAL
-        condition_provenance:
-          value: PATIENT_SELF_REPORT
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
     DrugExposure:
       populated_from: pht000031
       filter_rows: "str({phv00007992}) in ['0', '1']"
@@ -702,30 +588,6 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-- class_derivations:
-    Condition:
-      populated_from: pht000032
-      filter_rows: "str({phv00008676}) in ['0', '1', '2']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008743}) + ":FHS OFFSPRING EXAM 3")'
-        condition_concept:
-          value: HP:0000822
-        condition_status:
-          populated_from: phv00008676
-          value_mappings:
-            '0': ABSENT
-            '1': HISTORICAL
-            '2': HISTORICAL
-        condition_provenance:
-          value: WORKING_DIAGNOSIS
-        # associated_evidence:
-        #   value: Clinical Diagnostic Impression
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
 - class_derivations:
     DrugExposure:
       populated_from: pht000033
