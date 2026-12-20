@@ -70,8 +70,8 @@
         condition_status:
           populated_from: phv00204724
           # The dbGaP dictionary labels 1=Negative, 4=Positive; the labels are swapped.
-          # Code 4 is 94.9% of Visit 1 (14,797/15,599); code 1 is 5.1%, which matches Rose
-          # angina prevalence and the 3.6% taking angina medication at Visit 1 (MSRA08B).
+          # ARIC's Exam 1 Derived Variable Dictionary (dbGaP document phd002881.2, sec 4.2)
+          # sets RANGNA01 = 1 (Positive) / 4 (Negative); v8 code 1 is 5.2% (753/14,440).
           value_mappings:
             '1': PRESENT
             '4': ABSENT
