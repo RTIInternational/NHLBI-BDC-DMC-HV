@@ -31,15 +31,16 @@ ERROR_CHECKS = {
     "E-ALLOWED": "a cell is not an allowed value / does not match its regex, or is set where it must be blank",
     "E-CURIE": "bad CURIE syntax, unapproved prefix, or a local id that fails the prefix's id_regex",
     "E-UCUM": "a target_unit is not UCUM-plausible",
-    "E-ID": "a concept_id appears more than once across the Concepts files, or a Slot Examples class/slot/value "
-            "appears twice",
+    "E-ID": "a concept_id appears more than once across the Concepts files, a Slot Examples class/slot/value "
+            "appears twice, or a Cohort Tables cohort/dbgap_version/table appears twice",
     "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
-    "E-REF": "a cross-file key does not resolve",
+    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to)",
     "E-DEFAULT": "a concept has more than one observation_type code with is_default=yes",
     "E-DUPCODE": "a code appears in more than one place (Concepts curie or Codes), or a Codes row is repeated",
     "E-OUTPUT": "one output_file holds concepts of more than one class",
-    "E-HM": "a class / slot path / enum key does not resolve in the pinned BDC-HM, a Codes role names a slot the "
-            "class does not have, a category key is not in its enum, or a role=answer code or answer_value is a "
+    "E-HM": "a class / slot path / enum key does not resolve in the pinned BDC-HM (including an Answer Words "
+            "class/slot/value and a Cohort Tables visit_category or body_position), a Codes role names a slot "
+            "the class does not have, a category key is not in its enum, or a role=answer code or answer_value is a "
             "value a BDC-HM enum already defines (read it from _generated/bdchm_slots.tsv)",
     "E-CONV": "a Conversions row does not parse (zero factor, duplicate row)",
     "E-COHORT": "cohort-free text names a cohort",
@@ -76,7 +77,8 @@ COHORT_RE = re.compile(
     r"|Atherosclerosis Risk|Cardiovascular Health Study|Coronary Artery Risk Development|Lung Tissue Research)(?![A-Za-z])",
     re.IGNORECASE)
 COHORT_FREE = {"Concepts": ["description", "vt_notes"], "Codes.tsv": ["label", "synonyms", "use_when", "notes"],
-               "Conversions.tsv": ["from_unit", "applies_when", "source"], "Rules.tsv": ["rule"]}
+               "Conversions.tsv": ["from_unit", "applies_when", "source"], "Rules.tsv": ["rule"],
+               "Answer Words.tsv": ["words"]}
 PROSE = {"Concepts": ["description", "vt_notes"], "Codes.tsv": ["use_when", "notes"], "Rules.tsv": ["rule"],
          "Cohort Rules.tsv": ["rule"], "Conversions.tsv": ["applies_when"]}
 # Slot each code role is written to, per class; roles absent here (identifies) are never emitted.
@@ -321,6 +323,12 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
         if key in seen_examples:
             rep.error("E-ID", where, f"class/slot/value {'/'.join(key)} already used at {seen_examples[key]}")
         seen_examples.setdefault(key, where)
+    seen_tables: dict[tuple, str] = {}
+    for where, row in tables.get("Cohort Tables.tsv", []):
+        key = (row["cohort"], row["dbgap_version"], row["table"])
+        if key in seen_tables:
+            rep.error("E-ID", where, f"cohort/dbgap_version/table {'/'.join(key)} already used at {seen_tables[key]}")
+        seen_tables.setdefault(key, where)
     for cid in sorted(baseline - set(concepts)):
         rep.error("E-BASELINE", cid, f"concept_id {cid!r} exists on the base branch; retire it, do not delete it")
 
@@ -372,6 +380,12 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
                     ref = ref.rstrip(".-:")
                     if ref not in rule_ids:
                         rep.error("E-REF", where, f"{col} cites rule {ref!r}, which is not in Rules.tsv")
+    for where, row in tables.get("Answer Words.tsv", []):
+        if row["rule_id"] not in rule_ids:
+            rep.error("E-REF", where, f"rule_id {row['rule_id']!r} is not in Rules.tsv")
+        if row["applies_to"] != "*":
+            for cid in row["applies_to"].split(";"):
+                resolve(where, "applies_to", cid)
     for where, row in tables.get("Cohort Rules.tsv", []):
         if not row["rule_id"]:
             if row["applies_to"] == "*" or "." in row["applies_to"]:
@@ -471,6 +485,28 @@ def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
         elif row["value"] and not any(enum_value_ok(model, s["range"], row["value"]) for s in specs):
             rep.error("E-HM", where, f"value {row['value']!r} is not a key or value name of {specs[0]['range']} "
                       "(value: the enum key or value name the rule is about; must belong to the slot's range enum)")
+    for where, row in tables.get("Answer Words.tsv", []):
+        cls, slot, value = row["class"], row["slot"], row["value"]
+        if cls != "*" and cls not in model.classes:
+            rep.error("E-HM", where, f"class {cls!r} is not a BDC-HM class")
+            continue
+        if slot == "*" or not re.fullmatch(r"[a-z_]+(\.[a-z_]+)*", slot):
+            continue  # a malformed slot is already an E-ALLOWED finding
+        specs = [s for s in (model.resolve_path(c, slot) for c in ([cls] if cls != "*" else scope)) if s]
+        if not specs:
+            rep.error("E-HM", where, f"slot {slot!r} does not resolve on {cls}")
+        elif ENUM_KEY_RE.match(value) and not any(enum_value_ok(model, s["range"], value) for s in specs):
+            rep.error("E-HM", where, f"value {value!r} is not a key or value name of {specs[0]['range']}")
+    for where, row in tables.get("Cohort Tables.tsv", []):
+        for col, cls, slot in (("visit_category", "Visit", "visit_category"),
+                               ("body_position", "MeasurementObservation", "body_position")):
+            if not row[col]:
+                continue
+            spec = model.resolve_path(cls, slot) if cls in model.classes else None
+            if not spec:
+                rep.error("E-HM", where, f"{cls}.{slot} does not resolve in BDC-HM")
+            elif not enum_value_ok(model, spec["range"], row[col]):
+                rep.error("E-HM", where, f"{col} {row[col]!r} is not a key or value name of {spec['range']}")
     for where, row in tables.get("Cohort Rules.tsv", []):
         target = row["applies_to"]
         if "." in target and target != "*":

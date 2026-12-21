@@ -122,3 +122,19 @@ Slot Examples.tsv	class	yes	Condition|DrugExposure|MeasurementObservation|Proced
 Slot Examples.tsv	slot	yes	re:^[a-z_]+(\.[a-z_]+)*$	Slot path from the class; a nested slot is written as its path (for example cause_of_death.cause).
 Slot Examples.tsv	value	no	re:^[A-Za-z0-9_:]+$	The enum key the examples illustrate; blank when they illustrate the slot itself.
 Slot Examples.tsv	example_descriptions	yes		Legacy, frozen: v1 examples of variables that fill this slot or value, |-separated, copied exactly; mostly real dbGaP descriptions (the condition_status and exposure_status rows hold curator wording). Not extended; kept until review shows whether they are still needed.
+Answer Words.tsv	class	yes	re:^(\*|[A-Z][A-Za-z]+)$	BDC-HM class the words are read for, or * for every class.
+Answer Words.tsv	slot	yes	re:^(\*|[a-z_]+(\.[a-z_]+)*)$	Slot of class whose value the words decide (a dotted path for a nested slot), or *.
+Answer Words.tsv	applies_to	yes	re:^(\*|[a-z0-9_]+(;[a-z0-9_]+)*)$	* or a ; list of concept_ids the row is limited to; each must resolve.
+Answer Words.tsv	match	yes	label|wording	Where the words are looked for: label = a codebook value label of the variable; wording = the variable's own name, description or form block.
+Answer Words.tsv	answer	no	yes|no	match=wording only: the answer (by the codebook's yes or no code, see P-YESNO) for which the row gives value. Blank = the wording alone gives value.
+Answer Words.tsv	value	yes	re:^([A-Z][A-Z0-9_]*|missing|unknown)$	What a match means: an enum key or value name of the slot's range (checked against BDC-HM), or missing (writes no row, see P-MISSING-LABEL) or unknown (the slot's unknown value, see P-MISSING-UNKNOWN).
+Answer Words.tsv	words	yes	re:^[^|\t]+(\|[^|\t]+)*$	| -separated words or phrases, lower case, matched as whole words in any case. Restates the words the cited rule names; never names a cohort.
+Answer Words.tsv	rule_id	yes	re:^(P-[A-Z0-9_]{2,}(-[A-Z0-9_]+)*|(CND|DRG|PRC|MO|DEM|PER|SDOH)-[A-Za-z0-9_.]+(-[A-Za-z0-9_:]+)*)$	The Rules.tsv rule the words belong to; must resolve. Precedence between rows (for example missing before unknown) is stated in that rule, not here.
+Cohort Tables.tsv	cohort	yes	ARIC|CARDIA|CHS|COPDGene|FHS|HCHS_SOL|JHS|LTRC|MESA|SPIROMICS|WHI	Cohort the table belongs to.
+Cohort Tables.tsv	dbgap_version	yes	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version the table accession is read from (a table can change between releases).
+Cohort Tables.tsv	table	yes	re:^pht[0-9]{6}(\.v[0-9]+)?$	dbGaP table accession (pht), with its version when known.
+Cohort Tables.tsv	collection	no	questionnaire|interview|informant_interview|study_measurement|study_derived|events_committee|event_review|hospital_abstraction|discharge_codes|death_record|medication_inventory	How the table's data were collected, read from its dbGaP description and documents: the fact the provenance rules (P-PROVENANCE) start from. Blank = not yet recorded.
+Cohort Tables.tsv	visit_label	no		The visit the table's rows belong to, as the cohort names it (see P-VISITS). Blank when the table has no single visit.
+Cohort Tables.tsv	visit_category	no	re:^[A-Z][A-Z0-9_]*$	VisitCategoryEnum key for that visit (checked against BDC-HM). Blank = not yet recorded.
+Cohort Tables.tsv	body_position	no	re:^[A-Z][A-Z0-9_]*$	BodyPositionEnum key the table's name or description states for all its measurements (see MO-body_position). Blank = none stated.
+Cohort Tables.tsv	source	no		Where the row's facts were read (dbGaP description, document).

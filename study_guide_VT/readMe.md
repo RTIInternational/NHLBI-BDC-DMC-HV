@@ -23,6 +23,8 @@ the guides reference but never restate.
 | `Conversions.tsv` | One row per concept and source unit: how a source unit converts to the concept's target unit. |
 | `Rules.tsv` | Principles and slot rules, each stated once and cohort-free. Other files cite a rule by its `rule_id`. |
 | `Cohort Rules.tsv` | Every cohort-specific clause, keyed by cohort and by the rule it is an instance of. |
+| `Answer Words.tsv` | The closed word lists the rules name, one row per meaning: which words in a codebook value label, or in a variable's own wording, give a slot which value (for example 'negro' or 'colored' in a race label is BLACK_OR_AFRICAN_AMERICAN). Each row cites the Rules.tsv rule it belongs to; the rule still decides precedence and exceptions. |
+| `Cohort Tables.tsv` | One row per dbGaP source table: how its data were collected, the visit its rows belong to, and a body position its name states. The table-level facts the provenance, visit and body-position rules start from. |
 | `Slot Examples.tsv` | Examples, mostly real dbGaP variable descriptions, that illustrate a slot or one of its values (for example a death-record provenance or a sister as relative), carried over from v1 exactly and frozen. Reference material, kept until review shows whether it is still needed. |
 | `manifest.tsv` | Guide version, the BDC-HM commit (and tag, when there is one) the guides are checked against, and the schema version. |
 | `_schema/columns.tsv` | The column dictionary: every file's columns, which are required, and their allowed values. The checker enforces it. |
@@ -35,7 +37,7 @@ Every file is tab-separated UTF-8 and its first row names its columns.
 ## Who edits what
 
 - **Harmonization team (curators):** the Concepts files, `Codes.tsv`, `Conversions.tsv`,
-  `Rules.tsv` and `Cohort Rules.tsv`.
+  `Rules.tsv`, `Cohort Rules.tsv`, `Answer Words.tsv` and `Cohort Tables.tsv`.
 - **Tooling maintainers:** `_schema/` and `tools/`. A change to a column or an allowed value
   changes `_schema/columns.tsv`, the checker and its fixtures together.
 - **Whoever tags a release:** `manifest.tsv`, when a release is tagged or the guides move to a new
