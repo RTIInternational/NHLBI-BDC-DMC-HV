@@ -1,0 +1,15 @@
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001768
+      filter_rows: "({phv00118672} != None and str({phv00118672}).strip() != 'M') and (str({phv00118672}).lower().strip() == \"metoprolol\")"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00118664}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00118664}) + ":CARDIA YEAR 10")'
+        drug_concept:
+          expr: 'case((str({phv00118672}).lower().strip() == "metoprolol", "RxCUI:6918"))'
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          expr: "None if str({phv00118672}).strip() == 'M' else 'PRESENT'"

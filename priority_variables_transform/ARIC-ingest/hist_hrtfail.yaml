@@ -448,3 +448,51 @@
         #   range: string
         relationship_to_participant:
           value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht004145
+      filter_rows: "str({phv00208973}) in ['N', 'Y', 'U']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209045}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209045}) + ":ARIC EXAM 3")'
+        condition_concept:
+          value: MONDO:0005252
+        condition_status:
+          populated_from: phv00208973
+          value_mappings:
+            'N': ABSENT
+            'Y': PRESENT
+            'U': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT_DR_CONFIRMED
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht004146
+      filter_rows: "str({phv00209064}) in ['N', 'Y', 'U']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209097}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209097}) + ":ARIC EXAM 4")'
+        condition_concept:
+          value: MONDO:0005252
+        condition_status:
+          populated_from: phv00209064
+          value_mappings:
+            'N': ABSENT
+            'Y': PRESENT
+            'U': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT_DR_CONFIRMED
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF

@@ -1,0 +1,27 @@
+- class_derivations:
+    Condition:
+      populated_from: pht003316
+      filter_rows: "str({phv00190820}) in ['0', '1']"
+      joins:
+        pht003099:
+          source_key: phv00190814
+          lookup_key: phv00177926
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00190814}) + ":FHS")'
+        condition_concept:
+          value: MONDO:0005010
+        condition_status:
+          populated_from: phv00190820
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+        condition_provenance:
+          value: PATIENT_SELF_REPORT
+        # associated_evidence:
+        #   value: Medical History
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+        age_at_condition_start:
+          expr: "case(({phv00190820} == '1', ({pht003099.phv00177930} * 365) + int({phv00190821})))"

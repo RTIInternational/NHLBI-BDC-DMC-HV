@@ -10,7 +10,7 @@
         # age_at_observation:
           # expr: "{nan} * 365"
         observation_type:
-          value: OMOP:4154347
+          value: OBA:2100053
         method_type:
           value: "calculated"
         value_quantity:
@@ -22,7 +22,7 @@
                   populated_from: phv00120679
                   missing_values: ['M']
                 unit:
-                  value: "mg/g"
+                  value: "mg/g{creat}"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001803
@@ -35,7 +35,7 @@
         # age_at_observation:
           # expr: "{nan} * 365"
         observation_type:
-          value: OMOP:4154347
+          value: OBA:2100053
         method_type:
           value: "calculated"
         value_quantity:
@@ -47,4 +47,4 @@
                   populated_from: phv00119620
                   missing_values: ['M']
                 unit:
-                  value: "mg/g"
+                  value: "mg/g{creat}"

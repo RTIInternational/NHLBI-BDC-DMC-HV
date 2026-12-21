@@ -51,6 +51,7 @@ python hv-lint/phase-1/run_phase1.py --cohort ARIC
 python hv-lint/phase-2/run_phase2.py --cohort ARIC
 python hv-lint/phase-3/run_phase3.py --cohort ARIC
 python hv-lint/phase-5/run_phase5.py --cohort ARIC
+python hv-lint/phase-6/run_phase6.py --cohort ARIC
 ```
 
 ---
@@ -95,6 +96,20 @@ Cross-file validation of the cohort's Visit blocks (in any spec file; `visit.yam
 python hv-lint/phase-5/run_phase5.py --cohort ARIC --fail-on error
 ```
 
+### Phase 6 -- Study-Guide Conformance
+
+No network; reads the study guides in `study_guide_VT/`. Checks that every concept code a spec writes is in the guide and belongs to a concept of that file, units against the concept's `target_unit`, HISTORICAL on permanent conditions, observation-set membership, and that the guide and Phase 2 pin one BDC-HM.
+
+```bash
+python hv-lint/phase-6/run_phase6.py --cohort ARIC --fail-on error
+
+# Another guide directory:
+python hv-lint/phase-6/run_phase6.py --cohort ARIC --guides-dir path/to/study_guide_VT
+
+# Every finding as a TSV (rule, cohort, file, block, slot, code, guide concepts, output files):
+python hv-lint/phase-6/validate_guide_conformance.py --inventory phase6.tsv
+```
+
 ---
 
 ## CLI Options
@@ -108,6 +123,7 @@ python hv-lint/phase-5/run_phase5.py --cohort ARIC --fail-on error
 | `--bdchm-schema <path>` | Phase 2 | Local schema file (overrides `--bdchm-ref`) |
 | `--cache-dir <path>` | Phase 1 (1.8 / 1.14 only), 3, 5, run_all | Path to index directory (default: auto-detected from script location) |
 | `--hv-root <path>` | All phases | Override HV repo root detection |
+| `--guides-dir <path>` | Phase 6 | Study-guide directory (default: `<HV root>/study_guide_VT`) |
 
 ---
 

@@ -28,7 +28,7 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00098771}) + ":CHS BASELINE 2")'
         drug_concept:
           # Named drug only. The ATC:C07A record comes from the BETAIN11 (phv00099332) block, so blank, OTHER and unmapped brands name no drug here.
-          expr: 'None if {phv00099333} is None else case((str({phv00099333}).strip() in ("i", "I"), "RxCUI:151890"), (str({phv00099333}).strip() in ("t", "T"), "RxCUI:152413"), (str({phv00099333}).strip() in ("l", "L"), "RxCUI:203344"), (str({phv00099333}).strip() in ("c", "C"), "RxCUI:151549"))'
+          expr: 'None if {phv00099333} is None else case((str({phv00099333}).strip() in ("i", "I"), "RxCUI:8787"), (str({phv00099333}).strip() in ("t", "T"), "RxCUI:1202"), (str({phv00099333}).strip() in ("l", "L"), "RxCUI:6918"), (str({phv00099333}).strip() in ("c", "C"), "RxCUI:7226"))'
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -245,7 +245,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
         drug_concept:
-          value: ATC:C07D
+          value: ATC:C07A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:

@@ -197,3 +197,23 @@
             '0': ABSENT
             '1': PRESENT
             '8': UNKNOWN
+- class_derivations:
+    DrugExposure:
+      populated_from: pht004813
+      filter_rows: "str({phv00565532}) in ['0', '1', '2', '3']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250282}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250282}) + ":FHS OMNI 1 EXAM 1")'
+        drug_concept:
+          value: ATC:C10AA
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00565532
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+            '2': HISTORICAL
+            '3': UNKNOWN

@@ -13,7 +13,7 @@
 - {rule: "3.9", file: ARIC-ingest/afib.yaml, block: "Condition@pht009479:phv00419916", message: "value_mappings on Condition.condition_status (phv00419916): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
 # ARIC-ingest/angina.yaml
-- {rule: "3.9", file: ARIC-ingest/angina.yaml, block: "Condition@pht004104:phv00207159", message: "value_mappings on Condition.condition_status (phv00207159): filter_rows excludes observed value '+': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code '+' (7 rows or fewer); parked as low impact in #906 (873-strays)"}
+- {rule: "3.9", file: ARIC-ingest/angina.yaml, block: "Condition@pht004104:phv00207159", message: "value_mappings on Condition.condition_status (phv00207159): filter_rows excludes observed value '+': # rows emit no record", issue: 906, status: dbgap-error, severity: WARNING, note: "1-row value published by dbGaP with no code label and no cohort convention giving it a meaning; the dictionary is incomplete, the spec writes no row it cannot justify; ARIC don't-know is U/T, not '+'"}
 - {rule: "3.9", file: ARIC-ingest/angina.yaml, block: "Condition@pht006416:phv00294787", message: "value_mappings on Condition.condition_status (phv00294787): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.17", file: ARIC-ingest/angina.yaml, block: "Condition@pht004063:phv00204724", message: "Status polarity: Condition.condition_status phv00204724 (RANGNA01) code '1' (\"Negative\") -> PRESENT; a negative answer must not emit PRESENT", issue: 945, status: dbgap-error, severity: ERROR, note: "dbGaP labels RANGNA01 1=Negative / 4=Positive the wrong way round: ARIC Exam 1 Derived Variable Dictionary (dbGaP document phd002881.2, sec 4.2) sets 1 = Positive, 4 = Negative; the mapping follows ARIC"}
 - {rule: "3.17", file: ARIC-ingest/angina.yaml, block: "Condition@pht004063:phv00204724", message: "Status polarity: Condition.condition_status phv00204724 (RANGNA01) code '4' (\"Positive\") -> ABSENT; an affirmative answer must not emit ABSENT", issue: 945, status: dbgap-error, severity: ERROR, note: "dbGaP labels RANGNA01 1=Negative / 4=Positive the wrong way round: ARIC Exam 1 Derived Variable Dictionary (dbGaP document phd002881.2, sec 4.2) sets 1 = Positive, 4 = Negative; the mapping follows ARIC"}
@@ -23,9 +23,29 @@
 # ARIC-ingest/asthma.yaml
 - {rule: "3.9", file: ARIC-ingest/asthma.yaml, block: "Condition@pht009479:phv00419909", message: "value_mappings on Condition.condition_status (phv00419909): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
+# ARIC-ingest/blood_pressure.yaml
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004027:phv00202843", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004027:phv00202844", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004028:phv00202852", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004028:phv00202853", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004029:phv00202862", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004029:phv00202863", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203315", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203316", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203317", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203318", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203319", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203320", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203321", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.5", file: ARIC-ingest/blood_pressure.yaml, block: "MeasurementObservation@pht004041:phv00203322", message: "MeasurementObservation writes 'OMOP:4152194' outside a MeasurementObservationSet, but guide concept(s) 'systolic_blood_pressure' belong to observation_set 'blood_pressure'", issue: 1025, status: pending, severity: ERROR}
+
+
+
 # ARIC-ingest/creat_bld.yaml
-- {rule: "3.19", file: ARIC-ingest/creat_bld.yaml, block: "MeasurementObservation@pht004100:phv00296342", message: "Every source variable of this block has no value at phs000280.v8 (var_report n = #): phv00296342 (CELB15I1) -- each row emits a record with no value. Remove the block, or repoint it to a variable that has data", issue: 922, status: pending, severity: ERROR, note: "n = 0 at the pinned v8, so each row emits a record with no value; kept for now by owner decision 2026-10-14; decide keep or delete at the ARIC migration (#922)"}
-- {rule: "3.19", file: ARIC-ingest/creat_bld.yaml, block: "MeasurementObservation@pht004100:phv00296343", message: "Every source variable of this block has no value at phs000280.v8 (var_report n = #): phv00296343 (CELB15J1) -- each row emits a record with no value. Remove the block, or repoint it to a variable that has data", issue: 922, status: pending, severity: ERROR, note: "n = 0 at the pinned v8, so each row emits a record with no value; kept for now by owner decision 2026-10-14; decide keep or delete at the ARIC migration (#922)"}
+- {rule: "3.19", file: ARIC-ingest/creat_bld.yaml, block: "MeasurementObservation@pht004100:phv00296342", message: "Every source variable of this block has no value at phs000280.v8 (var_report n = #): phv00296342 (CELB15I1) -- each row emits a record with no value. Remove the block, or repoint it to a variable that has data", issue: 922, status: pending, severity: ERROR, note: "n = 0 at v8; filter_rows drops every row, so the block emits nothing (no empty records). Held by owner decision 2026-10-14; keep or delete at the ARIC migration (#922)."}
+- {rule: "3.19", file: ARIC-ingest/creat_bld.yaml, block: "MeasurementObservation@pht004100:phv00296343", message: "Every source variable of this block has no value at phs000280.v8 (var_report n = #): phv00296343 (CELB15J1) -- each row emits a record with no value. Remove the block, or repoint it to a variable that has data", issue: 922, status: pending, severity: ERROR, note: "n = 0 at v8; filter_rows drops every row, so the block emits nothing (no empty records). Held by owner decision 2026-10-14; keep or delete at the ARIC migration (#922)."}
+
+
 
 # ARIC-ingest/demography.yaml
 - {rule: "3.9", file: ARIC-ingest/demography.yaml, block: "Demography@pht004148:phv00511016,phv00511017", message: "value_mappings on Demography.race (phv00511017) drops observed value 'N' (\"Otherwise\"): # of # rows (#) emit no value -- possible data loss", issue: 873, status: pending, severity: WARNING, note: "'N' (\"Otherwise\": not white, no race given) is unmapped; open in #873 (Q22)"}
@@ -45,27 +65,20 @@
 - {rule: "3.9", file: ARIC-ingest/diabetes.yaml, block: "Condition@pht012815:phv00512377", message: "value_mappings on Condition.condition_status (phv00512377): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: ARIC-ingest/diabetes.yaml, block: "Condition@pht012815:phv00512379", message: "value_mappings on Condition.condition_status (phv00512379): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
+
 # ARIC-ingest/fam_income.yaml
 - {rule: "3.9", file: ARIC-ingest/fam_income.yaml, block: "Observation@pht004111:phv00207402", message: "value_mappings on Quantity.value_concept (phv00207402): filter_rows excludes observed value 'A': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
 
-# ARIC-ingest/fam_stroke.yaml
-- {rule: "3.9", file: ARIC-ingest/fam_stroke.yaml, block: "Condition@pht004111:phv00207337", message: "value_mappings on Condition.condition_status (phv00207337): filter_rows excludes observed value 'S': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code 'S' (7 rows or fewer); parked as low impact in #906 (873-strays)"}
+
 
 # ARIC-ingest/fruit_serving.yaml
-- {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205069", message: "value_mappings on Quantity.value_decimal (phv00205069): filter_rows excludes observed value 'Y': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
-- {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205070", message: "value_mappings on Quantity.value_decimal (phv00205070): filter_rows excludes observed value 'M': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
-- {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205071", message: "value_mappings on Quantity.value_decimal (phv00205071): filter_rows excludes observed value 'S': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
+- {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205069", message: "value_mappings on Quantity.value_decimal (phv00205069): filter_rows excludes observed value 'Y': # rows emit no record", issue: 906, status: false-positive, severity: WARNING, note: "unlabelled 1-row value on the A-I frequency scale (v8 var_report); no serving count can be derived from it, so no row is correct whatever it means"}
+- {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205070", message: "value_mappings on Quantity.value_decimal (phv00205070): filter_rows excludes observed value 'M': # rows emit no record", issue: 906, status: false-positive, severity: WARNING, note: "unlabelled 1-row value on the A-I frequency scale (v8 var_report); no serving count can be derived from it, so no row is correct whatever it means"}
+- {rule: "3.9", file: ARIC-ingest/fruit_serving.yaml, block: "MeasurementObservation@pht004068:phv00205071", message: "value_mappings on Quantity.value_decimal (phv00205071): filter_rows excludes observed value 'S': # rows emit no record", issue: 906, status: false-positive, severity: WARNING, note: "unlabelled 1-row value on the A-I frequency scale (v8 var_report); no serving count can be derived from it, so no row is correct whatever it means"}
 
 
-# ARIC-ingest/hist_hrtdis.yaml
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht004063:phv00204706", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht004063 source=phv00204706 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899"}
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht004064:phv00204833", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht004064 source=phv00204833 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899"}
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht004064:phv00204834", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht004064 source=phv00204834 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899; the two copies now differ only in condition_provenance since the #808 relabel (#923)"}
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht004064:phv00204911", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht004064 source=phv00204911 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899"}
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht004102:phv00206801", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht004102 source=phv00206801 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899"}
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht004102:phv00206802", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht004102 source=phv00206802 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899"}
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht012813:phv00511958", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht012813 source=phv00511958 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899; the two copies now differ only in condition_provenance since the #808 relabel (#923)"}
-- {rule: "1.12", file: ARIC-ingest/hist_hrtdis.yaml, block: "Condition@pht012813:phv00512028", message: "Same records as ARIC-ingest/hist_cvd.yaml block #: Condition table=pht012813 source=phv00512028 concept=MONDO:0005010 -- same table, source, concept, visit and status mapping, so each record is emitted twice", issue: 899, status: defect, severity: ERROR, note: "same Condition record in two files; D94 option A (keep one copy), shipping with #899"}
+
+
 
 
 # ARIC-ingest/hist_hrtfail.yaml
@@ -81,22 +94,33 @@
 - {rule: "3.17", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht012813:phv00511964", message: "Status polarity: Condition.condition_status phv00511964 (ECGMI41) code '0' (\"Yes\") -> ABSENT; an affirmative answer must not emit ABSENT", issue: 869, status: dbgap-error, severity: ERROR, note: "ECGMI32 / ECGMI41 labels inverted; mapping follows the counts"}
 - {rule: "3.17", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht012813:phv00511964", message: "Status polarity: Condition.condition_status phv00511964 (ECGMI41) code '1' (\"No\") -> PRESENT; a negative answer must not emit PRESENT", issue: 869, status: dbgap-error, severity: ERROR, note: "ECGMI32 / ECGMI41 labels inverted; mapping follows the counts"}
 - {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht004047:phv00203749", message: "value_mappings on Condition.condition_status (phv00203749): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "coroner / informant report checklist: a box is marked only when the event is reported, with no time window, so an unmarked 'No' is not ABSENT and correctly emits no record"}
-- {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht004061:phv00204461", message: "value_mappings on Condition.condition_status (phv00204461): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: pending, severity: WARNING, note: "D39 (#903): a 'since last contact' No is not ABSENT; the row is emitted with a null status until dm-bip drops it (#897 D98, option A); an age-bounded ABSENT is a later option (Anne on #903, 2026-10-14)"}
-- {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht006416:phv00294654", message: "value_mappings on Condition.condition_status (phv00294654): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: pending, severity: WARNING, note: "D39 (#903): a 'since last contact' No is not ABSENT; the row is emitted with a null status until dm-bip drops it (#897 D98, option A); an age-bounded ABSENT is a later option (Anne on #903, 2026-10-14)"}
-- {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht006416:phv00294812", message: "value_mappings on Condition.condition_status (phv00294812): filter_rows excludes observed value 'N': # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: pending, severity: WARNING, note: "D39 (#903): a 'since last contact' No is not ABSENT; the row is emitted with a null status until dm-bip drops it (#897 D98, option A); an age-bounded ABSENT is a later option (Anne on #903, 2026-10-14)"}
+- {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht004061:phv00204461", message: "value_mappings on Condition.condition_status (phv00204461): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1024, status: pending, severity: WARNING, note: "D39 (#903): a 'since last contact' No is not ABSENT; the row is emitted with a null status until dm-bip drops it (#897 D98, option A); an age-bounded ABSENT is a later option (Anne on #903, 2026-10-14)"}
+- {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht006416:phv00294654", message: "value_mappings on Condition.condition_status (phv00294654): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1024, status: pending, severity: WARNING, note: "interval 'since last contact' No writes no row for the release (P-INTERVAL, D98); Anne wants an age-bounded ABSENT -- #1024."}
+- {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht006416:phv00294812", message: "value_mappings on Condition.condition_status (phv00294812): filter_rows excludes observed value 'N': # rows emit no record; ABSENT for these rows may be lost", issue: 1024, status: pending, severity: WARNING, note: "interval 'since last contact' No writes no row for the release (P-INTERVAL, D98); Anne wants an age-bounded ABSENT -- #1024."}
 - {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht006416:phv00294655", message: "value_mappings on Condition.condition_status (phv00294655): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: ARIC-ingest/hist_my_inf.yaml, block: "Condition@pht006416:phv00294786", message: "value_mappings on Condition.condition_status (phv00294786): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
 
-# ARIC-ingest/hypertension.yaml
-- {rule: "3.9", file: ARIC-ingest/hypertension.yaml, block: "Condition@pht009479:phv00419903", message: "value_mappings on Condition.condition_status (phv00419903): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+
+
 
 # ARIC-ingest/pad.yaml
 - {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht004027:phv00202848", message: "value_mappings on Condition.condition_status (phv00202848): filter_rows excludes observed value '0' (\"Absent\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht004028:phv00202857", message: "value_mappings on Condition.condition_status (phv00202857): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht004029:phv00202867", message: "value_mappings on Condition.condition_status (phv00202867): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht004063:phv00204796", message: "value_mappings on Condition.condition_status (phv00204796): filter_rows excludes observed value '0': # rows emit no record", issue: 897, status: false-positive, severity: WARNING, note: "ARIC PAD definition 1 (PAD01): '0' is dbGaP's 'Otherwise' (not definition 1), not a clean No, so the block writes Yes only (#1010 review)"}
-- {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht012813:phv00512027", message: "value_mappings on Condition.condition_status (phv00512027): filter_rows excludes observed value 'S': # rows emit no record", issue: 989, status: pending, severity: WARNING, note: "INCPAD 'S' (2,226 rows, the variable's largest value) is excluded and writes no row; what S means is open in #989"}
+- {rule: "3.9", file: ARIC-ingest/pad.yaml, block: "Condition@pht012813:phv00512027", message: "value_mappings on Condition.condition_status (phv00512027): filter_rows excludes observed value 'S': # rows emit no record", issue: 989, status: false-positive, severity: WARNING, note: "'S' is 'Special missing' (sibling incpad phv00202872); missing -> no row (2026-10-15 ruling); implemented 280d9e7e."}
+
+
+
+
+
+
+
+
+# ARIC-ingest/spirometry.yaml
+- {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht006467:phv00297568,phv00297572,+3~1ccfb7", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: ARIC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht006468:phv00297614,phv00297618,+6~5cd8a4", message: "MeasurementObservation.observation_type writes 'OMOP:4176265', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
 
 # ARIC-ingest/stroke.yaml
 - {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004047:phv00203754", message: "value_mappings on Condition.condition_status (phv00203754): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "coroner / informant report checklist: a box is marked only when the event is reported, with no time window, so an unmarked 'No' is not ABSENT and correctly emits no record"}
@@ -104,46 +128,51 @@
 - {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004047:phv00203756", message: "value_mappings on Condition.condition_status (phv00203756): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "coroner / informant report checklist: a box is marked only when the event is reported, with no time window, so an unmarked 'No' is not ABSENT and correctly emits no record"}
 - {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004047:phv00203757", message: "value_mappings on Condition.condition_status (phv00203757): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "coroner / informant report checklist: a box is marked only when the event is reported, with no time window, so an unmarked 'No' is not ABSENT and correctly emits no record"}
 - {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004047:phv00203758", message: "value_mappings on Condition.condition_status (phv00203758): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "coroner / informant report checklist: a box is marked only when the event is reported, with no time window, so an unmarked 'No' is not ABSENT and correctly emits no record"}
-- {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004202:phv00210597", message: "value_mappings on Condition.condition_status (phv00210597): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: pending, severity: WARNING, note: "TIA 'No' on the interval form emits no record; aric-expert (High) proposes ABSENT for the interval since the previous form, which departs from D39's no-status reading; the change and its window anchor (previous form date or a fixed 365-day look-back) are for Anne to confirm"}
-- {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004203:phv00210786", message: "value_mappings on Condition.condition_status (phv00210786): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: pending, severity: WARNING, note: "TIA 'No' on the interval form emits no record; aric-expert (High) proposes ABSENT for the interval since the previous form, which departs from D39's no-status reading; the change and its window anchor (previous form date or a fixed 365-day look-back) are for Anne to confirm"}
-- {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004204:phv00210840", message: "value_mappings on Condition.condition_status (phv00210840): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: pending, severity: WARNING, note: "TIA 'No' on the interval form emits no record; aric-expert (High) proposes ABSENT for the interval since the previous form, which departs from D39's no-status reading; the change and its window anchor (previous form date or a fixed 365-day look-back) are for Anne to confirm"}
+- {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004202:phv00210597", message: "value_mappings on Condition.condition_status (phv00210597): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1024, status: pending, severity: WARNING, note: "TIA-form interval 'since last visit' No writes no row for the release (P-INTERVAL, D98); age-bounded ABSENT and the window anchor are #1024's design questions."}
+- {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004203:phv00210786", message: "value_mappings on Condition.condition_status (phv00210786): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1024, status: pending, severity: WARNING, note: "TIA-form interval 'since last visit' No writes no row for the release (P-INTERVAL, D98); age-bounded ABSENT and the window anchor are #1024's design questions."}
+- {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004204:phv00210840", message: "value_mappings on Condition.condition_status (phv00210840): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1024, status: pending, severity: WARNING, note: "TIA-form interval 'since last visit' No writes no row for the release (P-INTERVAL, D98); age-bounded ABSENT and the window anchor are #1024's design questions."}
 - {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht006416:phv00294651", message: "value_mappings on Condition.condition_status (phv00294651): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
 
 
+
+
+
 # ARIC-ingest/vege_serving.yaml
-- {rule: "3.9", file: ARIC-ingest/vege_serving.yaml, block: "MeasurementObservation@pht004068:phv00205075", message: "value_mappings on Quantity.value_decimal (phv00205075): filter_rows excludes observed value 'R': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "stray undocumented code (2 rows or fewer); parked as low impact in #906 (873-strays)"}
+- {rule: "3.9", file: ARIC-ingest/vege_serving.yaml, block: "MeasurementObservation@pht004068:phv00205075", message: "value_mappings on Quantity.value_decimal (phv00205075): filter_rows excludes observed value 'R': # rows emit no record", issue: 906, status: false-positive, severity: WARNING, note: "unlabelled 1-row value on the A-I frequency scale (v8 var_report); no serving count can be derived from it, so no row is correct whatever it means"}
 
 # ARIC-ingest/ven_thromb.yaml
 - {rule: "3.9", file: ARIC-ingest/ven_thromb.yaml, block: "Condition@pht006416:phv00294793", message: "value_mappings on Condition.condition_status (phv00294793): filter_rows excludes observed value 'N': # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
-# CARDIA-ingest/chr_bronchitis.yaml
-- {rule: "3.9", file: CARDIA-ingest/chr_bronchitis.yaml, block: "Condition@pht001575:phv00113376", message: "value_mappings on Condition.condition_status (phv00113376): filter_rows excludes observed value '0': # rows emit no record", issue: 873, status: pending, severity: WARNING, note: "observed code '0' is not in the data dictionary; its meaning is #873 Q19 (CARDIA A12CB* / A12EM* '0')"}
-- {rule: "3.9", file: CARDIA-ingest/chr_bronchitis.yaml, block: "Condition@pht001575:phv00113377", message: "value_mappings on Condition.condition_status (phv00113377): filter_rows excludes observed value '0': # rows emit no record", issue: 873, status: pending, severity: WARNING, note: "observed code '0' is not in the data dictionary; its meaning is #873 Q19 (CARDIA A12CB* / A12EM* '0')"}
-- {rule: "3.9", file: CARDIA-ingest/chr_bronchitis.yaml, block: "Condition@pht001575:phv00113377", message: "value_mappings on Condition.condition_status (phv00113377): filter_rows excludes observed value '3': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '3' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/chr_bronchitis.yaml, block: "Condition@pht001575:phv00113378", message: "value_mappings on Condition.condition_status (phv00113378): filter_rows excludes observed value '0': # rows emit no record", issue: 873, status: pending, severity: WARNING, note: "observed code '0' is not in the data dictionary; its meaning is #873 Q19 (CARDIA A12CB* / A12EM* '0')"}
-- {rule: "3.9", file: CARDIA-ingest/chr_bronchitis.yaml, block: "Condition@pht001575:phv00113378", message: "value_mappings on Condition.condition_status (phv00113378): filter_rows excludes observed value '7': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '7' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/chr_bronchitis.yaml, block: "Condition@pht001575:phv00113377", message: "value_mappings on Condition.condition_status (phv00113377): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
-- {rule: "3.9", file: CARDIA-ingest/chr_bronchitis.yaml, block: "Condition@pht001575:phv00113378", message: "value_mappings on Condition.condition_status (phv00113378): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+
+
+
+
+
+
+
 
 # CARDIA-ingest/emphysema.yaml
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '0': # rows emit no record", issue: 873, status: pending, severity: WARNING, note: "observed code '0' is not in the data dictionary; its meaning is #873 Q19 (CARDIA A12CB* / A12EM* '0')"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '3': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '3' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '4': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '4' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '9': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '9' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '0': # rows emit no record", issue: 873, status: pending, severity: WARNING, note: "observed code '0' is not in the data dictionary; its meaning is #873 Q19 (CARDIA A12CB* / A12EM* '0')"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '4': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '4' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '8': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '8' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '9': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '9' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '0': # rows emit no record", issue: 873, status: pending, severity: WARNING, note: "observed code '0' is not in the data dictionary; its meaning is #873 Q19 (CARDIA A12CB* / A12EM* '0')"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '3': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '3' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
-- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '4': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "undocumented code '4' outside the A12* code list (3 rows or fewer each); parked as low impact in #906 (873-cardia-strays)"}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '0': # rows emit no record", issue: 906, status: dbgap-error, severity: WARNING, note: "1-row value published by dbGaP with no code label and no cohort convention giving it a meaning; the dictionary is incomplete, the spec writes no row it cannot justify; #873 Q19 concerns the follow-up items' '0', not this ever item"}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '3': # rows emit no record", issue: 906, status: dbgap-error, severity: WARNING, note: "1-row value published by dbGaP with no code label and no cohort convention giving it a meaning; the dictionary is incomplete, the spec writes no row it cannot justify"}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '4': # rows emit no record", issue: 906, status: dbgap-error, severity: WARNING, note: "1-row value published by dbGaP with no code label and no cohort convention giving it a meaning; the dictionary is incomplete, the spec writes no row it cannot justify"}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113380", message: "value_mappings on Condition.condition_status (phv00113380): filter_rows excludes observed value '9': # rows emit no record", issue: 906, status: false-positive, severity: WARNING, note: "1 row; CARDIA code 9 is 'No answer' on 160 variables, a missing code -> no row (missing-vs-UNKNOWN ruling 2026-10-15)"}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '0': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up writes '2' (Yes) only (99d186d1, #926); '0' (likely not asked, ~2,600 rows) cannot be a Yes, so Q19 does not change output. Re-check Q19 only if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '4': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up block writes '2' (Yes) only by design (99d186d1, #926); '4' can never be a Yes, whatever it means. Re-check if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '8': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up block writes '2' (Yes) only by design (99d186d1, #926); '8' can never be a Yes, whatever it means. Re-check if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '9': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up block writes '2' (Yes) only by design (99d186d1, #926); '9' can never be a Yes, whatever it means. Re-check if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '0': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up writes '2' (Yes) only (99d186d1, #926); '0' (likely not asked, ~2,600 rows) cannot be a Yes, so Q19 does not change output. Re-check Q19 only if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '3': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up block writes '2' (Yes) only by design (99d186d1, #926); '3' can never be a Yes, whatever it means. Re-check if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '4': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up block writes '2' (Yes) only by design (99d186d1, #926); '4' can never be a Yes, whatever it means. Re-check if #926 folds the follow-ups into the ever record."}
 - {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113381", message: "value_mappings on Condition.condition_status (phv00113381): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 - {rule: "3.9", file: CARDIA-ingest/emphysema.yaml, block: "Condition@pht001575:phv00113382", message: "value_mappings on Condition.condition_status (phv00113382): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
-# CARDIA-ingest/fam_stroke.yaml
-- {rule: "3.9", file: CARDIA-ingest/fam_stroke.yaml, block: "Condition@pht001666:phv00115616", message: "value_mappings on Condition.condition_status (phv00115616): filter_rows excludes observed value '88': # rows emit no record", issue: 873, status: false-positive, severity: WARNING}
-- {rule: "3.9", file: CARDIA-ingest/fam_stroke.yaml, block: "Condition@pht001666:phv00115617", message: "value_mappings on Condition.condition_status (phv00115617): filter_rows excludes observed value '88': # rows emit no record", issue: 873, status: false-positive, severity: WARNING, note: "88 is don't know / don't remember on a sibling count; the guide's sibling-stroke rule writes no row for it (#1010 3c16ed6c)"}
+
+
+
+
+
+
 
 
 # CARDIA-ingest/pselectin.yaml
@@ -152,8 +181,43 @@
 
 
 
+
+
+
+
+
+# CARDIA-ingest/tak_statin.yaml
+- {rule: "6.1", file: CARDIA-ingest/tak_statin.yaml, block: "DrugExposure@pht001728:phv00117471", message: "DrugExposure.drug_concept writes 'RxCUI:202908', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # CHS-ingest/ven_thromb.yaml
 - {rule: "3.9", file: CHS-ingest/ven_thromb.yaml, block: "Condition@pht005981:phv00273565", message: "value_mappings on Condition.condition_status (phv00273565): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+
+
+
 
 # COPDGene-ingest/edu_lvl.yaml
 - {rule: "2.7", file: COPDGene-ingest/edu_lvl.yaml, block: "SdohObservation@pht002239:phv00159773", message: "value_mappings target '8TH_GRADE_OR_LESS' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:1990362'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
@@ -162,6 +226,28 @@
 - {rule: "2.7", file: COPDGene-ingest/edu_lvl.yaml, block: "SdohObservation@pht002239:phv00159773", message: "value_mappings target 'HIGH_SCHOOL_NO_DIPLOMA' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:1990281'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
 - {rule: "2.7", file: COPDGene-ingest/edu_lvl.yaml, block: "SdohObservation@pht002239:phv00159773", message: "value_mappings target 'MASTERS_OR_DOCTORAL_DEGREE' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:45880652'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
 - {rule: "2.7", file: COPDGene-ingest/edu_lvl.yaml, block: "SdohObservation@pht002239:phv00159773", message: "value_mappings target 'SOME_COLLEGE_OR_TECH_NO_DEGREE' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:45882538'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -185,7 +271,9 @@
 - {rule: "2.7", file: FHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004375:phv00254006", message: "value_mappings target 'HIGH_SCHOOL_NO_DIPLOMA' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:1990281'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
 - {rule: "2.7", file: FHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004375:phv00254006", message: "value_mappings target 'MASTERS_OR_DOCTORAL_DEGREE' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:45880652'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
 - {rule: "2.7", file: FHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004375:phv00254006", message: "value_mappings target 'SOME_COLLEGE_OR_TECH_NO_DEGREE' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:45882538'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
-- {rule: "3.9", file: FHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004374:phv00220824", message: "value_mappings on SdohObservation.value_enum (phv00220824) drops observed value '16' (\"None/4th grade or less/5th, 6th, or 7th grades/Grade school graduate, no high school/High school, did not graduate\"): # of # rows (#) emit no value -- possible data loss", issue: 906, status: defect, severity: WARNING, note: "code 16 spans grade 4 through high school without a diploma (8 rows), so no single value fits; parked in #906 (873-edu-code16)"}
+
+
+
 
 # FHS-ingest/hist_hrtdis.yaml
 - {rule: "3.9", file: FHS-ingest/hist_hrtdis.yaml, block: "Condition@pht000010:phv00001088", message: "value_mappings on Condition.condition_status (phv00001088): filter_rows excludes observed value '0' (\"NO (B WITH CODE X IN COL. 7 OR 0)\"): # rows emit no record; ABSENT for these rows may be lost", issue: 789, status: false-positive, severity: WARNING, note: "FA64 / FA92 '0' = not hospitalized / under care since the last exam, not 'no rheumatic heart disease' (3eece4a2)"}
@@ -196,21 +284,78 @@
 - {rule: "3.15", file: FHS-ingest/hist_my_inf.yaml, block: "Condition@pht005142:phv00255312", message: "value_mappings on Condition.condition_status (phv00255312, fw582): no key matches any observed value -- every row emits no value. Keys ['1']; observed ['0', '8']", issue: 897, status: false-positive, severity: ERROR, note: "fw582 (since the last FHS exam) keeps only Yes; v35 has no Yes (8 x119, 0 x22), so it writes 0 rows today. Kept so a Yes in a later release writes PRESENT (#1010 c2167061; guide Condition rule 8)"}
 - {rule: "3.9", file: FHS-ingest/hist_my_inf.yaml, block: "Condition@pht005142:phv00255312", message: "value_mappings on Condition.condition_status (phv00255312): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
+
+
+
+
 # FHS-ingest/lvh_ekg.yaml
 - {rule: "3.9", file: FHS-ingest/lvh_ekg.yaml, block: "Condition@pht000031:phv00008367", message: "value_mappings on Condition.condition_status (phv00008367): filter_rows excludes observed value '31': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "code '31' looks like Minnesota code 3-1 (LVH), 2 rows, outside the 0/. code list; parked in #906"}
 - {rule: "3.9", file: FHS-ingest/lvh_ekg.yaml, block: "Condition@pht000031:phv00008367", message: "value_mappings on Condition.condition_status (phv00008367): filter_rows excludes observed value '33': # rows emit no record", issue: 906, status: pending, severity: WARNING, note: "code '33' looks like Minnesota code 3-3 (LVH), 2 rows, outside the 0/. code list; parked in #906"}
 
 
+
+
+
+
+
+
+
+
+
+# FHS-ingest/tak_aceinhib.yaml
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000021:phv00003780", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000022:phv00004215", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000023:phv00004608", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000024:phv00004964", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000025:phv00005584", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000026:phv00006136", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000027:phv00006476", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000028:phv00006866", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000029:phv00007303", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000032:phv00008400", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000033:phv00008796", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000035:phv00009692", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_aceinhib.yaml, block: "DrugExposure@pht000036:phv00010172", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175562', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+
+
+
+
+
+
+
+
+
+
+
 # HCHS-ingest/asthma.yaml
 - {rule: "3.9", file: HCHS-ingest/asthma.yaml, block: "Condition@pht004715:phv00526179,phv00526182", message: "value_mappings on Condition.condition_status (phv00526182): filter_rows excludes observed value '1' (\"Never\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
 
+
 # HCHS-ingest/copd.yaml
 - {rule: "3.9", file: HCHS-ingest/copd.yaml, block: "Condition@pht004715:phv00226260", message: "value_mappings on Condition.condition_status (phv00226260): filter_rows excludes observed value '0' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+
 
 # HCHS-ingest/edu_lvl.yaml
 - {rule: "2.7", file: HCHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004715:phv00226276", message: "value_mappings target 'GREATER_THAN_HIGH_SCHOOL_OR_EQUIVALENT' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:37079441'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
 - {rule: "2.7", file: HCHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004715:phv00226276", message: "value_mappings target 'HIGH_SCHOOL_GRADUATE_GED' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:37079292'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
 - {rule: "2.7", file: HCHS-ingest/edu_lvl.yaml, block: "SdohObservation@pht004715:phv00226276", message: "value_mappings target 'HIGH_SCHOOL_NO_DIPLOMA' is not a valid member of the enum for SdohObservation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:1990281'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -228,15 +373,39 @@
 - {rule: "3.9", file: JHS-ingest/hist_hrtfail.yaml, block: "Condition@pht008725:phv00400959", message: "value_mappings on Condition.condition_status (phv00400959): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 - {rule: "3.9", file: JHS-ingest/hist_hrtfail.yaml, block: "Condition@pht008725:phv00400960", message: "value_mappings on Condition.condition_status (phv00400960): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 
+
+
+
+
+
+
+
 # JHS-ingest/stroke.yaml
 - {rule: "3.9", file: JHS-ingest/stroke.yaml, block: "Condition@pht008725:phv00400912", message: "value_mappings on Condition.condition_status (phv00400912): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
+
 
 # JHS-ingest/ven_thromb.yaml
 - {rule: "3.9", file: JHS-ingest/ven_thromb.yaml, block: "Condition@pht008725:phv00400924", message: "value_mappings on Condition.condition_status (phv00400924): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 - {rule: "3.9", file: JHS-ingest/ven_thromb.yaml, block: "Condition@pht008725:phv00400927", message: "value_mappings on Condition.condition_status (phv00400927): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "guide Condition rule 8 (PR-1d 2a #24): a JHS AFU 'since our last contact' No writes no row"}
 
+
+
+
+
+
+
+
+
+
+
+
+
 # MESA-ingest/chd.yaml
 - {rule: "3.9", file: MESA-ingest/chd.yaml, block: "Condition@pht001123:phv00087886", message: "value_mappings on Condition.condition_status (phv00087886): filter_rows excludes observed value '0' (\"NO\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+
+
+
+
 
 
 # MESA-ingest/edu_lvl.yaml
@@ -256,12 +425,104 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # SPIROMICS-ingest/cig_smok.yaml
-- {rule: "2.7", file: SPIROMICS-ingest/cig_smok.yaml, block: "Observation@pht013308:phv00528736", message: "value_mappings target 'UNKNOWN' is not a valid member of the enum for Observation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:45877986'", issue: 986, status: defect, severity: ERROR, note: "value_enum written as an enum title, not the OMOP key; linkml-map does not resolve titles on BaseObservationValueEnum, so the row carries the text (#986)"}
+- {rule: "2.7", file: SPIROMICS-ingest/cig_smok.yaml, block: "Observation@pht013308:phv00528736", message: "value_mappings target 'UNKNOWN' is not a valid member of the enum for Observation.value_enum: linkml-map does not resolve titles on an inherits enum; write 'OMOP:45877986'", issue: 986, status: defect, severity: ERROR, note: "'Missing' (dbGaP: missing response / no visit; 0 observed) -> delete the mapping per missing->no row (Anne 2026-10-15); not a title->key fix"}
 
 
 
 
-# WHI-ingest/troponin.yaml
-- {rule: "3.16", file: WHI-ingest/troponin.yaml, block: "MeasurementObservation@pht006223:phv00283653", message: "Quantity (in MeasurementObservation.value_quantity) has value_decimal but no unit (observation_type OMOP:4021291) -- the measured value cannot be interpreted. Add the unit, or '1' for a dimensionless value", issue: 884, status: defect, severity: ERROR, note: "measured value without a unit (section 5)"}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- {rule: "3.9", file: ARIC-ingest/hyperten.yaml, block: "Condition@pht009479:phv00419903", message: "value_mappings on Condition.condition_status (phv00419903): filter_rows excludes observed value 'N' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+- {rule: "3.9", file: ARIC-ingest/stroke.yaml, block: "Condition@pht004111:phv00207337", message: "value_mappings on Condition.condition_status (phv00207337): filter_rows excludes observed value 'S': # rows emit no record", issue: 906, status: dbgap-error, severity: WARNING, note: "1-row value published by dbGaP with no code label and no cohort convention giving it a meaning; the dictionary is incomplete, the spec writes no row it cannot justify; the item's don't-know U already maps UNKNOWN"}
+- {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113376", message: "value_mappings on Condition.condition_status (phv00113376): filter_rows excludes observed value '0': # rows emit no record", issue: 906, status: dbgap-error, severity: WARNING, note: "1-row value published by dbGaP with no code label and no cohort convention giving it a meaning; the dictionary is incomplete, the spec writes no row it cannot justify; #873 Q19 concerns the follow-up items' '0', not this ever item"}
+- {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113377", message: "value_mappings on Condition.condition_status (phv00113377): filter_rows excludes observed value '0': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up writes '2' (Yes) only (99d186d1, #926); '0' (likely not asked, ~2,600 rows) cannot be a Yes, so Q19 does not change output. Re-check Q19 only if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113377", message: "value_mappings on Condition.condition_status (phv00113377): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+- {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113377", message: "value_mappings on Condition.condition_status (phv00113377): filter_rows excludes observed value '3': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up block writes '2' (Yes) only by design (99d186d1, #926); '3' can never be a Yes, whatever it means. Re-check if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113378", message: "value_mappings on Condition.condition_status (phv00113378): filter_rows excludes observed value '0': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up writes '2' (Yes) only (99d186d1, #926); '0' (likely not asked, ~2,600 rows) cannot be a Yes, so Q19 does not change output. Re-check Q19 only if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113378", message: "value_mappings on Condition.condition_status (phv00113378): filter_rows excludes observed value '1' (\"No\"): # rows emit no record; ABSENT for these rows may be lost", issue: 897, status: false-positive, severity: WARNING, note: "Yes-only by #1010 design (reviewed in #1010; guide Condition rules 7 and 8): this No answers an interval or narrow question, not the condition, so it writes no row"}
+- {rule: "3.9", file: CARDIA-ingest/bronchitis.yaml, block: "Condition@pht001575:phv00113378", message: "value_mappings on Condition.condition_status (phv00113378): filter_rows excludes observed value '7': # rows emit no record", issue: 926, status: false-positive, severity: WARNING, note: "follow-up block writes '2' (Yes) only by design (99d186d1, #926); '7' can never be a Yes, whatever it means. Re-check if #926 folds the follow-ups into the ever record."}
+- {rule: "3.9", file: CARDIA-ingest/stroke.yaml, block: "Condition@pht001666:phv00115616", message: "value_mappings on Condition.condition_status (phv00115616): filter_rows excludes observed value '88': # rows emit no record", issue: 873, status: false-positive, severity: WARNING}
+- {rule: "3.9", file: CARDIA-ingest/stroke.yaml, block: "Condition@pht001666:phv00115617", message: "value_mappings on Condition.condition_status (phv00115617): filter_rows excludes observed value '88': # rows emit no record", issue: 873, status: false-positive, severity: WARNING, note: "88 is don't know / don't remember on a sibling count; the guide's sibling-stroke rule writes no row for it (#1010 3c16ed6c)"}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001452:phv00100560", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001474:phv00102138", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001475:phv00103111", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001488:phv00104429", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001489:phv00105059", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001491:phv00107405", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001492:phv00108266", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001493:phv00109020", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001494:phv00109731", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht001495:phv00110673", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003699:phv00197545", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: CHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht003700:phv00199076", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000024:phv00004973", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000025:phv00005593", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000026:phv00006144", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000027:phv00006484", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000028:phv00006879", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000029:phv00007316", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000034:phv00009199", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000035:phv00009700", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000036:phv00010185", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000395:phv00055370", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht000397:phv00056971", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht004813:phv00565530", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "6.1", file: FHS-ingest/tak_lipid_med.yaml, block: "DrugExposure@pht004814:phv00250759", message: "DrugExposure.drug_concept writes 'NDFRT:N0000175594', which is not the curie or a Codes.tsv code of any active study-guide concept", issue: 1025, status: pending, severity: ERROR}
+- {rule: "2.7", file: ARIC-ingest/hist_card_proc.yaml, block: "Procedure@pht004143:phv00208853", message: "Value 'OMOP:4174456' is not a valid member of the enum for Procedure.procedure_concept (valid: OMOP:1242799, OMOP:4044550, OMOP:4178405, OMOP:4184832, OMOP:4223020, OMOP:4336464, OMOP:45772840)", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: CARDIA-ingest/iso_8_epi_pgf2a.yaml, block: "MeasurementObservation@pht001847:phv00120666", message: "Value 'OMOP:3022371' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: CARDIA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001633:phv00114868", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: CARDIA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001684:phv00116215", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: COPDGene-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht002239:phv00159848,phv00159849,+3~ee7c3a", message: "Value 'OMOP:42868459' is not a valid member of the enum for MeasurementObservationSet.observations.MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000194:phv00024414", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000195:phv00024481", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000209:phv00024780", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000210:phv00024826", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: FHS-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht000211:phv00024867", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: LTRC-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht010064:phv00429464,phv00429465,phv00429466", message: "Value 'OMOP:42868459' is not a valid member of the enum for MeasurementObservationSet.observations.MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: MESA-ingest/iso_8_epi_pgf2a.yaml, block: "MeasurementObservation@pht001116:phv00085074", message: "Value 'OMOP:3022371' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: MESA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001116:phv00085705", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: MESA-ingest/mn_art_pres.yaml, block: "MeasurementObservation@pht001116:phv00085710", message: "Value 'CMO:0000009' is not a valid member of the enum for MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "2.7", file: SPIROMICS-ingest/spirometry.yaml, block: "MeasurementObservationSet@pht013308:phv00528821,phv00528822,+4~5ea8f3", message: "Value 'OMOP:42868459' is not a valid member of the enum for MeasurementObservationSet.observations.MeasurementObservation.observation_type (valid: CMO:0000233, CMO:0000235, CMO:0000241, CMO:0000251, CMO:0001324, EFO:0009188, EFO:0020080, NCIT:C110935, ... (# total))", issue: 1025, status: pending, severity: ERROR, note: "Study guide code that the pinned BDC-HM enum does not list yet (guide checker W-HMGAP); needs an HM addition."}
+- {rule: "3.16", file: WHI-ingest/troponin.yaml, block: "MeasurementObservation@pht006223:phv00283653", message: "Quantity (in MeasurementObservation.value_quantity) has value_decimal but no unit (observation_type OBA:2100051) -- the measured value cannot be interpreted. Add the unit, or '1' for a dimensionless value", issue: 884, status: pending, severity: ERROR, note: "awaiting curator ruling on unit (W2-27): dbGaP gives none; values 0-856 mix troponin/cardiac-enzyme assays. Unit or drop."}
+- {rule: "3.9", file: MESA-ingest/hist_cvd.yaml, block: "Condition@pht001123:phv00087890", message: "value_mappings on Condition.condition_status (phv00087890): filter_rows excludes observed value '0' (\"NO\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1025, status: false-positive, severity: WARNING, note: "MESA rule CND-condition_status-7: hard CVD is a narrower item, so No writes no row."}
+- {rule: "3.9", file: MESA-ingest/hist_cvd.yaml, block: "Condition@pht002515:phv00165065", message: "value_mappings on Condition.condition_status (phv00165065): filter_rows excludes observed value '0' (\"NO\"): # rows emit no record; ABSENT for these rows may be lost", issue: 1025, status: false-positive, severity: WARNING, note: "MESA rule CND-condition_status-7: hard CVD is a narrower item, so No writes no row."}

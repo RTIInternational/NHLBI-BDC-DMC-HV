@@ -93,6 +93,17 @@ def test_filter_admits(flt, bindings, expected):
     assert _expr.filter_admits(flt, bindings) is expected
 
 
+@pytest.mark.parametrize("expr", [
+    "case(({phv00120947} != None, '{USD}'))",
+    'case(({pht000001.phv00000001} != None, "{USD}"))',
+])
+def test_a_brace_inside_a_string_literal_is_not_a_ref(expr):
+    assert _expr.case_result_literals(expr) == ["{USD}"]
+    eval_utils = pytest.importorskip("linkml_map.utils.eval_utils")
+    assert eval_utils.eval_expr(expr.replace("pht000001.", ""), phv00120947=1,
+                                phv00000001=1) == "{USD}"
+
+
 @pytest.mark.parametrize("label, code, kind", [
     ("Don't know", "", "unknown"),
     ("3. Do not know", "3", "unknown"),

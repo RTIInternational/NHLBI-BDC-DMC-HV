@@ -39,7 +39,7 @@ _RUN_ALL = """import sys
 from pathlib import Path
 sys.path.insert(0, {hvlint!r})
 import run_all
-for name in ("phase2", "phase3", "phase5"):
+for name in ("phase2", "phase3", "phase5", "phase6"):
     stub = Path({tmp!r}) / f"stub_{{name}}.py"
     stub.write_text("raise SystemExit(0)\\n", encoding="utf-8")
     run_all.PHASES[name]["script"] = stub

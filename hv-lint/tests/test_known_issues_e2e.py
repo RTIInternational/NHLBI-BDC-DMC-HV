@@ -695,7 +695,8 @@ def test_prune_refuses_when_a_partial_fix_leaves_a_new_warning(tmp_path):
     blocks = yaml.safe_load((t.dir / "cig_smok.yaml").read_text(encoding="utf-8"))
     blocks[36] = E.fixture_block("fhs_cig_smok_b36.yaml")
     t.write("cig_smok.yaml", blocks)
-    run = _runner(t)
+    # The frozen block writes a code the guide no longer has (6.1); this test is about 5.2.
+    run = _runner(t, {"phase1": 0, "phase2": 0, "phase6": 0})
     ki, bl = _start_clean(t, run)
     assert ("phv00525302 | MeasurementObservation.associated_visit fallback label 'FHS UNKNOWN "
             "VISIT' has no Visit block, and observed codes reach it: phv00525297 '2' (# rows), "

@@ -1,0 +1,25 @@
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht001847
+      filter_rows: "{phv00120666} is not None and str({phv00120666}) != '' and str({phv00120666}) not in ['M']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00120665}) + ":CARDIA")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00120665}) + ":CARDIA YEAR 15")'
+        # age_at_observation:
+          # expr: "{nan} * 365"
+        observation_type:
+          value: OMOP:3022371
+        method_type:
+          value: "blood assay"
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht001847
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00120666
+                  missing_values: ['M']
+                unit:
+                  value: "pg/mL"

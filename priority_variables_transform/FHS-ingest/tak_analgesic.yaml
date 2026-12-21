@@ -1,0 +1,40 @@
+- class_derivations:
+    DrugExposure:
+      populated_from: pht000024
+      filter_rows: "str({phv00004986}) in ['0', '2', '3', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
+        drug_concept:
+          value: VANDF:CN104
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00004986
+          value_mappings:
+            '0': ABSENT
+            '2': HISTORICAL
+            '3': UNKNOWN
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht000024
+      filter_rows: "str({phv00004988}) in ['0', '2', '1', '3']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
+        drug_concept:
+          value: NDFRT:N0000175690
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00004988
+          value_mappings:
+            '0': ABSENT
+            '2': HISTORICAL
+            '1': PRESENT
+            '3': UNKNOWN

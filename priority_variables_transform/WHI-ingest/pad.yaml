@@ -68,7 +68,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003405
-      filter_rows: "str({phv00193037}) in ['1', '2', '3', '4']"
+      filter_rows: "str({phv00193037}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00192992}) + ":WHI")'
@@ -77,16 +77,12 @@
           populated_from: phv00193037
           value_mappings:
             '1': HP:0004417
-            '2': HP:0002621
-            '3': HP:0004420
-            '4': MONDO:0005350
+            '2': MONDO:0005386
         condition_status:
           populated_from: phv00193037
           value_mappings:
             '1': PRESENT
             '2': PRESENT
-            '3': PRESENT
-            '4': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
         relationship_to_participant:
@@ -115,7 +111,7 @@
 - class_derivations:
     Condition:
       populated_from: pht003406
-      filter_rows: "str({phv00193101}) in ['1', '2', '3', '4']"
+      filter_rows: "str({phv00193101}) in ['1', '2']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00193046}) + ":WHI")'
@@ -124,16 +120,12 @@
           populated_from: phv00193101
           value_mappings:
             '1': HP:0004417
-            '2': HP:0002621
-            '3': HP:0004420
-            '4': MONDO:0005350
+            '2': MONDO:0005386
         condition_status:
           populated_from: phv00193101
           value_mappings:
             '1': PRESENT
             '2': PRESENT
-            '3': PRESENT
-            '4': PRESENT
         condition_provenance:
           value: PHYSICIAN_ADJUDICATION
         # associated_evidence:
@@ -237,6 +229,33 @@
           value: MONDO:0005386
         condition_status:
           populated_from: phv00283704
+          value_mappings:
+            '1': PRESENT
+        condition_provenance:
+          value: HEALTH_RECORD
+        # associated_evidence:
+        #   value: "hospital record abstraction"
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht006223
+      filter_rows: "str({phv00283529}) in ['1']"
+      joins:
+        pht000998:
+          source_key: phv00283451
+          lookup_key: phv00078435
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
+        age_at_condition_report:
+          expr: 'round(({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452})'
+        associated_visit:
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
+        condition_concept:
+          value: MONDO:0005294
+        condition_status:
+          populated_from: phv00283529
           value_mappings:
             '1': PRESENT
         condition_provenance:

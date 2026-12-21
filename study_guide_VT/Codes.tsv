@@ -1,4 +1,5 @@
 concept_id	curie	role	qualifier	is_default	answer_value	implies_slots	label	synonyms	use_when	notes	verified
+8_epi_pgf2a_in_plasma	OMOP:3022371	observation_type		yes			Prostaglandin F2 alpha [Mass/volume] in Serum or Plasma			LOINC 14174-7	Athena 2026-12-19
 8_epi_pgf2a_in_urine	OBA:2100046	observation_type		yes			8-epi-PGF2a in urine	8-epi-prostaglandin F2alpha amount in urine; 8-epi-PGF2a		The amount of a 8-epi-prostaglandin F2alpha when measured in urine	legacy
 a_wave_velocity	OMOP:21494310	observation_type		yes						Mitral valve Maximum A-wave velocity by US.doppler	legacy
 albumin_creatinine_ratio_in_urine	OBA:2100053	observation_type		yes			Albumin Creatinine ratio in urine	albumin to creatinine ratio in urine; uACR		A compound attribute that is the ratio of urine albumin amount to urine creatinine amount	legacy
@@ -64,7 +65,7 @@ eosinophil_percent_in_blood	OBA:2045391	observation_type		yes			Eosinophils/100 
 erythrocyte_sedimentation_rate	OBA:2045235	observation_type		yes			Erythrocyte sedimentation rate	Erythrocyte Sed Rate		The buoyancy of an erythrocyte.	legacy
 factor_vii_in_blood	OBA:2041535	observation_type	specimen=serum	no			Factor VII in serum	Factor VII		The amount of coagulation factor VII when measured in blood serum.	legacy
 factor_vii_in_blood	OBA:2050626	observation_type		yes			Factor VII in blood			level of coagulation factor VII in blood; The amount of a coagulation factor VII when measured in blood.	legacy
-factor_viii_in_blood	OMOP:4148587	observation_type		yes			Factor VIII assay		Specimen exception: factor VIII is measured as activity in plasma and no ontology code exists, so this code is used for every factor VIII variable.	SNOMED 269819008	legacy
+factor_viii_in_blood	OBA:2041536	observation_type		yes			amount of coagulation factor VIII in blood serum		Used for every factor VIII variable. OBA has no plasma term for factor VIII, so this serum term stands in for plasma factor VIII activity.		OLS 2026-12-19
 family_income	FINANCIAL_INSECURITY	category									legacy
 family_income	OMOP:4076114	observation_type		yes							legacy
 fef_25	OMOP:40768508	observation_type		yes			FEF 25%	Gas flow FEV 25%		LOINC 65821-1; Forced expiratory flow at 25% of FVC exhaled	legacy
