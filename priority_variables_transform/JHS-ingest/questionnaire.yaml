@@ -1,0 +1,275 @@
+- class_derivations:
+    QuestionnaireResponse:
+      populated_from: pht001946
+      filter_rows: "({phv00125963} is not None and str({phv00125963})[:1] in ['1', '2', '3', '4']) or ({phv00125964} is not None and str({phv00125964})[:1] in ['1', '2', '3', '4']) or ({phv00125965} is not None and str({phv00125965})[:1] in ['1', '2', '3', '4']) or ({phv00125966} is not None and str({phv00125966})[:1] in ['1', '2', '3', '4']) or ({phv00125967} is not None and str({phv00125967})[:1] in ['1', '2', '3', '4']) or ({phv00125968} is not None and str({phv00125968})[:1] in ['1', '2', '3', '4']) or ({phv00125969} is not None and str({phv00125969})[:1] in ['1', '2', '3', '4']) or ({phv00125970} is not None and str({phv00125970})[:1] in ['1', '2', '3', '4']) or ({phv00125971} is not None and str({phv00125971})[:1] in ['1', '2', '3', '4']) or ({phv00125972} is not None and str({phv00125972})[:1] in ['1', '2', '3', '4']) or ({phv00125973} is not None and str({phv00125973})[:1] in ['1', '2', '3', '4']) or ({phv00125974} is not None and str({phv00125974})[:1] in ['1', '2', '3', '4']) or ({phv00125975} is not None and str({phv00125975})[:1] in ['1', '2', '3', '4']) or ({phv00125976} is not None and str({phv00125976})[:1] in ['1', '2', '3', '4']) or ({phv00125977} is not None and str({phv00125977})[:1] in ['1', '2', '3', '4']) or ({phv00125978} is not None and str({phv00125978})[:1] in ['1', '2', '3', '4']) or ({phv00125979} is not None and str({phv00125979})[:1] in ['1', '2', '3', '4']) or ({phv00125980} is not None and str({phv00125980})[:1] in ['1', '2', '3', '4']) or ({phv00125981} is not None and str({phv00125981})[:1] in ['1', '2', '3', '4']) or ({phv00125982} is not None and str({phv00125982})[:1] in ['1', '2', '3', '4'])"
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", str({phv00125961}) + "CESD" + ":JHS Exam 1")'
+        has_questionnaire:
+          expr: 'uuid5("https://w3id.org/bdchm/Questionnaire", "CESD")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00125961}) + ":JHS Exam 1")'
+        age_at_response:
+          expr: '{pht008729.phv00401085} * 365'
+        items:
+          class_derivations:
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125963} is not None and str({phv00125963})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ1")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125963})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125963})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125963})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125963})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125964} is not None and str({phv00125964})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ2")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125964})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125964})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125964})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125964})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125965} is not None and str({phv00125965})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ3")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125965})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125965})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125965})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125965})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125966} is not None and str({phv00125966})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ4")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125966})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125966})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125966})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125966})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125967} is not None and str({phv00125967})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ5")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125967})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125967})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125967})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125967})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125968} is not None and str({phv00125968})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ6")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125968})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125968})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125968})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125968})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125969} is not None and str({phv00125969})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ7")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125969})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125969})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125969})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125969})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125970} is not None and str({phv00125970})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ8")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125970})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125970})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125970})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125970})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125971} is not None and str({phv00125971})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ9")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125971})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125971})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125971})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125971})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125972} is not None and str({phv00125972})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ10")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125972})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125972})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125972})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125972})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125973} is not None and str({phv00125973})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ11")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125973})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125973})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125973})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125973})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125974} is not None and str({phv00125974})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ12")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125974})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125974})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125974})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125974})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125975} is not None and str({phv00125975})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ13")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125975})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125975})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125975})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125975})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125976} is not None and str({phv00125976})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ14")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125976})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125976})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125976})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125976})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125977} is not None and str({phv00125977})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ15")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125977})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125977})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125977})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125977})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125978} is not None and str({phv00125978})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ16")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125978})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125978})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125978})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125978})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125979} is not None and str({phv00125979})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ17")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125979})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125979})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125979})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125979})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125980} is not None and str({phv00125980})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ18")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125980})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125980})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125980})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125980})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125981} is not None and str({phv00125981})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ19")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125981})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125981})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125981})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125981})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
+          - QuestionnaireResponseItem:
+              populated_from: pht001946
+              filter_rows: "({phv00125982} is not None and str({phv00125982})[:1] in ['1', '2', '3', '4'])"
+              slot_derivations:
+                has_questionnaire_item:
+                  expr: 'uuid5("https://w3id.org/bdchm/QuestionnaireItem", "CESDQ20")'
+                response_value:
+                  class_derivations:
+                  - QuestionnaireResponseValue:
+                      populated_from: pht001946
+                      slot_derivations:
+                        value:
+                          expr: "case((str({phv00125982})[:1] == '1', 'Rarely or None of the time (Less than 1 day)'), (str({phv00125982})[:1] == '2', 'Some or Little of the time (1-2 days)'), (str({phv00125982})[:1] == '3', 'Occasionally or a Moderate Amount of the Time (3-4 days)'), (str({phv00125982})[:1] == '4', 'Most or All of the Time (5-7 days)'))"
