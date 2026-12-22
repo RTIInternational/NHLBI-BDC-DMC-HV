@@ -10,3 +10,7 @@
           expr: 'case(({phv00177928} == 0, "phs000007-original"), ({phv00177928} == 1, "phs000007-offspring"), ({phv00177928} == 2, "phs000007-new-offspring-spouse"), ({phv00177928} == 3, "phs000007-gen3"), ({phv00177928} == 7, "phs000007-omni1"), ({phv00177928} == 72, "phs000007-omni2"), (True, "phs000007"))'
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: '{phv00177930} * 365'
+        index_timepoint:
+          expr: 'case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 2, ''FHS NEW OFFSPRING SPOUSE''), ({phv00177928} == 3, ''FHS GENERATION 3''), ({phv00177928} == 7, ''FHS OMNI 1''), ({phv00177928} == 72, ''FHS OMNI 2''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 1 (first study exam)'''

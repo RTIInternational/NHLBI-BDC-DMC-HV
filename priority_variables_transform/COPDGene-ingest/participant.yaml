@@ -1,6 +1,10 @@
 - class_derivations:
     Participant:
       populated_from: pht016246
+      joins:
+        pht002239:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00569495}) + ":COPDGene")'
@@ -10,3 +14,7 @@
           value: phs000179
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: 'round({pht002239.phv00568807} * 365)'
+        index_timepoint:
+          value: COPDGene P1 (enrollment visit)

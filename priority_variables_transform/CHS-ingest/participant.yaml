@@ -1,6 +1,10 @@
 - class_derivations:
     Participant:
       populated_from: pht001447
+      joins:
+        pht001452:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00098755}) + ":CHS")'
@@ -10,3 +14,7 @@
           value: phs000287
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: '{pht001452.phv00100487} * 365'
+        index_timepoint:
+          value: CHS BASELINE BOTH (first study exam; original or African American cohort)
