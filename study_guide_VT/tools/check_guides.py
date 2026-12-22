@@ -32,14 +32,16 @@ ERROR_CHECKS = {
     "E-CURIE": "bad CURIE syntax, unapproved prefix, or a local id that fails the prefix's id_regex",
     "E-UCUM": "a target_unit is not UCUM-plausible",
     "E-ID": "a concept_id appears more than once across the Concepts files, a Slot Examples class/slot/value "
-            "appears twice, or a Cohort Tables cohort/dbgap_version/table appears twice",
+            "appears twice, a Cohort Tables cohort/dbgap_version/table appears twice, or a Cohort Visits "
+            "cohort/dbgap_version/visit_label appears twice",
     "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
-    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to)",
+    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to, and a Cohort "
+             "Tables visit_label that is not a Cohort Visits visit_label of the same cohort)",
     "E-DEFAULT": "a concept has more than one observation_type code with is_default=yes",
     "E-DUPCODE": "a code appears in more than one place (Concepts curie or Codes), or a Codes row is repeated",
     "E-OUTPUT": "one output_file holds concepts of more than one class",
     "E-HM": "a class / slot path / enum key does not resolve in the pinned BDC-HM (including an Answer Words "
-            "class/slot/value and a Cohort Tables visit_category or body_position), a Codes role names a slot "
+            "class/slot/value, a Cohort Tables body_position and a Cohort Visits visit_category), a Codes role names a slot "
             "the class does not have, a category key is not in its enum, or a role=answer code or answer_value is a "
             "value a BDC-HM enum already defines (read it from _generated/bdchm_slots.tsv)",
     "E-CONV": "a Conversions row does not parse (zero factor, duplicate row)",
@@ -329,6 +331,17 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
         if key in seen_tables:
             rep.error("E-ID", where, f"cohort/dbgap_version/table {'/'.join(key)} already used at {seen_tables[key]}")
         seen_tables.setdefault(key, where)
+    seen_visits: dict[tuple, str] = {}
+    for where, row in tables.get("Cohort Visits.tsv", []):
+        key = (row["cohort"], row["dbgap_version"], row["visit_label"])
+        if key in seen_visits:
+            rep.error("E-ID", where, f"cohort/dbgap_version/visit_label {'/'.join(key)} already used at {seen_visits[key]}")
+        seen_visits.setdefault(key, where)
+    visit_labels = {(cohort, label) for cohort, _, label in seen_visits}
+    for where, row in tables.get("Cohort Tables.tsv", []):
+        if row["visit_label"] and (row["cohort"], row["visit_label"]) not in visit_labels:
+            rep.error("E-REF", where, f"visit_label {row['visit_label']!r} is not a Cohort Visits.tsv visit_label of "
+                      f"{row['cohort']}")
     for cid in sorted(baseline - set(concepts)):
         rep.error("E-BASELINE", cid, f"concept_id {cid!r} exists on the base branch; retire it, do not delete it")
 
@@ -497,9 +510,9 @@ def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
             rep.error("E-HM", where, f"slot {slot!r} does not resolve on {cls}")
         elif ENUM_KEY_RE.match(value) and not any(enum_value_ok(model, s["range"], value) for s in specs):
             rep.error("E-HM", where, f"value {value!r} is not a key or value name of {specs[0]['range']}")
-    for where, row in tables.get("Cohort Tables.tsv", []):
-        for col, cls, slot in (("visit_category", "Visit", "visit_category"),
-                               ("body_position", "MeasurementObservation", "body_position")):
+    for fname, col, cls, slot in (("Cohort Tables.tsv", "body_position", "MeasurementObservation", "body_position"),
+                                  ("Cohort Visits.tsv", "visit_category", "Visit", "visit_category")):
+        for where, row in tables.get(fname, []):
             if not row[col]:
                 continue
             spec = model.resolve_path(cls, slot) if cls in model.classes else None

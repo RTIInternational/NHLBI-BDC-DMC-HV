@@ -17,6 +17,8 @@ classes:
     is_a: Entity
   Visit:
     is_a: Entity
+    attributes:
+      visit_category: {range: VisitCategoryEnum}
   Person:
     is_a: Entity
     attributes:
@@ -121,6 +123,9 @@ enums:
       OBA:2050068: {meaning: OBA:2050068}
       OMOP:3004249: {meaning: OMOP:3004249}
       OMOP:3012888: {meaning: OMOP:3012888}
+  VisitCategoryEnum:
+    permissible_values:
+      STUDY_SITE_VISIT: {}
   BodyPositionEnum:
     permissible_values:
       SITTING_POSITION: {meaning: OMOP:4142787}
