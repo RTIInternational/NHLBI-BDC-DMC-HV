@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht008746
+      filter_rows: "({phv00402209} is not None and str({phv00402209}) != '') or ({phv00402211} is not None and str({phv00402211}) != '') or ({phv00402208} is not None and str({phv00402208}) != '') or ({phv00402216} is not None and str({phv00402216}) != '') or ({phv00402212} is not None and str({phv00402212}) != '') or ({phv00402218} is not None and str({phv00402218}) != '') or ({phv00402217} is not None and str({phv00402217}) != '') or ({phv00402219} is not None and str({phv00402219}) != '') or ({phv00402214} is not None and str({phv00402214}) != '') or ({phv00402215} is not None and str({phv00402215}) != '') or ({phv00402210} is not None and str({phv00402210}) != '') or ({phv00402213} is not None and str({phv00402213}) != '') or ({phv00402345} is not None and str({phv00402345}) != '') or ({phv00402351} is not None and str({phv00402351}) != '') or ({phv00402346} is not None and str({phv00402346}) != '') or ({phv00402347} is not None and str({phv00402347}) != '') or ({phv00402340} is not None and str({phv00402340}) != '') or ({phv00402349} is not None and str({phv00402349}) != '') or ({phv00402348} is not None and str({phv00402348}) != '') or ({phv00402343} is not None and str({phv00402343}) != '') or ({phv00402341} is not None and str({phv00402341}) != '') or ({phv00402344} is not None and str({phv00402344}) != '') or ({phv00402350} is not None and str({phv00402350}) != '') or ({phv00402342} is not None and str({phv00402342}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -10,11 +11,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402209} is not None and str({phv00402209}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead II
                 body_position:
@@ -30,11 +32,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402211} is not None and str({phv00402211}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead AVR
                 body_position:
@@ -50,11 +53,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402208} is not None and str({phv00402208}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead I
                 body_position:
@@ -70,11 +74,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402216} is not None and str({phv00402216}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V3
                 body_position:
@@ -90,11 +95,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402212} is not None and str({phv00402212}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead AVL
                 body_position:
@@ -110,11 +116,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402218} is not None and str({phv00402218}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V5
                 body_position:
@@ -130,11 +137,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402217} is not None and str({phv00402217}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V4
                 body_position:
@@ -150,11 +158,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402219} is not None and str({phv00402219}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V6
                 body_position:
@@ -170,11 +179,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402214} is not None and str({phv00402214}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V1
                 body_position:
@@ -190,11 +200,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402215} is not None and str({phv00402215}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V2
                 body_position:
@@ -210,11 +221,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402210} is not None and str({phv00402210}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead III
                 body_position:
@@ -230,11 +242,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402213} is not None and str({phv00402213}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead AVF
                 body_position:
@@ -250,6 +263,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402345} is not None and str({phv00402345}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -270,6 +284,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402351} is not None and str({phv00402351}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -290,6 +305,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402346} is not None and str({phv00402346}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -310,6 +326,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402347} is not None and str({phv00402347}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -330,6 +347,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402340} is not None and str({phv00402340}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -350,6 +368,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402349} is not None and str({phv00402349}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -370,6 +389,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402348} is not None and str({phv00402348}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -390,6 +410,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402343} is not None and str({phv00402343}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -410,6 +431,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402341} is not None and str({phv00402341}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -430,6 +452,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402344} is not None and str({phv00402344}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -450,6 +473,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402350} is not None and str({phv00402350}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -470,6 +494,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008746
+              filter_rows: "{phv00402342} is not None and str({phv00402342}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402039}) + ":JHS")'
@@ -491,6 +516,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht008747
+      filter_rows: "({phv00402523} is not None and str({phv00402523}) != '') or ({phv00402526} is not None and str({phv00402526}) != '') or ({phv00402521} is not None and str({phv00402521}) != '') or ({phv00402519} is not None and str({phv00402519}) != '') or ({phv00402517} is not None and str({phv00402517}) != '') or ({phv00402516} is not None and str({phv00402516}) != '') or ({phv00402515} is not None and str({phv00402515}) != '') or ({phv00402524} is not None and str({phv00402524}) != '') or ({phv00402522} is not None and str({phv00402522}) != '') or ({phv00402518} is not None and str({phv00402518}) != '') or ({phv00402520} is not None and str({phv00402520}) != '') or ({phv00402525} is not None and str({phv00402525}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
@@ -500,11 +526,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402523} is not None and str({phv00402523}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V3
                 body_position:
@@ -520,11 +547,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402526} is not None and str({phv00402526}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V6
                 body_position:
@@ -540,11 +568,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402521} is not None and str({phv00402521}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V1
                 body_position:
@@ -560,11 +589,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402519} is not None and str({phv00402519}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead AVL
                 body_position:
@@ -580,11 +610,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402517} is not None and str({phv00402517}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead III
                 body_position:
@@ -600,11 +631,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402516} is not None and str({phv00402516}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead II
                 body_position:
@@ -620,11 +652,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402515} is not None and str({phv00402515}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead I
                 body_position:
@@ -640,11 +673,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402524} is not None and str({phv00402524}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V4
                 body_position:
@@ -660,11 +694,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402522} is not None and str({phv00402522}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V2
                 body_position:
@@ -680,11 +715,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402518} is not None and str({phv00402518}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead AVR
                 body_position:
@@ -700,11 +736,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402520} is not None and str({phv00402520}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead AVF
                 body_position:
@@ -720,11 +757,12 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht008747
+              filter_rows: "{phv00402525} is not None and str({phv00402525}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402377}) + ":JHS")'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, lead V5
                 body_position:
@@ -738,3 +776,117 @@
                           populated_from: phv00402525
                         unit:
                           value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht008729
+      filter_rows: "({phv00401177} is not None and str({phv00401177}) != '') or ({phv00401178} is not None and str({phv00401178}) != '')"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401078}) + ":JHS Exam 1")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht008729
+              filter_rows: "{phv00401177} is not None and str({phv00401177}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
+                age_at_observation:
+                  expr: "{phv00401085} * 365"
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: "Electrocardiogram"
+                body_position:
+                  value: "SUPINE_BODY_POSITION"
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht008729
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00401177
+                        unit:
+                          value: "ms"
+          - MeasurementObservation:
+              populated_from: pht008729
+              filter_rows: "{phv00401178} is not None and str({phv00401178}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
+                age_at_observation:
+                  expr: "{phv00401085} * 365"
+                observation_type:
+                  value: CMO:0000235
+                method_type:
+                  value: "Electrocardiogram"
+                body_position:
+                  value: "SUPINE_BODY_POSITION"
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht008729
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00401178
+                        unit:
+                          value: "ms"
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht008731
+      filter_rows: "({phv00401442} is not None and str({phv00401442}) != '') or ({phv00401443} is not None and str({phv00401443}) != '')"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401370}) + ":JHS Exam 3")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht008731
+              filter_rows: "{phv00401442} is not None and str({phv00401442}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
+                age_at_observation:
+                  expr: "{phv00401379} * 365"
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: "Electrocardiogram"
+                body_position:
+                  value: "SUPINE_BODY_POSITION"
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht008731
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00401442
+                        unit:
+                          value: "ms"
+          - MeasurementObservation:
+              populated_from: pht008731
+              filter_rows: "{phv00401443} is not None and str({phv00401443}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
+                age_at_observation:
+                  expr: "{phv00401379} * 365"
+                observation_type:
+                  value: CMO:0000235
+                method_type:
+                  value: "Electrocardiogram"
+                body_position:
+                  value: "SUPINE_BODY_POSITION"
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht008731
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00401443
+                        unit:
+                          value: "ms"

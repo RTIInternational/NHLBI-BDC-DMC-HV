@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002889
+      filter_rows: "{phv00172186} is not None and str({phv00172186}) != '' and str({phv00172186}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00172159}) + ":FHS")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{pht003099.phv00177932} * 365'
         observation_type:
-          value: OMOP:4267147
+          value: OBA:VT0003179
         method_type:
           value: 'blood assay'
         value_quantity:
@@ -25,6 +26,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004802
+      filter_rows: "{phv00227033} is not None and str({phv00227033}) != '' and str({phv00227033}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227023}) + ":FHS")'
@@ -33,7 +35,7 @@
         age_at_observation:
           expr: case(({phv00227024} == 1, {pht003099.phv00177946} * 365), ({phv00227024} == 7, {pht003099.phv00177936} * 365))
         observation_type:
-          value: OMOP:4267147
+          value: OBA:VT0003179
         method_type:
           value: 'blood assay'
         value_quantity:
@@ -49,6 +51,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001045
+      filter_rows: "{phv00081034} is not None and str({phv00081034}) != '' and str({phv00081034}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00081048}) + ":FHS")'
@@ -57,7 +60,7 @@
         age_at_observation:
           expr: case(({phv00081047} == 20, {pht003099.phv00177968} * 365), ({phv00081047} == 21, {pht003099.phv00177970} * 365))            
         observation_type:
-          value: OMOP:4267147
+          value: OBA:VT0003179
         method_type:
           value: 'blood assay'
         value_quantity:

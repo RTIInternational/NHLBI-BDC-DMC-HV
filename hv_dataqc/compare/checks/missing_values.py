@@ -47,6 +47,9 @@ def check_c3_missing_accounting(
                 return CheckResult("C3", var_name, "PASS",
                                    f"n_valid preserved: {_n(src_valid)}")
             diff_pct = abs(harmonized_valid - src_valid) / src_valid * 100
+            if diff_pct <= n_valid_pass_pct:
+                return CheckResult("C3", var_name, "PASS",
+                                   f"n_valid within {n_valid_pass_pct}%: {_n(src_valid)} -> {_n(harmonized_valid)}")
             if confidence == "partial":
                 return CheckResult(
                     "C3", var_name, "WARN",
@@ -54,9 +57,6 @@ def check_c3_missing_accounting(
                     {"source_n_valid": src_valid, "harmonized_n_valid": harmonized_valid,
                      "comparison_confidence": confidence, "comparison_limitations": limitations},
                 )
-            if diff_pct <= n_valid_pass_pct:
-                return CheckResult("C3", var_name, "PASS",
-                                   f"n_valid within {n_valid_pass_pct}%: {_n(src_valid)} -> {_n(harmonized_valid)}")
             if diff_pct <= n_valid_warn_pct:
                 return CheckResult("C3", var_name, "WARN",
                                    f"n_valid shifted: {_n(src_valid)} -> {_n(harmonized_valid)} ({diff_pct:.1f}%)")
@@ -66,6 +66,48 @@ def check_c3_missing_accounting(
 
     src_pct = src_var.get("pct_missing")
     harmonized_pct = harmonized_var.get("pct_missing")
+
+    # A harmonized side with no null rows means blank answers emit no record
+    # (HV #970/#974; curator ruling 2026-10-15). Its missing rate is 0 by
+    # construction, so a rate comparison only restates the source's
+    # missingness. Judge such variables on n_valid instead, with the same
+    # tiers as the denominator fallback above (a source whose filtered rows
+    # carry no missing values is judged the same way, so an n_valid shift is
+    # not hidden behind a 0% vs 0% rate).
+    rate_within_pass = (
+        src_pct is not None and harmonized_pct is not None
+        and abs(harmonized_pct - src_pct) <= pass_pp
+    )
+    if harmonized_total > 0 and harmonized_valid == harmonized_total and src_valid > 0:
+        diff_pct = abs(harmonized_valid - src_valid) / src_valid * 100
+        details = {"source_n_valid": src_valid, "harmonized_n_valid": harmonized_valid,
+                   "source_pct": src_pct, "harmonized_pct": harmonized_pct}
+        if rate_within_pass:
+            # C3 judges missingness; a shift in n_valid with matching missing
+            # rates is an N difference, which C2 reports.
+            return CheckResult("C3", var_name, "PASS",
+                               f"Missing rate: {_cmp(src_pct, harmonized_pct, '%')}")
+        if diff_pct <= n_valid_pass_pct:
+            return CheckResult(
+                "C3", var_name, "INFO",
+                f"Missing answers emit no record (#970): source missing {src_pct}% "
+                f"not carried; n_valid {_n(src_valid)} -> {_n(harmonized_valid)}",
+                details,
+            )
+        if confidence == "partial":
+            return CheckResult(
+                "C3", var_name, "WARN",
+                f"Partial expected n_valid differs from harmonized: {_n(src_valid)} -> {_n(harmonized_valid)} ({diff_pct:.1f}%); row-level data needed for exact verdict",
+                {**details, "comparison_confidence": confidence, "comparison_limitations": limitations},
+            )
+        if diff_pct <= n_valid_warn_pct:
+            return CheckResult("C3", var_name, "WARN",
+                               f"n_valid shifted: {_n(src_valid)} -> {_n(harmonized_valid)} ({diff_pct:.1f}%)",
+                               details)
+        return CheckResult("C3", var_name, "FAIL",
+                           f"n_valid mismatch: {_n(src_valid)} -> {_n(harmonized_valid)} ({diff_pct:.1f}%)",
+                           details)
+
     if src_pct is None or harmonized_pct is None:
         # Reached when totals are absent/zero (so the n_valid fallback above did
         # not run) AND a missing rate is unavailable on one side. Defaulting the
@@ -81,6 +123,14 @@ def check_c3_missing_accounting(
     if diff <= pass_pp:
         return CheckResult("C3", var_name, "PASS",
                            f"Missing rate: {_cmp(src_pct, harmonized_pct, '%')}")
+    if confidence == "partial":
+        return CheckResult(
+            "C3", var_name, "WARN",
+            f"Partial expected missing rate differs from harmonized: {src_pct}% -> {harmonized_pct}% "
+            f"(d={diff:.1f}%); row-level data needed for exact verdict",
+            {"source_pct": src_pct, "harmonized_pct": harmonized_pct,
+             "comparison_confidence": confidence, "comparison_limitations": limitations},
+        )
     if diff <= warn_pp:
         return CheckResult("C3", var_name, "WARN",
                            f"Missing rate changed: {src_pct}% -> {harmonized_pct}% (d={diff:.1f}%)")

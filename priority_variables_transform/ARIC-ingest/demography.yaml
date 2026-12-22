@@ -4,8 +4,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204295}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204295}) + ":ARIC Hospital Form")'
         race:
           populated_from: phv00204215
           value_mappings:
@@ -17,8 +15,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204606}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00204606}) + ":ARIC Hospital Form")'
         sex:
           populated_from: phv00204449
           value_mappings:
@@ -53,8 +49,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203839}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203839}) + ":ARIC Death Event")'
         race:
           populated_from: phv00295220
           value_mappings:
@@ -66,8 +60,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00296583}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00296583}) + ":ARIC Hospital Form")'
         race:
           populated_from: phv00296578
           value_mappings:
@@ -253,118 +245,6 @@
             I: OMOP:8657
 - class_derivations:
     Demography:
-      populated_from: pht012821
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512590}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00512590}) + ":ARIC EXAM 1")'
-        sex:
-          populated_from: phv00513389
-          value_mappings:
-            F: OMOP:8532
-            M: OMOP:8507
-            '*': OMOP:45877986
-        race:
-          populated_from: phv00513390
-          value_mappings:
-            CAUCASIAN: OMOP:8527
-            BLACK: OMOP:8516
-            ORIENTAL: OMOP:8515
-            INDIAN: OMOP:8657
-            UNKNOWN: OMOP:45877986
-            '*********': OMOP:45877986
-        ethnicity:
-          populated_from: phv00513390
-          value_mappings:
-            HISPANIC: OMOP:38003563
-            '*********': OMOP:45877986
-- class_derivations:
-    Demography:
-      populated_from: pht012822
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00513413}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00513413}) + ":ARIC EXAM 2")'
-        sex:
-          populated_from: phv00514214
-          value_mappings:
-            F: OMOP:8532
-            M: OMOP:8507
-            '*': OMOP:45877986
-        race:
-          populated_from: phv00514215
-          value_mappings:
-            CAUCASIAN: OMOP:8527
-            BLACK: OMOP:8516
-            ORIENTAL: OMOP:8515
-            INDIAN: OMOP:8657
-            UNKNOWN: OMOP:45877986
-            '*********': OMOP:45877986
-        ethnicity:
-          populated_from: phv00514215
-          value_mappings:
-            HISPANIC: OMOP:38003563
-            '*********': OMOP:45877986
-- class_derivations:
-    Demography:
-      populated_from: pht012823
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00514239}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00514239}) + ":ARIC EXAM 3")'
-        sex:
-          populated_from: phv00515040
-          value_mappings:
-            F: OMOP:8532
-            M: OMOP:8507
-            '*': OMOP:45877986
-        race:
-          populated_from: phv00515041
-          value_mappings:
-            CAUCASIAN: OMOP:8527
-            BLACK: OMOP:8516
-            ORIENTAL: OMOP:8515
-            INDIAN: OMOP:8657
-            UNKNOWN: OMOP:45877986
-            '*********': OMOP:45877986
-        ethnicity:
-          populated_from: phv00515041
-          value_mappings:
-            HISPANIC: OMOP:38003563
-            '*********': OMOP:45877986
-- class_derivations:
-    Demography:
-      populated_from: pht012824
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00515065}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00515065}) + ":ARIC EXAM 4")'
-        sex:
-          populated_from: phv00515866
-          value_mappings:
-            F: OMOP:8532
-            M: OMOP:8507
-            '*': OMOP:45877986
-        race:
-          populated_from: phv00515867
-          value_mappings:
-            CAUCASIAN: OMOP:8527
-            BLACK: OMOP:8516
-            ORIENTAL: OMOP:8515
-            INDIAN: OMOP:8657
-            UNKNOWN: OMOP:45877986
-            '*********': OMOP:45877986
-        ethnicity:
-          populated_from: phv00515867
-          value_mappings:
-            HISPANIC: OMOP:38003563
-            '*********': OMOP:45877986
-- class_derivations:
-    Demography:
       populated_from: pht012835
       slot_derivations:
         associated_participant:
@@ -447,19 +327,6 @@
             M: OMOP:8507
 - class_derivations:
     Demography:
-      populated_from: pht006416
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ")'
-        sex:
-          populated_from: phv00294700
-          value_mappings:
-            F: OMOP:8532
-            M: OMOP:8507
-- class_derivations:
-    Demography:
       populated_from: pht006489
       slot_derivations:
         associated_participant:
@@ -477,8 +344,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00418997}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00418997}) + ":ARIC Hospital Form")'
         sex:
           populated_from: phv00418983
           value_mappings:
@@ -490,8 +355,6 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419825}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419825}) + ":ARIC Hospital Form")'
         sex:
           populated_from: phv00419795
           value_mappings:

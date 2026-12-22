@@ -12,11 +12,73 @@ from __future__ import annotations
 from hv_dataqc.compare._common import CheckResult, fmt_n as _n
 
 
+# Entities whose participant count the harmonized extractor always takes from a
+# participant column.
+_DATA_ENTITIES = ("Demography", "MeasurementObservation", "MeasurementObservationSet",
+                  "Condition", "Observation")
+# Entities counted from a participant column only by extracts that record
+# ``participant_count_columns``; older extracts counted their record ids.
+_COUNTED_ENTITIES = ("DrugExposure", "Procedure", "SdohObservation")
+_PARTICIPANT_COLUMNS = ("associated_participant", "participant", "participant_id")
+
+
 def check_c1_n_preservation(
     source: dict, harmonized: dict, fail_pct: float = 1.0,
     mapped_phts: set | None = None,
 ) -> list[CheckResult]:
-    """C1: Participant count comparison against the mapped source universe."""
+    """C1: participant counts -- data-bearing participants against the mapped
+    source universe (``_total``) and data entities against the Participant
+    registry (``_participant_references``)."""
+    results = _check_c1_total(source, harmonized, fail_pct, mapped_phts)
+    reference = _check_c1_participant_references(harmonized)
+    if reference is not None:
+        results.append(reference)
+    return results
+
+
+def _registry_and_data_counts(harmonized: dict) -> tuple[int | None, dict[str, int]]:
+    metadata = harmonized.get("metadata") or {}
+    candidates = metadata.get("participant_count_candidates") or {}
+    columns = metadata.get("participant_count_columns") or {}
+    registry = candidates.get("Participant")
+    entities = (*_DATA_ENTITIES, *(e for e in _COUNTED_ENTITIES if columns.get(e) in _PARTICIPANT_COLUMNS))
+    data = {e: int(candidates[e]) for e in entities if candidates.get(e)}
+    return (int(registry) if registry else None), data
+
+
+def _check_c1_participant_references(harmonized: dict) -> CheckResult | None:
+    """Every participant a data entity references needs a Participant record.
+
+    Counts alone prove a gap: an entity referencing more distinct participants
+    than the Participant table holds references at least the difference with
+    no record (MESA: Demography covers tables the Participant block does not).
+    """
+    registry, data = _registry_and_data_counts(harmonized)
+    if not registry or not data:
+        return None
+    over = {e: n for e, n in data.items() if n > registry}
+    detail = {"participant_records": registry, "participants_by_entity": data}
+    if over:
+        worst = max(over, key=over.get)
+        return CheckResult(
+            "C1", "_participant_references", "FAIL",
+            f"At least {_n(over[worst] - registry)} participant(s) referenced by {worst} "
+            f"({_n(over[worst])}) have no Participant record ({_n(registry)}); "
+            f"also over: {', '.join(f'{e} {_n(n)}' for e, n in sorted(over.items()) if e != worst) or 'none'}",
+            {**detail, "entities_over_registry": over},
+        )
+    return CheckResult(
+        "C1", "_participant_references", "PASS",
+        f"No data entity references more participants than the {_n(registry)} Participant records",
+        detail,
+    )
+
+
+def _check_c1_total(
+    source: dict, harmonized: dict, fail_pct: float = 1.0,
+    mapped_phts: set | None = None,
+) -> list[CheckResult]:
+    """C1 _total: data-bearing participants against the mapped source universe."""
     all_source_n = source.get("total_participants", 0)
     harmonized_n = harmonized.get("total_participants", 0)
 
@@ -101,6 +163,35 @@ def check_c1_n_preservation(
 
     if mapped_max_fallback:
         return [mapped_max_fallback]
+
+    registry, _ = _registry_and_data_counts(harmonized)
+    if harmonized_n < expected_n and registry == expected_n:
+        # The mapped universe includes the roster table the Participant block
+        # reads, so the registry equals it by construction. Only the union of
+        # the tables data blocks read says whether the gap is roster-only
+        # subjects (CHS pht001447) or lost data.
+        data_n = denominators.get("mapped_data_union_n")
+        detail_base = {**detail_base, "participant_records": registry}
+        if data_n is None:
+            return [CheckResult(
+                "C1", "_total", "WARN",
+                f"{_n(expected_n - harmonized_n)} of {_n(expected_n)} mapped-source participants have "
+                f"no data rows (data-bearing participants {_n(harmonized_n)}). The source extract does "
+                "not separate roster-only subjects from lost data; re-extract to tell them apart"
+                f"{pht_note}",
+                {**detail_base, "participants_without_data": expected_n - harmonized_n},
+            )]
+        detail_base["mapped_data_union_n"] = data_n
+        if harmonized_n >= data_n:
+            return [CheckResult(
+                "C1", "_total", "INFO",
+                f"All {_n(expected_n)} mapped-source participants have a Participant record; "
+                f"{_n(expected_n - data_n)} appear only in tables no data block reads (data-bearing "
+                f"participants {_n(harmonized_n)} of {_n(data_n)} in data tables){pht_note}",
+                {**detail_base, "participants_without_data": expected_n - harmonized_n},
+            )]
+        expected_n, denominator_basis = data_n, "mapped_data_union"
+        detail_base.update(source_n=data_n, denominator_basis=denominator_basis)
 
     if harmonized_n < expected_n:
         loss_pct = round((expected_n - harmonized_n) / expected_n * 100, 1)

@@ -1,0 +1,131 @@
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht000688
+      filter_rows: "{phv00070362} is not None and str({phv00070362}) != '' and str({phv00070362}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00069685}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00069685}) + ":FHS GENERATION 3 EXAM 1")'
+        age_at_observation:
+          expr: '{pht003099.phv00177930} * 365'
+        observation_type:
+          value: OBA:2060174
+        method_type:
+          value: 'ELISA'
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht000688
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00070362
+                  missing_values: ['.']
+                unit:
+                  value: pmol/L
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht003901
+      filter_rows: "{phv00201991} is not None and str({phv00201991}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00201989}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00201989}) + ":" + case(({phv00201990} == ''1'', ''FHS OFFSPRING EXAM 8''), ({phv00201990} == ''7'', ''FHS OMNI 1 EXAM 3''), (True, ''FHS UNKNOWN VISIT'')))'
+        age_at_observation:
+          expr: case(({phv00201990} == 1, {pht003099.phv00177944} * 365), ({phv00201990} == 7, {pht003099.phv00177934} * 365))
+        observation_type:
+          value: OBA:2060174
+        method_type:
+          value: 'immunoassay'
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht003901
+              slot_derivations:
+                value_decimal:
+                  expr: 'case(
+                        ({phv00201991} > 1.39, {phv00201991}),
+                        (True, None)
+                       )'
+                unit:
+                  value: pmol/L
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht003902
+      filter_rows: "{phv00201995} is not None and str({phv00201995}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00201993}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00201993}) + ":" + case(({phv00201994} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00201994} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00201994} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
+        age_at_observation:
+          expr: '{pht003099.phv00177932} * 365'
+        observation_type:
+          value: OBA:2060174
+        method_type:
+          value: 'immunoassay'
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht003902
+              slot_derivations:
+                value_decimal:
+                  expr: 'case(
+                        ({phv00201995} > 1.39, {phv00201995}),
+                        (True, None)
+                       )'
+                unit:
+                  value: pmol/L
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht004804
+      filter_rows: "{phv00227080} is not None and str({phv00227080}) != '' and str({phv00227080}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227079}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00227079}) + ":FHS OMNI 2 EXAM 1")'
+        age_at_observation:
+          expr: '{pht003099.phv00177930} * 365'
+        observation_type:
+          value: OBA:2060174
+        method_type:
+          value: 'immunoassay'
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht004804
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00227080
+                  missing_values: ['.']
+                unit:
+                  value: pmol/L
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht004805
+      filter_rows: "{phv00227085} is not None and str({phv00227085}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00227082}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00227082}) + ":" + case(({phv00227083} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00227083} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
+        age_at_observation:
+          expr: case(({phv00227083} == 1, {pht003099.phv00177946} * 365), ({phv00227083} == 7, {pht003099.phv00177936} * 365))
+        observation_type:
+          value: OBA:2060174
+        method_type:
+          value: 'immunoassay'
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht004805
+              slot_derivations:
+                value_decimal:
+                  expr: 'case(
+                        ({phv00227085} > 1.39, {phv00227085}),
+                        (True, None)
+                       )'
+                unit:
+                  value: pmol/L

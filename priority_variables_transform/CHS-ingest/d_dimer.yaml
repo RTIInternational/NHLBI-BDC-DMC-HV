@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001449
+      filter_rows: "{phv00098765} is not None and str({phv00098765}) != ''"
       joins:
         pht001452:
           source_key: phv00098763
@@ -13,7 +14,7 @@
         age_at_observation:
           expr: '{pht001452.phv00100487} * 365'
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: "blood assay"
         value_quantity:
@@ -28,6 +29,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001449
+      filter_rows: "{phv00098768} is not None and str({phv00098768}) != ''"
       joins:
         pht001452:
           source_key: phv00098763
@@ -40,7 +42,7 @@
         age_at_observation:
           expr: '{pht001452.phv00100487} * 365'
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: "blood assay"
         value_quantity:

@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht000009
+      filter_rows: "{phv00000480} is not None and str({phv00000480}) != '' and str({phv00000480}) not in ['9999']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001036}) + ":FHS")'
@@ -25,10 +26,10 @@
             '7': COLLEGE_OR_TECH_WITH_DEGREE
             '8': MASTERS_OR_DOCTORAL_DEGREE
             '10': COLLEGE_OR_TECH_WITH_DEGREE
-            '9999': UNKNOWN
 - class_derivations:
     SdohObservation:
       populated_from: pht004374
+      filter_rows: "{phv00220824} is not None and str({phv00220824}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00220821}) + ":FHS")'
@@ -57,11 +58,13 @@
             '13': COLLEGE_OR_TECH_WITH_DEGREE
             '14': MASTERS_OR_DOCTORAL_DEGREE
             '15': MASTERS_OR_DOCTORAL_DEGREE
+            '16': HIGH_SCHOOL_NO_DIPLOMA
             '17': HIGH_SCHOOL_GRADUATE_GED
             '18': COLLEGE_OR_TECH_WITH_DEGREE
 - class_derivations:
     SdohObservation:
       populated_from: pht004375
+      filter_rows: "str({phv00254006}) in ['0', '1', '2', '3', '4', '5', '6', '7', '8']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00220863}) + ":FHS")'
@@ -83,4 +86,3 @@
             '6': SOME_COLLEGE_OR_TECH_NO_DEGREE
             '7': COLLEGE_OR_TECH_WITH_DEGREE
             '8': MASTERS_OR_DOCTORAL_DEGREE
-            .: UNKNOWN

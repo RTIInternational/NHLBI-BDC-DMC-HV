@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000823
+      filter_rows: "{phv00073727} is not None and str({phv00073727}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00073729}) + ":FHS")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{pht003099.phv00177930} * 365'
         observation_type:
-          value: OBA:2045303
+          value: OBA:2045349
         method_type:
           value: immunoassay
         value_quantity:
@@ -18,7 +19,9 @@
               populated_from: pht000823
               slot_derivations:
                 value_decimal:
-                  expr: case(({phv00073727} > 4, {phv00073727}), (True, None))
+                  expr: case(({phv00073727} > 4, {phv00073727}), ({phv00073727} == 4, 5))
+                operator:
+                  expr: 'case(({phv00073727} == 4, "LESS_THAN"))'
                 unit:
                   value: pg/mL
         range_low:

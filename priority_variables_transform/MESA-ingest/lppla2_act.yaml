@@ -1,13 +1,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002512
+      filter_rows: "{phv00165052} is not None and str({phv00165052}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00165046}) + ":MESA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00165046}) + ":MESA ANCILLARY")'
         observation_type:
-          value: OMOP:36305170
+          value: OBA:2100055
         method_type:
           value: "blood assay"
         value_quantity:

@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000986
+      filter_rows: "{phv00077367} is not None and str({phv00077367}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00077360}) + ":WHI")'
@@ -9,7 +10,7 @@
         # age_at_observation:
           # expr: "{nan} * 365"
         observation_type:
-          value: OMOP:4267147
+          value: OBA:VT0003179
         method_type:
           value: "blood assay"
         value_quantity:

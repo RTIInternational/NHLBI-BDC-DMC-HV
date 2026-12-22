@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000018
+      filter_rows: "({phv00002682} is not None and str({phv00002682}) != '') or ({phv00002684} is not None and str({phv00002684}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
@@ -10,11 +11,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000018
+              filter_rows: "{phv00002682} is not None and str({phv00002682}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -30,6 +32,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000018
+              filter_rows: "{phv00002684} is not None and str({phv00002684}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
@@ -52,6 +55,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000019
+      filter_rows: "({phv00003249} is not None and str({phv00003249}) != '') or ({phv00003251} is not None and str({phv00003251}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
@@ -61,11 +65,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000019
+              filter_rows: "{phv00003249} is not None and str({phv00003249}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -81,6 +86,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000019
+              filter_rows: "{phv00003251} is not None and str({phv00003251}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
@@ -103,6 +109,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000103
+      filter_rows: "({phv00022584} is not None and str({phv00022584}) != '') or ({phv00022586} is not None and str({phv00022586}) != '') or ({phv00022585} is not None and str({phv00022585}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -112,11 +119,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022584} is not None and str({phv00022584}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -132,6 +140,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022586} is not None and str({phv00022586}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -152,11 +161,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022585} is not None and str({phv00022585}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 age_at_observation:
@@ -173,6 +183,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000103
+      filter_rows: "({phv00022597} is not None and str({phv00022597}) != '') or ({phv00022598} is not None and str({phv00022598}) != '') or ({phv00022600} is not None and str({phv00022600}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -182,11 +193,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022597} is not None and str({phv00022597}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -202,6 +214,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022598} is not None and str({phv00022598}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -222,11 +235,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022600} is not None and str({phv00022600}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 age_at_observation:
@@ -243,6 +257,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000103
+      filter_rows: "({phv00022610} is not None and str({phv00022610}) != '') or ({phv00022611} is not None and str({phv00022611}) != '') or ({phv00022613} is not None and str({phv00022613}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -252,11 +267,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022610} is not None and str({phv00022610}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -272,6 +288,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022611} is not None and str({phv00022611}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -292,11 +309,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022613} is not None and str({phv00022613}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 age_at_observation:
@@ -314,6 +332,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000103
+      filter_rows: "({phv00022623} is not None and str({phv00022623}) != '') or ({phv00022624} is not None and str({phv00022624}) != '') or ({phv00022626} is not None and str({phv00022626}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -323,11 +342,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022623} is not None and str({phv00022623}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -343,6 +363,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022624} is not None and str({phv00022624}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -363,11 +384,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022626} is not None and str({phv00022626}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 age_at_observation:
@@ -385,6 +407,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000103
+      filter_rows: "({phv00022636} is not None and str({phv00022636}) != '') or ({phv00022637} is not None and str({phv00022637}) != '') or ({phv00022639} is not None and str({phv00022639}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -394,11 +417,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022636} is not None and str({phv00022636}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -414,6 +438,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022637} is not None and str({phv00022637}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -434,11 +459,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022639} is not None and str({phv00022639}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 age_at_observation:
@@ -456,6 +482,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000103
+      filter_rows: "({phv00022651} is not None and str({phv00022651}) != '') or ({phv00022652} is not None and str({phv00022652}) != '') or ({phv00022654} is not None and str({phv00022654}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -465,11 +492,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022651} is not None and str({phv00022651}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -485,6 +513,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022652} is not None and str({phv00022652}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
@@ -505,11 +534,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000103
+              filter_rows: "{phv00022654} is not None and str({phv00022654}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022662}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 age_at_observation:
@@ -526,6 +556,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000105
+      filter_rows: "({phv00022678} is not None and str({phv00022678}) != '') or ({phv00022679} is not None and str({phv00022679}) != '') or ({phv00022681} is not None and str({phv00022681}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022687}) + ":FHS")'
@@ -535,11 +566,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000105
+              filter_rows: "{phv00022678} is not None and str({phv00022678}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022687}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -557,6 +589,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000105
+              filter_rows: "{phv00022679} is not None and str({phv00022679}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022687}) + ":FHS")'
@@ -579,11 +612,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000105
+              filter_rows: "{phv00022681} is not None and str({phv00022681}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022687}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:
@@ -602,6 +636,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000101
+      filter_rows: "({phv00022555} is not None and str({phv00022555}) != '') or ({phv00022556} is not None and str({phv00022556}) != '') or ({phv00022565} is not None and str({phv00022565}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022566}) + ":FHS")'
@@ -611,11 +646,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000101
+              filter_rows: "{phv00022555} is not None and str({phv00022555}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022566}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -633,6 +669,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000101
+              filter_rows: "{phv00022556} is not None and str({phv00022556}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022566}) + ":FHS")'
@@ -655,11 +692,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000101
+              filter_rows: "{phv00022565} is not None and str({phv00022565}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022566}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:
@@ -678,6 +716,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000104
+      filter_rows: "({phv00022664} is not None and str({phv00022664}) != '') or ({phv00022665} is not None and str({phv00022665}) != '') or ({phv00022674} is not None and str({phv00022674}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022675}) + ":FHS")'
@@ -687,11 +726,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000104
+              filter_rows: "{phv00022664} is not None and str({phv00022664}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022675}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -709,6 +749,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000104
+              filter_rows: "{phv00022665} is not None and str({phv00022665}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022675}) + ":FHS")'
@@ -731,11 +772,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000104
+              filter_rows: "{phv00022674} is not None and str({phv00022674}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022675}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:
@@ -754,6 +796,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000106
+      filter_rows: "({phv00022689} is not None and str({phv00022689}) != '') or ({phv00022690} is not None and str({phv00022690}) != '') or ({phv00022699} is not None and str({phv00022699}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022700}) + ":FHS")'
@@ -763,11 +806,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000106
+              filter_rows: "{phv00022689} is not None and str({phv00022689}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022700}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -785,6 +829,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000106
+              filter_rows: "{phv00022690} is not None and str({phv00022690}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022700}) + ":FHS")'
@@ -807,11 +852,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000106
+              filter_rows: "{phv00022699} is not None and str({phv00022699}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022700}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:
@@ -830,6 +876,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000395
+      filter_rows: "({phv00055266} is not None and str({phv00055266}) != '') or ({phv00055265} is not None and str({phv00055265}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
@@ -839,11 +886,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000395
+              filter_rows: "{phv00055266} is not None and str({phv00055266}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -859,6 +907,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000395
+              filter_rows: "{phv00055265} is not None and str({phv00055265}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00056635}) + ":FHS")'
@@ -880,6 +929,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000832
+      filter_rows: "({phv00073832} is not None and str({phv00073832}) != '' and str({phv00073832}) not in ['.']) or ({phv00073829} is not None and str({phv00073829}) != '' and str({phv00073829}) not in ['.']) or ({phv00073837} is not None and str({phv00073837}) != '' and str({phv00073837}) not in ['.'])"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00073843}) + ":FHS")'
@@ -889,11 +939,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000832
+              filter_rows: "{phv00073832} is not None and str({phv00073832}) != '' and str({phv00073832}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00073843}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -912,6 +963,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000832
+              filter_rows: "{phv00073829} is not None and str({phv00073829}) != '' and str({phv00073829}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00073843}) + ":FHS")'
@@ -935,11 +987,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000832
+              filter_rows: "{phv00073837} is not None and str({phv00073837}) != '' and str({phv00073837}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00073843}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:
@@ -959,6 +1012,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000102
+      filter_rows: "({phv00022571} is not None and str({phv00022571}) != '') or ({phv00022569} is not None and str({phv00022569}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022579}) + ":FHS")'
@@ -968,11 +1022,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000102
+              filter_rows: "{phv00022571} is not None and str({phv00022571}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022579}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 age_at_observation:
@@ -990,6 +1045,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht000102
+              filter_rows: "{phv00022569} is not None and str({phv00022569}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00022579}) + ":FHS")'
@@ -1013,6 +1069,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht005170
+      filter_rows: "({phv00257853} is not None and str({phv00257853}) != '' and str({phv00257853}) not in ['.']) or ({phv00257850} is not None and str({phv00257850}) != '' and str({phv00257850}) not in ['.']) or ({phv00257858} is not None and str({phv00257858}) != '' and str({phv00257858}) not in ['.'])"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257846}) + ":FHS")'
@@ -1022,11 +1079,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht005170
+              filter_rows: "{phv00257853} is not None and str({phv00257853}) != '' and str({phv00257853}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257846}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -1045,6 +1103,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht005170
+              filter_rows: "{phv00257850} is not None and str({phv00257850}) != '' and str({phv00257850}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257846}) + ":FHS")'
@@ -1068,11 +1127,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht005170
+              filter_rows: "{phv00257858} is not None and str({phv00257858}) != '' and str({phv00257858}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257846}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:
@@ -1092,6 +1152,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht003632
+      filter_rows: "({phv00196552} is not None and str({phv00196552}) != '') or ({phv00196549} is not None and str({phv00196549}) != '') or ({phv00196557} is not None and str({phv00196557}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00196546}) + ":FHS")'
@@ -1101,11 +1162,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht003632
+              filter_rows: "{phv00196552} is not None and str({phv00196552}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00196546}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -1123,6 +1185,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht003632
+              filter_rows: "{phv00196549} is not None and str({phv00196549}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00196546}) + ":FHS")'
@@ -1145,11 +1208,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht003632
+              filter_rows: "{phv00196557} is not None and str({phv00196557}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00196546}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:
@@ -1168,6 +1232,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht005169
+      filter_rows: "({phv00257838} is not None and str({phv00257838}) != '' and str({phv00257838}) not in ['.']) or ({phv00257835} is not None and str({phv00257835}) != '' and str({phv00257835}) not in ['.']) or ({phv00257841} is not None and str({phv00257841}) != '' and str({phv00257841}) not in ['.'])"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257829}) + ":FHS")'
@@ -1177,11 +1242,12 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht005169
+              filter_rows: "{phv00257838} is not None and str({phv00257838}) != '' and str({phv00257838}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257829}) + ":FHS")'
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 method_type:
                   value: 'spirometry'
                 qualifier:
@@ -1200,6 +1266,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht005169
+              filter_rows: "{phv00257835} is not None and str({phv00257835}) != '' and str({phv00257835}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257829}) + ":FHS")'
@@ -1223,11 +1290,12 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht005169
+              filter_rows: "{phv00257841} is not None and str({phv00257841}) != '' and str({phv00257841}) not in ['.']"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00257829}) + ":FHS")'
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 method_type:
                   value: 'calculated'
                 qualifier:

@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000299
+      filter_rows: "(({phv00036357} is not None and str({phv00036357}) != '') or ({phv00036361} is not None and str({phv00036361}) != '') or ({phv00036353} is not None and str({phv00036353}) != '') or ({phv00036358} is not None and str({phv00036358}) != '') or ({phv00036362} is not None and str({phv00036362}) != '') or ({phv00036354} is not None and str({phv00036354}) != '') or ({phv00036359} is not None and str({phv00036359}) != '') or ({phv00036363} is not None and str({phv00036363}) != '') or ({phv00036355} is not None and str({phv00036355}) != '') or ({phv00036360} is not None and str({phv00036360}) != '') or ({phv00036364} is not None and str({phv00036364}) != '') or ({phv00036356} is not None and str({phv00036356}) != '')) and ({phv00036348} != '0' or {pht003099.phv00177949} == 1)"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
@@ -10,13 +11,14 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036357} is not None and str({phv00036357}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, cycle 1 lead II
                 value_quantity:
@@ -30,6 +32,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036361} is not None and str({phv00036361}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
@@ -50,13 +53,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036353} is not None and str({phv00036353}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram, cycle 1 lead II
                 value_quantity:
@@ -70,13 +74,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036358} is not None and str({phv00036358}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, cycle 2 lead II
                 value_quantity:
@@ -90,6 +95,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036362} is not None and str({phv00036362}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
@@ -110,13 +116,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036354} is not None and str({phv00036354}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram, cycle 2 lead II
                 value_quantity:
@@ -130,13 +137,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036359} is not None and str({phv00036359}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, cycle 1 lead V2
                 value_quantity:
@@ -150,6 +158,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036363} is not None and str({phv00036363}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
@@ -170,13 +179,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036355} is not None and str({phv00036355}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram, cycle 1 lead V2
                 value_quantity:
@@ -190,13 +200,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036360} is not None and str({phv00036360}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4274406
+                  value: CMO:0000233
                 method_type:
                   value: Electrocardiogram, cycle 1 lead V5
                 value_quantity:
@@ -210,6 +221,7 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036364} is not None and str({phv00036364}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
@@ -230,13 +242,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000299
+              filter_rows: "{phv00036356} is not None and str({phv00036356}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00036379}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00036348} == ''0'', {pht003099.phv00177950} * 365), ({phv00036348} == ''1'', {pht003099.phv00177930} * 365), ({phv00036348} == ''3'', {pht003099.phv00177930} * 365))'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram, cycle 1 lead V5
                 value_quantity:
@@ -251,6 +264,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000014
+      filter_rows: "({phv00001978} is not None and str({phv00001978}) != '') or ({phv00001979} is not None and str({phv00001979}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002020}) + ":FHS")'
@@ -260,6 +274,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000014
+              filter_rows: "{phv00001978} is not None and str({phv00001978}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002020}) + ":FHS")'
@@ -280,13 +295,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000014
+              filter_rows: "{phv00001979} is not None and str({phv00001979}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002020}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177952} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -301,6 +317,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000015
+      filter_rows: "({phv00002158} is not None and str({phv00002158}) != '') or ({phv00002159} is not None and str({phv00002159}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
@@ -310,6 +327,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000015
+              filter_rows: "{phv00002158} is not None and str({phv00002158}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
@@ -330,13 +348,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000015
+              filter_rows: "{phv00002159} is not None and str({phv00002159}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002204}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177954} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -351,6 +370,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000016
+      filter_rows: "({phv00002353} is not None and str({phv00002353}) != '') or ({phv00002354} is not None and str({phv00002354}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
@@ -360,6 +380,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000016
+              filter_rows: "{phv00002353} is not None and str({phv00002353}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
@@ -380,13 +401,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000016
+              filter_rows: "{phv00002354} is not None and str({phv00002354}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002425}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177956} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -401,6 +423,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000017
+      filter_rows: "({phv00002593} is not None and str({phv00002593}) != '') or ({phv00002594} is not None and str({phv00002594}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
@@ -410,6 +433,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000017
+              filter_rows: "{phv00002593} is not None and str({phv00002593}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
@@ -430,13 +454,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000017
+              filter_rows: "{phv00002594} is not None and str({phv00002594}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002668}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177958} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -451,6 +476,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000019
+      filter_rows: "({phv00003180} is not None and str({phv00003180}) != '') or ({phv00003181} is not None and str({phv00003181}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
@@ -460,6 +486,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000019
+              filter_rows: "{phv00003180} is not None and str({phv00003180}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
@@ -480,13 +507,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000019
+              filter_rows: "{phv00003181} is not None and str({phv00003181}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177962} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -501,6 +529,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000020
+      filter_rows: "({phv00003595} is not None and str({phv00003595}) != '') or ({phv00003596} is not None and str({phv00003596}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -510,6 +539,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000020
+              filter_rows: "{phv00003595} is not None and str({phv00003595}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
@@ -530,13 +560,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000020
+              filter_rows: "{phv00003596} is not None and str({phv00003596}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177964} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -551,6 +582,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000030
+      filter_rows: "({phv00007649} is not None and str({phv00007649}) != '') or ({phv00007650} is not None and str({phv00007650}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'
@@ -560,6 +592,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000030
+              filter_rows: "{phv00007649} is not None and str({phv00007649}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'
@@ -580,13 +613,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000030
+              filter_rows: "{phv00007650} is not None and str({phv00007650}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007675}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177930} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -601,6 +635,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000031
+      filter_rows: "({phv00007889} is not None and str({phv00007889}) != '') or ({phv00007890} is not None and str({phv00007890}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -610,6 +645,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000031
+              filter_rows: "{phv00007889} is not None and str({phv00007889}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
@@ -630,13 +666,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000031
+              filter_rows: "{phv00007890} is not None and str({phv00007890}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008379}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177932} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -651,6 +688,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000032
+      filter_rows: "({phv00008635} is not None and str({phv00008635}) != '') or ({phv00008636} is not None and str({phv00008636}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -660,6 +698,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000032
+              filter_rows: "{phv00008635} is not None and str({phv00008635}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
@@ -680,13 +719,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000032
+              filter_rows: "{phv00008636} is not None and str({phv00008636}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00008743}) + ":FHS")'
                 age_at_observation:
                   expr: '{pht003099.phv00177934} * 365'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -701,6 +741,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht000149
+      filter_rows: "({phv00023257} is not None and str({phv00023257}) != '') or ({phv00023258} is not None and str({phv00023258}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00023494}) + ":FHS")'
@@ -710,6 +751,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht000149
+              filter_rows: "{phv00023257} is not None and str({phv00023257}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00023494}) + ":FHS")'
@@ -730,13 +772,14 @@
                           value: ms
           - MeasurementObservation:
               populated_from: pht000149
+              filter_rows: "{phv00023258} is not None and str({phv00023258}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00023494}) + ":FHS")'
                 age_at_observation:
                   expr: 'case(({phv00023254} == 2, {pht003099.phv00177932} * 365), ({phv00023254} == 16, {pht003099.phv00177960} * 365), ({phv00023254} == 17, {pht003099.phv00177962} * 365), ({phv00023254} == 18, {pht003099.phv00177964} * 365))'
                 observation_type:
-                  value: OMOP:4273023
+                  value: CMO:0000235
                 method_type:
                   value: Electrocardiogram
                 value_quantity:
@@ -746,5 +789,1010 @@
                       slot_derivations:
                         value_decimal:
                           populated_from: phv00023258
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht003094
+      filter_rows: "{phv00177464} is not None and str({phv00177464}) != '' and str({phv00177464}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177237}) + ":" + case(({phv00177238} == ''2'', ''FHS NEW OFFSPRING SPOUSE EXAM 2''), ({phv00177238} == ''3'', ''FHS GENERATION 3 EXAM 2''), ({phv00177238} == ''72'', ''FHS OMNI 2 EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht003094
+              filter_rows: "{phv00177464} is not None and str({phv00177464}) != '' and str({phv00177464}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00177237}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177932} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht003094
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00177464
+                          missing_values: ['.']
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht006005
+      filter_rows: "{phv00273976} is not None and str({phv00273976}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00273700}) + ":FHS NEW OFFSPRING SPOUSE EXAM 1")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht006005
+              filter_rows: "{phv00273976} is not None and str({phv00273976}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00273700}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177930} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht006005
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00273976} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht004814
+      filter_rows: "{phv00250999} is not None and str({phv00250999}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250718}) + ":FHS OMNI 1 EXAM 2")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht004814
+              filter_rows: "{phv00250999} is not None and str({phv00250999}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177932} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht004814
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00250999} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht004815
+      filter_rows: "{phv00251459} is not None and str({phv00251459}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00251262}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00251262}) + ":FHS OMNI 1 EXAM 3")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht004815
+              filter_rows: "{phv00251459} is not None and str({phv00251459}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00251262}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177934} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht004815
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00251459} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht005140
+      filter_rows: "{phv00254208} is not None and str({phv00254208}) != '' and str({phv00254208}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254010}) + ":" + case(({phv00254011} == ''1'', ''FHS OFFSPRING EXAM 9''), ({phv00254011} == ''7'', ''FHS OMNI 1 EXAM 4''), (True, ''FHS UNKNOWN VISIT'')))'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht005140
+              filter_rows: "{phv00254208} is not None and str({phv00254208}) != '' and str({phv00254208}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254010}) + ":FHS")'
+                age_at_observation:
+                  expr: case(({phv00254011} == 1, {pht003099.phv00177946} * 365), ({phv00254011} == 7, {pht003099.phv00177936} * 365))
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht005140
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00254208
+                          missing_values: ['.']
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht005141
+      filter_rows: "{phv00254716} is not None and str({phv00254716}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254596}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254596}) + ":FHS ORIGINAL EXAM 29")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht005141
+              filter_rows: "{phv00254716} is not None and str({phv00254716}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254596}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00226999} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht005141
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00254716} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht005142
+      filter_rows: "{phv00255106} is not None and str({phv00255106}) != '' and str({phv00255106}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254989}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00254989}) + ":FHS ORIGINAL EXAM 30")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht005142
+              filter_rows: "{phv00255106} is not None and str({phv00255106}) != '' and str({phv00255106}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00254989}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00227002} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht005142
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00255106
+                          missing_values: ['.']
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht006007
+      filter_rows: "{phv00274831} is not None and str({phv00274831}) != '' and str({phv00274831}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274708}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00274708}) + ":FHS ORIGINAL EXAM 31")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht006007
+              filter_rows: "{phv00274831} is not None and str({phv00274831}) != '' and str({phv00274831}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00274708}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00227005} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht006007
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00274831
+                          missing_values: ['.']
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht006008
+      filter_rows: "{phv00275189} is not None and str({phv00275189}) != '' and str({phv00275189}) not in ['.']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275063}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00275063}) + ":FHS ORIGINAL EXAM 32")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht006008
+              filter_rows: "{phv00275189} is not None and str({phv00275189}) != '' and str({phv00275189}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00275063}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00227008} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht006008
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00275189
+                          missing_values: ['.']
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000012
+      filter_rows: "{phv00001526} is not None and str({phv00001526}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001559}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001559}) + ":FHS ORIGINAL EXAM 10")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000012
+              filter_rows: "{phv00001526} is not None and str({phv00001526}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001559}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177948} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000012
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00001526} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000013
+      filter_rows: "{phv00001717} is not None and str({phv00001717}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001803}) + ":FHS ORIGINAL EXAM 11")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000013
+              filter_rows: "{phv00001717} is not None and str({phv00001717}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001803}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177950} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000013
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00001717} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000018
+      filter_rows: "{phv00002801} is not None and str({phv00002801}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002946}) + ":FHS ORIGINAL EXAM 16")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000018
+              filter_rows: "{phv00002801} is not None and str({phv00002801}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00002946}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177960} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000018
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00002801} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000021
+      filter_rows: "{phv00004003} is not None and str({phv00004003}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000021
+              filter_rows: "{phv00004003} is not None and str({phv00004003}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177966} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000021
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00004003} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000022
+      filter_rows: "{phv00004427} is not None and str({phv00004427}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004525}) + ":FHS ORIGINAL EXAM 20")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000022
+              filter_rows: "{phv00004427} is not None and str({phv00004427}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177968} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000022
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00004427} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000023
+      filter_rows: "{phv00004869} is not None and str({phv00004869}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004939}) + ":FHS ORIGINAL EXAM 21")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000023
+              filter_rows: "{phv00004869} is not None and str({phv00004869}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177970} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000023
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00004869} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000024
+      filter_rows: "{phv00005233} is not None and str({phv00005233}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000024
+              filter_rows: "{phv00005233} is not None and str({phv00005233}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177972} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000024
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00005233} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000025
+      filter_rows: "{phv00005860} is not None and str({phv00005860}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006030}) + ":FHS ORIGINAL EXAM 23")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000025
+              filter_rows: "{phv00005860} is not None and str({phv00005860}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177974} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000025
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00005860} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000026
+      filter_rows: "{phv00006217} is not None and str({phv00006217}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006325}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006325}) + ":FHS ORIGINAL EXAM 24")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000026
+              filter_rows: "{phv00006217} is not None and str({phv00006217}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006325}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177976} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000026
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00006217} * 10'
+                        unit:
+                          value: ms
+        # excluded: phv00006219 (FQ271, pht000026) is not a QRS duration. Its var_report values run -100..118 with median 0 (degrees); the neighbouring exams label the same field QRS ANGLE (FP397, FR388, FS487). FQ269 above is the QRS interval.
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000027
+      filter_rows: "{phv00006612} is not None and str({phv00006612}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006663}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006663}) + ":FHS ORIGINAL EXAM 25")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000027
+              filter_rows: "{phv00006612} is not None and str({phv00006612}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006663}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177978} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000027
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00006612} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000028
+      filter_rows: "{phv00007046} is not None and str({phv00007046}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007095}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007095}) + ":FHS ORIGINAL EXAM 26")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000028
+              filter_rows: "{phv00007046} is not None and str({phv00007046}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007095}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177980} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000028
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00007046} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000029
+      filter_rows: "{phv00007481} is not None and str({phv00007481}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007534}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007534}) + ":FHS ORIGINAL EXAM 27")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000029
+              filter_rows: "{phv00007481} is not None and str({phv00007481}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007534}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177982} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000029
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00007481} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000692
+      filter_rows: "{phv00070507} is not None and str({phv00070507}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00070736}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00070736}) + ":FHS ORIGINAL EXAM 28")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000692
+              filter_rows: "{phv00070507} is not None and str({phv00070507}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00070736}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177984} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000692
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00070507} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000010
+      filter_rows: "{phv00001174} is not None and str({phv00001174}) != '' and str({phv00001174}) not in ['0', '9999']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001187}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00001187}) + ":FHS ORIGINAL EXAM 8")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000010
+              filter_rows: "{phv00001174} is not None and str({phv00001174}) != '' and str({phv00001174}) not in ['0', '9999']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00001187}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177944} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000010
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00001174} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000033
+      filter_rows: "{phv00009031} is not None and str({phv00009031}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009127}) + ":FHS OFFSPRING EXAM 4")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000033
+              filter_rows: "{phv00009031} is not None and str({phv00009031}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177936} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000033
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00009031} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000034
+      filter_rows: "{phv00009491} is not None and str({phv00009491}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009579}) + ":FHS OFFSPRING EXAM 5")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000034
+              filter_rows: "{phv00009491} is not None and str({phv00009491}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177938} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000034
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00009491} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000035
+      filter_rows: "{phv00010005} is not None and str({phv00010005}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010138}) + ":FHS OFFSPRING EXAM 6")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000035
+              filter_rows: "{phv00010005} is not None and str({phv00010005}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177940} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000035
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00010005} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000036
+      filter_rows: "{phv00010438} is not None and str({phv00010438}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010694}) + ":FHS OFFSPRING EXAM 7")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000036
+              filter_rows: "{phv00010438} is not None and str({phv00010438}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177942} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000036
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00010438} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000747
+      filter_rows: "{phv00072263} is not None and str({phv00072263}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00072580}) + ":FHS OFFSPRING EXAM 8")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000747
+              filter_rows: "{phv00072263} is not None and str({phv00072263}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00072580}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177944} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000747
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00072263} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht000074
+      filter_rows: "{phv00021154} is not None and str({phv00021154}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00021427}) + ":FHS GENERATION 3 EXAM 1")'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht000074
+              filter_rows: "{phv00021154} is not None and str({phv00021154}) != ''"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021427}) + ":FHS")'
+                age_at_observation:
+                  expr: '{pht003099.phv00177930} * 365'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht000074
+                      slot_derivations:
+                        value_decimal:
+                          expr: '{phv00021154} * 10'
+                        unit:
+                          value: ms
+- class_derivations:
+    MeasurementObservationSet:
+      populated_from: pht006018
+      filter_rows: "({phv00276825} is not None and str({phv00276825}) != '' and str({phv00276825}) not in ['.']) or ({phv00276826} is not None and str({phv00276826}) != '' and str({phv00276826}) not in ['.']) or ({phv00276827} is not None and str({phv00276827}) != '' and str({phv00276827}) not in ['.'])"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00276803}) + ":" + case(({phv00276845} == ''0'', ''FHS ORIGINAL CHF''), ({phv00276845} == ''1'', ''FHS OFFSPRING CHF''), ({phv00276845} == ''2'', ''FHS NEW OFFSPRING SPOUSE CHF''), ({phv00276845} == ''3'', ''FHS GENERATION 3 CHF''), ({phv00276845} == ''7'', ''FHS OMNI 1 CHF''), ({phv00276845} == ''72'', ''FHS OMNI 2 CHF''), (True, ''FHS UNKNOWN VISIT'')))'
+        observations:
+          class_derivations:
+          - MeasurementObservation:
+              populated_from: pht006018
+              filter_rows: "{phv00276825} is not None and str({phv00276825}) != '' and str({phv00276825}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht006018
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00276825
+                          missing_values: ['.']
+                        unit:
+                          value: ms
+          - MeasurementObservation:
+              populated_from: pht006018
+              filter_rows: "{phv00276826} is not None and str({phv00276826}) != '' and str({phv00276826}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht006018
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00276826
+                          missing_values: ['.']
+                        unit:
+                          value: ms
+          - MeasurementObservation:
+              populated_from: pht006018
+              filter_rows: "{phv00276827} is not None and str({phv00276827}) != '' and str({phv00276827}) not in ['.']"
+              slot_derivations:
+                associated_participant:
+                  expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
+                observation_type:
+                  value: OBA:1001086
+                method_type:
+                  value: 'Electrocardiogram'
+                value_quantity:
+                  class_derivations:
+                  - Quantity:
+                      populated_from: pht006018
+                      slot_derivations:
+                        value_decimal:
+                          populated_from: phv00276827
+                          missing_values: ['.']
                         unit:
                           value: ms

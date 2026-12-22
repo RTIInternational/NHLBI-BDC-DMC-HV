@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001111
+      filter_rows: "{phv00082971} is not None and str({phv00082971}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{phv00082639} * 365'
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: "blood assay"
         value_quantity:
@@ -20,10 +21,11 @@
                 value_decimal:
                   populated_from: phv00082971
                 unit:
-                  value: ug/mL
+                  value: mg/L
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001116
+      filter_rows: "{phv00085017} is not None and str({phv00085017}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -32,7 +34,7 @@
         age_at_observation:
           expr: '{phv00084442} * 365'
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: "blood assay"
         value_quantity:
@@ -43,10 +45,11 @@
                 value_decimal:
                   populated_from: phv00085017
                 unit:
-                  value: ug/mL
+                  value: mg/L
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001120
+      filter_rows: "{phv00086829} is not None and str({phv00086829}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00086726}) + ":MESA")'
@@ -55,7 +58,7 @@
         age_at_observation:
           expr: '{phv00086727} * 365'
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: "blood assay"
         value_quantity:
@@ -66,10 +69,11 @@
                 value_decimal:
                   populated_from: phv00086829
                 unit:
-                  value: ug/mL
+                  value: mg/L
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001121
+      filter_rows: "{phv00087663} is not None and str({phv00087663}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -78,7 +82,7 @@
         age_at_observation:
           expr: '{phv00087071} * 365'    
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: "blood assay"
         value_quantity:
@@ -89,17 +93,18 @@
                 value_decimal:
                   populated_from: phv00087663
                 unit:
-                  value: ug/mL
+                  value: mg/L
 - class_derivations:
     MeasurementObservation:
       populated_from: pht002105
+      filter_rows: "{phv00160521} is not None and str({phv00160521}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00150369}) + ":MESA")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00150369}) + ":MESA STRESS")'
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: "blood assay"
         value_quantity:
@@ -110,4 +115,4 @@
                 value_decimal:
                   populated_from: phv00160521
                 unit:
-                  value: ug/mL
+                  value: mg/L

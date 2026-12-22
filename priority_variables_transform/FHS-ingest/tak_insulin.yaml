@@ -1,14 +1,14 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht004814
-      filter_rows: "str({phv00250767}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00250767}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00250718}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00250718}) + ":FHS OMNI 1 EXAM 2")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -18,7 +18,6 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000014
@@ -29,7 +28,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002020}) + ":FHS ORIGINAL EXAM 12")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -48,7 +47,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002204}) + ":FHS ORIGINAL EXAM 13")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -67,7 +66,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002425}) + ":FHS ORIGINAL EXAM 14")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -86,7 +85,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002668}) + ":FHS ORIGINAL EXAM 15")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -105,7 +104,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00002946}) + ":FHS ORIGINAL EXAM 16")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -117,14 +116,14 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000019
-      filter_rows: "str({phv00002970}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00002970}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003261}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003261}) + ":FHS ORIGINAL EXAM 17")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -134,18 +133,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000020
-      filter_rows: "str({phv00003358}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00003358}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00003667}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00003667}) + ":FHS ORIGINAL EXAM 18")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -155,18 +153,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000021
-      filter_rows: "str({phv00003789}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00003789}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004083}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004083}) + ":FHS ORIGINAL EXAM 19")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -176,18 +173,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000022
-      filter_rows: "str({phv00004224}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00004224}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004525}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004525}) + ":FHS ORIGINAL EXAM 20")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -197,18 +193,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000023
-      filter_rows: "str({phv00004620}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00004620}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00004939}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00004939}) + ":FHS ORIGINAL EXAM 21")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -218,18 +213,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000024
-      filter_rows: "str({phv00004981}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00004981}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00005557}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00005557}) + ":FHS ORIGINAL EXAM 22")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -239,18 +233,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000025
-      filter_rows: "str({phv00005601}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00005601}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006030}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006030}) + ":FHS ORIGINAL EXAM 23")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -260,18 +253,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000026
-      filter_rows: "str({phv00006152}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00006152}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006325}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006325}) + ":FHS ORIGINAL EXAM 24")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -281,18 +273,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000027
-      filter_rows: "str({phv00006492}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00006492}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00006663}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00006663}) + ":FHS ORIGINAL EXAM 25")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -302,18 +293,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000028
-      filter_rows: "str({phv00006887}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00006887}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007095}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007095}) + ":FHS ORIGINAL EXAM 26")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -323,18 +313,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000029
-      filter_rows: "str({phv00007324}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00007324}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00007534}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00007534}) + ":FHS ORIGINAL EXAM 27")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -344,7 +333,6 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000031
@@ -355,7 +343,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008379}) + ":FHS OFFSPRING EXAM 2")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -375,7 +363,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00008743}) + ":FHS OFFSPRING EXAM 3")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -388,14 +376,14 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht000033
-      filter_rows: "str({phv00008805}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00008805}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009127}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009127}) + ":FHS OFFSPRING EXAM 4")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -405,18 +393,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000034
-      filter_rows: "str({phv00009207}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00009207}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00009579}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00009579}) + ":FHS OFFSPRING EXAM 5")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -426,18 +413,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000035
-      filter_rows: "str({phv00009708}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00009708}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010138}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010138}) + ":FHS OFFSPRING EXAM 6")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -447,18 +433,17 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000036
-      filter_rows: "str({phv00010193}) in ['0', '1', '2', '3', '.']"
+      filter_rows: "str({phv00010193}) in ['0', '1', '2', '3']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00010694}) + ":FHS")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00010694}) + ":FHS OFFSPRING EXAM 7")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -468,7 +453,6 @@
             '1': PRESENT
             '2': HISTORICAL
             '3': UNKNOWN
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht000395
@@ -479,7 +463,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00056635}) + ":" + case(({phv00056607} == ''1'', ''FHS OFFSPRING SHHS EXAM 1''), ({phv00056607} == ''7'', ''FHS OMNI 1 SHHS EXAM 1''), (True, ''FHS UNKNOWN VISIT'')))'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -497,7 +481,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00057982}) + ":" + case(({phv00057968} == ''1'', ''FHS OFFSPRING SHHS EXAM 2''), ({phv00057968} == ''7'', ''FHS OMNI 1 SHHS EXAM 2''), (True, ''FHS UNKNOWN VISIT'')))'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:

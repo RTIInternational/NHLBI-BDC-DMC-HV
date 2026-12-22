@@ -1,7 +1,7 @@
 - class_derivations:
     DrugExposure:
       populated_from: pht001452
-      filter_rows: "str({phv00100519}) in ['0', '1', '.']"
+      filter_rows: "str({phv00100519}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
@@ -16,26 +16,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            '.': UNKNOWN
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001452
-      filter_rows: "str({phv00100520}) in ['0', '1', '.']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00100285}) + ":CHS BASELINE BOTH")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00100520
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-            '.': UNKNOWN
 - class_derivations:
     DrugExposure:
       populated_from: pht001474
@@ -51,24 +31,6 @@
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
           populated_from: phv00102097
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001474
-      filter_rows: "str({phv00102098}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00101324}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00101324}) + ":CHS YEAR 10")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00102098
           value_mappings:
             '0': ABSENT
             '1': PRESENT
@@ -92,24 +54,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001475
-      filter_rows: "str({phv00103071}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00102174}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00102174}) + ":CHS YEAR 11")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00103071
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht001488
       filter_rows: "str({phv00104388}) in ['0', '1']"
       slot_derivations:
@@ -123,24 +67,6 @@
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
           populated_from: phv00104388
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001488
-      filter_rows: "str({phv00104389}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103781}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103781}) + ":CHS YEAR 3")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00104389
           value_mappings:
             '0': ABSENT
             '1': PRESENT
@@ -164,24 +90,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001489
-      filter_rows: "str({phv00105019}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00104468}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00104468}) + ":CHS YEAR 4")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00105019
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht001491
       filter_rows: "str({phv00107364}) in ['0', '1']"
       slot_derivations:
@@ -195,24 +103,6 @@
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
           populated_from: phv00107364
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001491
-      filter_rows: "str({phv00107365}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00106520}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00106520}) + ":CHS YEAR 5 OLD")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00107365
           value_mappings:
             '0': ABSENT
             '1': PRESENT
@@ -236,24 +126,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001492
-      filter_rows: "str({phv00108226}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00107443}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00107443}) + ":CHS YEAR 6")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00108226
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht001493
       filter_rows: "str({phv00108979}) in ['0', '1']"
       slot_derivations:
@@ -267,24 +139,6 @@
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
           populated_from: phv00108979
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001493
-      filter_rows: "str({phv00108980}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00108303}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00108303}) + ":CHS YEAR 7")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00108980
           value_mappings:
             '0': ABSENT
             '1': PRESENT
@@ -308,24 +162,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht001494
-      filter_rows: "str({phv00109691}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109056}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109056}) + ":CHS YEAR 8")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00109691
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht001495
       filter_rows: "str({phv00110632}) in ['0', '1']"
       slot_derivations:
@@ -339,24 +175,6 @@
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
           populated_from: phv00110632
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht001495
-      filter_rows: "str({phv00110633}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109768}) + ":CHS YEAR 9")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00110633
           value_mappings:
             '0': ABSENT
             '1': PRESENT
@@ -380,24 +198,6 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
-      populated_from: pht003699
-      filter_rows: "str({phv00197539}) in ['0', '1']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00197394}) + ":CHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
-        drug_concept:
-          value: ATC:C03
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00197539
-          value_mappings:
-            '0': ABSENT
-            '1': PRESENT
-- class_derivations:
-    DrugExposure:
       populated_from: pht003700
       filter_rows: "str({phv00199035}) in ['0', '1']"
       slot_derivations:
@@ -416,6 +216,204 @@
             '1': PRESENT
 - class_derivations:
     DrugExposure:
+      populated_from: pht001452
+      filter_rows: "str({phv00100520}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00100285}) + ":CHS BASELINE BOTH")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00100520
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001474
+      filter_rows: "str({phv00102098}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00101324}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00101324}) + ":CHS YEAR 10")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00102098
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001475
+      filter_rows: "str({phv00103071}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00102174}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00102174}) + ":CHS YEAR 11")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00103071
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001488
+      filter_rows: "str({phv00104389}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00103781}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00103781}) + ":CHS YEAR 3")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00104389
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001489
+      filter_rows: "str({phv00105019}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00104468}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00104468}) + ":CHS YEAR 4")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00105019
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001491
+      filter_rows: "str({phv00107365}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00106520}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00106520}) + ":CHS YEAR 5 OLD")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00107365
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001492
+      filter_rows: "str({phv00108226}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00107443}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00107443}) + ":CHS YEAR 6")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00108226
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001493
+      filter_rows: "str({phv00108980}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00108303}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00108303}) + ":CHS YEAR 7")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00108980
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001494
+      filter_rows: "str({phv00109691}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109056}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109056}) + ":CHS YEAR 8")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00109691
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht001495
+      filter_rows: "str({phv00110633}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00109768}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00109768}) + ":CHS YEAR 9")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00110633
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht003699
+      filter_rows: "str({phv00197539}) in ['0', '1']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00197394}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00197394}) + ":CHS PSG 1")'
+        drug_concept:
+          value: VANDF:CV150
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00197539
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
       populated_from: pht003700
       filter_rows: "str({phv00199036}) in ['0', '1']"
       slot_derivations:
@@ -424,7 +422,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00198805}) + ":CHS PSG 2")'
         drug_concept:
-          value: ATC:C03
+          value: VANDF:CV150
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:

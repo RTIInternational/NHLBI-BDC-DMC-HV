@@ -55,15 +55,392 @@
 - class_derivations:
     Visit:
       populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 <= 0.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 0:" + str({phv00400852}))'
         name:
-          value: "JHS AFU"
+          value: "JHS AFU 0"
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
         visit_category:
           value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 0.5 and {phv00400852} * 1 <= 1.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 1:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 1"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 1.5 and {phv00400852} * 1 <= 2.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 2:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 2"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 2.5 and {phv00400852} * 1 <= 3.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 3:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 3"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 3.5 and {phv00400852} * 1 <= 4.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 4:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 4"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 4.5 and {phv00400852} * 1 <= 5.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 5:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 5"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 5.5 and {phv00400852} * 1 <= 6.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 6:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 6"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 6.5 and {phv00400852} * 1 <= 7.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 7:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 7"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 7.5 and {phv00400852} * 1 <= 8.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 8:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 8"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 8.5 and {phv00400852} * 1 <= 9.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 9:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 9"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 9.5 and {phv00400852} * 1 <= 10.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 10:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 10"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 10.5 and {phv00400852} * 1 <= 11.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 11:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 11"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 11.5 and {phv00400852} * 1 <= 12.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 12:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 12"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 12.5 and {phv00400852} * 1 <= 13.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 13:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 13"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 13.5 and {phv00400852} * 1 <= 14.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 14:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 14"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 14.5 and {phv00400852} * 1 <= 15.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 15:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 15"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        visit_provenance:
+          value: STUDY_RECORD
+- class_derivations:
+    Visit:
+      populated_from: pht008725
+      filter_rows: "({phv00400852} * 1 > 15.5 and {phv00400852} * 1 <= 16.5) and (str({phv00400967}) in ['Y','N','U','K','R'] or str({phv00400917}) in ['Y','N','U','K','R'] or str({phv00400918}) in ['Y','N','U','K','R'] or str({phv00400887}) in ['Y','N','U','K','R'] or str({phv00400910}) in ['Y','N','U','K','R'] or str({phv00400911}) in ['Y','N','U','K','R'] or str({phv00400921}) in ['Y','N','U','K','R'] or str({phv00400937}) in ['Y','N','U','K','R'] or str({phv00400930}) in ['Y','N','U','K','R'] or str({phv00400957}) in ['Y','N','U','K','R'] or str({phv00400958}) in ['Y','N','U','K','R'] or str({phv00400959}) in ['Y','N','U','K','R'] or str({phv00400960}) in ['Y','N','U','K','R'] or str({phv00400884}) in ['Y','N','U','K','R'] or str({phv00400971}) in ['Y','N','U','K','R'] or str({phv00400912}) in ['Y','N','U','K','R'] or str({phv00400885}) in ['Y','N','U','K','R'] or str({phv00400923}) in ['Y','N','U','K','R'] or str({phv00400924}) in ['Y','N','U','K','R'] or str({phv00400926}) in ['Y','N','U','K','R'] or str({phv00400927}) in ['Y','N','U','K','R'])"
+      joins:
+        pht008729:
+          source_key: phv00400849
+          lookup_key: phv00401078
+      slot_derivations:
+        id:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00400849}) + ":JHS AFU 16:" + str({phv00400852}))'
+        name:
+          value: "JHS AFU 16"
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00400849}) + ":JHS")'
+        visit_category:
+          value: TELEHEALTH
+        age_at_visit_start:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
+        age_at_visit_end:
+          expr: 'round({pht008729.phv00401085} * 365 + {phv00400852} * 365)'
         visit_provenance:
           value: STUDY_RECORD
 - class_derivations:
@@ -96,28 +473,15 @@
           value: STUDY_RECORD
 - class_derivations:
     Visit:
-      populated_from: pht008728
+      populated_from: pht008759
+      filter_rows: "{phv00403006} is not None and str({phv00403006}) != '' and (({phv00403004} is not None and str({phv00403004}) != '') or ({phv00403005} is not None and str({phv00403005}) != ''))"
       slot_derivations:
         id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401067}) + ":JHS STROKE")'
-        name:
-          value: "JHS STROKE"
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401067}) + ":JHS")'
-        visit_category:
-          value: UNKNOWN
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht001960
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00127641}) + ":JHS URINE")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00403002}) + ":JHS URINE")'
         name:
           value: "JHS URINE"
         associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127641}) + ":JHS")'
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00403002}) + ":JHS")'
         visit_category:
           value: STUDY_SITE_VISIT
         visit_provenance:
@@ -132,20 +496,6 @@
           value: "JHS HEART FAILURE EVENTS"
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402839}) + ":JHS")'
-        visit_category:
-          value: UNKNOWN
-        visit_provenance:
-          value: STUDY_RECORD
-- class_derivations:
-    Visit:
-      populated_from: pht008756
-      slot_derivations:
-        id:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00402848}) + ":JHS ISTROKE")'
-        name:
-          value: "JHS ISTROKE"
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00402848}) + ":JHS")'
         visit_category:
           value: UNKNOWN
         visit_provenance:

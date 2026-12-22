@@ -1,0 +1,94 @@
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht004051
+      filter_rows: "{phv00203864} is not None and str({phv00203864}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203875}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203875}) + ":ARIC EXAM 1")'
+        observation_type:
+          value: OBA:VT0002668
+        method_type:
+          value: "blood assay"
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht004051
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00203864
+                unit:
+                  value: "mmol/L"
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht012851
+      filter_rows: "{phv00519775} is not None and str({phv00519775}) != ''"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00519771}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00519771}) + ":ARIC EXAM 5")'
+        age_at_observation:
+          expr: "round({pht012853.phv00519799} * 365)"
+        observation_type:
+          value: OBA:VT0002668
+        method_type:
+          value: "blood assay"
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht012851
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00519775
+                unit:
+                  value: "mmol/L"
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht012503
+      filter_rows: "{phv00507115} is not None and str({phv00507115}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00506928}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00506928}) + ":ARIC CHEM 2")'
+        observation_type:
+          value: OBA:VT0002668
+        method_type:
+          value: "blood assay"
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht012503
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00507115
+                unit:
+                  value: "mmol/L"
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht004052
+      filter_rows: "{phv00203881} is not None and str({phv00203881}) != ''"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203886}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203886}) + ":ARIC EXAM 2")'
+        observation_type:
+          value: OBA:VT0002668
+        method_type:
+          value: "blood assay"
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht004052
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00203881
+                unit:
+                  value: "mmol/L"

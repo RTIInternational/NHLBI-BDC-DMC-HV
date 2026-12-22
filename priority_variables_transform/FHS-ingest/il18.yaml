@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012881
+      filter_rows: "{phv00520385} is not None and str({phv00520385}) != '' and str({phv00520385}) not in ['.']"
       joins:
         pht003099:
           source_key: phv00520376
@@ -13,7 +14,7 @@
         age_at_observation:
           expr: 'case(({phv00520377} == ''1'', {pht003099.phv00177942} * 365), ({phv00520377} == ''7'', {pht003099.phv00177932} * 365))'
         observation_type:
-          value: OMOP:3043144
+          value: OBA:VT0008634
         value_quantity:
           class_derivations:
           - Quantity:

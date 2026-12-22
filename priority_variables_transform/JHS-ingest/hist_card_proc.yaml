@@ -1,0 +1,108 @@
+- class_derivations:
+    Procedure:
+      populated_from: pht008729
+      filter_rows: "str({phv00401211}) in ['No', 'Yes']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401078}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401078}) + ":JHS Exam 1")'
+        procedure_concept:
+          value: OMOP:1242799
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+        procedure_status:
+          populated_from: phv00401211
+          value_mappings:
+            'No': ABSENT
+            'Yes': PRESENT
+- class_derivations:
+    Procedure:
+      populated_from: pht008730
+      filter_rows: "str({phv00401348}) in ['No', 'Yes']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401273}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401273}) + ":JHS Exam 2")'
+        procedure_concept:
+          value: OMOP:1242799
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+        procedure_status:
+          populated_from: phv00401348
+          value_mappings:
+            'No': ABSENT
+            'Yes': PRESENT
+- class_derivations:
+    Procedure:
+      populated_from: pht008731
+      filter_rows: "str({phv00401476}) in ['No', 'Yes']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401370}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401370}) + ":JHS Exam 3")'
+        procedure_concept:
+          value: OMOP:1242799
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+        procedure_status:
+          populated_from: phv00401476
+          value_mappings:
+            'No': ABSENT
+            'Yes': PRESENT
+- class_derivations:
+    Procedure:
+      populated_from: pht001963
+      filter_rows: "str({phv00127731}) in ['No', 'Yes']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127670}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00127670}) + ":JHS Exam 1")'
+        procedure_concept:
+          value: OMOP:1242799
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+        procedure_status:
+          populated_from: phv00127731
+          value_mappings:
+            'No': ABSENT
+            'Yes': PRESENT
+- class_derivations:
+    Procedure:
+      populated_from: pht001963
+      filter_rows: "str({phv00127733}) in ['No', 'Yes']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127670}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00127670}) + ":JHS Exam 1")'
+        procedure_concept:
+          value: OMOP:4178405
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+        procedure_status:
+          populated_from: phv00127733
+          value_mappings:
+            'No': ABSENT
+            'Yes': PRESENT
+- class_derivations:
+    Procedure:
+      populated_from: pht001963
+      filter_rows: "str({phv00127740}) in ['No', 'Yes']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00127670}) + ":JHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00127670}) + ":JHS Exam 1")'
+        procedure_concept:
+          value: OMOP:4223020
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+        procedure_status:
+          populated_from: phv00127740
+          value_mappings:
+            'No': ABSENT
+            'Yes': PRESENT

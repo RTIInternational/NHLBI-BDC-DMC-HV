@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001802
+      filter_rows: "{phv00119614} is not None and str({phv00119614}) != '' and str({phv00119614}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00119611}) + ":CARDIA")'
@@ -25,6 +26,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001695
+      filter_rows: "{phv00116373} is not None and str({phv00116373}) != '' and str({phv00116373}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00116368}) + ":CARDIA")'
@@ -49,6 +51,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001588
+      filter_rows: "{phv00113701} is not None and str({phv00113701}) != '' and str({phv00113701}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00113699}) + ":CARDIA")'
@@ -73,6 +76,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001848
+      filter_rows: "{phv00120668} is not None and str({phv00120668}) != '' and str({phv00120668}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00120667}) + ":CARDIA")'
@@ -97,6 +101,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001742
+      filter_rows: "{phv00117574} is not None and str({phv00117574}) != '' and str({phv00117574}) not in ['M']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00117569}) + ":CARDIA")'

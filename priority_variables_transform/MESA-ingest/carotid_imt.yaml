@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht003086
+      filter_rows: "is_numeric({phv00175623}) and is_numeric({phv00175683})"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00174584}) + ":MESA")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{phv00174588} * 365'
         observation_type:
-          value: OMOP:4138462
+          value: OBA:2090004
         value_quantity:
           class_derivations:
           - Quantity:
@@ -25,6 +26,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001116
+      filter_rows: "{phv00084966} is not None and str({phv00084966}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -33,7 +35,7 @@
         age_at_observation:
           expr: '{phv00084442} * 365'
         observation_type:
-          value: OMOP:4138462
+          value: OBA:2090004
         value_quantity:
           class_derivations:
           - Quantity:
@@ -50,6 +52,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001121
+      filter_rows: "{phv00128698} is not None and str({phv00128698}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00087070}) + ":MESA")'
@@ -58,7 +61,7 @@
         age_at_observation:
           expr: '{phv00087071} * 365'
         observation_type:
-          value: OMOP:4138462
+          value: OBA:2090004
         value_quantity:
           class_derivations:
           - Quantity:
@@ -75,6 +78,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001528
+      filter_rows: "is_numeric({phv00111973}) or is_numeric({phv00112049})"
       joins:
         pht001111:
           source_key: phv00111955
@@ -87,7 +91,7 @@
         age_at_observation:
           expr: '{pht001111.phv00082639} * 365'
         observation_type:
-          value: OMOP:4138462
+          value: OBA:2090004
         value_quantity:
           class_derivations:
           - Quantity:

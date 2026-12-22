@@ -8,7 +8,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401078}) + ":JHS Exam 1")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -26,7 +26,7 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401273}) + ":JHS Exam 2")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
@@ -44,29 +44,11 @@
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401370}) + ":JHS Exam 3")'
         drug_concept:
-          value: MeSH:D007328
+          value: ATC:A10A
         exposure_provenance:
           value: PATIENT_SELF_REPORTED_MEDICATION
         exposure_status:
           populated_from: phv00401395
-          value_mappings:
-            'No': ABSENT
-            'Yes': PRESENT
-- class_derivations:
-    DrugExposure:
-      populated_from: pht008734
-      filter_rows: "str({phv00401574}) in ['No', 'Yes']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401565}) + ":JHS")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00401565}) + ":JHS Exam 3")'
-        drug_concept:
-          value: MeSH:D007328
-        exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
-        exposure_status:
-          populated_from: phv00401574
           value_mappings:
             'No': ABSENT
             'Yes': PRESENT

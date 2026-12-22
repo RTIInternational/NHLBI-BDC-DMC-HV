@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht000085
+      filter_rows: "{phv00021744} is not None and str({phv00021744}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00021746}) + ":FHS")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{pht003099.phv00177940} * 365'
         observation_type:
-          value: OMOP:37393605
+          value: OBA:2100048
         method_type:
           value: 'blood assay'
         value_quantity:
@@ -20,4 +21,4 @@
                 value_decimal:
                   expr: '{phv00021744} * 0.001'
                 unit:
-                  value: ug/mL
+                  value: mg/L

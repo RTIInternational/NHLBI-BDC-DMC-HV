@@ -47,14 +47,20 @@
 - class_derivations:
     Condition:
       populated_from: pht006416
-      filter_rows: "str({phv00294721}) in ['Y']"
+      filter_rows: "str({phv00294721}) in ['Y'] and str({phv00294621}) in ['C', 'R']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00294620}) + ":ARIC")'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":ARIC AFQ")'
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00294620}) + ":" + case(({phv00294653} == ''AFU'' and {phv00506084} == ''2'', ''ARIC AFQ 2''), ({phv00294653} == ''AFU'' and {phv00506084} == ''3'', ''ARIC AFQ 3''), ({phv00294653} == ''AFU'' and {phv00506084} == ''4'', ''ARIC AFQ 4''), ({phv00294653} == ''AFU'' and {phv00506084} == ''5'', ''ARIC AFQ 5''), ({phv00294653} == ''AFU'' and {phv00506084} == ''6'', ''ARIC AFQ 6''), ({phv00294653} == ''AFU'' and {phv00506084} == ''7'', ''ARIC AFQ 7''), ({phv00294653} == ''AFU'' and {phv00506084} == ''8'', ''ARIC AFQ 8''), ({phv00294653} == ''AFU'' and {phv00506084} == ''9'', ''ARIC AFQ 9''), ({phv00294653} == ''AFU'' and {phv00506084} == ''10'', ''ARIC AFQ 10''), ({phv00294653} == ''AFU'' and {phv00506084} == ''11'', ''ARIC AFQ 11''), ({phv00294653} == ''AFU'' and {phv00506084} == ''12'', ''ARIC AFQ 12''), ({phv00294653} == ''AFU'' and {phv00506084} == ''13'', ''ARIC AFQ 13''), ({phv00294653} == ''AFU'' and {phv00506084} == ''14'', ''ARIC AFQ 14''), ({phv00294653} == ''AFU'' and {phv00506084} == ''15'', ''ARIC AFQ 15''), ({phv00294653} == ''AFU'' and {phv00506084} == ''16'', ''ARIC AFQ 16''), ({phv00294653} == ''AFU'' and {phv00506084} == ''17'', ''ARIC AFQ 17''), ({phv00294653} == ''AFU'' and {phv00506084} == ''18'', ''ARIC AFQ 18''), ({phv00294653} == ''AFU'' and {phv00506084} == ''19'', ''ARIC AFQ 19''), ({phv00294653} == ''AFU'' and {phv00506084} == ''20'', ''ARIC AFQ 20''), ({phv00294653} == ''AFU'' and {phv00506084} == ''21'', ''ARIC AFQ 21''), ({phv00294653} == ''AFU'' and {phv00506084} == ''22'', ''ARIC AFQ 22''), ({phv00294653} == ''AFU'' and {phv00506084} == ''23'', ''ARIC AFQ 23''), ({phv00294653} == ''AFU'' and {phv00506084} == ''24'', ''ARIC AFQ 24''), ({phv00294653} == ''AFU'' and {phv00506084} == ''25'', ''ARIC AFQ 25''), ({phv00294653} == ''AFU'' and {phv00506084} == ''26'', ''ARIC AFQ 26''), ({phv00294653} == ''AFU'' and {phv00506084} == ''27'', ''ARIC AFQ 27''), ({phv00294653} == ''AFU'' and {phv00506084} == ''28'', ''ARIC AFQ 28''), ({phv00294653} == ''AFU'' and {phv00506084} == ''29'', ''ARIC AFQ 29''), ({phv00294653} == ''AFU'' and {phv00506084} == ''30'', ''ARIC AFQ 30''), ({phv00294653} == ''SAF'' and {phv00506084} == ''2'', ''ARIC AFQ SEMIANNUAL 2''), ({phv00294653} == ''SAF'' and {phv00506084} == ''3'', ''ARIC AFQ SEMIANNUAL 3''), ({phv00294653} == ''SAF'' and {phv00506084} == ''4'', ''ARIC AFQ SEMIANNUAL 4''), ({phv00294653} == ''SAF'' and {phv00506084} == ''5'', ''ARIC AFQ SEMIANNUAL 5''), ({phv00294653} == ''SAF'' and {phv00506084} == ''6'', ''ARIC AFQ SEMIANNUAL 6''), ({phv00294653} == ''SAF'' and {phv00506084} == ''7'', ''ARIC AFQ SEMIANNUAL 7''), ({phv00294653} == ''SAF'' and {phv00506084} == ''8'', ''ARIC AFQ SEMIANNUAL 8''), ({phv00294653} == ''SAF'' and {phv00506084} == ''9'', ''ARIC AFQ SEMIANNUAL 9''), ({phv00294653} == ''SAF'' and {phv00506084} == ''10'', ''ARIC AFQ SEMIANNUAL 10''), ({phv00294653} == ''SAF'' and {phv00506084} == ''11'', ''ARIC AFQ SEMIANNUAL 11''), ({phv00294653} == ''SAF'' and {phv00506084} == ''12'', ''ARIC AFQ SEMIANNUAL 12''), ({phv00294653} == ''SAF'' and {phv00506084} == ''13'', ''ARIC AFQ SEMIANNUAL 13''), ({phv00294653} == ''SAF'' and {phv00506084} == ''14'', ''ARIC AFQ SEMIANNUAL 14''), ({phv00294653} == ''SAF'' and {phv00506084} == ''15'', ''ARIC AFQ SEMIANNUAL 15''), ({phv00294653} == ''SAF'' and {phv00506084} == ''16'', ''ARIC AFQ SEMIANNUAL 16''), ({phv00294653} == ''SAF'' and {phv00506084} == ''17'', ''ARIC AFQ SEMIANNUAL 17''), ({phv00294653} == ''SAF'' and {phv00506084} == ''18'', ''ARIC AFQ SEMIANNUAL 18''), ({phv00294653} == ''SAF'' and {phv00506084} == ''19'', ''ARIC AFQ SEMIANNUAL 19''), ({phv00294653} == ''SAF'' and {phv00506084} == ''20'', ''ARIC AFQ SEMIANNUAL 20''), ({phv00294653} == ''SAF'' and {phv00506084} == ''21'', ''ARIC AFQ SEMIANNUAL 21''), ({phv00294653} == ''SAF'' and {phv00506084} == ''22'', ''ARIC AFQ SEMIANNUAL 22''), ({phv00294653} == ''SAF'' and {phv00506084} == ''23'', ''ARIC AFQ SEMIANNUAL 23''), ({phv00294653} == ''SAF'' and {phv00506084} == ''24'', ''ARIC AFQ SEMIANNUAL 24''), ({phv00294653} == ''SAF'' and {phv00506084} == ''25'', ''ARIC AFQ SEMIANNUAL 25''), ({phv00294653} == ''SAF'' and {phv00506084} == ''26'', ''ARIC AFQ SEMIANNUAL 26''), ({phv00294653} == ''SAF'' and {phv00506084} == ''27'', ''ARIC AFQ SEMIANNUAL 27''), ({phv00294653} == ''SAF'' and {phv00506084} == ''28'', ''ARIC AFQ SEMIANNUAL 28''), ({phv00294653} == ''SAF'' and {phv00506084} == ''29'', ''ARIC AFQ SEMIANNUAL 29''), ({phv00294653} == ''SAF'' and {phv00506084} == ''30'', ''ARIC AFQ SEMIANNUAL 30'')))'
         condition_concept:
           value: MONDO:0005252
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00294817})"
         condition_status:
           populated_from: phv00294721
           value_mappings:
@@ -70,6 +76,10 @@
     Condition:
       populated_from: pht009477
       filter_rows: "str({phv00419797}) in ['Y', 'N', 'U']"
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00419825}) + ":ARIC")'
@@ -77,6 +87,8 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419825}) + ":ARIC Hospital Form")'
         condition_concept:
           value: MONDO:0005252
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00419824})"
         condition_status:
           populated_from: phv00419797
           value_mappings:
@@ -93,7 +105,7 @@
 - class_derivations:
     Condition:
       populated_from: pht009479
-      filter_rows: "str({phv00419913}) == 'Y' or (str({phv00419913}) == 'N' and str({phv00419914}) != 'Y' and ({pht012853.phv00519795} * 365 + {phv00419937}) != None)"
+      filter_rows: "str({phv00419913}) == 'Y'"
       joins:
         pht012853:
           source_key: dbGaP_Subject_ID
@@ -105,14 +117,11 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419900}) + ":ARIC Medical Conditions Update Form")'
         condition_concept:
           value: MONDO:0005252
-        age_at_condition_start:
-          expr: "case(({phv00419913} == 'N', {pht012853.phv00519795} * 365 + {phv00419937} - 365))"
-        age_at_condition_end:
-          expr: "case(({phv00419913} == 'N', {pht012853.phv00519795} * 365 + {phv00419937}))"
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00419937})"
         condition_status:
           populated_from: phv00419913
           value_mappings:
-            N: ABSENT
             Y: PRESENT
         condition_provenance:
           value: PATIENT_SELF_REPORT
@@ -170,7 +179,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012504
-      filter_rows: "str({phv00507449}) in ['1', '0']"
+      filter_rows: "str({phv00507449}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -182,9 +191,8 @@
           populated_from: phv00507449
           value_mappings:
             '1': PRESENT
-            '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -207,7 +215,7 @@
             '1': PRESENT
             '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -239,7 +247,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012814
-      filter_rows: "str({phv00512120}) in ['1', '0']"
+      filter_rows: "str({phv00512120}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -251,9 +259,8 @@
           populated_from: phv00512120
           value_mappings:
             '1': PRESENT
-            '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -276,7 +283,7 @@
             '1': PRESENT
             '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -299,7 +306,7 @@
             '1': PRESENT
             '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -308,7 +315,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012815
-      filter_rows: "str({phv00512406}) in ['1', '0']"
+      filter_rows: "str({phv00512406}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
@@ -320,9 +327,8 @@
           populated_from: phv00512406
           value_mappings:
             '1': PRESENT
-            '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -345,30 +351,7 @@
             '1': PRESENT
             '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
-        # associated_evidence:
-        #   value: self-report questionnaire
-        #   range: string
-        relationship_to_participant:
-          value: ONESELF
-- class_derivations:
-    Condition:
-      populated_from: pht012825
-      filter_rows: "str({phv00515915}) in ['1', '0']"
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00515894}) + ":ARIC")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00515894}) + ":ARIC Cohort")'
-        condition_concept:
-          value: MONDO:0005252
-        condition_status:
-          populated_from: phv00515915
-          value_mappings:
-            '1': PRESENT
-            '0': ABSENT
-        condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -377,7 +360,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012839
-      filter_rows: "str({phv00516818}) in ['1', '0']"
+      filter_rows: "str({phv00516818}) in ['1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516796}) + ":ARIC")'
@@ -389,9 +372,8 @@
           populated_from: phv00516818
           value_mappings:
             '1': PRESENT
-            '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -414,7 +396,7 @@
             '1': PRESENT
             '0': ABSENT
         condition_provenance:
-          value: PATIENT_SELF_REPORT
+          value: STUDY_RECORD
         # associated_evidence:
         #   value: self-report questionnaire
         #   range: string
@@ -423,7 +405,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012839
-      filter_rows: "str({phv00516825}) in ['1', '0', 'T']"
+      filter_rows: "str({phv00516825}) in ['1', '0']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516796}) + ":ARIC")'
@@ -436,7 +418,6 @@
           value_mappings:
             '1': PRESENT
             '0': ABSENT
-            T: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
@@ -447,7 +428,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012840
-      filter_rows: "str({phv00516894}) in ['1', '0', 'T']"
+      filter_rows: "str({phv00516894}) in ['1', '0']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516885}) + ":ARIC")'
@@ -460,11 +441,58 @@
           value_mappings:
             '1': PRESENT
             '0': ABSENT
-            T: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         # associated_evidence:
         #   value: self-report questionnaire
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht004145
+      filter_rows: "str({phv00208973}) in ['N', 'Y', 'U']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209045}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209045}) + ":ARIC EXAM 3")'
+        condition_concept:
+          value: MONDO:0005252
+        condition_status:
+          populated_from: phv00208973
+          value_mappings:
+            'N': ABSENT
+            'Y': PRESENT
+            'U': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT_DR_CONFIRMED
+        # associated_evidence:
+        #   value: "self-report questionnaire"
+        #   range: string
+        relationship_to_participant:
+          value: ONESELF
+- class_derivations:
+    Condition:
+      populated_from: pht004146
+      filter_rows: "str({phv00209064}) in ['N', 'Y', 'U']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00209097}) + ":ARIC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00209097}) + ":ARIC EXAM 4")'
+        condition_concept:
+          value: MONDO:0005252
+        condition_status:
+          populated_from: phv00209064
+          value_mappings:
+            'N': ABSENT
+            'Y': PRESENT
+            'U': UNKNOWN
+        condition_provenance:
+          value: PATIENT_SELF_REPORT_DR_CONFIRMED
+        # associated_evidence:
+        #   value: "self-report questionnaire"
         #   range: string
         relationship_to_participant:
           value: ONESELF

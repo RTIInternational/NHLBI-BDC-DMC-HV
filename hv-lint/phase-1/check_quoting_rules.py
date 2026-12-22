@@ -29,7 +29,7 @@ from pathlib import Path
 
 # Path resolution -- works in both control center and HV repo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir  # noqa: E402
+from _paths import find_transform_dir, spec_files  # noqa: E402
 import _cohorts  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
@@ -221,10 +221,12 @@ def get_ingest_dir(cohort: str) -> Path:
 
 
 def collect_yaml_files(targets: list[Path]) -> list[Path]:
+    """Every YAML file under each target directory (``_paths.spec_files``, settings files
+    included), plus each target that is itself a YAML file."""
     yaml_files = []
     for t in targets:
         if t.is_dir():
-            yaml_files.extend(sorted(t.glob("*.yaml")))
+            yaml_files.extend(spec_files(t, specs_only=False))
         elif t.suffix in (".yaml", ".yml"):
             yaml_files.append(t)
     return yaml_files

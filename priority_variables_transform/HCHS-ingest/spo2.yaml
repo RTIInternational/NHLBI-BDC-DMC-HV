@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004715
+      filter_rows: "{phv00226395} is not None and str({phv00226395}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00226250}) + ":HCHS")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{phv00226251} * 365'
         observation_type:
-          value: OBA:2045443
+          value: CMO:0001324
         method_type:
           value: "polysomnography"
         qualifier:

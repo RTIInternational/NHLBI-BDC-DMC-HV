@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001116
+      filter_rows: "{phv00085705} is not None and str({phv00085705}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: '{phv00084442} * 365'
         observation_type:
-          value: OBA:VT2000000
+          value: CMO:0000009
         method_type:
           value: oscillometric cuff
         value_quantity:
@@ -24,6 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht001116
+      filter_rows: "{phv00085710} is not None and str({phv00085710}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -32,7 +34,7 @@
         age_at_observation:
           expr: '{phv00084442} * 365'
         observation_type:
-          value: OBA:VT2000000
+          value: CMO:0000009
         method_type:
           value: waveform analysis
         value_quantity:

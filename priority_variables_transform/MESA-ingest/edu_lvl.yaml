@@ -1,6 +1,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001111
+      filter_rows: "{phv00083223} is not None and str({phv00083223}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00082638}) + ":MESA")'
@@ -25,6 +26,7 @@
 - class_derivations:
     SdohObservation:
       populated_from: pht001116
+      filter_rows: "{phv00085554} is not None and str({phv00085554}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00084441}) + ":MESA")'
@@ -34,58 +36,6 @@
           value: EDUCATIONAL_ATTAINMENT
         value_enum:
           populated_from: phv00085554
-          value_mappings:
-            '0': 8TH_GRADE_OR_LESS
-            '1': 8TH_GRADE_OR_LESS
-            '2': HIGH_SCHOOL_NO_DIPLOMA
-            '3': HIGH_SCHOOL_GRADUATE_GED
-            '4': SOME_COLLEGE_OR_TECH_NO_DEGREE
-            '5': COLLEGE_OR_TECH_WITH_DEGREE
-            '6': COLLEGE_OR_TECH_WITH_DEGREE
-            '7': COLLEGE_OR_TECH_WITH_DEGREE
-            '8': MASTERS_OR_DOCTORAL_DEGREE
-        observation_type:
-          value: EDUCATIONAL_ATTAINMENT
-- class_derivations:
-    SdohObservation:
-      populated_from: pht003087
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00175794}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00175794}) + ":MESA LUNG CT")'
-        age_at_observation:
-          expr: '{phv00175854} * 365'
-        category:
-          value: EDUCATIONAL_ATTAINMENT
-        value_enum:
-          populated_from: phv00175873
-          value_mappings:
-            '0': 8TH_GRADE_OR_LESS
-            '1': 8TH_GRADE_OR_LESS
-            '2': HIGH_SCHOOL_NO_DIPLOMA
-            '3': HIGH_SCHOOL_GRADUATE_GED
-            '4': SOME_COLLEGE_OR_TECH_NO_DEGREE
-            '5': COLLEGE_OR_TECH_WITH_DEGREE
-            '6': COLLEGE_OR_TECH_WITH_DEGREE
-            '7': COLLEGE_OR_TECH_WITH_DEGREE
-            '8': MASTERS_OR_DOCTORAL_DEGREE
-        observation_type:
-          value: EDUCATIONAL_ATTAINMENT
-- class_derivations:
-    SdohObservation:
-      populated_from: pht004326
-      slot_derivations:
-        associated_participant:
-          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00219018}) + ":MESA")'
-        associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00219018}) + ":MESA STRESS")'
-        age_at_observation:
-          expr: '{phv00219024} * 365'
-        category:
-          value: EDUCATIONAL_ATTAINMENT
-        value_enum:
-          populated_from: phv00219019
           value_mappings:
             '0': 8TH_GRADE_OR_LESS
             '1': 8TH_GRADE_OR_LESS

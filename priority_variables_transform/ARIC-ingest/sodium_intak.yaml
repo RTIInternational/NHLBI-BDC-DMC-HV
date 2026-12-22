@@ -1,13 +1,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004139
+      filter_rows: "{phv00208588} is not None and str({phv00208588}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208660}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00208660}) + ":ARIC EXAM 3")'
         observation_type:
-          value: OMOP:606729
+          value: EFO:0020080
         method_type:
           value: "Food Frequency Questionnaire"
         value_quantity:
@@ -22,13 +23,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004036
+      filter_rows: "{phv00203258} is not None and str({phv00203258}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00203302}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00203302}) + ":ARIC EXAM 1")'
         observation_type:
-          value: OMOP:606729
+          value: EFO:0020080
         method_type:
           value: "Food Frequency Questionnaire"
         value_quantity:
@@ -43,13 +45,14 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004137
+      filter_rows: "{phv00208361} is not None and str({phv00208361}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00208436}) + ":ARIC")'
         associated_visit:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00208436}) + ":ARIC EXAM 2")'
         observation_type:
-          value: OMOP:606729
+          value: EFO:0020080
         method_type:
           value: "Food Frequency Questionnaire"
         value_quantity:

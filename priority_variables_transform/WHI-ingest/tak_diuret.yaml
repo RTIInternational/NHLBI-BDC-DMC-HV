@@ -9,10 +9,8 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283681} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
           value: ATC:C03
         exposure_provenance:
@@ -33,14 +31,12 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283682} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
           value: ATC:C03
         exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
+          value: AT_DISCHARGE
         exposure_status:
           populated_from: phv00283682
           value_mappings:
@@ -57,16 +53,58 @@
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
-        age_at_exposure_start:
-          expr: 'case(({phv00283694} == 1, ({pht000998.phv00078437} * 365 - {pht000998.phv00078436}) + {phv00283452}))'
         associated_visit:
-          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00283451}) + ":WHI UNC HEART FAILURE DETAILS")'
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
         drug_concept:
           value: ATC:C03
         exposure_provenance:
-          value: PATIENT_SELF_REPORTED_MEDICATION
+          value: INPATIENT_ADMINISTRATION
         exposure_status:
           populated_from: phv00283694
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht006223
+      filter_rows: "str({phv00283683}) in ['0', '1']"
+      joins:
+        pht000998:
+          source_key: phv00283451
+          lookup_key: phv00078435
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
+        associated_visit:
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
+        drug_concept:
+          value: ATC:C03DA
+        exposure_provenance:
+          value: PATIENT_SELF_REPORTED_MEDICATION
+        exposure_status:
+          populated_from: phv00283683
+          value_mappings:
+            '0': ABSENT
+            '1': PRESENT
+- class_derivations:
+    DrugExposure:
+      populated_from: pht006223
+      filter_rows: "str({phv00283684}) in ['0', '1']"
+      joins:
+        pht000998:
+          source_key: phv00283451
+          lookup_key: phv00078435
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00283451}) + ":WHI")'
+        associated_visit:
+          expr: "case(({phv00283452} is not None and str({phv00283452}) != '', uuid5('https://w3id.org/bdchm/Visit', str({phv00283451}) + ':WHI UNC HEART FAILURE DETAILS')))"
+        drug_concept:
+          value: ATC:C03DA
+        exposure_provenance:
+          value: AT_DISCHARGE
+        exposure_status:
+          populated_from: phv00283684
           value_mappings:
             '0': ABSENT
             '1': PRESENT

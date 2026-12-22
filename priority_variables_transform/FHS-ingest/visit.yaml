@@ -32,6 +32,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
+      filter_rows: '{phv00177931} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 2, ''FHS NEW OFFSPRING SPOUSE''), ({phv00177928} == 3, ''FHS GENERATION 3''), ({phv00177928} == 7, ''FHS OMNI 1''), ({phv00177928} == 72, ''FHS OMNI 2''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 2'')'
@@ -60,6 +61,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
+      filter_rows: '{phv00177933} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 2, ''FHS NEW OFFSPRING SPOUSE''), ({phv00177928} == 3, ''FHS GENERATION 3''), ({phv00177928} == 7, ''FHS OMNI 1''), ({phv00177928} == 72, ''FHS OMNI 2''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 3'')'
@@ -88,7 +90,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 3 or {phv00177928} == 7 or {phv00177928} == 72'
+      filter_rows: '({phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 3 or {phv00177928} == 7 or {phv00177928} == 72) and {phv00177935} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 3, ''FHS GENERATION 3''), ({phv00177928} == 7, ''FHS OMNI 1''), ({phv00177928} == 72, ''FHS OMNI 2''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 4'')'
@@ -115,7 +117,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7'
+      filter_rows: '({phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7) and {phv00177937} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 7, ''FHS OMNI 1''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 5'')'
@@ -143,7 +145,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7'
+      filter_rows: '({phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7) and {phv00177939} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 7, ''FHS OMNI 1''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 6'')'
@@ -162,7 +164,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7'
+      filter_rows: '({phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7) and {phv00177941} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 7, ''FHS OMNI 1''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 7'')'
@@ -181,7 +183,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7'
+      filter_rows: '({phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7) and {phv00177943} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 7, ''FHS OMNI 1''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 8'')'
@@ -200,7 +202,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7'
+      filter_rows: '({phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7) and {phv00177945} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 7, ''FHS OMNI 1''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 9'')'
@@ -227,7 +229,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7'
+      filter_rows: '({phv00177928} == 0 or {phv00177928} == 1 or {phv00177928} == 7) and {phv00177947} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":" + case(({phv00177928} == 0, ''FHS ORIGINAL''), ({phv00177928} == 1, ''FHS OFFSPRING''), ({phv00177928} == 7, ''FHS OMNI 1''), (True, ''FHS UNKNOWN VISIT'')) + '' EXAM 10'')'
@@ -255,7 +257,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177949} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 11")'
@@ -274,7 +276,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177951} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 12")'
@@ -293,7 +295,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177953} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 13")'
@@ -312,7 +314,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177955} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 14")'
@@ -331,7 +333,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177957} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 15")'
@@ -350,7 +352,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177959} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 16")'
@@ -369,7 +371,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177961} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 17")'
@@ -388,7 +390,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177963} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 18")'
@@ -407,7 +409,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177965} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 19")'
@@ -426,7 +428,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177967} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 20")'
@@ -445,7 +447,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177969} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 21")'
@@ -464,7 +466,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177971} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 22")'
@@ -483,7 +485,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177973} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 23")'
@@ -502,7 +504,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177975} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 24")'
@@ -521,7 +523,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177977} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 25")'
@@ -540,7 +542,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177979} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 26")'
@@ -559,7 +561,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177981} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 27")'
@@ -578,7 +580,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00177983} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 28")'
@@ -597,7 +599,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00226997} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 29")'
@@ -624,7 +626,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00227000} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 30")'
@@ -651,7 +653,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00227003} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 31")'
@@ -678,7 +680,7 @@
 - class_derivations:
     Visit:
       populated_from: pht003099
-      filter_rows: '{phv00177928} == 0'
+      filter_rows: '{phv00177928} == 0 and {phv00227006} == 1'
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00177926}) + ":FHS ORIGINAL EXAM 32")'

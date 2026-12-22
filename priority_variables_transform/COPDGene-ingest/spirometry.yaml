@@ -2,6 +2,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht002239
+      filter_rows: "({phv00159853} is not None and str({phv00159853}) != '') or ({phv00159854} is not None and str({phv00159854}) != '') or ({phv00159855} is not None and str({phv00159855}) != '') or ({phv00569175} is not None and str({phv00569175}) != '') or ({phv00569177} is not None and str({phv00569177}) != '') or ({phv00569179} is not None and str({phv00569179}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -16,6 +17,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159853} is not None and str({phv00159853}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -33,7 +35,7 @@
                 method_type:
                   value: spirometry
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:
@@ -57,6 +59,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159854} is not None and str({phv00159854}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -68,13 +71,13 @@
                     str({phv00159568}) + ':COPDGene P3')), ({phv00568798} == 'P3B',
                     uuid5('https://w3id.org/bdchm/Visit', str({phv00159568}) + ':COPDGene P3B')))
                 observation_type:
-                  value: OMOP:4176265
+                  value: CMO:0000251
                 body_position:
                   value: SITTING_POSITION
                 method_type:
                   value: spirometry
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:
@@ -98,6 +101,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159855} is not None and str({phv00159855}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -109,13 +113,13 @@
                     str({phv00159568}) + ':COPDGene P3')), ({phv00568798} == 'P3B',
                     uuid5('https://w3id.org/bdchm/Visit', str({phv00159568}) + ':COPDGene P3B')))
                 observation_type:
-                  value: OMOP:3011505
+                  value: CMO:0000241
                 body_position:
                   value: SITTING_POSITION
                 method_type:
                   value: calculated
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:
@@ -139,6 +143,7 @@
                           value: '{ratio}'
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00569175} is not None and str({phv00569175}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -156,7 +161,7 @@
                 method_type:
                   value: Hankinson
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 value_quantity:
                   class_derivations:
                   - Quantity:
@@ -168,6 +173,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00569177} is not None and str({phv00569177}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -185,7 +191,7 @@
                 method_type:
                   value: Hankinson
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 value_quantity:
                   class_derivations:
                   - Quantity:
@@ -197,6 +203,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00569179} is not None and str({phv00569179}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -214,7 +221,7 @@
                 method_type:
                   value: Hankinson
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 value_quantity:
                   class_derivations:
                   - Quantity:
@@ -228,6 +235,7 @@
 - class_derivations:
     MeasurementObservationSet:
       populated_from: pht002239
+      filter_rows: "({phv00159851} is not None and str({phv00159851}) != '') or ({phv00159852} is not None and str({phv00159852}) != '') or ({phv00159850} is not None and str({phv00159850}) != '') or ({phv00159848} is not None and str({phv00159848}) != '') or ({phv00159849} is not None and str({phv00159849}) != '')"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -242,6 +250,7 @@
           class_derivations:
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159851} is not None and str({phv00159851}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -259,7 +268,7 @@
                 method_type:
                   value: spirometry
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:
@@ -283,6 +292,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159852} is not None and str({phv00159852}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -294,13 +304,13 @@
                     str({phv00159568}) + ':COPDGene P3')), ({phv00568798} == 'P3B',
                     uuid5('https://w3id.org/bdchm/Visit', str({phv00159568}) + ':COPDGene P3B')))
                 observation_type:
-                  value: OMOP:4176265
+                  value: OMOP:4248526
                 body_position:
                   value: SITTING_POSITION
                 method_type:
                   value: spirometry
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:
@@ -324,6 +334,7 @@
                           value: L
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159850} is not None and str({phv00159850}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -335,13 +346,13 @@
                     str({phv00159568}) + ':COPDGene P3')), ({phv00568798} == 'P3B',
                     uuid5('https://w3id.org/bdchm/Visit', str({phv00159568}) + ':COPDGene P3B')))
                 observation_type:
-                  value: OMOP:3011505
+                  value: OMOP:42868459
                 body_position:
                   value: SITTING_POSITION
                 method_type:
                   value: calculated
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:
@@ -365,6 +376,7 @@
                           value: '{ratio}'
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159848} is not None and str({phv00159848}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -382,7 +394,7 @@
                 method_type:
                   value: calculated
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:
@@ -406,6 +418,7 @@
                           value: '%'
           - MeasurementObservation:
               populated_from: pht002239
+              filter_rows: "{phv00159849} is not None and str({phv00159849}) != ''"
               slot_derivations:
                 associated_participant:
                   expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00159568}) + ":COPDGene")'
@@ -423,7 +436,7 @@
                 method_type:
                   value: calculated
                 age_at_observation:
-                  expr: '{phv00568808} * 365'
+                  expr: 'round(({phv00568807} * 365) + {phv00568802})'
                 context:
                   class_derivations:
                   - Context:

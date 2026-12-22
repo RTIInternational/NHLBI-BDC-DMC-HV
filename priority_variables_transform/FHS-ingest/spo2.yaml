@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht006018
+      filter_rows: "{phv00276851} is not None and str({phv00276851}) != '' and str({phv00276851}) not in ['.']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00276803}) + ":FHS")'
@@ -11,7 +12,7 @@
         qualifier:
           value: MINIMUM
         observation_type:
-          value: OBA:2045443
+          value: CMO:0001324
         value_quantity:
           class_derivations:
           - Quantity:

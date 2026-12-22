@@ -1,0 +1,70 @@
+- class_derivations:
+    Procedure:
+      populated_from: pht001450
+      filter_rows: "str({phv00099031}) in ['1', '0']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00098771}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00098771}) + ":CHS BASELINE 2")'
+        procedure_concept:
+          value: OMOP:4336464
+        procedure_status:
+          populated_from: phv00099031
+          value_mappings:
+            '1': PRESENT
+            '0': ABSENT
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+- class_derivations:
+    Procedure:
+      populated_from: pht001452
+      filter_rows: "str({phv00100321}) in ['1', '0']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100285}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00100285}) + ":CHS BASELINE BOTH")'
+        procedure_concept:
+          value: OMOP:4336464
+        procedure_status:
+          populated_from: phv00100321
+          value_mappings:
+            '1': PRESENT
+            '0': ABSENT
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+- class_derivations:
+    Procedure:
+      populated_from: pht001464
+      filter_rows: "str({phv00100785}) in ['1', '0']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00100773}) + ":CHS")'
+        procedure_concept:
+          value: OMOP:4336464
+        procedure_status:
+          populated_from: phv00100785
+          value_mappings:
+            '1': PRESENT
+            '0': ABSENT
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT
+- class_derivations:
+    Procedure:
+      populated_from: pht001490
+      filter_rows: "str({phv00105974}) in ['1', '0']"
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00105099}) + ":CHS")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00105099}) + ":CHS YEAR 5 NEW")'
+        procedure_concept:
+          value: OMOP:4336464
+        procedure_status:
+          populated_from: phv00105974
+          value_mappings:
+            '1': PRESENT
+            '0': ABSENT
+        procedure_provenance:
+          value: PATIENT_SELF_REPORT

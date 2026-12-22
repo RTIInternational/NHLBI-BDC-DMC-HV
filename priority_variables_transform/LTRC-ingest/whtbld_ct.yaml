@@ -1,0 +1,21 @@
+- class_derivations:
+    MeasurementObservation:
+      populated_from: pht010059
+      slot_derivations:
+        associated_participant:
+          expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00429073}) + ":LTRC")'
+        associated_visit:
+          expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00429073}) + ":LTRC Baseline")'
+        observation_type:
+          value: OBA:VT0000217
+        method_type:
+          value: "clinical laboratory assay"
+        value_quantity:
+          class_derivations:
+          - Quantity:
+              populated_from: pht010059
+              slot_derivations:
+                value_decimal:
+                  populated_from: phv00429076
+                unit:
+                  value: 10*3/uL

@@ -168,7 +168,7 @@
 - class_derivations:
     Condition:
       populated_from: pht009479
-      filter_rows: "str({phv00419909}) == 'Y' or (str({phv00419909}) == 'N' and {phv00419902} == 1 and ({pht012853.phv00519795} * 365 + {phv00419937}) != None)"
+      filter_rows: "str({phv00419909}) == 'Y'"
       joins:
         pht012853:
           source_key: dbGaP_Subject_ID
@@ -180,14 +180,11 @@
           expr: 'uuid5("https://w3id.org/bdchm/Visit", str({phv00419900}) + ":ARIC Medical Conditions Update Form")'
         condition_concept:
           value: MONDO:0004979
-        age_at_condition_start:
-          expr: "case(({phv00419909} == 'N', {pht012853.phv00519795} * 365 + {phv00419937} - 365))"
-        age_at_condition_end:
-          expr: "case(({phv00419909} == 'N', {pht012853.phv00519795} * 365 + {phv00419937}))"
+        age_at_condition_report:
+          expr: "round({pht012853.phv00519795} * 365 + {phv00419937})"
         condition_status:
           populated_from: phv00419909
           value_mappings:
-            'N': ABSENT
             'Y': PRESENT
         condition_provenance:
           value: STUDY_RECORD
@@ -218,7 +215,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012839
-      filter_rows: "str({phv00516823}) in ['0', '1', 'T']"
+      filter_rows: "str({phv00516823}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516796}) + ":ARIC")'
@@ -231,7 +228,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            T: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:
@@ -239,7 +235,7 @@
 - class_derivations:
     Condition:
       populated_from: pht012840
-      filter_rows: "str({phv00516892}) in ['0', '1', 'T']"
+      filter_rows: "str({phv00516892}) in ['0', '1']"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00516885}) + ":ARIC")'
@@ -252,7 +248,6 @@
           value_mappings:
             '0': ABSENT
             '1': PRESENT
-            T: UNKNOWN
         condition_provenance:
           value: PATIENT_SELF_REPORT
         relationship_to_participant:

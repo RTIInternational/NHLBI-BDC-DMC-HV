@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012504
+      filter_rows: "{phv00507315} is not None and str({phv00507315}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00507300}) + ":ARIC")'
@@ -9,7 +10,7 @@
         age_at_observation:
           expr: "{phv00507307} * 365"
         observation_type:
-          value: OMOP:4087501
+          value: OBA:2100052
         method_type:
           value: "calculated"
         value_quantity:
@@ -24,6 +25,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012814
+      filter_rows: "{phv00512059} is not None and str({phv00512059}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512039}) + ":ARIC")'
@@ -32,7 +34,7 @@
         age_at_observation:
           expr: "{phv00512050} * 365"
         observation_type:
-          value: OMOP:4087501
+          value: OBA:2100052
         method_type:
           value: "calculated"
         value_quantity:
@@ -47,6 +49,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012815
+      filter_rows: "{phv00512232} is not None and str({phv00512232}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00512222}) + ":ARIC")'
@@ -55,7 +58,7 @@
         age_at_observation:
           expr: "{phv00512229} * 365"
         observation_type:
-          value: OMOP:4087501
+          value: OBA:2100052
         method_type:
           value: "calculated"
         value_quantity:
@@ -70,6 +73,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht012813
+      filter_rows: "{phv00511974} is not None and str({phv00511974}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00511942}) + ":ARIC")'
@@ -78,7 +82,7 @@
         age_at_observation:
           expr: "{phv00511996} * 365"
         observation_type:
-          value: OMOP:4087501
+          value: OBA:2100052
         method_type:
           value: "calculated"
         value_quantity:
@@ -93,6 +97,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004063
+      filter_rows: "{phv00204723} is not None and str({phv00204723}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204812}) + ":ARIC")'
@@ -101,7 +106,7 @@
         age_at_observation:
           expr: "{phv00204712} * 365"
         observation_type:
-          value: OMOP:4087501
+          value: OBA:2100052
         method_type:
           value: "calculated"
         value_quantity:
@@ -116,6 +121,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht004064
+      filter_rows: "{phv00204872} is not None and str({phv00204872}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00204919}) + ":ARIC")'
@@ -124,7 +130,7 @@
         age_at_observation:
           expr: "{phv00204871} * 365"
         observation_type:
-          value: OMOP:4087501
+          value: OBA:2100052
         method_type:
           value: "calculated"
         value_quantity:

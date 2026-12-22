@@ -1,6 +1,7 @@
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008741
+      filter_rows: "{phv00401721} is not None and str({phv00401721}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401710}) + ":JHS")'
@@ -9,7 +10,7 @@
         # age_at_observation:
           # expr: "{nan} * 365"
         observation_type:
-          value: OMOP:4154347
+          value: OBA:2100053
         method_type:
           value: "calculated"
         value_quantity:
@@ -20,10 +21,11 @@
                 value_decimal:
                   populated_from: phv00401721
                 unit:
-                  value: "mg/g"
+                  value: "mg/g{creat}"
 - class_derivations:
     MeasurementObservation:
       populated_from: pht008742
+      filter_rows: "{phv00401740} is not None and str({phv00401740}) != ''"
       slot_derivations:
         associated_participant:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00401725}) + ":JHS")'
@@ -32,7 +34,7 @@
         # age_at_observation:
           # expr: "{nan} * 365"
         observation_type:
-          value: OMOP:4154347
+          value: OBA:2100053
         method_type:
           value: "calculated"
         value_quantity:
@@ -43,4 +45,4 @@
                 value_decimal:
                   populated_from: phv00401740
                 unit:
-                  value: "mg/g"
+                  value: "mg/g{creat}"
