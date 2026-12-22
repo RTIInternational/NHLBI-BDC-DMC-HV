@@ -38,6 +38,7 @@ MeasurementObservation Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 
 MeasurementObservation Concepts.tsv	target_unit	no	@ucum	UCUM unit the harmonized value is delivered in.
 MeasurementObservation Concepts.tsv	observation_set	no	blood_pressure|spirometry|pr_qrs_qt	Name of the MeasurementObservationSet the concept is written in (closed list), or blank.
 MeasurementObservation Concepts.tsv	context_activity	no	re:^[A-Z][A-Z0-9_]*$	Blank or a BDC-HM ActivityTypeEnum key (e.g. FASTING) the observation context carries; implies context.relative_timing=AFTER.
+MeasurementObservation Concepts.tsv	better_direction	no	higher|lower|both	Which way the measure is better, read by best and worst (MO-qualifier-1, MO-qualifier-2): higher, lower, or both when a value is abnormal in either direction. Blank = not recorded.
 Procedure Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
 Procedure Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
 Procedure Concepts.tsv	curie	yes	@curie	Concept-role code written to procedure_concept. A code appears in exactly one place across Concepts and Codes.
