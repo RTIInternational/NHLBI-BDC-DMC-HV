@@ -10,3 +10,7 @@
           value: phs000286
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: 'round({phv00401085} * 365)'
+        index_timepoint:
+          value: JHS Exam 1 (first study exam)

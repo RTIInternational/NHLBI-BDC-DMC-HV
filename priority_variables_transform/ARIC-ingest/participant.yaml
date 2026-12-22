@@ -1,6 +1,10 @@
 - class_derivations:
     Participant:
       populated_from: pht001440
+      joins:
+        pht012853:
+          source_key: dbGaP_Subject_ID
+          lookup_key: dbGaP_Subject_ID
       slot_derivations:
         id:
           expr: 'uuid5("https://w3id.org/bdchm/Participant", str({phv00098579}) + ":ARIC")'
@@ -10,3 +14,7 @@
           value: phs000280
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: 'round({pht012853.phv00519795} * 365)'
+        index_timepoint:
+          value: ARIC EXAM 1 (first study exam)

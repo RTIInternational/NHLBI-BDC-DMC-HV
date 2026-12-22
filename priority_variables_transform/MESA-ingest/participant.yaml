@@ -10,6 +10,10 @@
           value: phs000209
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: '{phv00084442} * 365'
+        index_timepoint:
+          value: MESA CLASSIC EXAM 1 (first study exam)
 - class_derivations:
     Participant:
       populated_from: pht001111
@@ -22,6 +26,10 @@
           value: phs000209
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: '{phv00082639} * 365'
+        index_timepoint:
+          value: MESA AIR EXAM (first study exam)
 - class_derivations:
     Participant:
       populated_from: pht001121
@@ -34,3 +42,7 @@
           value: phs000209
         associated_person:
           expr: 'uuid5("https://w3id.org/bdchm/Person", str({dbGaP_Subject_ID}))'
+        age_at_index:
+          expr: '{phv00087071} * 365'
+        index_timepoint:
+          value: MESA FAMILY (first study exam)
