@@ -69,9 +69,12 @@
           value: HP:0001681
         condition_status:
           populated_from: phv00204724
+          # The dbGaP dictionary labels 1=Negative, 4=Positive; the labels are swapped.
+          # ARIC's Exam 1 Derived Variable Dictionary (dbGaP document phd002881.2, sec 4.2)
+          # sets RANGNA01 = 1 (Positive) / 4 (Negative); v8 code 1 is 5.2% (753/14,440).
           value_mappings:
-            '1': ABSENT
-            '4': PRESENT
+            '1': PRESENT
+            '4': ABSENT
         condition_provenance:
           value: STUDY_RECORD
         associated_evidence:

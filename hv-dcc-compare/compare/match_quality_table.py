@@ -401,16 +401,14 @@ KNOWN_METHODOLOGICAL_DIFFS: dict[tuple[str, str], dict] = {
         "no_override": True,
         "bdc_only": True,
         "note": (
-            "BDC only; the DCC angina_prior_1 documentation has no ARIC unit. "
-            "angina.yaml maps RANGNA01 (phv00204724, pht004063 DERIVE13, Rose "
-            "angina, Visit 1) as the v8 dictionary documents it (1 = Negative "
-            "to ABSENT, 4 = Positive to PRESENT). In v8, RANGNA01 has 13,687 "
-            "code 4, 753 code 1 and 37 blanks; the comparison counts a blank "
-            "condition status as answered, so the No Prior History count "
-            "includes those 37. Under the documented coding, 13,687 of the "
-            "14,440 v8 answers (code 4) are Positive; the coding is awaiting a "
-            "response from the study (HV #945). The spec follows the "
-            "documentation."
+            "ARIC angina_prior_1 is absent from the TOPMed reference (not in topmed_aric_summary.json). "
+            "BDC maps it from pht004063 DERIVE13 (RANGNA01, phv00204724 -- Rose Angina questionnaire, "
+            "Visit 1). The DERIVE13 data dictionary labels Code 1=Negative and Code 4=Positive, but those "
+            "labels are swapped: Code 4 is 94.9% of Visit 1 (14,797/15,599), against a Rose angina "
+            "prevalence of ~3-7% and 3.6% taking angina medication at Visit 1 (MSRA08B). Mapped as the "
+            "dictionary reads, BDC emitted 94.5% PRESENT (13,687/14,477). angina.yaml now maps '1'=PRESENT "
+            "and '4'=ABSENT, which should give about 5% PRESENT. Re-run this comparison to confirm before "
+            "the variable is used in analysis."
         ),
     },
     ("ARIC", "bmi_baseline_1"): {
