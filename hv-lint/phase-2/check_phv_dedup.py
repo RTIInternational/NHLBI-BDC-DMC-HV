@@ -72,7 +72,7 @@ class Finding:
 
 def _get_cohort_from_path(file_path: Path) -> str:
     """The cohort of a spec file (ARIC-ingest/bmi.yaml -> ARIC): ``_paths.cohort_of_path``, the
-    innermost ``<cohort>-ingest`` directory, or "UNKNOWN"."""
+    innermost study folder, or "UNKNOWN"."""
     return cohort_of_path(file_path) or "UNKNOWN"
 
 

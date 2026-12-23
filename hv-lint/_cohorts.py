@@ -6,9 +6,14 @@ Resolves a ``--cohort`` token to three things:
   release (``phs000280.v8``), so several releases of one study coexist. Legacy cohort-named keys
   and the lower-cased token follow as fallbacks, which is what lets a cohort nobody registered
   still resolve, so onboarding a study needs no edit here.
-* **canonical casing** -- the casing its ``<COHORT>-ingest`` directory uses. Not cosmetic: the
-  token is joined onto a path, so ``COPDGENE-ingest`` resolves on a case-insensitive filesystem
-  and not on CI's ubuntu runner.
+* **canonical casing** -- the casing its study folder uses. Not cosmetic: the token is joined
+  onto a path, so ``COPDGENE-ingest`` resolves on a case-insensitive filesystem and not on CI's
+  ubuntu runner.
+
+A study folder is ``<COHORT>-ingest`` (token ``<COHORT>``) or ``phs######.v#`` (token = the
+folder name); ``_paths.study_token`` is the one recogniser. An accession folder's name is its
+release declaration (:func:`declared_study`), and rules keyed by cohort name reach it through
+:func:`cohort_name`.
 * **study provenance** -- the ``phs######`` accession and ``v#`` version recorded in
   ``dbgap-cache/manifest.json`` by the two builders, which read it from the
   ``phs######.v#.pht######.v#.`` prefix dbGaP stamps on every ``*.data_dict.xml``.
@@ -22,9 +27,9 @@ exist only in the newer release as absent, which is indistinguishable from a rea
 source, so nothing here guesses a version from a filename; a cache with no entry reports
 ``PROVENANCE UNKNOWN`` and fails any pin.
 
-``all`` is derived from ``*-ingest/`` directories (:func:`ingest_cohorts`) -- the same way the CI
-workflow derives it from a PR's changed paths. A cohort with a cache but no ingest directory is
-NOT in ``all``: it has no specs to check, so it can only contribute a failure.
+``all`` is derived from the study folders (:func:`ingest_cohorts`) -- the same way the CI
+workflow derives it from a PR's changed paths. A cohort with a cache but no study folder is NOT
+in ``all``: it has no specs to check, so it can only contribute a failure.
 """
 
 from __future__ import annotations
@@ -153,7 +158,13 @@ def candidate_keys(
     releases of one study coexist and the cohort's declaration is what picks between them.
     Legacy cohort-named keys follow, so caches built before the rename still resolve.
     """
+    from _paths import is_accession_token
+
     token = (cohort or "").strip()
+    if is_accession_token(token):
+        # An accession folder is linted against exactly its own release: no cohort-named or
+        # manifest fallback may stand in for a missing artifact.
+        return [token]
     cands: list[str] = []
     # `cache_dir` is passed through because the declaration lives in the real HV clone, which a
     # caller linting a STAGED tree can only reach via the cache path.
@@ -194,23 +205,13 @@ def _hv_root() -> Path | None:
         return None
 
 
-def declared_study(
-    cohort: str, hv_root: Path | str | None = None, cache_dir: Path | str | None = None
-) -> str | None:
-    """The release ``cohort`` is DECLARED to be harmonized against, e.g. ``phs000280.v8``.
-
-    Read from ``hv_dataqc/cache_fetcher/manifests/_manifest-<cohort>.yaml`` (`current_version`),
-    which is the file a version bump already edits. ``data_version`` there carries the participant
-    set too (``v8.p2``); only the study version is returned, because that is what the cache
-    artifacts are keyed by.
-
-    ``None`` means the cohort declares nothing -- which callers must treat as a hard failure
-    rather than a default, since "lint against whatever cache happens to be present" is how a
-    superseded release goes unnoticed.
-    """
+def _fetch_manifest_dir(
+    hv_root: Path | str | None = None, cache_dir: Path | str | None = None
+) -> Path | None:
+    """``hv_dataqc/cache_fetcher/manifests/`` of the HV clone, or None when none is reachable."""
     # Candidate roots, in order. The CACHE directory matters as much as the transform tree:
     # a caller that lints STAGED output points --hv-root at a temporary tree holding only
-    # `<COHORT>-ingest`, which has no `hv_dataqc/` manifests -- so resolving the root from the
+    # a study folder, which has no `hv_dataqc/` manifests -- so resolving the root from the
     # transform dir alone made the mandatory release check fail for every staged run, which is
     # how the AI-harmonization pipeline always invokes HV-Lint. The cache directory is in the
     # real clone (`<hv>/hv-lint/dbgap-cache`), so its grandparent gets there.
@@ -221,24 +222,107 @@ def declared_study(
     if cache_dir:
         cd = Path(cache_dir).resolve()
         roots.extend(parent for parent in cd.parents if (parent / _FETCH_MANIFESTS[0]).is_dir())
-    base = next(
+    return next(
         (r.joinpath(*_FETCH_MANIFESTS) for r in roots if r.joinpath(*_FETCH_MANIFESTS).is_dir()),
         None,
     )
+
+
+def _fetch_manifests(
+    hv_root: Path | str | None = None, cache_dir: Path | str | None = None
+) -> list[tuple[str, str | None]]:
+    """``[(manifest stem, declared release or None)]`` for every fetch manifest, by file name.
+
+    The stem is the name between ``_manifest-`` and ``.yaml`` (``hchs_sol``); the release is
+    ``<study_id>.<study version>`` (``phs000810.v2``), or None when either field is absent.
+    """
+    base = _fetch_manifest_dir(hv_root, cache_dir)
     if base is None:
-        return None
-    want = _squash(cohort)
+        return []
+    out: list[tuple[str, str | None]] = []
     for path in sorted(base.glob("_manifest-*.yaml")):
         name = path.name[len("_manifest-"):-len(".yaml")]
-        if _squash(name) != want and _squash(ALIASES.get(cohort.upper(), "")) != _squash(name):
-            continue
         text = path.read_text(encoding="utf-8", errors="replace")
         sid = _STUDY_ID_RE.search(text)
         ver = _DATA_VERSION_RE.search(text)
-        if sid and ver:
-            return f"{sid.group(1)}.{ver.group(1)}"
-        return None
+        out.append((name, f"{sid.group(1)}.{ver.group(1)}" if sid and ver else None))
+    return out
+
+
+def declared_study(
+    cohort: str, hv_root: Path | str | None = None, cache_dir: Path | str | None = None
+) -> str | None:
+    """The release ``cohort`` is DECLARED to be harmonized against, e.g. ``phs000280.v8``.
+
+    A ``phs######.v#`` token declares itself: the folder name IS its release, whatever any fetch
+    manifest says, so two releases of one study can be linted side by side (``ARIC-ingest/`` on
+    the manifest's v8 beside ``phs000280.v9/``). A cohort-named token is read from ``hv_dataqc/cache_fetcher/manifests/_manifest-<cohort>.yaml``
+    (`current_version`), which is the file a version bump already edits. ``data_version`` there
+    carries the participant set too (``v8.p2``); only the study version is returned, because
+    that is what the cache artifacts are keyed by.
+
+    ``None`` means the cohort declares nothing -- which callers must treat as a hard failure
+    rather than a default, since "lint against whatever cache happens to be present" is how a
+    superseded release goes unnoticed.
+    """
+    from _paths import is_accession_token
+
+    if is_accession_token(cohort):
+        return cohort
+    want = _squash(cohort)
+    for name, release in _fetch_manifests(hv_root, cache_dir):
+        if _squash(name) != want and _squash(ALIASES.get(cohort.upper(), "")) != _squash(name):
+            continue
+        return release
     return None
+
+
+def cohort_name(
+    token: str, hv_root: Path | str | None = None, cache_dir: Path | str | None = None
+) -> str:
+    """The cohort a study token names, for rules keyed by cohort (``VISIT_EVIDENCE``).
+
+    A cohort-named token is returned unchanged. An accession token resolves through the fetch
+    manifest declaring its study (``phs001119.v1`` -> ``spiromics``), then through
+    ``dbgap-cache/manifest.json``'s ``cohort`` field for that release; with neither it is
+    returned unchanged, so it matches no cohort-keyed rule. Compare the result with
+    :func:`same_cohort`, never ``==``: the manifest stem's casing is not the rule table's.
+    """
+    from _paths import is_accession_token
+
+    if not is_accession_token(token):
+        return token
+    study = token.split(".", 1)[0]
+    for name, release in _fetch_manifests(hv_root, cache_dir):
+        if release and release.split(".", 1)[0] == study:
+            return name
+    cache = Path(cache_dir) if cache_dir else Path(__file__).resolve().parent / "dbgap-cache"
+    entry = read_manifest(cache).get(token)
+    if entry and entry.get("cohort"):
+        return str(entry["cohort"])
+    return token
+
+
+def same_cohort(a: str, b: str) -> bool:
+    """Whether two cohort spellings name one cohort (``COPDGene`` / ``copdgene``,
+    ``HCHS`` / ``hchs_sol``)."""
+    def _fold(token: str) -> str:
+        return _squash(ALIASES.get(token.upper(), token))
+    return bool(a) and bool(b) and _fold(a) == _fold(b)
+
+
+def for_cohort(table, token: str, default=None):
+    """``table``'s value for the cohort ``token`` names (:func:`cohort_name`), or ``default``.
+
+    Every rule table keyed by cohort name is read through this, so an accession folder gets the
+    same per-cohort rules as the ``<COHORT>-ingest`` folder it replaces.
+    """
+    if not token:
+        return default
+    if token in table:
+        return table[token]
+    name = cohort_name(token)
+    return next((v for k, v in table.items() if same_cohort(k, name)), default)
 
 
 def declaration_file(cohort: str) -> str:
@@ -270,12 +354,14 @@ def cache_key_for(
 
 
 def canonical_cohort(cohort: str, transform_dir: Path | str | None = None) -> str:
-    """``copdgene`` / ``COPDGENE`` -> ``COPDGene`` -- the casing the ingest DIRECTORY uses.
+    """``copdgene`` / ``COPDGENE`` -> ``COPDGene`` -- the token of the study folder it names.
 
-    Falls back to the stripped token when no directory matches, so an as-yet-unstaged cohort is
+    Matches every study folder (``_paths.study_token``), so ``PHS001119.V1`` -> ``phs001119.v1``
+    too. Falls back to the stripped token when no folder matches, so an as-yet-unstaged cohort is
     passed through rather than rejected. The result is stripped on every path: callers compare it
-    with ``all`` and join it onto ``-ingest``, and ``cohorts_to_load`` already strips, so a padded
-    `` all`` left unstripped here loads every cache and then scans no file.
+    with ``all`` and turn it into a folder name (``_paths.study_dir_name``), and
+    ``cohorts_to_load`` already strips, so a padded `` all`` left unstripped here loads every
+    cache and then scans no file.
     """
     cohort = cohort.strip()
     if transform_dir is None:
@@ -304,8 +390,9 @@ def cohort_arg(cohort: str, transform_dir: Path | str | None = None) -> str:
     """A ``--cohort`` value normalised for dispatch: ``all`` in any case or padding is ``all``.
 
     Every other value goes through :func:`canonical_cohort`. Managers forward the result to
-    components that compare with exactly ``"all"`` and join a named cohort onto ``-ingest``, so
-    ``ALL`` passed through would be read as a cohort named ``ALL``, and an alias as a directory.
+    components that compare with exactly ``"all"`` and turn a named cohort into its folder name,
+    so ``ALL`` passed through would be read as a cohort named ``ALL``, and an alias as a
+    directory.
     """
     token = (cohort or "").strip()
     if token.lower() == "all":
@@ -321,18 +408,19 @@ def cohorts_to_load(
     A named cohort always yields exactly one pair, so a caller that cannot load it can name the
     cohort and the file it looked for instead of reporting a generic "no indexes found".
 
-    ``all`` means **every cohort with an ``<COHORT>-ingest`` directory** -- the specs are what a
-    lint run checks, so a cohort with none contributes no files and can only contribute a
-    failure. The manifest is consulted only when the tree holds no ingest directory at all,
+    ``all`` means **every study folder** (``<COHORT>-ingest`` or ``phs######.v#``) -- the specs
+    are what a lint run checks, so a cohort with none contributes no files and can only
+    contribute a failure. The manifest is consulted only when the tree holds no study folder at
+    all,
     which keeps a caller that points at something other than a spec tree from resolving to
-    nothing. Adding manifest cohorts to a tree that HAS ingest directories is what let one cache
-    artifact for an unregistered study (``phs000284.v2``, staged ahead of its ingest directory)
+    nothing. Adding manifest cohorts to a tree that HAS study folders is what let one cache
+    artifact for an unregistered study (``phs000284.v2``, staged ahead of its study folder)
     abort the whole enforced Phase 3 gate on the mandatory release check, before a single spec
     file was read.
     """
     token = (cohort or "").strip()
     if token.lower() != "all":
-        # Canonicalise to the ingest directory's spelling whenever a tree is available. The
+        # Canonicalise to the study folder's spelling whenever a tree is available. The
         # indexes are keyed by the name returned here, while `detect_cohort` keys each FILE by
         # its own directory -- so `--cohort copdgene` keyed the indexes `copdgene` against files
         # keyed `COPDGene`, and every COPDGene file came back "No dbGaP index available for
@@ -738,19 +826,15 @@ def discover_cache_keys(cache_dir: Path | str) -> list[str]:
 
 
 def ingest_cohorts(transform_dir: Path | str) -> list[str]:
-    """Every cohort with an ``<COHORT>-ingest`` directory, from the directories themselves.
+    """The token of every study folder (``ARIC-ingest`` -> ``ARIC``, ``phs001119.v1`` -> itself).
 
-    This is the set CI already derives by ``sed`` from a PR's changed paths, computed the same way
-    from the tree instead of from a diff, so ``--cohort all`` can cover a cohort nobody has added
-    to a list.
+    This is the set CI derives from a PR's changed paths (``changed_cohorts.py``), computed the
+    same way from the tree instead of from a diff, so ``--cohort all`` can cover a cohort nobody
+    has added to a list.
     """
-    base = Path(transform_dir)
-    if not base.is_dir():
-        return []
-    return sorted(
-        d.name[: -len("-ingest")] for d in base.iterdir()
-        if d.is_dir() and d.name.endswith("-ingest")
-    )
+    from _paths import study_dirs
+
+    return sorted(study_dirs(transform_dir))
 
 
 def stats_rebuild_command(cache_key: str, tables: bool = False) -> str:

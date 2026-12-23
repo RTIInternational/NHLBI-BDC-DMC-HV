@@ -59,7 +59,7 @@ import yaml
 # ---------------------------------------------------------------------------
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files, study_dir_name  # noqa: E402
 import _known_issues  # noqa: E402
 from _derivations import classify_derivation_item, iter_class_derivations  # noqa: E402
 import _expr  # noqa: E402
@@ -868,7 +868,7 @@ def _format_pvs(pvs: frozenset[str], max_show: int = 8) -> str:
 # Check 2.15: identifier slot neither derived nor minted
 # ---------------------------------------------------------------------------
 
-# dm-bip maps a cohort with `linkml-map map-data -T <cohort>-ingest/`, which merges every YAML
+# dm-bip maps a cohort with `linkml-map map-data -T <study folder>/`, which merges every YAML
 # file under the directory into one specification (linkml_map.utils.spec_merge): `mint_ids` is
 # the first one set (fragments must agree) and `class_defaults` the union by class name. The
 # cohort's `_ids.yaml` holds those settings; any spec block may set them too.
@@ -932,11 +932,11 @@ class IdSettings:
 
 
 def cohort_dir_of(path: Path) -> Path | None:
-    """The ``<cohort>-ingest`` directory ``path`` sits in (``_paths.cohort_of_path``), or None."""
+    """The study folder ``path`` sits in (``_paths.cohort_of_path``), or None."""
     cohort = cohort_of_path(path)
     if cohort is None:
         return None
-    return next((d for d in Path(path).parents if d.name == f"{cohort}-ingest"), None)
+    return next((d for d in Path(path).parents if d.name == study_dir_name(cohort)), None)
 
 
 def load_id_settings(cohort_dir: Path, valid_classes: set[str]) -> IdSettings:

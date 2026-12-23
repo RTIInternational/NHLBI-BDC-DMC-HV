@@ -17,6 +17,7 @@ Does NOT walk up the directory tree.
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 # Root of the hv-lint directory tree (one level above phase-1/2/3)
@@ -107,6 +108,84 @@ def find_transform_dir(script_path: str | Path | None = None) -> Path:
     return find_hv_root(script_path) / "priority_variables_transform"
 
 
+# -- study folders ---------------------------------------------------------------------------
+#
+# A study's specs live in one directory under ``priority_variables_transform/``, named in one of
+# two forms:
+#
+# * ``<COHORT>-ingest``  -- named by cohort (``ARIC-ingest``); its token is ``ARIC``;
+# * ``phs######.v#``     -- named by the dbGaP release it is harmonized against
+#   (``phs001119.v1``); its token is the name itself, and the name IS the release declaration.
+#
+# Every caller that discovers a study folder, finds the folder of a path, or turns a token back
+# into a folder goes through :func:`study_token` / :func:`study_dir_name`. A second recogniser
+# anywhere is how a folder of one form gets discovered by one phase and silently skipped by
+# another -- and a folder no phase discovers passes lint having checked nothing.
+
+INGEST_SUFFIX = "-ingest"
+
+#: A bare dbGaP study release: accession and study version, nothing else. Participant-set
+#: suffixes (``.p1``) and any other decoration make the name unrecognised, which
+#: :func:`unrecognised_study_dirs` reports.
+_ACCESSION_DIR_RE = re.compile(r"phs\d{6}\.v\d+")
+
+
+def is_accession_token(token: str | None) -> bool:
+    """True for a ``phs######.v#`` study token (``phs001119.v1``)."""
+    return bool(token) and _ACCESSION_DIR_RE.fullmatch(str(token)) is not None
+
+
+def study_token(dir_name: str) -> str | None:
+    """The study token a directory NAME denotes, or None when it is not a study folder.
+
+    ``ARIC-ingest`` -> ``ARIC``; ``phs001119.v1`` -> ``phs001119.v1``. ``phs001119.v1-ingest``
+    is not a study folder: an accession token has exactly one folder name, so
+    :func:`study_dir_name` can always invert this.
+    """
+    name = str(dir_name)
+    if is_accession_token(name):
+        return name
+    if name.endswith(INGEST_SUFFIX) and len(name) > len(INGEST_SUFFIX):
+        stem = name[: -len(INGEST_SUFFIX)]
+        return None if is_accession_token(stem) else stem
+    return None
+
+
+def study_dir_name(token: str) -> str:
+    """The folder name of a study token: the inverse of :func:`study_token`."""
+    return token if is_accession_token(token) else f"{token}{INGEST_SUFFIX}"
+
+
+def study_dirs(transform_dir: str | Path) -> dict[str, Path]:
+    """``{token: directory}`` for every study folder directly under ``transform_dir``."""
+    base = Path(transform_dir)
+    if not base.is_dir():
+        return {}
+    found: dict[str, Path] = {}
+    for d in sorted(base.iterdir()):
+        token = study_token(d.name) if d.is_dir() else None
+        if token:
+            found[token] = d
+    return found
+
+
+def unrecognised_study_dirs(transform_dir: str | Path) -> list[str]:
+    """Directories directly under ``transform_dir`` that hold YAML but are not study folders.
+
+    No phase scans such a directory, so its specs would pass lint unread. ``_``- and
+    ``.``-prefixed directories are exempt: they are never translated.
+    """
+    base = Path(transform_dir)
+    if not base.is_dir():
+        return []
+    return sorted(
+        d.name for d in base.iterdir()
+        if d.is_dir() and not d.name.startswith(("_", "."))
+        and study_token(d.name) is None
+        and any(f.is_file() for pat in ("*.yaml", "*.yml") for f in d.rglob(pat))
+    )
+
+
 
 def _has_derivations(path: Path) -> bool:
     """Whether a YAML file carries any ``class_derivations``, at its top level or in any list
@@ -125,7 +204,7 @@ def _has_derivations(path: Path) -> bool:
 def is_spec_file(path: str | Path) -> bool:
     """True for a transform spec, False for a cohort's settings-only file.
 
-    dm-bip hands linkml-map the whole ``<cohort>-ingest/`` directory, and linkml-map reads every
+    dm-bip hands linkml-map a whole study folder, and linkml-map reads every
     ``*.yaml`` and ``*.yml`` file under it, recursively, ``_``-prefixed ones included
     (``spec_merge.resolve_spec_paths``). A file is a settings-only file when its name starts with
     ``_`` and it carries no ``class_derivations`` (``_ids.yaml``: ``mint_ids`` and
@@ -141,10 +220,10 @@ def is_spec_file(path: str | Path) -> bool:
 def spec_files(base_dir: str | Path, cohort: str = "all", *, specs_only: bool = True) -> list[Path]:
     """The YAML files linkml-map reads for one cohort, or for every cohort with ``"all"``.
 
-    Mirrors ``linkml_map.utils.spec_merge.resolve_spec_paths`` on each ``<cohort>-ingest``
-    directory under ``base_dir``: every ``*.yaml`` and ``*.yml``, recursively, sorted. With
-    ``specs_only`` (the default) settings-only files are left out (:func:`is_spec_file`); pass
-    False for checks that lint every YAML file. ``cohort`` matches the ingest directory name
+    Mirrors ``linkml_map.utils.spec_merge.resolve_spec_paths`` on each study folder
+    (:func:`study_token`) under ``base_dir``: every ``*.yaml`` and ``*.yml``, recursively, sorted.
+    With ``specs_only`` (the default) settings-only files are left out (:func:`is_spec_file`);
+    pass False for checks that lint every YAML file. ``cohort`` is a study token and matches
     case-insensitively.
     """
     base = Path(base_dir)
@@ -158,12 +237,12 @@ def spec_files(base_dir: str | Path, cohort: str = "all", *, specs_only: bool = 
 
 
 def cohort_of_path(path: str | Path, base_dir: str | Path | None = None) -> str | None:
-    """The cohort whose ingest directory holds ``path``: the name before ``-ingest`` of the
-    innermost ``<cohort>-ingest`` directory, or None when there is none.
+    """The study token of the innermost study folder holding ``path`` (:func:`study_token`:
+    ``ARIC-ingest`` -> ``ARIC``, ``phs001119.v1`` -> ``phs001119.v1``), or None when there is none.
 
     Only ``base_dir`` itself and the part of the path below it (default: the transform directory,
-    when ``path`` is inside it) are read, so a checkout that itself lives under a ``*-ingest`` directory does not
-    make every file look like part of that "cohort".
+    when ``path`` is inside it) are read, so a checkout that itself lives under a directory named
+    like a study folder does not make every file look like part of that study.
     """
     p = Path(path)
     parts = p.parts
@@ -172,14 +251,15 @@ def cohort_of_path(path: str | Path, base_dir: str | Path | None = None) -> str 
             continue
         try:
             rootp = Path(root).resolve()
-            # the root's own name counts too: spec_files(<cohort>-ingest/) reads one cohort
+            # the root's own name counts too: spec_files(<study folder>/) reads one study
             parts = (rootp.name, *p.resolve().relative_to(rootp).parts)
             break
         except ValueError:
             continue
     for part in reversed(parts[:-1]):
-        if part.endswith("-ingest") and len(part) > len("-ingest"):
-            return part[: -len("-ingest")]
+        token = study_token(part)
+        if token:
+            return token
     return None
 
 

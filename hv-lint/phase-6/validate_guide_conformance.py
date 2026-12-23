@@ -44,7 +44,7 @@ import _cohorts  # noqa: E402
 import _expr  # noqa: E402
 import _known_issues  # noqa: E402
 from _derivations import iter_class_derivations, iter_nested_class_derivs, winning_source  # noqa: E402
-from _paths import find_transform_dir, spec_files  # noqa: E402
+from _paths import find_transform_dir, spec_files, study_dir_name  # noqa: E402
 
 CHECKS = {"6.0", "6.1", "6.2", "6.3", "6.4", "6.5", "6.6"}
 CONCEPT_SLOTS = ("observation_type", "condition_concept", "procedure_concept", "drug_concept",
@@ -458,9 +458,9 @@ def main(argv=None) -> int:
     else:
         cohorts = sorted({c for f in files
                           if (c := _known_issues.cohort_of(_known_issues.cohort_relative(f)))})
-    if named and not (base_dir / f"{cohort}-ingest").is_dir():
+    if named and not (base_dir / study_dir_name(cohort)).is_dir():
         findings.append(_known_issues.mark_unrun(Finding(
-            f"priority_variables_transform/{cohort}-ingest/", -1, "6.0", "ERROR",
+            f"priority_variables_transform/{study_dir_name(cohort)}/", -1, "6.0", "ERROR",
             f"No ingest directory for cohort '{args.cohort}', so Phase 6 DID NOT RUN for it")))
 
     guide: Guide | None = None
@@ -469,7 +469,7 @@ def main(argv=None) -> int:
     except GuideError as exc:
         for c in cohorts:
             findings.append(_known_issues.mark_unrun(Finding(
-                f"priority_variables_transform/{c}-ingest/", -1, "6.0", "ERROR",
+                f"priority_variables_transform/{study_dir_name(c)}/", -1, "6.0", "ERROR",
                 f"study guide not read, so Phase 6 DID NOT RUN: {exc}")))
 
     blocks_checked = 0

@@ -151,7 +151,7 @@ def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
 
 
 def detect_cohort(file_path: Path, base_dir: Path | None = None) -> str:
-    """The cohort whose ingest directory holds ``file_path`` (``_paths.cohort_of_path``)."""
+    """The study token of the folder that holds ``file_path`` (``_paths.cohort_of_path``)."""
     return cohort_of_path(file_path, base_dir) or "UNKNOWN"
 
 # ---------------------------------------------------------------------------
@@ -558,7 +558,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    # The file scan matches `<cohort>-ingest`, so an alias (`hchs_sol`, `HCHS-SOL`) must name
+    # The file scan matches the study folder, so an alias (`hchs_sol`, `HCHS-SOL`) must name
     # the DIRECTORY here, as it already names the cache in `cohorts_to_load`; otherwise the
     # release check passes and the scan finds no file.
     args.cohort = _cohorts.canonical_cohort(args.cohort, find_transform_dir())
@@ -582,26 +582,14 @@ def main() -> int:
             print(f"  Loaded {cohort_name}: {count:,} PHVs across {phts} PHTs "
                   f"[{_cohorts.study_label(cache_dir, cache_key)}]")
             # The release being linted against is ALWAYS checked, never assumed. `--expect-study`
-            # overrides; otherwise the cohort's own declaration in
-            # hv_dataqc/cache_fetcher/manifests/_manifest-<cohort>.yaml is the expectation. A
+            # overrides; otherwise the cohort's own declaration (`_cohorts.declared_study`: its
+            # fetch manifest, or a phs######.v# folder's own name) is the expectation. A
             # cohort that declares nothing is a hard failure, because "lint against whichever
             # cache happens to be present" is how a superseded release goes unnoticed.
-            expected = args.expect_study or _cohorts.declared_study(cohort_name, cache_dir=cache_dir)
-            if not expected:
-                print(
-                    f"ERROR: cohort '{cohort_name}' declares no dbGaP release, so the cache "
-                    f"cannot be checked. Add hv_dataqc/cache_fetcher/manifests/"
-                    f"_manifest-<cohort>.yaml with current_version.study_id and data_version. "
-                    f"(--expect-study phs######.v# overrides it for a one-off Phase 3 run on "
-                    f"one named --cohort; Phase 5 has no override and still fails.)",
-                    file=sys.stderr,
-                )
-                return 1
-            source = "--expect-study" if args.expect_study else "declared release"
-            mismatch = _cohorts.study_mismatch(cache_dir, cache_key, expected)
-            if mismatch:
-                print(f"ERROR: study version check ({source} {expected}): {mismatch}",
-                      file=sys.stderr)
+            release_error = _cohorts.release_check_error(cohort_name, cache_dir, cache_key,
+                                                         args.expect_study)
+            if release_error:
+                print(release_error, file=sys.stderr)
                 return 1
         except FileNotFoundError:
             missing.append((cohort_name, cache_key))

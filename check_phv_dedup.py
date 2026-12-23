@@ -16,6 +16,11 @@ from pathlib import Path
 
 import yaml
 
+# The study-folder recogniser HV-Lint uses (``<COHORT>-ingest`` or ``phs######.v#``), so this
+# check and the linter scan the same folders.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "hv-lint"))
+from _paths import study_token  # noqa: E402
+
 
 def iter_nested_class_derivs(slot_def):
     """Yield (class_name, class_spec) for a slot's nested class derivations,
@@ -109,7 +114,8 @@ def main() -> int:
     base_dir = Path("priority_variables_transform")
     yaml_files = sorted(
         f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
+        if len(f.relative_to(base_dir).parts) > 1
+        and study_token(f.relative_to(base_dir).parts[0])
         and not f.name.startswith("_")
         and not f.name.endswith(".swp")
     )

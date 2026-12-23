@@ -60,7 +60,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "phase-3"))
-from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files, study_dir_name  # noqa: E402
 from _derivations import iter_class_derivations  # noqa: E402
 import _known_issues  # noqa: E402
 import _cohorts  # noqa: E402
@@ -184,14 +184,25 @@ VISIT_EVIDENCE: dict[str, tuple[str, re.Pattern, re.Pattern]] = {
 
 @functools.lru_cache(maxsize=None)
 def _cohort_of(rel_path: str) -> str:
-    """The cohort of a spec path (``_paths.cohort_of_path``), or "" outside any ingest dir."""
+    """The study token of a spec path (``_paths.cohort_of_path``), or "" outside any study
+    folder."""
     return cohort_of_path(rel_path) or ""
+
+
+def visit_evidence(cohort: str) -> tuple[str, re.Pattern, re.Pattern] | None:
+    """The 1.14 rule of the cohort a study token names (``_cohorts.for_cohort``), or None."""
+    return _cohorts.for_cohort(VISIT_EVIDENCE, cohort)
+
+
+def is_table_name_cohort(cohort: str) -> bool:
+    """Whether 1.8's table-name arm applies to the cohort a study token names."""
+    return bool(_cohorts.for_cohort(dict.fromkeys(TABLE_NAME_COHORTS, True), cohort, False))
 
 
 def not_applicable_114(cohort: str) -> Finding:
     """The INFO that says 1.14 judged nothing for ``cohort``: a skip is not a pass."""
     return Finding(
-        f"priority_variables_transform/{cohort}-ingest", 0, "1.14", "INFO",
+        f"priority_variables_transform/{study_dir_name(cohort)}", 0, "1.14", "INFO",
         f"1.14 not applicable: no visit-evidence pattern for cohort {cohort} (only "
         f"{', '.join(sorted(VISIT_EVIDENCE))} have one), so visit labels are not checked "
         f"against its dbGaP metadata")
@@ -209,8 +220,12 @@ def check_visit_vs_dbgap(
     has no exam number (MESA LUNG CT, ARIC CHEM 2), or whose metadata names none, is not judged.
     """
     findings: list[Finding] = []
+    rules: dict[str, tuple | None] = {}
     for ref in all_refs:
-        rule = VISIT_EVIDENCE.get(_cohort_of(ref.file))
+        cohort = _cohort_of(ref.file)
+        if cohort not in rules:
+            rules[cohort] = visit_evidence(cohort)
+        rule = rules[cohort]
         if rule is None or len(ref.labels) != 1:
             continue
         kind, evidence_re, label_re = rule
@@ -391,7 +406,7 @@ def check_cross_file_pht_consistency(
         flagged: set[int] = set()
         if expected:
             for ref in refs:
-                if (len(ref.labels) == 1 and _cohort_of(ref.file) in TABLE_NAME_COHORTS
+                if (len(ref.labels) == 1 and is_table_name_cohort(_cohort_of(ref.file))
                         and not ref.labels <= expected):
                     flagged.add(id(ref))
                     findings.append(Finding(
@@ -506,7 +521,8 @@ def main() -> int:
         try:
             tables = _cohorts.load_table_names(cache_dir, key)
             table_names.update(tables)
-            if name in VISIT_EVIDENCE and VISIT_EVIDENCE[name][0] == "description":
+            evidence = visit_evidence(name)
+            if evidence and evidence[0] == "description":
                 details.update(_cvs.load_detail_index(cache_dir, key).records)
         except FileNotFoundError:
             print(f"ERROR: no {key}_detail.json.gz for {name}: 1.14 DID NOT RUN for it.",
@@ -516,16 +532,16 @@ def main() -> int:
             print(f"ERROR: cache integrity check for '{name}': {exc} -- 1.8 and 1.14 DID NOT "
                   f"RUN for it.", file=sys.stderr)
             return 1
-        if name in TABLE_NAME_COHORTS and not tables:
+        if is_table_name_cohort(name) and not tables:
             # The table-name arm is the one that found #782's wrong labels; with no names it
             # judges nothing and the run would pass.
             print(f"ERROR: no {key}_tables.json.gz for {name}: 1.8's table-name check DID NOT "
                   f"RUN for it. Build it with {_cohorts.stats_rebuild_command(key, tables=True)}",
                   file=sys.stderr)
             return 1
-        if name in VISIT_EVIDENCE:
+        if evidence:
             # 1.14 reads the pinned release's metadata; a missing index is a skipped check.
-            kind = VISIT_EVIDENCE[name][0]
+            kind = evidence[0]
             if kind != "description" and not tables:
                 print(f"ERROR: no {key}_tables.json.gz for {name}: 1.14 DID NOT RUN for it. "
                       f"Build it with {_cohorts.stats_rebuild_command(key, tables=True)}",

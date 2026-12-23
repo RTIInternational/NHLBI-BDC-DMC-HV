@@ -20,7 +20,7 @@ from pathlib import Path
 
 # Path resolution -- works in both control center and HV repo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import find_transform_dir, spec_files, YAMLLINT_CONFIG  # noqa: E402
+from _paths import find_transform_dir, spec_files, study_dir_name, YAMLLINT_CONFIG  # noqa: E402
 import _cohorts  # noqa: E402
 
 TRANSFORM_DIR = find_transform_dir()
@@ -28,8 +28,8 @@ TRANSFORM_DIR = find_transform_dir()
 
 
 def get_ingest_dir(cohort: str) -> Path:
-    """Return the *-ingest directory for a cohort."""
-    return TRANSFORM_DIR / f"{cohort}-ingest"
+    """The study folder of a study token (``_paths.study_dir_name``)."""
+    return TRANSFORM_DIR / study_dir_name(cohort)
 
 
 #: A yamllint directive in a spec. The config is the only duplicate-key guard (PyYAML keeps the
@@ -199,7 +199,7 @@ def main():
 
     # Determine targets. `--cohort` is normalised here as well as in the managers, because
     # this script is also run directly: `ALL` must mean every cohort, and an alias such as
-    # `hchs_sol` must name the `HCHS-ingest` directory, not `hchs_sol-ingest`.
+    # `hchs_sol` must name the `HCHS-ingest` folder, not `hchs_sol-ingest`.
     args.cohort = _cohorts.cohort_arg(args.cohort, TRANSFORM_DIR)
     if args.file:
         target_path = Path(args.file).resolve()
