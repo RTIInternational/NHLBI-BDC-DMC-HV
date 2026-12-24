@@ -826,7 +826,7 @@ def check_phv_domain_mismatch(
 # Keys: UCUM notation used in YAML source_unit.
 # Values: set of equivalent dbGaP unit strings (case-insensitive match).
 _UCUM_TO_DBGAP: dict[str, set[str]] = {
-    "[lb_av]": {"lb", "lbs", "pounds", "pound"},
+    "[lb_av]": {"lb", "lbs", "lbs.", "pounds", "pound"},
     "[in_us]": {"in", "inches", "inch"},
     "[in_i]":  {"in", "inches", "inch"},
     "kg":      {"kg", "kilograms", "kilogram"},
