@@ -60,7 +60,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from _paths import cohort_of_path, find_transform_dir, spec_files  # noqa: E402
+from _paths import cohort_of_path, find_transform_dir, spec_files, study_dir_name  # noqa: E402
 import _cohorts  # noqa: E402
 import _known_issues  # noqa: E402
 import _visit_ids  # noqa: E402
@@ -236,8 +236,8 @@ def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
 
 
 def detect_cohort(file_path: Path) -> str:
-    """The cohort whose ingest directory holds ``file_path`` (:func:`_paths.cohort_of_path`), or
-    ``UNKNOWN`` outside every ingest directory."""
+    """The study token of the folder that holds ``file_path`` (:func:`_paths.cohort_of_path`), or
+    ``UNKNOWN`` outside every study folder."""
     return cohort_of_path(file_path) or "UNKNOWN"
 
 
@@ -1580,7 +1580,7 @@ def check_5_8_collection_interval(
     for cohort, labels in sorted(unjudged.items()):
         if labels:
             findings.append(Finding(
-                f"priority_variables_transform/{cohort}-ingest", 0, "5.8", "INFO",
+                f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.8", "INFO",
                 _labels_not_applicable_message(cohort, labels, vocabularies[cohort])))
     return findings
 
@@ -2011,11 +2011,7 @@ def main() -> int:
 
     # Determine which cohorts to process
     if args.cohort.lower() == "all":
-        cohort_dirs = sorted(set(
-            f.name[: -len("-ingest")]
-            for f in base_dir.iterdir()
-            if f.is_dir() and f.name.endswith("-ingest") and f.name != "-ingest"
-        ))
+        cohort_dirs = _cohorts.ingest_cohorts(base_dir)
     else:
         # Canonicalised through the same `_cohorts` resolver the Phase 3 validators use, because
         # this validator is also run directly: `HCHS-SOL` must name `HCHS-ingest`, and
@@ -2042,19 +2038,19 @@ def main() -> int:
         unrun_check = True
 
     for cohort in cohort_dirs:
-        ingest_dir = base_dir / f"{cohort}-ingest"
+        ingest_dir = base_dir / study_dir_name(cohort)
 
         # A cohort NAMED on the command line with no ingest directory was never checked, so it
         # fails the run like any other unrun check; a WARNING skip here exits PASSED having read
         # nothing. `all` is derived from the directories, so it cannot reach this branch.
         if named and not ingest_dir.is_dir():
             unrun(Finding(
-                file=f"priority_variables_transform/{cohort}-ingest/",
+                file=f"priority_variables_transform/{study_dir_name(cohort)}/",
                 block=-1,
                 check="5.0",
                 severity="ERROR",
                 message=(f"No ingest directory for cohort '{args.cohort}' (looked for "
-                         f"priority_variables_transform/{cohort}-ingest/), so Phase 5 DID NOT "
+                         f"priority_variables_transform/{study_dir_name(cohort)}/), so Phase 5 DID NOT "
                          f"RUN for it"),
             ))
             cohorts_skipped.append(cohort)
@@ -2084,7 +2080,7 @@ def main() -> int:
             why = (f"; {unparsed} spec file(s) could not be parsed (see above)" if unparsed
                    else "")
             unrun(Finding(
-                file=f"priority_variables_transform/{cohort}-ingest/",
+                file=f"priority_variables_transform/{study_dir_name(cohort)}/",
                 block=-1,
                 check="5.0",
                 severity="ERROR",
@@ -2129,7 +2125,7 @@ def main() -> int:
         except _cohorts.CacheIntegrityError as exc:
             stats = {}
             unrun(Finding(
-                f"priority_variables_transform/{cohort}-ingest", 0, "5.12", "ERROR",
+                f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.12", "ERROR",
                 f"{exc} -- so the fallback-reachability halves of checks 5.1 and 5.2 and the "
                 f"observed-code half of check 5.12 DID NOT RUN"))
         if stats is None:
@@ -2137,7 +2133,7 @@ def main() -> int:
             where = (f"looked for '{cache_key}_stats.json.gz' in {args.cache_dir}"
                      if args.cache_dir else "no --cache-dir supplied")
             unrun(Finding(
-                f"priority_variables_transform/{cohort}-ingest", 0, "5.12", "ERROR",
+                f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.12", "ERROR",
                 f"no value-count index for {cohort} ({where}), so the fallback-reachability "
                 f"halves of checks 5.1 and 5.2 and the observed-code half of check 5.12 DID NOT "
                 f"RUN -- rebuild with: {_cohorts.stats_rebuild_command(cache_key)}"))
@@ -2162,7 +2158,7 @@ def main() -> int:
         # "no directory was supplied" and "the file is not there" cases count.
         if not args.cache_dir:
             unrun(Finding(
-                f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4", "ERROR",
+                f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.3/5.4", "ERROR",
                 f"no --cache-dir supplied, so check 5.3 and the PHV-index half of 5.4 DID NOT "
                 f"RUN for {cohort} (5.4's structural checks still ran)"))
         else:
@@ -2174,14 +2170,15 @@ def main() -> int:
             declared = _cohorts.declared_study(cohort, cache_dir=args.cache_dir)
             if not declared:
                 unrun(Finding(
-                    f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4/5.8", "ERROR",
+                    f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.3/5.4/5.8",
+                    "ERROR",
                     f"{cohort} declares no dbGaP release, so the cache cannot be checked -- add "
                     f"{_cohorts.declaration_file(cohort)}"))
             else:
                 mismatch = _cohorts.study_mismatch(args.cache_dir, cache_key, declared)
                 if mismatch:
                     unrun(Finding(
-                        f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4/5.8",
+                        f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.3/5.4/5.8",
                         "ERROR", f"declared release {declared}: {mismatch}"))
 
             # The release check is MANDATORY, so its finding is an unrun one: findings are
@@ -2203,11 +2200,11 @@ def main() -> int:
             except _cohorts.CacheIntegrityError as exc:
                 phv_index, integrity_error = None, exc
                 unrun(Finding(
-                    f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4", "ERROR",
+                    f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.3/5.4", "ERROR",
                     f"{exc} -- so check 5.3 and the PHV-index half of 5.4 DID NOT RUN"))
             if not phv_index and integrity_error is None:
                 unrun(Finding(
-                    f"priority_variables_transform/{cohort}-ingest", 0, "5.3/5.4", "ERROR",
+                    f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.3/5.4", "ERROR",
                     f"no PHV index for {cohort} (looked for '{cache_key}.json.gz' in "
                     f"{args.cache_dir}), so check 5.3 and the PHV-index half of 5.4 DID NOT "
                     f"RUN (5.4's structural checks still ran)"))
@@ -2234,7 +2231,7 @@ def main() -> int:
             pass  # the release check above already reported it and failed the run
         elif not args.cache_dir:
             unrun(Finding(
-                f"priority_variables_transform/{cohort}-ingest", 0, "5.8", "ERROR",
+                f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.8", "ERROR",
                 f"no --cache-dir supplied, so check 5.8 DID NOT RUN for {cohort}"))
         else:
             try:
@@ -2242,7 +2239,7 @@ def main() -> int:
             except _cohorts.CacheIntegrityError as exc:
                 detail_idx, integrity_error = None, exc
                 unrun(Finding(
-                    f"priority_variables_transform/{cohort}-ingest", 0, "5.8", "ERROR",
+                    f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.8", "ERROR",
                     f"{exc} -- so check 5.8 DID NOT RUN"))
             # An ABSENT detail index is an ERROR, by the same rule stated above the PHV index
             # guard: a missing file made 5.8 exit clean, which reads as a pass. Only a detail
@@ -2252,7 +2249,7 @@ def main() -> int:
                 pass  # reported above; the run already fails
             elif detail_idx is None:
                 unrun(Finding(
-                    f"priority_variables_transform/{cohort}-ingest", 0, "5.8/5.11", "ERROR",
+                    f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.8/5.11", "ERROR",
                     f"no detail index for {cohort} (looked for '{cache_key}_detail.json.gz' "
                     f"in {args.cache_dir}), so checks 5.8 and 5.11 DID NOT RUN"))
             else:
@@ -2283,7 +2280,7 @@ def main() -> int:
                     # so a 5.8 pass is not taken for coverage this cohort does not have. INFO, not
                     # WARNING: a fact about the cohort's metadata is not a defect to ratchet.
                     all_findings.append(Finding(
-                        f"priority_variables_transform/{cohort}-ingest", 0, "5.8", "INFO",
+                        f"priority_variables_transform/{study_dir_name(cohort)}", 0, "5.8", "INFO",
                         _visit_ids.not_applicable_message("5.8", cohort)))
 
         # 5.9: Visit uuid5 format compliance

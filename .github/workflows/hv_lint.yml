@@ -119,15 +119,16 @@ jobs:
           TOOLING=$(git diff --no-renames --name-only "$BASE" HEAD -- \
             hv-lint/ study_guide_VT/ .github/workflows/hv_lint.yml) \
             || TOOLING="(git diff failed)"
-          # Cohorts whose ingest directory changed.
+          # Study folders whose specs changed, as tokens: `ARIC-ingest/` -> ARIC,
+          # `phs001119.v1/` -> phs001119.v1, by the recogniser every phase uses
+          # (hv-lint/_paths.py study_token). A path in a folder of neither form yields `all`.
           SPECS=$(git diff --no-renames --name-only "$BASE" HEAD -- \
             priority_variables_transform/ \
-            | { grep -- '-ingest/' || true; } \
-            | sed 's|priority_variables_transform/\([^/]*\)-ingest/.*|\1|')
+            | python hv-lint/changed_cohorts.py)
           # A changed `_manifest-<cohort>.yaml` changes that cohort's declared release, so in a
           # PR that also edits specs it counts as a change to that cohort: editing ARIC specs
           # and bumping MESA's release must not lint ARIC only. `_cohorts.canonical_cohort`
-          # maps the declaration name to its ingest directory (hchs_sol -> HCHS); a name it
+          # maps the declaration name to its study folder (hchs_sol -> HCHS); a name it
           # cannot map stays distinct, which widens the run to `all` rather than narrowing it.
           # With no spec change, CHANGED stays empty and the run is `all`, as before.
           DECLS=""

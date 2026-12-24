@@ -19,6 +19,8 @@ from pathlib import Path
 import yaml
 
 HVLINT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HVLINT))
+import _paths  # noqa: E402
 CACHE = HVLINT / "dbgap-cache"
 FIX = HVLINT / "tests" / "fixtures" / "known_cases"
 
@@ -43,7 +45,8 @@ class Tree:
         self.tmp = tmp_path
         self.root = tmp_path / "hv"
         self.cohort = cohort
-        self.dir = self.root / "priority_variables_transform" / f"{cohort}-ingest"
+        # The study folder of the token: `FHS` -> FHS-ingest/, `phs000179.v7` -> phs000179.v7/.
+        self.dir = self.root / "priority_variables_transform" / _paths.study_dir_name(cohort)
         self.dir.mkdir(parents=True)
         # The repo layout: known_issues.yaml in <root>/hv-lint/baselines, so the transform root
         # is the whole set of files the entries name (an absent file reads as removed).

@@ -12,6 +12,10 @@ Orchestrates the six Phase 1 sub-components in sequence:
 Each sub-component runs independently and reports its own findings.
 The manager collects exit codes and reports a consolidated summary.
 
+Before any component, the manager fails the phase when ``priority_variables_transform/`` holds
+a directory with YAML in it that is not a study folder (``<COHORT>-ingest`` or ``phs######.v#``,
+``_paths.study_token``): no phase scans one, so its specs would pass lint unread.
+
 Usage:
     python hv-lint/phase-1/run_phase1.py                    # all cohorts
     python hv-lint/phase-1/run_phase1.py --cohort FHS       # single cohort
@@ -31,6 +35,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(SCRIPT_DIR.parent))
 import _cohorts  # noqa: E402
+import _paths  # noqa: E402
 
 COMPONENTS = {
     "yamllint": {
@@ -155,7 +160,7 @@ def main() -> int:
     if args.hv_root:
         os.environ["HV_ROOT"] = str(Path(args.hv_root).resolve())
 
-    # Canonicalise the cohort to the casing its ingest directory actually uses, BEFORE any
+    # Canonicalise the cohort to the casing its study folder actually uses, BEFORE any
     # component runs -- see run_all.py for the COPDGene casing defect this guards against.
     # `all` in any case is forwarded as lowercase `all`: run_yamllint and check_quoting_rules
     # compare with exactly "all", and would otherwise look for an `ALL-ingest` directory.
@@ -172,6 +177,16 @@ def main() -> int:
 
     results: dict[str, int] = {}
 
+    # Whatever --cohort names: an unrecognised folder is in no cohort, so no selection reaches it.
+    stray = _paths.unrecognised_study_dirs(_paths.find_transform_dir())
+    if stray:
+        print("\n--- Study folder names ---\n")
+        for name in stray:
+            print(f"  ERROR: priority_variables_transform/{name}/ holds YAML but is not a study "
+                  f"folder (<COHORT>-ingest or phs######.v#), so NO PHASE CHECKS IT. Rename it.",
+                  file=sys.stderr)
+        results["folders"] = 1
+
     for name, comp in COMPONENTS.items():
         if name in skip_set:
             print(f"\n--- {comp['label']} [SKIPPED] ---\n")
@@ -185,7 +200,7 @@ def main() -> int:
     print("Phase 1 Summary")
     print(f"{'=' * 70}")
     for name, rc in results.items():
-        label = COMPONENTS[name]["label"]
+        label = COMPONENTS[name]["label"] if name in COMPONENTS else "Study folder names"
         status = "PASSED" if rc == 0 else "FAILED"
         print(f"  {label:<40s} {status}")
 

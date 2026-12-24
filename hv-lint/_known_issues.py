@@ -12,8 +12,10 @@ that tracks it, and its status --
 **A finding is identified by its fingerprint, never by a count or a block's position:**
 ``rule | file | block | message`` where
 
-* ``file`` is cohort-relative (``FHS-ingest/afib.yaml``), or ``<C>-ingest/`` for a finding about
-  a whole cohort (a missing visit.yaml, a check that did not run);
+* ``file`` is relative to the transform directory, starting at the study folder
+  (``FHS-ingest/afib.yaml``, ``phs001119.v1/afib.yaml``), or the study folder alone
+  (``FHS-ingest/``) for a finding about a whole cohort (a missing visit.yaml, a check that did
+  not run);
 * ``block`` is the block's CONTENT identity (:func:`block_identity`): its classes, table and the
   phvs its value slots read, so inserting or deleting another block in the file leaves it
   unchanged. Two blocks of one file with the same identity get ``#2``, ``#3`` in file order.
@@ -190,11 +192,11 @@ def append_removed(records: list[dict], path: Path | str | None = None) -> None:
 
 def cohort_relative(path) -> str | None:
     """``.../FHS-ingest/afib.yaml`` -> ``FHS-ingest/afib.yaml``;
-    ``.../MESA-ingest`` -> ``MESA-ingest/``.
+    ``.../MESA-ingest`` -> ``MESA-ingest/``; ``.../phs001119.v1/x.yaml`` -> ``phs001119.v1/x.yaml``.
 
-    The cohort is the innermost ``<cohort>-ingest`` directory (``_paths.cohort_of_path``), so a
-    checkout that lives under a ``*-ingest`` directory keeps the same fingerprints. ``path`` may
-    be the ingest directory itself.
+    The cohort is the innermost study folder (``_paths.cohort_of_path``), so a checkout that
+    lives under a directory named like one keeps the same fingerprints. ``path`` may be the study
+    folder itself.
     """
     text = str(path).replace("\\", "/").rstrip("/")
     if not text:
@@ -203,14 +205,14 @@ def cohort_relative(path) -> str | None:
     if cohort is None:
         return None
     parts = text.split("/")
-    i = max(j for j, part in enumerate(parts) if part == f"{cohort}-ingest")
+    i = max(j for j, part in enumerate(parts) if part == _paths.study_dir_name(cohort))
     return f"{parts[i]}/{'/'.join(parts[i + 1:])}"
 
 
 def cohort_of(rel: str | None) -> str | None:
     if not rel:
         return None
-    return rel.split("/", 1)[0][: -len("-ingest")]
+    return _paths.study_token(rel.split("/", 1)[0])
 
 
 # -- fingerprints --------------------------------------------------------------------------
@@ -688,6 +690,13 @@ def load_entries(path: Path | str | None = None) -> list[Entry]:
     return entries
 
 
+def _is_file_header(line: str) -> bool:
+    """A ``# <file>.yaml`` or ``# <study folder>/`` header line of ``known_issues.yaml``."""
+    text = line[2:].strip()
+    return text.endswith(".yaml") or (
+        text.endswith("/") and _paths.study_token(text[:-1]) is not None)
+
+
 def prune_entries(stale: list[Entry], path: Path | str | None = None, *,
                   require_all: bool = False) -> int:
     """Delete exactly the lines of ``stale`` from ``known_issues.yaml``; touch nothing else.
@@ -719,7 +728,7 @@ def prune_entries(stale: list[Entry], path: Path | str | None = None, *,
     out: list[str] = []
     for i, line in enumerate(kept):
         nxt = kept[i + 1] if i + 1 < len(kept) else None
-        if (line.startswith("# ") and line.rstrip().endswith((".yaml", "-ingest/"))
+        if (line.startswith("# ") and _is_file_header(line)
                 and (nxt is None or not nxt.startswith("- "))):
             continue
         out.append(line)

@@ -520,15 +520,17 @@ _COLLECTED_IN_RE = re.compile(r"^Collected\s+in:\s*(.+)$", re.IGNORECASE)
 #: Per-cohort data, not logic: ``{cohort: {sub-phase: parent phase}}`` for a sub-visit whose
 #: variables dbGaP records under the parent phase's collection interval. COPDGene P3B is the
 #: Phase 3 short-term 1-year follow-up, which dbGaP rolls into "Collected in: P3". A cohort whose
-#: collection intervals roll a sub-visit into its parent declares it here, keyed by its ingest
-#: directory name; every consumer reads it through :func:`sub_phases`.
+#: collection intervals roll a sub-visit into its parent declares it here, keyed by cohort name;
+#: every consumer reads it through :func:`sub_phases`.
 SUB_PHASES_BY_COHORT: dict[str, dict[str, str]] = {"COPDGene": {"P3B": "P3"}}
 
 
 def sub_phases(cohort: str | None) -> dict[str, str]:
-    """The sub-phase map of ``cohort`` (its ingest directory name); an undeclared cohort, and
-    None, have none."""
-    return dict(SUB_PHASES_BY_COHORT.get(cohort or "", {}))
+    """The sub-phase map of the cohort a study token names (``_cohorts.for_cohort``, so
+    ``phs000179.v7`` reads COPDGene's); an undeclared cohort, and None, have none."""
+    import _cohorts
+
+    return dict(_cohorts.for_cohort(SUB_PHASES_BY_COHORT, cohort or "", {}))
 
 
 def parse_coll_interval_phases(coll_interval: str | None) -> set[str] | None:

@@ -92,7 +92,7 @@ def main() -> int:
     if args.hv_root:
         os.environ["HV_ROOT"] = str(Path(args.hv_root).resolve())
 
-    # Canonicalise the cohort to the casing its ingest directory uses, BEFORE any component
+    # Canonicalise the cohort to the casing its study folder uses, BEFORE any component
     # runs -- see run_all.py for the COPDGene casing defect this guards against.
     if args.cohort.lower() != "all":
         args.cohort = _cohorts.canonical_cohort(args.cohort)

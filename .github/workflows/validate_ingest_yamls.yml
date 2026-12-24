@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies.
         run: uv sync
 
-      - name: Validate */*-ingest*/*.yaml files.
+      - name: Validate every study folder's YAML files.
         run: uv run python validate_ingest_yamls.py
 
   check-phv-dedup:
