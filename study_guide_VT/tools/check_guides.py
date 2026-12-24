@@ -35,8 +35,9 @@ ERROR_CHECKS = {
             "appears twice, a Cohort Tables cohort/dbgap_version/table appears twice, or a Cohort Visits "
             "cohort/dbgap_version/visit_label appears twice",
     "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
-    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to, and a Cohort "
-             "Tables visit_label that is not a Cohort Visits visit_label of the same cohort)",
+    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to, a Cohort "
+             "Tables visit_label that is not a Cohort Visits visit_label of the same cohort, and a Cohort Tables or "
+             "Visits from_production name that is not a column of its file or names a blank cell)",
     "E-DEFAULT": "a concept has more than one observation_type code with is_default=yes",
     "E-DUPCODE": "a code appears in more than one place (Concepts curie or Codes), or a Codes row is repeated",
     "E-OUTPUT": "one output_file holds concepts of more than one class",
@@ -342,6 +343,15 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
         if row["visit_label"] and (row["cohort"], row["visit_label"]) not in visit_labels:
             rep.error("E-REF", where, f"visit_label {row['visit_label']!r} is not a Cohort Visits.tsv visit_label of "
                       f"{row['cohort']}")
+    # from_production names cells of its own row; a blind run withholds exactly those, so a misspelt name would
+    # leave a production value loaded as if dbGaP said it.
+    for fname in ("Cohort Tables.tsv", "Cohort Visits.tsv"):
+        for where, row in tables.get(fname, []):
+            for name in row.get("from_production", "").split():
+                if name not in row or name in ("from_production", "source"):
+                    rep.error("E-REF", where, f"from_production names {name!r}, which is not a column of {fname}")
+                elif not row[name]:
+                    rep.error("E-REF", where, f"from_production names {name!r}, whose cell is blank")
     for cid in sorted(baseline - set(concepts)):
         rep.error("E-BASELINE", cid, f"concept_id {cid!r} exists on the base branch; retire it, do not delete it")
 

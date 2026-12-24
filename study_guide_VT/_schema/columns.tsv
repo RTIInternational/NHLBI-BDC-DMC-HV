@@ -143,6 +143,7 @@ Cohort Tables.tsv	body_position	no	re:^[A-Z][A-Z0-9_]*$	BodyPositionEnum key the
 Cohort Tables.tsv	age_variable	no	re:^[^;\s]+$	The variable holding the participant's age at the table's visit or row (units and conversion: P-AGE and its Cohort Rules rows). Blank = none or not yet recorded.
 Cohort Tables.tsv	age_offset_variable	no	re:^[^;\s]+$	The variable holding the day count from the cohort's reference date to the row's visit, event or contact (see P-AGE-DAYS). Blank = none or not yet recorded.
 Cohort Tables.tsv	fasting_hours_variable	no	re:^[^;\s]+$	The variable holding hours or minutes fasted before the table's blood draw (see MO-context-FASTING-2). Blank = none or not yet recorded.
+Cohort Tables.tsv	from_production	no	re:^[a-z_]+( [a-z_]+)*$	Space-separated names of this row's own columns whose value was copied from production specs with no dbGaP basis stated in source. Blank = every value rests on dbGaP, a document or a guide rule. A blind run withholds the listed cells; each name must be a column of this file that holds a value in the row.
 Cohort Tables.tsv	source	no		Where the row's facts were read (dbGaP description, document).
 Cohort Visits.tsv	cohort	yes	ARIC|CARDIA|CHS|COPDGene|FHS|HCHS_SOL|JHS|LTRC|MESA|SPIROMICS|WHI	Cohort the visit belongs to.
 Cohort Visits.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version, set only when the visit's home_table or wording depends on a version. Blank = every version.
@@ -151,4 +152,5 @@ Cohort Visits.tsv	ordinal	no	re:^[1-9][0-9]*$	Chronological order of the cohort'
 Cohort Visits.tsv	visit_category	no	re:^[A-Z][A-Z0-9_]*$	VisitCategoryEnum key for the visit (checked against BDC-HM; see P-VISITS-CATEGORY). Blank = not yet recorded.
 Cohort Visits.tsv	home_table	no	re:^pht[0-9]{6}(\.v[0-9]+)?$	dbGaP table (pht) whose rows define the visit: who attended and the age at the visit. Blank = not yet recorded.
 Cohort Visits.tsv	dbgap_wording	no		dbGaP's own name for the visit (for example 'Visit 1', 'Year 0'), recorded beside visit_label.
+Cohort Visits.tsv	from_production	no	re:^[a-z_]+( [a-z_]+)*$	Space-separated names of this row's own columns whose value was copied from production specs with no dbGaP basis stated in source. Blank = every value rests on dbGaP, a document or a guide rule. A blind run withholds the listed cells; each name must be a column of this file that holds a value in the row.
 Cohort Visits.tsv	source	no		Where the row's facts were read (dbGaP description, document).

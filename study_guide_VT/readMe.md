@@ -40,7 +40,9 @@ Every file is tab-separated UTF-8 and its first row names its columns.
 - **Harmonization team (curators):** the Concepts files, `Codes.tsv`, `Conversions.tsv`,
   `Rules.tsv`, `Cohort Rules.tsv` and `Answer Words.tsv`.
 - **Whoever harmonizes a study:** that study's `Cohort Tables.tsv` and `Cohort Visits.tsv` rows,
-  read from its dbGaP tables and documents and confirmed by that person. Curators review the
+  read from its dbGaP tables and documents and confirmed by that person. A value copied from
+  production specs with no dbGaP basis is named in the row's `from_production` cell, so a blind run
+  can withhold exactly that cell and keep the rest. Curators review the
   visit-label convention and any row where the evidence disagrees, not every row.
 - **Tooling maintainers:** `_schema/` and `tools/`. A change to a column or an allowed value
   changes `_schema/columns.tsv`, the checker and its fixtures together.
