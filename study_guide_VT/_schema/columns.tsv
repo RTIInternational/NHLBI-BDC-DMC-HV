@@ -38,6 +38,7 @@ MeasurementObservation Concepts.tsv	example_descriptions	no		Legacy, frozen: v1 
 MeasurementObservation Concepts.tsv	target_unit	no	@ucum	UCUM unit the harmonized value is delivered in.
 MeasurementObservation Concepts.tsv	observation_set	no	blood_pressure|spirometry|pr_qrs_qt	Name of the MeasurementObservationSet the concept is written in (closed list), or blank.
 MeasurementObservation Concepts.tsv	context_activity	no	re:^[A-Z][A-Z0-9_]*$	Blank or a BDC-HM ActivityTypeEnum key (e.g. FASTING) the observation context carries; implies context.relative_timing=AFTER.
+MeasurementObservation Concepts.tsv	better_direction	no	higher|lower|both	Which way the measure is better, read by best and worst (MO-qualifier-1, MO-qualifier-2): higher, lower, or both when a value is abnormal in either direction. Blank = not recorded.
 Procedure Concepts.tsv	concept_id	yes	re:^[a-z0-9]+(_[a-z0-9]+)*$	Stable concept key: lowercase snake_case slug, assigned once, never renamed or reused, unique across all Concepts files. Removal is lifecycle=retired.
 Procedure Concepts.tsv	concept	yes		Display name of the concept. Renaming a concept edits this cell, never concept_id.
 Procedure Concepts.tsv	curie	yes	@curie	Concept-role code written to procedure_concept. A code appears in exactly one place across Concepts and Codes.
@@ -122,3 +123,34 @@ Slot Examples.tsv	class	yes	Condition|DrugExposure|MeasurementObservation|Proced
 Slot Examples.tsv	slot	yes	re:^[a-z_]+(\.[a-z_]+)*$	Slot path from the class; a nested slot is written as its path (for example cause_of_death.cause).
 Slot Examples.tsv	value	no	re:^[A-Za-z0-9_:]+$	The enum key the examples illustrate; blank when they illustrate the slot itself.
 Slot Examples.tsv	example_descriptions	yes		Legacy, frozen: v1 examples of variables that fill this slot or value, |-separated, copied exactly; mostly real dbGaP descriptions (the condition_status and exposure_status rows hold curator wording). Not extended; kept until review shows whether they are still needed.
+Answer Words.tsv	class	yes	re:^(\*|[A-Z][A-Za-z]+)$	BDC-HM class the words are read for, or * for every class.
+Answer Words.tsv	slot	yes	re:^(\*|[a-z_]+(\.[a-z_]+)*)$	Slot of class whose value the words decide (a dotted path for a nested slot), or *.
+Answer Words.tsv	applies_to	yes	re:^(\*|[a-z0-9_]+(;[a-z0-9_]+)*)$	* or a ; list of concept_ids the row is limited to; each must resolve.
+Answer Words.tsv	match	yes	label|wording	Where the words are looked for: label = a codebook value label of the variable; wording = the variable's own name, description or form block.
+Answer Words.tsv	answer	no	yes|no	match=wording only: the answer (by the codebook's yes or no code, see P-YESNO) for which the row gives value. Blank = the wording alone gives value.
+Answer Words.tsv	value	yes	re:^([A-Z][A-Z0-9_]*|missing|unknown)$	What a match means: an enum key or value name of the slot's range (checked against BDC-HM), or missing (writes no row, see P-MISSING-LABEL) or unknown (the slot's unknown value, see P-MISSING-UNKNOWN).
+Answer Words.tsv	words	yes	re:^[^|\t]+(\|[^|\t]+)*$	| -separated words or phrases, lower case, matched as whole words in any case. Restates the words the cited rule names; never names a cohort.
+Answer Words.tsv	rule_id	yes	re:^(P-[A-Z0-9_]{2,}(-[A-Z0-9_]+)*|(CND|DRG|PRC|MO|DEM|PER|SDOH)-[A-Za-z0-9_.]+(-[A-Za-z0-9_:]+)*)$	The Rules.tsv rule the words belong to; must resolve. Precedence between rows (for example missing before unknown) is stated in that rule, not here.
+Cohort Tables.tsv	cohort	yes	ARIC|CARDIA|CHS|COPDGene|FHS|HCHS_SOL|JHS|LTRC|MESA|SPIROMICS|WHI	Cohort the table belongs to.
+Cohort Tables.tsv	dbgap_version	yes	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version the table accession is read from (a table can change between releases).
+Cohort Tables.tsv	table	yes	re:^pht[0-9]{6}(\.v[0-9]+)?$	dbGaP table accession (pht), with its version when known.
+Cohort Tables.tsv	collection	no	questionnaire|interview|informant_interview|study_measurement|study_derived|events_committee|event_review|hospital_abstraction|discharge_codes|death_record|medication_inventory	How the table's data were collected, read from its dbGaP description and documents: the fact the provenance rules (P-PROVENANCE) start from. Blank = not yet recorded.
+Cohort Tables.tsv	row_grain	no	participant|visit|event|contact|relative|medication|sample	What one row of the table is: participant = one row per participant; visit = one per participant and visit; event = one per event or hospitalisation; contact = one per follow-up contact; relative = one per relative; medication = one per medication; sample = one per specimen or sample (a sample table names no visit of its own). Blank = not yet recorded.
+Cohort Tables.tsv	visit_home	no	table|row|none	Where a record's visit comes from (see P-VISITS): table = every row belongs to the visit in visit_label; row = each row's visit is read from visit_key_var (a long table, or one visit per contact or event); none = the table has no visit (a cohort-level table). Blank = not yet recorded.
+Cohort Tables.tsv	visit_key_var	if visit_home=row	re:^[^;\s]+$	The variable that identifies each row's visit, contact or event; set only when visit_home is row.
+Cohort Tables.tsv	visit_label	no		The Cohort Visits.tsv visit_label (same cohort) the table's rows belong to, or the label every per-row visit of the table carries. Must resolve in Cohort Visits.tsv. Blank when the table has no visit.
+Cohort Tables.tsv	body_position	no	re:^[A-Z][A-Z0-9_]*$	BodyPositionEnum key the table's name or description states for all its measurements (see MO-body_position). Blank = none stated.
+Cohort Tables.tsv	age_variable	no	re:^[^;\s]+$	The variable holding the participant's age at the table's visit or row (units and conversion: P-AGE and its Cohort Rules rows). Blank = none or not yet recorded.
+Cohort Tables.tsv	age_offset_variable	no	re:^[^;\s]+$	The variable holding the day count from the cohort's reference date to the row's visit, event or contact (see P-AGE-DAYS). Blank = none or not yet recorded.
+Cohort Tables.tsv	fasting_hours_variable	no	re:^[^;\s]+$	The variable holding hours or minutes fasted before the table's blood draw (see MO-context-FASTING-2). Blank = none or not yet recorded.
+Cohort Tables.tsv	from_production	no	re:^[a-z_]+( [a-z_]+)*$	Space-separated names of this row's own columns whose value was copied from production specs with no dbGaP basis stated in source. Blank = every value rests on dbGaP, a document or a guide rule. A blind run withholds the listed cells; each name must be a column of this file that holds a value in the row.
+Cohort Tables.tsv	source	no		Where the row's facts were read (dbGaP description, document).
+Cohort Visits.tsv	cohort	yes	ARIC|CARDIA|CHS|COPDGene|FHS|HCHS_SOL|JHS|LTRC|MESA|SPIROMICS|WHI	Cohort the visit belongs to.
+Cohort Visits.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version, set only when the visit's home_table or wording depends on a version. Blank = every version.
+Cohort Visits.tsv	visit_label	yes		The visit's name as written to the Visit record: '<COHORT> EXAM <N>' for a new study, the production label for a cohort already in production (see P-VISITS-LABEL). Unique within cohort and dbgap_version.
+Cohort Visits.tsv	ordinal	no	re:^[1-9][0-9]*$	Chronological order of the cohort's study visits, 1 first. Blank for a visit that is not a scheduled exam (an event, contact or record).
+Cohort Visits.tsv	visit_category	no	re:^[A-Z][A-Z0-9_]*$	VisitCategoryEnum key for the visit (checked against BDC-HM; see P-VISITS-CATEGORY). Blank = not yet recorded.
+Cohort Visits.tsv	home_table	no	re:^pht[0-9]{6}(\.v[0-9]+)?$	dbGaP table (pht) whose rows define the visit: who attended and the age at the visit. Blank = not yet recorded.
+Cohort Visits.tsv	dbgap_wording	no		dbGaP's own name for the visit (for example 'Visit 1', 'Year 0'), recorded beside visit_label.
+Cohort Visits.tsv	from_production	no	re:^[a-z_]+( [a-z_]+)*$	Space-separated names of this row's own columns whose value was copied from production specs with no dbGaP basis stated in source. Blank = every value rests on dbGaP, a document or a guide rule. A blind run withholds the listed cells; each name must be a column of this file that holds a value in the row.
+Cohort Visits.tsv	source	no		Where the row's facts were read (dbGaP description, document).
