@@ -1,12 +1,13 @@
 class	slot	applies_to	match	answer	value	words	rule_id
-*	*	*	label		missing	missing|not applicable|not asked|skipped|omitted|not ascertained|not available|not reported|not recorded	P-MISSING-LABEL
-*	*	*	label		unknown	don't know|refused|unknown|not answered|no answer|no response	P-MISSING-LABEL
+*	*	*	label		missing	missing|not applicable|not asked|skipped|omitted|not ascertained|not available|not reported|not recorded|nr|n/a|not assessed|not measured	P-MISSING-LABEL
+*	*	*	label		unknown	don't know|refused|unknown|not answered|no answer|no response|not sure|unsure|dk|refuse|do not remember	P-MISSING-LABEL
 Procedure	procedure_status	*	label		UNKNOWN	unknown|uncertain|refused	PRC-procedure_status-UNKNOWN
 Demography	race	race	label		BLACK_OR_AFRICAN_AMERICAN	negro|colored	DEM-race-4
 Demography	race	race	label		WHITE	caucasian|european	DEM-race-4
 Demography	race	race	label		ASIAN	chinese american|oriental|asian indian|chinese|filipino|japanese|korean|vietnamese	DEM-race-4
-Demography	race	race	label		NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	native hawaiian|guamanian or chamorro|samoan	DEM-race-4
-Demography	race	race	label		ASIAN	asian/pacific islander	DEM-race-5
+Demography	race	race	label		NATIVE_HAWAIIAN_OR_OTHER_PACIFIC_ISLANDER	native hawaiian|guamanian or chamorro|samoan|pacific islander	DEM-race-4
+Demography	race	race	label		AMERICAN_INDIAN_OR_ALASKA_NATIVE	native american|alaskan native	DEM-race-4
+Demography	race	race	label		ASIAN	asian/pacific islander|asian or pacific islander	DEM-race-5
 Demography	race	race	label		MORE_THAN_ONE_RACE	more than one race|multi-race|mixed	DEM-race-MORE_THAN_ONE_RACE
 Demography	race	race	label		UNKNOWN	unknown|refused|prefer not to answer	DEM-race-UNKNOWN
 Demography	ethnicity	ethnicity	label		NOT_HISPANIC_OR_LATINO	not hispanic|not of hispanic origin	DEM-ethnicity-2
@@ -28,6 +29,6 @@ MeasurementObservation	body_position	*	wording		SITTING_POSITION	seated|sitting	
 MeasurementObservation	body_position	*	wording		ORTHOSTATIC_BODY_POSITION	standing	MO-body_position
 MeasurementObservation	body_position	*	wording		SUPINE_BODY_POSITION	supine|lying	MO-body_position
 MeasurementObservation	qualifier	*	wording		FIRST_MEASUREMENT	first reading	MO-qualifier-5
-MeasurementObservation	value_enum	cigarette_smoking_status	label		CURRENT_SMOKER	current smoker	MO-value_enum-CURRENT_SMOKER
-MeasurementObservation	value_enum	cigarette_smoking_status	label		FORMER_SMOKER	former|ex-smoker|quit	MO-value_enum-FORMER_SMOKER
-MeasurementObservation	value_enum	cigarette_smoking_status	label		NEVER_SMOKED	never smoker	MO-value_enum-NEVER_SMOKED
+MeasurementObservation	value_enum	cigarette_smoking_status	label		CURRENT_SMOKER	current smoker|current	MO-value_enum-CURRENT_SMOKER
+MeasurementObservation	value_enum	cigarette_smoking_status	label		FORMER_SMOKER	former|ex-smoker|quit|past smoker	MO-value_enum-FORMER_SMOKER
+MeasurementObservation	value_enum	cigarette_smoking_status	label		NEVER_SMOKED	never smoker|never	MO-value_enum-NEVER_SMOKED
