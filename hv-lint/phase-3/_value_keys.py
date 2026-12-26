@@ -11,11 +11,16 @@ A key resolves, in this order, to
 1. the label of the code it equals;
 2. the declared label it equals (whitespace collapsed), read with that label's code;
 3. the declared label it spells after its code (``_labels.strip_code_prefix``: "2. No",
-   "2 = No" for code 2 = "No");
-4. its own text (``own_text``). A declared code whose label is empty also resolves here, keeping
-   its code: the data dictionary does not say what it means. When the variable's observed
-   values are known and the key is not one of them, it resolves to nothing: no row carries it,
-   so it has no meaning to judge.
+   "2 = No" for code 2 = "No"). A key numbered ``"<code>. <text>"``, ``"<code>) <text>"``,
+   ``"<code> = <text>"`` or ``"<code>: <text>"`` with a declared code is judged against that
+   code's label (``numbered_agrees``): a spelling of it ("1. yes", "2. Doctor's office" for
+   "Doctor office") resolves to the code, and text that contradicts it ("1. No" for 1 = "Yes",
+   or any text after a code declared with an empty label) resolves to no code, as ``via``
+   "contradiction" with no answer kind. The prefix alone never decides what the key means;
+4. its own text (``own_text``). A declared code whose label is empty, written alone ("9"), also
+   resolves here, keeping its code: the data dictionary does not say what it means. When the
+   variable's observed values are known and the key is not one of them, it resolves to nothing:
+   no row carries it, so it has no meaning to judge.
 
 "Status slot" is decided from the slot's range, not its name (``STATUS_SLOTS``).
 """
@@ -29,6 +34,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import _labels  # noqa: E402
+
+# A value numbered with its code: "1. Yes", "2) No", "1 = Yes", "2: No". The separator must be
+# followed by whitespace, so a decimal ("1.5") or a time ("1:30") is never read as a code and its
+# label, and "-" is no separator, so neither is a range ("1-2 times"). The AI pipeline reads
+# published values with the same pattern (``answer_publication.numbered_answer``): change both.
+_NUMBERED_RE = re.compile(r"^\s*(\w+)\s*[.):=]\s+(\S.*)$", re.DOTALL)
+# English negative contractions, so "Don't know", "Dont know" and "Do not know" compare equal.
+_CONTRACTION_RE = re.compile(
+    r"\b(do|does|did|is|are|was|were|has|have|had|could|would|should)n'?t\b")
+# Words too common to show that two labels say the same thing.
+_FUNCTION_WORDS = frozenset({"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "per",
+                             "the", "to", "with"})
+#: ``KeyLabel.via`` for a numbered key whose text contradicts its code's label.
+CONTRADICTION = "contradiction"
 
 # The leading token a value may echo as its code ("3" in "3. Other"). It only proposes the
 # code; ``_labels.strip_code_prefix`` decides whether a separator follows it and strips it.
@@ -53,20 +72,58 @@ def _norm(text) -> str:
 class KeyLabel:
     """A resolved key: the declared ``code`` it names ("" when it names none), the ``label`` it is
     read as, and ``via``, which of the four steps resolved it: "code", "label", "prefix" or
-    "text"."""
+    "text", or ``CONTRADICTION`` for a numbered key whose text contradicts the label of the code
+    it is numbered with (``contradicts``)."""
     code: str
     label: str
     via: str
+    contradicts: str = ""
 
     @property
     def documented(self) -> bool:
         """True when the data dictionary says what the key means: steps 1-3, with a label."""
-        return self.via != "text" and bool(self.label)
+        return self.via not in ("text", CONTRADICTION) and bool(self.label)
 
     @property
     def kind(self) -> str | None:
-        """``_labels.classify`` of the label the key is read as."""
+        """``_labels.classify`` of the label the key is read as. None for a contradiction: the
+        code says one answer and the text another, and neither is the key's meaning."""
+        if self.via == CONTRADICTION:
+            return None
         return _labels.classify(self.label, self.code)
+
+
+def label_form(label) -> str:
+    """A label as two spellings of one answer compare: case-folded, curly quotes made straight,
+    negative contractions expanded ("can't" and "can not" both read "cannot"), and every run of
+    non-alphanumerics one space."""
+    text = str(label).casefold().replace("\u2019", "'")
+    text = _CONTRACTION_RE.sub(r"\1 not", text)
+    text = re.sub(r"\bcan'?t\b|\bcan not\b", "cannot", text)
+    return " ".join(re.sub(r"[^0-9a-z]+", " ", text).split())
+
+
+def _content_words(text) -> frozenset[str]:
+    words = label_form(text).split()
+    return frozenset(w for w in words if w not in _FUNCTION_WORDS) or frozenset(words)
+
+
+def numbered_agrees(text: str, code: str, declared: dict) -> bool:
+    """Whether ``text``, written after ``code`` in a numbered key, is ``code``'s label.
+
+    It is not when it is another code's label, or shares no word but function words with its own
+    code's label ("No" after code 1 = "Yes"; JHS SSFB19I publishes "1. Double vision" for 1 =
+    "Yes"). A code declared with an empty label agrees with no text: the key says what the data
+    dictionary does not. A spelling difference that keeps a content word ("Doctor's office" for
+    "Doctor office") still agrees."""
+    own, said = label_form(declared[code]), label_form(text)
+    if not own:
+        return False
+    if said == own:
+        return True
+    if any(label_form(lbl) == said for c, lbl in declared.items() if c != code and lbl):
+        return False
+    return bool(_content_words(text) & _content_words(declared[code]))
 
 
 def _echoes_a_code(token: str, declared: dict | None) -> bool:
@@ -108,6 +165,12 @@ def resolve_key(key, declared: dict | None, observed: dict | None = None) -> Key
     for code, label in declared.items():
         if label and _norm(label) == norm_key:
             return KeyLabel(code, label, "label")
+    numbered = _NUMBERED_RE.match(key)
+    if numbered and numbered.group(1) in declared:
+        code, text = numbered.group(1), numbered.group(2)
+        if numbered_agrees(text, code, declared):
+            return KeyLabel(code, declared[code], "prefix")
+        return KeyLabel("", own_text(key, declared), CONTRADICTION, contradicts=code)
     for code, label in declared.items():
         stripped = _labels.strip_code_prefix(key, code)
         if label and stripped != norm_key and stripped == _norm(label):

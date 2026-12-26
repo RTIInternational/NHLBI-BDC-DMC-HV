@@ -991,6 +991,12 @@ def check_phantom_codes(
     variable whose only declared codes are non-answers (a sentinel such as '.') and whose
     var_report counts non-null rows (``nonnull``) but no coded value is uncoded: its values are
     free text or numbers the codes do not describe, so its keys cannot be checked (one INFO).
+
+    Whatever the counts: a key numbered with a declared code whose text contradicts that code's
+    label ("1. No" or "1 = No" for 1 = "Yes", or any text after a code declared with an empty
+    label; ``_value_keys.resolve_key`` via ``CONTRADICTION``) is an ERROR.
+    The code and the text name different answers, so neither may be trusted until a person rules
+    which one the rows mean.
     """
     findings: list[Finding] = []
     for site, pf, vm in _vm_slots(block):
@@ -1003,6 +1009,22 @@ def check_phantom_codes(
         if observed is not None:
             named |= _documented_observed(declared, observed)
         where = f"value_mappings on {cls_name}.{slot_name} ({pf}{', ' + detail.name if detail else ''})"
+
+        contradicted = set()
+        for key in keys:
+            res = _value_keys.resolve_key(key, declared)
+            if res is not None and res.via == _value_keys.CONTRADICTION:
+                contradicted.add(key)
+                label = str(declared[res.contradicts] or "")
+                says = (f"says code '{res.contradicts}' is '{label}', and the key's text names "
+                        f"another answer" if label else
+                        f"declares code '{res.contradicts}' with no label, and the key's text "
+                        f"says what the dictionary does not")
+                findings.append(Finding(
+                    rel_path, block_idx, "3.15", "ERROR",
+                    f"{where} key '{key}' contradicts its code: the data dictionary {says} -- "
+                    f"rule which one the rows mean before mapping it",
+                ))
 
         if observed is None:
             if not declared:
@@ -1017,7 +1039,7 @@ def check_phantom_codes(
                 ))
                 continue
             for key in keys:
-                if key not in named:
+                if key not in named and key not in contradicted:
                     findings.append(Finding(
                         rel_path, block_idx, "3.15", "WARNING",
                         f"{where} has key '{key}', which is not a declared code, and the "
@@ -1043,6 +1065,8 @@ def check_phantom_codes(
                 ))
                 continue
         for key in keys:
+            if key in contradicted:
+                continue
             if key in observed:
                 if declared and key not in named:
                     findings.append(Finding(

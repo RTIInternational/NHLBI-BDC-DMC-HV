@@ -340,6 +340,93 @@ def test_the_yaml_gate_fails_a_folder_it_would_not_read(tmp_path):
     assert "phs001119.v1.p1/ holds YAML but is not a study folder" in res.stdout
 
 
+def test_the_yaml_gate_validates_a_yml_file(tmp_path):
+    """linkml-map reads `*.yml` too (``_paths.spec_files``); the gate globbed `*.yaml` only, so a
+    malformed `.yml` spec passed it unread (review round 2, R2-10-28)."""
+    base = tmp_path / "priority_variables_transform"
+    good = REPO / "priority_variables_transform" / "COPDGene-ingest" / "visit.yaml"
+    (base / "COPDGene-ingest").mkdir(parents=True)
+    (base / "COPDGene-ingest" / "visit.yaml").write_bytes(good.read_bytes())
+    (base / "COPDGene-ingest" / "bad.yml").write_text(
+        yaml.safe_dump([{"class_derivations": {"Visit": {"no_such_key": 1}}}]),
+        encoding="utf-8")
+    res = _root_gate(tmp_path)
+    assert res.returncode == 1, res.stdout[-2000:]
+    assert "COPDGene-ingest/bad.yml" in res.stdout.replace("\\", "/"), res.stdout[-2000:]
+
+
+# -- the root PHV dedup check (validate_ingest_yamls.yml, check-phv-dedup) -------------------------
+#
+# It reads the files linkml-map translates (``_paths.spec_files``) and compares a PHV only within
+# its study folder (``_paths.cohort_of_path``): a study folder is one dbGaP release, so a cohort's
+# v8 folder beside its v9 accession folder shares PHVs by design (review round 2, R2-10-28).
+
+def _bp(phv: str, concept: str) -> dict:
+    quantity = {"Quantity": {"slot_derivations": {"value_decimal": {"populated_from": phv},
+                                                  "unit": {"value": "mm[Hg]"}}}}
+    return {"class_derivations": {"MeasurementObservation": {
+        "populated_from": "pht000001",
+        "slot_derivations": {"observation_type": {"value": concept},
+                             "value_quantity": {"class_derivations": [quantity]}}}}}
+
+
+def _root_dedup(tmp_path: Path, files: dict[str, list]) -> subprocess.CompletedProcess:
+    base = tmp_path / "priority_variables_transform"
+    for rel, blocks in files.items():
+        (base / rel).parent.mkdir(parents=True, exist_ok=True)
+        (base / rel).write_text(yaml.safe_dump(blocks), encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "HV_ROOT"}
+    return subprocess.run([sys.executable, str(REPO / "check_phv_dedup.py")], cwd=tmp_path,
+                          capture_output=True, text=True, env=env)
+
+
+SYS, DIA = "OMOP:4152194", "OMOP:4154790"
+
+
+def test_root_dedup_does_not_compare_two_releases(tmp_path):
+    """The same PHV in `ARIC-ingest/` (v8) and `phs000280.v9/` is two releases, not a duplicate."""
+    res = _root_dedup(tmp_path, {"ARIC-ingest/bp.yaml": [_bp("phv00000001", SYS)],
+                                 "phs000280.v9/bp.yaml": [_bp("phv00000001", DIA)]})
+    assert res.returncode == 0, res.stdout
+    assert "No duplicates found" in res.stdout and "in 2 study folders" in res.stdout
+
+
+def test_root_dedup_still_fails_within_one_release(tmp_path):
+    res = _root_dedup(tmp_path, {"phs000280.v9/a.yaml": [_bp("phv00000001", SYS)],
+                                 "phs000280.v9/b.yaml": [_bp("phv00000001", DIA)],
+                                 "ARIC-ingest/bp.yaml": [_bp("phv00000001", SYS)]})
+    assert res.returncode == 1, res.stdout
+    assert "phv00000001 mapped to 2 concepts in phs000280.v9" in res.stdout
+    assert "ARIC-ingest/bp.yaml" not in res.stdout
+
+
+@pytest.mark.parametrize("name", ["_x.yaml", "x.yml"])
+def test_root_dedup_reads_every_file_linkml_map_translates(tmp_path, name):
+    """A `_` file carrying derivations and a `.yml` file are translated, so their PHVs count."""
+    res = _root_dedup(tmp_path, {"ARIC-ingest/a.yaml": [_bp("phv00000001", SYS)],
+                                 f"ARIC-ingest/{name}": [_bp("phv00000001", DIA)]})
+    assert res.returncode == 1, res.stdout
+    assert f"ARIC-ingest/{name}" in res.stdout.replace("\\", "/"), res.stdout
+
+
+def test_root_dedup_reads_a_nested_folder_as_its_outer_study(tmp_path):
+    """`ARIC-ingest/phs001119.v1/` is translated with ARIC (the outermost study folder)."""
+    res = _root_dedup(tmp_path, {"ARIC-ingest/a.yaml": [_bp("phv00000001", SYS)],
+                                 "ARIC-ingest/phs001119.v1/b.yaml": [_bp("phv00000001", DIA)]})
+    assert res.returncode == 1, res.stdout
+    assert "phv00000001 mapped to 2 concepts in ARIC" in res.stdout
+
+
+def test_root_dedup_skips_a_settings_only_file(tmp_path):
+    """`_ids.yaml` carries no derivations: not a spec, not read for PHVs (control)."""
+    base = tmp_path / "priority_variables_transform" / "ARIC-ingest"
+    base.mkdir(parents=True)
+    (base / "_ids.yaml").write_text("mint_ids: true\n", encoding="utf-8")
+    res = _root_dedup(tmp_path, {"ARIC-ingest/a.yaml": [_bp("phv00000001", SYS)]})
+    assert res.returncode == 0, res.stdout
+    assert "across 1 files" in res.stdout
+
+
 # -- a study folder named like a study folder, inside one (review round 2, R2-10-21) -------------
 #
 # dm-bip hands linkml-map the folder directly under priority_variables_transform/ and linkml-map
