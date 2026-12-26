@@ -36,8 +36,12 @@ ERROR_CHECKS = {
             "cohort/dbgap_version/visit_label appears twice",
     "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
     "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to, a Cohort "
-             "Tables visit_label that is not a Cohort Visits visit_label of the same cohort, and a Cohort Tables or "
-             "Visits from_production name that is not a column of its file or names a blank cell)",
+             "Tables visit_label that is not a Cohort Visits visit_label of the same cohort and dbGaP release, a "
+             "Cohort Visits home_table that is not a Cohort Tables table of the same cohort and release, and a Cohort "
+             "Tables or Visits from_production name that is not a column of its file or names a blank cell)",
+    "E-RELEASE": "two Cohort Tables or two Cohort Visits rows of one cohort apply to one effective key for a dbGaP "
+                 "release: a blank-dbgap_version row and a version-specific row with the same visit_label, or one "
+                 "table spelled two ways (pht000002 and pht000002.v1)",
     "E-DEFAULT": "a concept has more than one observation_type code with is_default=yes",
     "E-DUPCODE": "a code appears in more than one place (Concepts curie or Codes), or a Codes row is repeated",
     "E-OUTPUT": "one output_file holds concepts of more than one class",
@@ -305,6 +309,77 @@ def canonical_curie(curie: str, prefixes: dict[str, dict]) -> str:
     return f"{spelling}:{local}" if spelling else curie
 
 
+def table_base(accession: str) -> str:
+    """A table's effective key: its pht accession without the .vN suffix (pht000002.v1 -> pht000002)."""
+    return accession.split(".", 1)[0]
+
+
+def same_table(a: str, b: str) -> bool:
+    """One table: the same pht, and the same version when both spellings state one."""
+    return table_base(a) == table_base(b) and ("." not in a or "." not in b or a == b)
+
+
+COHORT_KEYS = {"Cohort Visits.tsv": lambda row: row["visit_label"], "Cohort Tables.tsv": lambda row: table_base(row["table"])}
+
+
+def applying(rows: list[tuple[str, dict]], release: str) -> list[tuple[str, dict]]:
+    """The rows a reader of `release` loads: those scoped to it and those with a blank dbgap_version."""
+    return [(w, r) for w, r in rows if r["dbgap_version"] in ("", release)]
+
+
+def check_releases(rep: Report, tables: dict) -> None:
+    """Cohort Tables / Cohort Visits keys and references, per effective dbGaP release.
+
+    A row with a blank dbgap_version applies to every release of its cohort; a row with one applies to that
+    release only. A reader loads the rows applying to one release, so two of them with one effective key
+    (visit_label; table without its .vN suffix) make the guide say two things about one visit or table, and a
+    reference must resolve among the rows of the same release. The releases checked are the dbgap_version values
+    the cohort's rows name. Exact-key repeats are E-ID, not repeated here.
+    """
+    by_cohort: dict[str, dict[str, list[tuple[str, dict]]]] = defaultdict(lambda: defaultdict(list))
+    for fname in COHORT_KEYS:
+        for where, row in tables.get(fname, []):
+            by_cohort[row["cohort"]][fname].append((where, row))
+    reported: set[tuple[str, str]] = set()
+    for cohort, files in sorted(by_cohort.items()):
+        visits, tabs = files["Cohort Visits.tsv"], files["Cohort Tables.tsv"]
+        releases = sorted({r["dbgap_version"] for _, r in visits + tabs if r["dbgap_version"]})
+        for release in releases:
+            for fname, key in COHORT_KEYS.items():
+                first: dict[str, tuple[str, dict]] = {}
+                for where, row in applying(files[fname], release):
+                    k = key(row)
+                    if k not in first:
+                        first[k] = (where, row)
+                        continue
+                    at, other = first[k]
+                    exact = (other["dbgap_version"], other.get("table")) == (row["dbgap_version"], row.get("table"))
+                    if exact or (at, where) in reported:
+                        continue
+                    reported.add((at, where))
+                    what = f"visit_label {k!r}" if fname == "Cohort Visits.tsv" else \
+                        f"table {row['table']!r} and {other['table']!r}"
+                    rep.error("E-RELEASE", where, f"{what}: two {cohort} rows apply for {release} (this row, "
+                              f"dbgap_version {row['dbgap_version'] or 'blank'}, and {at}, dbgap_version "
+                              f"{other['dbgap_version'] or 'blank'}); keep one row per release")
+        # A blank-dbgap_version row is checked against every release its cohort names (dbgap_version is required
+        # in Cohort Tables, so there only a malformed row is blank).
+        for where, row in tabs:
+            label = row["visit_label"]
+            for release in [row["dbgap_version"]] if row["dbgap_version"] else releases:
+                if label and label not in {r["visit_label"] for _, r in applying(visits, release)}:
+                    elsewhere = sorted({r["dbgap_version"] for _, r in visits if r["visit_label"] == label})
+                    hint = f" (it is one only for {', '.join(elsewhere)})" if elsewhere else ""
+                    rep.error("E-REF", where, f"visit_label {label!r} is not a Cohort Visits.tsv visit_label of "
+                              f"{cohort} for {release}{hint}")
+        for where, row in visits:
+            home = row["home_table"]
+            for release in [row["dbgap_version"]] if row["dbgap_version"] else releases:
+                if home and not any(same_table(home, r["table"]) for _, r in applying(tabs, release)):
+                    rep.error("E-REF", where, f"home_table {home!r} is not a Cohort Tables.tsv table of {cohort} for "
+                              f"{release}")
+
+
 def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str],
                      prefixes: dict[str, dict]) -> dict[str, tuple]:
     concepts: dict[str, tuple] = {}  # concept_id -> (class, where, row)
@@ -338,11 +413,7 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
         if key in seen_visits:
             rep.error("E-ID", where, f"cohort/dbgap_version/visit_label {'/'.join(key)} already used at {seen_visits[key]}")
         seen_visits.setdefault(key, where)
-    visit_labels = {(cohort, label) for cohort, _, label in seen_visits}
-    for where, row in tables.get("Cohort Tables.tsv", []):
-        if row["visit_label"] and (row["cohort"], row["visit_label"]) not in visit_labels:
-            rep.error("E-REF", where, f"visit_label {row['visit_label']!r} is not a Cohort Visits.tsv visit_label of "
-                      f"{row['cohort']}")
+    check_releases(rep, tables)
     # from_production names cells of its own row; a blind run withholds exactly those, so a misspelt name would
     # leave a production value loaded as if dbGaP said it.
     for fname in ("Cohort Tables.tsv", "Cohort Visits.tsv"):

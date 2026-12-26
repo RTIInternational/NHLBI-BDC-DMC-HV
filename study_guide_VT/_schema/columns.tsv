@@ -150,7 +150,7 @@ Cohort Visits.tsv	dbgap_version	no	re:^phs[0-9]{6}\.v[0-9]+$	dbGaP study version
 Cohort Visits.tsv	visit_label	yes		The visit's name as written to the Visit record: '<COHORT> EXAM <N>' for a new study, the production label for a cohort already in production (see P-VISITS-LABEL). Unique within cohort and dbgap_version.
 Cohort Visits.tsv	ordinal	no	re:^[1-9][0-9]*$	Chronological order of the cohort's study visits, 1 first. Blank for a visit that is not a scheduled exam (an event, contact or record).
 Cohort Visits.tsv	visit_category	no	re:^[A-Z][A-Z0-9_]*$	VisitCategoryEnum key for the visit (checked against BDC-HM; see P-VISITS-CATEGORY). Blank = not yet recorded.
-Cohort Visits.tsv	home_table	no	re:^pht[0-9]{6}(\.v[0-9]+)?$	dbGaP table (pht) whose rows define the visit: who attended and the age at the visit. Blank = not yet recorded.
+Cohort Visits.tsv	home_table	no	re:^pht[0-9]{6}(\.v[0-9]+)?$	dbGaP table (pht) whose rows define the visit: who attended and the age at the visit. Must be a Cohort Tables table of the same cohort and release. Blank = not yet recorded.
 Cohort Visits.tsv	dbgap_wording	no		dbGaP's own name for the visit (for example 'Visit 1', 'Year 0'), recorded beside visit_label.
 Cohort Visits.tsv	from_production	no	re:^[a-z_]+( [a-z_]+)*$	Space-separated names of this row's own columns whose value was copied from production specs with no dbGaP basis stated in source. Blank = every value rests on dbGaP, a document or a guide rule. A blind run withholds the listed cells; each name must be a column of this file that holds a value in the row.
 Cohort Visits.tsv	source	no		Where the row's facts were read (dbGaP description, document).

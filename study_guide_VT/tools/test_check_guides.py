@@ -6,6 +6,8 @@ fixtures/valid/ is a complete, minimal guide directory. Each fixtures/e_*/ is an
 files it holds replace valid/'s, `DELETE` lists files to remove, `ARGS` adds checker arguments,
 `baseline_ids.txt` is passed as --baseline-ids, and `EXPECT` names the one ERROR code the overlay
 must produce -- and no other, so a fixture also proves the check does not misfire elsewhere.
+Each fixtures/ok_*/ is an overlay of the same kind that must pass with no ERROR: a valid shape a check
+must not reject.
 All fixtures run against fixtures/bdchm-mini.yaml and the real _schema/, offline.
 """
 from __future__ import annotations
@@ -27,6 +29,7 @@ FIXTURES = TOOLS / "fixtures"
 SCHEMA = TOOLS.parent / "_schema"
 MINI = FIXTURES / "bdchm-mini.yaml"
 BROKEN = sorted(p for p in FIXTURES.glob("e_*") if p.is_dir())
+PASSING = sorted(p for p in FIXTURES.glob("ok_*") if p.is_dir())
 # REPLACE: one edit per line, "<file relative to the guide> ==> <old text> ==> <new text>" (tabs allowed in
 # the texts), applied after the copy. A fixture that needs one changed cell of a large file (the schema)
 # edits it instead of copying it, so it cannot go stale when the rest of that file changes.
@@ -97,6 +100,13 @@ def test_broken_fixture_fires_exactly_its_check(fixture, tmp_path, capsys):
     rc, out = run(args, capsys)
     assert rc == 1, out
     assert codes(out, "ERROR") == {expected}, out
+
+
+@pytest.mark.parametrize("fixture", PASSING, ids=[p.name for p in PASSING])
+def test_passing_fixture_has_no_error(fixture, tmp_path, capsys):
+    _, args = make_guide(tmp_path, fixture)
+    rc, out = run(args, capsys)
+    assert rc == 0 and codes(out, "ERROR") == set(), out
 
 
 def test_every_error_check_has_a_fixture():
@@ -448,3 +458,49 @@ def test_duplicate_slot_example_key_is_an_error(tmp_path, capsys):
     p.write_text("\n".join(lines + [lines[1]]) + "\n")
     rc, out = run(args, capsys)
     assert rc == 1 and "E-ID Slot Examples.tsv:3" in out, out
+
+
+def test_release_duplicate_names_both_rows_and_their_versions(tmp_path, capsys):
+    _, args = make_guide(tmp_path, FIXTURES / "e_release_visit_blank_and_version")
+    _, out = run(args, capsys)
+    lines = [ln for ln in out.splitlines() if ln.startswith("ERROR ")]
+    assert len(lines) == 1, out
+    assert ("E-RELEASE Cohort Visits.tsv:3" in lines[0] and "Cohort Visits.tsv:2" in lines[0]
+            and "phs000280.v8" in lines[0] and "blank" in lines[0]), lines
+
+
+def test_exact_repeat_is_e_id_only_not_also_e_release(tmp_path, capsys):
+    """Two rows with one cohort/dbgap_version/table are E-ID; E-RELEASE is for keys that differ only in spelling."""
+    _, args = make_guide(tmp_path, FIXTURES / "e_release_table_spelling")
+    guide = tmp_path / "guide"
+    p = guide / "Cohort Tables.tsv"
+    p.write_text(p.read_text().replace("\tpht000001\t", "\tpht000001.v1\t"))
+    rc, out = run(args, capsys)
+    assert rc == 1 and codes(out, "ERROR") == {"E-ID"}, out
+
+
+def test_table_versions_that_differ_in_one_release_are_e_release(tmp_path, capsys):
+    _, args = make_guide(tmp_path, FIXTURES / "e_release_table_spelling")
+    p = tmp_path / "guide" / "Cohort Tables.tsv"
+    p.write_text(p.read_text().replace("\tpht000001\t", "\tpht000001.v2\t"))
+    rc, out = run(args, capsys)
+    assert rc == 1 and codes(out, "ERROR") == {"E-RELEASE"}, out
+
+
+def test_visit_reference_to_another_release_says_where_it_holds(tmp_path, capsys):
+    _, args = make_guide(tmp_path, FIXTURES / "e_ref_cohort_tables_visit_release")
+    _, out = run(args, capsys)
+    line = next(ln for ln in out.splitlines() if "E-REF" in ln)
+    assert "Cohort Tables.tsv:3" in line and "for phs000280.v9" in line and "only for phs000280.v8" in line, line
+
+
+def test_versioned_home_table_must_match_the_release_version(tmp_path, capsys):
+    """home_table pht000001.v2 does not resolve to a release whose table is pht000001.v1; an unversioned one does."""
+    guide, args = make_guide(tmp_path)
+    p = guide / "Cohort Visits.tsv"
+    p.write_text(p.read_text().replace("\tpht000001.v1\t", "\tpht000001.v2\t"))
+    rc, out = run(args, capsys)
+    assert rc == 1 and codes(out, "ERROR") == {"E-REF"} and "home_table" in out, out
+    p.write_text(p.read_text().replace("\tpht000001.v2\t", "\tpht000001\t"))
+    rc, out = run(args, capsys)
+    assert rc == 0, out
