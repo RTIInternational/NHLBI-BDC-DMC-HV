@@ -122,6 +122,9 @@ jobs:
           # Study folders whose specs changed, as tokens: `ARIC-ingest/` -> ARIC,
           # `phs001119.v1/` -> phs001119.v1, by the recogniser every phase uses
           # (hv-lint/_paths.py study_token). A path in a folder of neither form yields `all`.
+          # A changed study folder that selects no YAML file, or a changed YAML file its token
+          # does not select, fails this step (changed_cohorts.py exits 1 and `bash -e` stops
+          # here): the narrowed run would check nothing of the change and report clean.
           SPECS=$(git diff --no-renames --name-only "$BASE" HEAD -- \
             priority_variables_transform/ \
             | python hv-lint/changed_cohorts.py)

@@ -194,9 +194,9 @@ def cohort_relative(path) -> str | None:
     """``.../FHS-ingest/afib.yaml`` -> ``FHS-ingest/afib.yaml``;
     ``.../MESA-ingest`` -> ``MESA-ingest/``; ``.../phs001119.v1/x.yaml`` -> ``phs001119.v1/x.yaml``.
 
-    The cohort is the innermost study folder (``_paths.cohort_of_path``), so a checkout that
-    lives under a directory named like one keeps the same fingerprints. ``path`` may be the study
-    folder itself.
+    The cohort is the study folder ``_paths.cohort_of_path`` names -- the outermost one below
+    ``priority_variables_transform/`` -- so a checkout that lives under a directory named like one
+    keeps the same fingerprints. ``path`` may be the study folder itself.
     """
     text = str(path).replace("\\", "/").rstrip("/")
     if not text:
@@ -205,7 +205,12 @@ def cohort_relative(path) -> str | None:
     if cohort is None:
         return None
     parts = text.split("/")
-    i = max(j for j, part in enumerate(parts) if part == _paths.study_dir_name(cohort))
+    name = _paths.study_dir_name(cohort)
+    if _paths.TRANSFORM_DIR_NAME in parts:
+        start = len(parts) - parts[::-1].index(_paths.TRANSFORM_DIR_NAME)
+        i = min(j for j in range(start, len(parts)) if parts[j] == name)
+    else:
+        i = max(j for j, part in enumerate(parts) if part == name)
     return f"{parts[i]}/{'/'.join(parts[i + 1:])}"
 
 

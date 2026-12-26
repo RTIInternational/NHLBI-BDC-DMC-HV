@@ -338,3 +338,120 @@ def test_the_yaml_gate_fails_a_folder_it_would_not_read(tmp_path):
     res = _root_gate(tmp_path)
     assert res.returncode == 1, res.stdout[-2000:]
     assert "phs001119.v1.p1/ holds YAML but is not a study folder" in res.stdout
+
+
+# -- a study folder named like a study folder, inside one (review round 2, R2-10-21) -------------
+#
+# dm-bip hands linkml-map the folder directly under priority_variables_transform/ and linkml-map
+# reads it recursively, and CI's Detect step narrows by that same folder. A file's cohort is
+# therefore its OUTERMOST study folder; reading the innermost one made `--cohort ARIC` select none
+# of `ARIC-ingest/phs001119.v1/bmi.yaml` while CI narrowed the run to ARIC.
+
+def _nested(tmp_path: Path) -> Path:
+    base = _tree(tmp_path / "hv", "ARIC-ingest")
+    (base / "ARIC-ingest" / "phs001119.v1").mkdir()
+    (base / "ARIC-ingest" / "phs001119.v1" / "bmi.yaml").write_text("[]\n", encoding="utf-8")
+    return base
+
+
+def test_a_nested_study_named_folder_belongs_to_the_outer_study(tmp_path):
+    base = _nested(tmp_path)
+    nested = base / "ARIC-ingest" / "phs001119.v1" / "bmi.yaml"
+    assert _paths.cohort_of_path(nested, base) == "ARIC"
+    assert _paths.cohort_of_path(nested) == "ARIC"  # anchored at priority_variables_transform/
+    assert nested in _paths.spec_files(base, "ARIC", specs_only=False)
+    assert _paths.spec_files(base, "phs001119.v1", specs_only=False) == []
+    # the token CI selects for the change is the study whose selection holds the file
+    assert changed_cohorts.changed_cohorts(
+        ["priority_variables_transform/ARIC-ingest/phs001119.v1/bmi.yaml"]) == ["ARIC"]
+    assert changed_cohorts.unselected(
+        ["priority_variables_transform/ARIC-ingest/phs001119.v1/bmi.yaml"], base) == []
+    # and its known-issue fingerprint names the study folder it is linted under
+    assert _known_issues.cohort_relative(nested) == "ARIC-ingest/phs001119.v1/bmi.yaml"
+
+
+def test_a_checkout_under_a_study_named_directory_still_reads_the_inner_study():
+    """The outermost study folder is counted from priority_variables_transform/, never above."""
+    p = Path("/w/OUTER-ingest/hv/priority_variables_transform/MESA-ingest/sub/phs000209.v13/a.yaml")
+    assert _paths.cohort_of_path(p) == "MESA"
+    assert _known_issues.cohort_relative(p) == "MESA-ingest/sub/phs000209.v13/a.yaml"
+    # no transform component and no root: the top is unknown, the innermost folder is the reading
+    assert _paths.cohort_of_path(Path("/w/OUTER-ingest/x/MESA-ingest/a.yaml")) == "MESA"
+
+
+def _detect_failing(tmp_path: Path, hv_root: Path, changed: list[str]):
+    """The workflow's Detect step against the tree at ``hv_root``; returns (process, output)."""
+    from test_ci_coverage import _FAKE_GIT, _detect_run, _posix_bash  # noqa: PLC0415
+    bash = _posix_bash(tmp_path)
+    script = tmp_path / "detect.sh"
+    script.write_text(_FAKE_GIT + _detect_run().replace(
+        "${{ github.event.pull_request.base.sha }}", "base"), encoding="utf-8", newline="\n")
+    out = tmp_path / "github_output"
+    out.write_text("", encoding="utf-8")
+    env = dict(os.environ, GITHUB_OUTPUT=str(out), CHANGED_FILES=" ".join(changed),
+               FAIL_PATHSPEC="", RENAMED_FILES="", HV_ROOT=str(hv_root),
+               PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", ""))
+    res = subprocess.run([bash, "-e", str(script)], cwd=REPO, env=env,
+                         capture_output=True, text=True)
+    return res, out.read_text(encoding="utf-8").strip()
+
+
+def _changed_main(hv_root: Path, changed: list[str]) -> subprocess.CompletedProcess:
+    env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+    env["HV_ROOT"] = str(hv_root)
+    return subprocess.run([sys.executable, str(HVLINT / "changed_cohorts.py")],
+                          input="\n".join(changed) + "\n", env=env, capture_output=True,
+                          text=True)
+
+
+@pytest.mark.parametrize("folder", ["ARIC-ingest", "phs001119.v1"])
+def test_a_changed_study_folder_that_selects_no_yaml_fails_closed(tmp_path, folder):
+    """Both folder forms: a changed study folder with nothing to lint must not narrow the run to
+    a token that checks nothing and reports clean."""
+    base = tmp_path / "hv" / "priority_variables_transform"
+    (base / folder).mkdir(parents=True)
+    (base / folder / "README.md").write_text("notes\n", encoding="utf-8")
+    changed = [f"priority_variables_transform/{folder}/README.md"]
+    res = _changed_main(base.parent, changed)
+    assert res.returncode == 1, res.stdout
+    assert res.stdout == ""
+    assert f"priority_variables_transform/{folder}/ changed" in res.stderr
+    assert "selects no YAML" in res.stderr
+    # Control: once the folder holds a spec, the same change narrows to its token.
+    (base / folder / "bmi.yaml").write_text("[]\n", encoding="utf-8")
+    res = _changed_main(base.parent, changed)
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.split() == [_paths.study_token(folder)]
+
+
+def test_the_detect_step_fails_when_a_changed_folder_selects_nothing(tmp_path):
+    base = tmp_path / "hv" / "priority_variables_transform"
+    (base / "phs001119.v1").mkdir(parents=True)
+    (base / "phs001119.v1" / "README.md").write_text("notes\n", encoding="utf-8")
+    res, out = _detect_failing(tmp_path, base.parent,
+                               ["priority_variables_transform/phs001119.v1/README.md"])
+    assert res.returncode != 0
+    assert "priority_variables_transform/phs001119.v1/ changed" in res.stderr
+    assert "cohort=" not in out
+
+
+def test_a_changed_yaml_its_token_does_not_select_fails_closed(tmp_path, monkeypatch):
+    """The guard holds whatever the recogniser does next: a discovery that drops a changed file
+    from its study's selection fails the Detect step instead of linting the rest of the study."""
+    base = _nested(tmp_path)
+    nested = base / "ARIC-ingest" / "phs001119.v1" / "bmi.yaml"
+    real = _paths.spec_files
+    monkeypatch.setattr(_paths, "spec_files",
+                        lambda *a, **k: [f for f in real(*a, **k) if f != nested])
+    errors = changed_cohorts.unselected(
+        ["priority_variables_transform/ARIC-ingest/phs001119.v1/bmi.yaml",
+         "priority_variables_transform/ARIC-ingest/visit.yaml"], base)
+    assert errors == ["priority_variables_transform/ARIC-ingest/phs001119.v1/bmi.yaml changed, "
+                      "but --cohort ARIC does not select it, so HV-Lint would not read it"]
+
+
+def test_a_deleted_study_folder_is_left_to_the_phases(tmp_path):
+    """A folder the diff removed has no files to select; the phases fail a token with no folder."""
+    base = _tree(tmp_path / "hv", "ARIC-ingest")
+    assert changed_cohorts.unselected(["priority_variables_transform/MESA-ingest/hdl.yaml"],
+                                      base) == []

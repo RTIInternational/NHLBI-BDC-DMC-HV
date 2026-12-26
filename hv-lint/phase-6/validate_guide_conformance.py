@@ -462,6 +462,14 @@ def main(argv=None) -> int:
         findings.append(_known_issues.mark_unrun(Finding(
             f"priority_variables_transform/{study_dir_name(cohort)}/", -1, "6.0", "ERROR",
             f"No ingest directory for cohort '{args.cohort}', so Phase 6 DID NOT RUN for it")))
+    elif named and not files:
+        # A study folder that selects no spec file was not checked: reporting it clean is a skip
+        # that reads as a pass.
+        findings.append(_known_issues.mark_unrun(Finding(
+            f"priority_variables_transform/{study_dir_name(cohort)}/", -1, "6.0", "ERROR",
+            f"No spec file selected for cohort '{args.cohort}' in "
+            f"priority_variables_transform/{study_dir_name(cohort)}/, so Phase 6 DID NOT RUN "
+            f"for it")))
 
     guide: Guide | None = None
     try:

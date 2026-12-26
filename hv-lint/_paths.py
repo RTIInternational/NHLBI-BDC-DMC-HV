@@ -123,6 +123,7 @@ def find_transform_dir(script_path: str | Path | None = None) -> Path:
 # another -- and a folder no phase discovers passes lint having checked nothing.
 
 INGEST_SUFFIX = "-ingest"
+TRANSFORM_DIR_NAME = "priority_variables_transform"
 
 #: A bare dbGaP study release: accession and study version, nothing else. Participant-set
 #: suffixes (``.p1``) and any other decoration make the name unrecognised, which
@@ -237,15 +238,24 @@ def spec_files(base_dir: str | Path, cohort: str = "all", *, specs_only: bool = 
 
 
 def cohort_of_path(path: str | Path, base_dir: str | Path | None = None) -> str | None:
-    """The study token of the innermost study folder holding ``path`` (:func:`study_token`:
+    """The study token of the study folder holding ``path`` (:func:`study_token`:
     ``ARIC-ingest`` -> ``ARIC``, ``phs001119.v1`` -> ``phs001119.v1``), or None when there is none.
+
+    The study is the OUTERMOST study folder below the root: dm-bip hands linkml-map the folder
+    directly under ``priority_variables_transform/`` and linkml-map reads it recursively, and CI's
+    Detect step (``changed_cohorts.py``) selects by that same folder. So
+    ``ARIC-ingest/phs001119.v1/bmi.yaml`` is an ARIC file; reading it as ``phs001119.v1`` left
+    ``--cohort ARIC`` selecting none of it while CI narrowed the run to ARIC.
 
     Only ``base_dir`` itself and the part of the path below it (default: the transform directory,
     when ``path`` is inside it) are read, so a checkout that itself lives under a directory named
-    like a study folder does not make every file look like part of that study.
+    like a study folder does not make every file look like part of that study; nor is anything
+    above the last ``priority_variables_transform`` component read. With neither a root nor that
+    component, the tree's top is unknown and the innermost study folder is the only safe reading.
     """
     p = Path(path)
-    parts = p.parts
+    parts: tuple[str, ...] = p.parts
+    anchored = False
     for root in (base_dir, _transform_dir_or_none()):
         if root is None:
             continue
@@ -253,10 +263,16 @@ def cohort_of_path(path: str | Path, base_dir: str | Path | None = None) -> str 
             rootp = Path(root).resolve()
             # the root's own name counts too: spec_files(<study folder>/) reads one study
             parts = (rootp.name, *p.resolve().relative_to(rootp).parts)
+            anchored = True
             break
         except ValueError:
             continue
-    for part in reversed(parts[:-1]):
+    if TRANSFORM_DIR_NAME in parts:
+        last = len(parts) - 1 - parts[::-1].index(TRANSFORM_DIR_NAME)
+        parts = parts[last:]
+        anchored = True
+    dirs = parts[:-1]
+    for part in (dirs if anchored else reversed(dirs)):
         token = study_token(part)
         if token:
             return token

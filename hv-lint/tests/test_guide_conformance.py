@@ -257,6 +257,25 @@ def test_a_missing_guide_did_not_run(tmp_path, monkeypatch, capsys):
     assert "check(s) did not run" in out
 
 
+@pytest.mark.parametrize("folder, token", [("MESA-ingest", "MESA"),
+                                           ("phs001119.v1", "phs001119.v1")])
+def test_a_named_study_folder_with_no_spec_did_not_run(tmp_path, monkeypatch, capsys, folder,
+                                                       token):
+    """Review round 2 (R2-10-21): a named study folder that selects no spec file read as a clean
+    Phase 6 run having checked nothing."""
+    root = _tree(tmp_path, [mo_block("OBA:VT0000184", {"value": "mg/dL"})])
+    d = root / "priority_variables_transform" / folder
+    d.mkdir()
+    (d / "_ids.yaml").write_text("mint_ids: true\n", encoding="utf-8")  # settings only
+    monkeypatch.setenv("HV_ROOT", str(root))
+    assert V.main(["--cohort", token]) == 1
+    out = capsys.readouterr().out
+    assert (f"No spec file selected for cohort '{token}' in "
+            f"priority_variables_transform/{folder}/, so Phase 6 DID NOT RUN") in out
+    # Control: the cohort that holds a spec still passes.
+    assert V.main(["--cohort", "FHS"]) == 0, capsys.readouterr().out
+
+
 def test_clean_tree_passes_through_main(tmp_path, monkeypatch, capsys):
     root = _tree(tmp_path, [mo_block("OBA:VT0000184", {"value": "mg/dL"})])
     monkeypatch.setenv("HV_ROOT", str(root))
