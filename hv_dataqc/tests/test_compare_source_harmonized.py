@@ -3164,6 +3164,39 @@ class JointDistributionOptionBTests(unittest.TestCase):
             pairs = scan_yaml_for_phv_pairs(Path(tmpdir))
         self.assertEqual(pairs, [("phv00001234", "phv00005678")])
 
+    def test_scan_yaml_reads_the_files_linkml_map_reads(self) -> None:
+        """A transform tree is read through HV-Lint's _paths.spec_files: both study-folder forms
+        and .yml files count; _archive/ and files outside a study folder do not."""
+        def pair_line(a: str, b: str) -> str:
+            return f'expr: case(({{{a}}} == 1 and {{{b}}} == 2, "YES"))\n'
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            base = Path(tmpdir) / "priority_variables_transform"
+            files = {
+                base / "MESA-ingest" / "a.yaml": pair_line("phv00000001", "phv00000002"),
+                base / "phs001119.v1" / "sub" / "b.yml": pair_line("phv00000003", "phv00000004"),
+                base / "_archive" / "MESA-ingest" / "old.yaml": pair_line("phv00000005", "phv00000006"),
+                base / "all_cohort.yaml": pair_line("phv00000007", "phv00000008"),
+            }
+            for path, text in files.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+
+            tree = scan_yaml_for_phv_pairs(base)
+            tree_phvs = scan_yaml_for_phvs(base)
+            one_study = scan_yaml_for_phv_pairs(base / "phs001119.v1")
+
+            scratch = Path(tmpdir) / "scratch"
+            (scratch / "nested").mkdir(parents=True)
+            (scratch / "nested" / "c.yml").write_text(pair_line("phv00000009", "phv00000010"))
+            scratch_pairs = scan_yaml_for_phv_pairs(scratch)
+
+        self.assertEqual(tree, [("phv00000001", "phv00000002"), ("phv00000003", "phv00000004")])
+        self.assertEqual(tree_phvs, {"phv00000001", "phv00000002", "phv00000003", "phv00000004"})
+        self.assertEqual(one_study, [("phv00000003", "phv00000004")])
+        # a directory that is not a study folder is read whole, .yml included
+        self.assertEqual(scratch_pairs, [("phv00000009", "phv00000010")])
+
     # -----------------------------------------------------------------------
     # _normalize_dist_key
     # -----------------------------------------------------------------------

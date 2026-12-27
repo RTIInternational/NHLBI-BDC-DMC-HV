@@ -223,6 +223,8 @@ def spec_files(base_dir: str | Path, cohort: str = "all", *, specs_only: bool = 
 
     Mirrors ``linkml_map.utils.spec_merge.resolve_spec_paths`` on each study folder
     (:func:`study_token`) under ``base_dir``: every ``*.yaml`` and ``*.yml``, recursively, sorted.
+    A study folder inside a ``_``- or ``.``-prefixed directory (``_archive/ARIC-ingest/``) is not
+    read: dm-bip never hands it to linkml-map, and CI's Detect step skips it too.
     With ``specs_only`` (the default) settings-only files are left out (:func:`is_spec_file`);
     pass False for checks that lint every YAML file. ``cohort`` is a study token and matches
     case-insensitively.
@@ -230,11 +232,25 @@ def spec_files(base_dir: str | Path, cohort: str = "all", *, specs_only: bool = 
     base = Path(base_dir)
     files = sorted(
         f for f in [*base.rglob("*.yaml"), *base.rglob("*.yml")]
-        if f.is_file() and cohort_of_path(f, base) is not None
+        if f.is_file() and not _set_aside(f, base) and cohort_of_path(f, base) is not None
     )
     if str(cohort).lower() != "all":
         files = [f for f in files if cohort_of_path(f, base).lower() == str(cohort).lower()]
     return [f for f in files if is_spec_file(f)] if specs_only else files
+
+
+def _set_aside(path: Path, base: Path) -> bool:
+    """Whether a ``_``- or ``.``-prefixed directory below ``base`` encloses ``path``'s study
+    folder. Such a directory is never translated (:func:`unrecognised_study_dirs` exempts it);
+    one INSIDE a study folder is read, as linkml-map reads the study folder recursively."""
+    if study_token(base.resolve().name):
+        return False
+    for part in path.relative_to(base).parts[:-1]:
+        if study_token(part):
+            return False
+        if part.startswith(("_", ".")):
+            return True
+    return False
 
 
 def cohort_of_path(path: str | Path, base_dir: str | Path | None = None) -> str | None:

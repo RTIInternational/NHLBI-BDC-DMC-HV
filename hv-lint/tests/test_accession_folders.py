@@ -84,6 +84,21 @@ def test_a_file_in_an_accession_folder_belongs_to_that_folder(tmp_path):
         == ["phs001119.v1"]
 
 
+def test_a_study_folder_set_aside_under_an_underscore_directory_is_not_read(tmp_path):
+    """`_archive/ARIC-ingest/` is never handed to linkml-map, and CI's Detect step skips it; a
+    `_` directory INSIDE a study folder is read, as linkml-map reads the folder recursively."""
+    base = _tree(tmp_path, "ARIC-ingest", "_archive/ARIC-ingest", ".old/phs001119.v1")
+    inside = base / "ARIC-ingest" / "_drafts" / "x.yaml"
+    inside.parent.mkdir()
+    inside.write_text("[]\n", encoding="utf-8")
+    want = [base / "ARIC-ingest" / "_drafts" / "x.yaml", base / "ARIC-ingest" / "visit.yaml"]
+    assert _paths.spec_files(base, specs_only=False) == want
+    assert _paths.spec_files(base, "ARIC", specs_only=False) == want
+    assert _paths.spec_files(base / "ARIC-ingest", specs_only=False) == want
+    assert changed_cohorts.changed_cohorts(
+        ["priority_variables_transform/_archive/ARIC-ingest/visit.yaml"]) == []
+
+
 # -- discovery ---------------------------------------------------------------------------------
 
 def test_all_discovers_an_accession_folder_beside_the_cohort_named_ones(tmp_path):

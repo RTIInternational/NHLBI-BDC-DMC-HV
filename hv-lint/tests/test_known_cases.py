@@ -17,6 +17,7 @@ for sub in ("", "phase-1", "phase-2", "phase-3", "phase-5"):
     sys.path.insert(0, str(HVLINT / sub) if sub else str(HVLINT))
 
 import _expr  # noqa: E402
+import _paths  # noqa: E402
 import _visit_ids  # noqa: E402
 import check_cross_file_pht_consistency as c18  # noqa: E402
 import check_status_semantic as css  # noqa: E402
@@ -83,7 +84,7 @@ def test_every_id_expression_on_the_tree_parses():
     if not tree.is_dir():
         pytest.skip("no spec tree")
     bad = []
-    for f in tree.glob("*-ingest/*.yaml"):
+    for f in _paths.spec_files(tree):
         for b in yaml.safe_load(f.read_text(encoding="utf-8")) or []:
             for site in vs.walk_slot_derivations(b):
                 if site.slot_name in ("id", "associated_visit", "associated_participant") \

@@ -14,6 +14,7 @@ a single branch condition on one line.
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +22,29 @@ import yaml
 
 from hv_dataqc.hv_dataqc_common import canonical_phv_id
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hv-lint"))
+from _paths import spec_files, study_dirs, study_token  # noqa: E402
+
 # Matches PHV references (case-insensitive, no version suffix).  Braced
 # references are used in expressions; plain PHVs appear in populated_from.
 _PHV_REF_RE = re.compile(r"\{(phv\d+)\}", re.IGNORECASE)
 _PHV_ANY_RE = re.compile(r"\b(phv\d+)\b", re.IGNORECASE)
+
+
+def _yaml_files(yaml_dir: Path) -> list[Path]:
+    """The YAML files every scan reads: the ones linkml-map reads for *yaml_dir*.
+
+    A study folder (``MESA-ingest/``, ``phs001119.v1/``) or a directory holding study folders
+    (``priority_variables_transform/``) is read through HV-Lint's ``_paths.spec_files``, so
+    ``*.yml`` files count and anything outside a study folder (``_archive/``, ``all_cohort.yaml``)
+    does not. Settings-only ``_`` files are included, as linkml-map merges them into every spec.
+    Any other directory (a scratch copy of specs) is read the way linkml-map reads a folder it
+    is handed: every ``*.yaml`` and ``*.yml``, recursively.
+    """
+    yaml_dir = Path(yaml_dir)
+    if study_token(yaml_dir.resolve().name) or study_dirs(yaml_dir):
+        return spec_files(yaml_dir, specs_only=False)
+    return sorted(f for pat in ("*.yaml", "*.yml") for f in yaml_dir.rglob(pat) if f.is_file())
 
 
 def scan_yaml_for_phvs(yaml_dir: Path) -> set[str]:
@@ -46,7 +66,7 @@ def scan_yaml_for_phvs(yaml_dir: Path) -> set[str]:
         elif isinstance(value, str):
             phvs.update(m.group(1).lower() for m in _PHV_ANY_RE.finditer(value))
 
-    for yaml_file in sorted(yaml_dir.rglob("*.yaml")):
+    for yaml_file in _yaml_files(yaml_dir):
         try:
             text = yaml_file.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -88,7 +108,7 @@ def scan_yaml_for_data_phvs(yaml_dir: Path) -> set[str]:
         elif isinstance(value, str):
             phvs.update(m.group(1).lower() for m in _PHV_ANY_RE.finditer(value))
 
-    for yaml_file in sorted(yaml_dir.rglob("*.yaml")):
+    for yaml_file in _yaml_files(yaml_dir):
         try:
             docs = list(yaml.safe_load_all(yaml_file.read_text(encoding="utf-8", errors="replace")))
         except (OSError, yaml.YAMLError):
@@ -107,7 +127,7 @@ def scan_yaml_for_data_phvs(yaml_dir: Path) -> set[str]:
 def scan_yaml_for_phv_pairs(yaml_dir: Path) -> list[tuple[str, str]]:
     """Return deduplicated canonical (phv_a, phv_b) pairs from multi-PHV conditions.
 
-    Scans all ``*.yaml`` files under *yaml_dir* for lines that reference two or
+    Scans the YAML files under *yaml_dir* (:func:`_yaml_files`) for lines that reference two or
     more distinct PHV accessions in the same expression (typically a ``when:``
     branch or an inline ``case()`` call).  Returns every unique pair with PHV
     accessions in alphabetically-sorted canonical order.
@@ -122,7 +142,8 @@ def scan_yaml_for_phv_pairs(yaml_dir: Path) -> list[tuple[str, str]]:
     Parameters
     ----------
     yaml_dir:
-        Root directory to search recursively for ``*.yaml`` files.
+        A study folder, a directory of study folders, or any directory of specs
+        (:func:`_yaml_files`).
 
     Returns
     -------
@@ -132,7 +153,7 @@ def scan_yaml_for_phv_pairs(yaml_dir: Path) -> list[tuple[str, str]]:
     """
     pairs: set[frozenset[str]] = set()
 
-    for yaml_file in sorted(yaml_dir.rglob("*.yaml")):
+    for yaml_file in _yaml_files(yaml_dir):
         try:
             text = yaml_file.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -203,7 +224,7 @@ def scan_yaml_for_routing_pairs(yaml_dir: Path) -> set[tuple[str, str]]:
                     pairs.add((min(route_phv, value_phv), max(route_phv, value_phv)))
             _walk(item)
 
-    for yaml_file in sorted(yaml_dir.rglob("*.yaml")):
+    for yaml_file in _yaml_files(yaml_dir):
         try:
             for doc in yaml.safe_load_all(yaml_file.read_text(encoding="utf-8", errors="replace")):
                 _walk(doc)
@@ -258,7 +279,7 @@ def scan_yaml_for_value_rules(
             else:
                 _walk(slot, filters)
 
-    for path in sorted(yaml_dir.glob("*.yaml")):
+    for path in _yaml_files(yaml_dir):
         try:
             for doc in yaml.safe_load_all(path.read_text(encoding="utf-8")):
                 _walk(doc, ())
