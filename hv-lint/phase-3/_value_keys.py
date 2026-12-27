@@ -9,14 +9,16 @@ as a label is read the same way by every rule.
 A key resolves, in this order, to
 
 1. the label of the code it equals;
-2. the declared label it equals (whitespace collapsed), read with that label's code;
-3. the declared label it spells after its code (``_labels.strip_code_prefix``: "2. No",
-   "2 = No" for code 2 = "No"). A key numbered ``"<code>. <text>"``, ``"<code>) <text>"``,
-   ``"<code> = <text>"`` or ``"<code>: <text>"`` with a declared code is judged against that
-   code's label (``numbered_agrees``): a spelling of it ("1. yes", "2. Doctor's office" for
-   "Doctor office") resolves to the code, and text that contradicts it ("1. No" for 1 = "Yes",
-   or any text after a code declared with an empty label) resolves to no code, as ``via``
-   "contradiction" with no answer kind. The prefix alone never decides what the key means;
+2. for a key numbered ``"<code>. <text>"``, ``"<code>) <text>"``, ``"<code> = <text>"`` or
+   ``"<code>: <text>"`` with a declared code, that code's label when the text agrees with it
+   (``numbered_agrees``: "1. yes", "2. Doctor's office" for "Doctor office"). Text that
+   contradicts it ("1. No" for 1 = "Yes", "1: Not current smoker" for 1 = "Current smoker", or
+   any text after a code declared with an empty label) resolves to no code, as ``via``
+   "contradiction" with no answer kind. This step comes before any exact-label match: with
+   1 = "Yes" and 2 = "1. No", the key "1. No" names code 1 and contradicts it; that it equals
+   code 2's label never resolves it to 2. The prefix alone never decides what the key means;
+3. the declared label it equals (whitespace collapsed), read with that label's code, or spells
+   after its code (``_labels.strip_code_prefix``: "2 - No" for code 2 = "No");
 4. its own text (``own_text``). A declared code whose label is empty, written alone ("9"), also
    resolves here, keeping its code: the data dictionary does not say what it means. When the
    variable's observed values are known and the key is not one of them, it resolves to nothing:
@@ -43,6 +45,15 @@ _NUMBERED_RE = re.compile(r"^\s*(\w+)\s*[.):=]\s+(\S.*)$", re.DOTALL)
 # English negative contractions, so "Don't know", "Dont know" and "Do not know" compare equal.
 _CONTRACTION_RE = re.compile(
     r"\b(do|does|did|is|are|was|were|has|have|had|could|would|should)n'?t\b")
+# A negating word, a qualifier's too ("Stroke with no hemorrhage"), and "non" glued to a word
+# ("Non-smoker"): whether a label holds one is part of its stance (``stance``).
+_NEGATOR_RE = re.compile(r"\b(?:not|no|never|none|nor|without)\b|n['\u2019]t\b", re.IGNORECASE)
+_GLUED_NON_RE = re.compile(r"\bnon(?:[\s-]+\w|(?!e\b)[a-z]{3})", re.IGNORECASE)
+# Words that hedge or grade the answer beside them ("Possible MI", "Yes - not certain").
+_HEDGE_RE = re.compile(
+    r"doubtful|questionabl|possibl|probabl|maybe|borderline|suspect"
+    r"|\b(?:certain|uncertain|sure|unsure|unclear|unconfirmed|equivocal|indeterminate)\b",
+    re.IGNORECASE)
 # Words too common to show that two labels say the same thing.
 _FUNCTION_WORDS = frozenset({"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "per",
                              "the", "to", "with"})
@@ -108,20 +119,36 @@ def _content_words(text) -> frozenset[str]:
     return frozenset(w for w in words if w not in _FUNCTION_WORDS) or frozenset(words)
 
 
+def stance(text) -> tuple[bool, bool, bool, str | None]:
+    """``(negated, non-prefixed, hedged, nonresponse word)`` of a label: what two spellings of one
+    answer must share before their words are compared at all. "Not current smoker" and "Current
+    smoker" share every content word and are opposite answers; "Possible MI" and "Definite MI" are
+    different grades; "MI, unknown" is no answer that "MI" gives. The AI pipeline compares the
+    same four things (``value_norm.answer_stance``)."""
+    text = str(text or "")
+    return (bool(_NEGATOR_RE.search(text)), bool(_GLUED_NON_RE.search(text)),
+            bool(_HEDGE_RE.search(text)), _labels.nonresponse_word(text))
+
+
 def numbered_agrees(text: str, code: str, declared: dict) -> bool:
     """Whether ``text``, written after ``code`` in a numbered key, is ``code``'s label.
 
-    It is not when it is another code's label, or shares no word but function words with its own
-    code's label ("No" after code 1 = "Yes"; JHS SSFB19I publishes "1. Double vision" for 1 =
-    "Yes"). A code declared with an empty label agrees with no text: the key says what the data
-    dictionary does not. A spelling difference that keeps a content word ("Doctor's office" for
-    "Doctor office") still agrees."""
+    It is not when it is another code's label; when it takes another ``stance`` than that label
+    (a negation, a hedge or a nonresponse word one says and the other does not: "Not current
+    smoker" after 1 = "Current smoker", "Stroke not present" after 1 = "Stroke present"), judged
+    before any word is compared; or when it shares no word but function words with its own code's
+    label ("No" after code 1 = "Yes"; JHS SSFB19I publishes "1. Double vision" for 1 = "Yes"). A
+    code declared with an empty label agrees with no text: the key says what the data dictionary
+    does not. A spelling difference that keeps the stance and a content word ("Doctor's office"
+    for "Doctor office") still agrees."""
     own, said = label_form(declared[code]), label_form(text)
     if not own:
         return False
     if said == own:
         return True
     if any(label_form(lbl) == said for c, lbl in declared.items() if c != code and lbl):
+        return False
+    if stance(text) != stance(declared[code]):
         return False
     return bool(_content_words(text) & _content_words(declared[code]))
 
@@ -161,16 +188,16 @@ def resolve_key(key, declared: dict | None, observed: dict | None = None) -> Key
         if declared[key]:
             return KeyLabel(key, declared[key], "code")
         return KeyLabel(key, own_text(key, declared), "text")
-    norm_key = _norm(key)
-    for code, label in declared.items():
-        if label and _norm(label) == norm_key:
-            return KeyLabel(code, label, "label")
     numbered = _NUMBERED_RE.match(key)
     if numbered and numbered.group(1) in declared:
         code, text = numbered.group(1), numbered.group(2)
         if numbered_agrees(text, code, declared):
             return KeyLabel(code, declared[code], "prefix")
         return KeyLabel("", own_text(key, declared), CONTRADICTION, contradicts=code)
+    norm_key = _norm(key)
+    for code, label in declared.items():
+        if label and _norm(label) == norm_key:
+            return KeyLabel(code, label, "label")
     for code, label in declared.items():
         stripped = _labels.strip_code_prefix(key, code)
         if label and stripped != norm_key and stripped == _norm(label):

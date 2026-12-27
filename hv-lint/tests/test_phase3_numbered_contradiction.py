@@ -2,8 +2,10 @@
 
 The rule is the AI pipeline's (``answer_publication.numbered_answer``): a value written
 ``"<code>. <text>"``, ``"<code>) <text>"``, ``"<code> = <text>"`` or ``"<code>: <text>"``
-contradicts its code when the text is another code's label, shares no word but function words
-with its own code's label, or follows a code declared with an empty label. A spelling of the
+contradicts its code when the text is another code's label, takes another stance than its own
+code's label (a negation, a hedge or a nonresponse word only one says), shares no word but function
+words with it, or follows a code declared with an empty label. The prefix is judged before any
+exact match to another code's label. A spelling of the
 label ("Doctor's office" for "Doctor office", "1 hr a wk" for "1 hour a week") still agrees. A
 contradiction resolves to no code and no answer kind, and 3.15 reports it as an ERROR. The case
 table below is the shared contract: the AI side's tests hold the same cases.
@@ -30,6 +32,8 @@ YES_NO = {"1": "Yes", "2": "No", "7": "Do not know"}
 PLACE = {"1": "Walk-in clinic", "2": "Doctor office", "4": "Neighborhood health center"}
 HOURS = {"1": "Less than 1 hour a week", "2": "At least 1 hour a week but less than 7 hours"}
 UNLABELLED = {"1": "Yes", "2": "No", "9": ""}
+SMOKING = {"1": "Current smoker", "2": "Former smoker"}
+STROKE = {"1": "Stroke present", "2": "Stroke absent"}
 
 # (key, codebook, code it resolves to, contradicts): the shared contract cases.
 CASES = [
@@ -50,6 +54,16 @@ CASES = [
     ("9. Other", UNLABELLED, "", "9"),                # a code declared with an empty label
     ("9 = Refused", UNLABELLED, "", "9"),
     ("9: No", UNLABELLED, "", "9"),
+    # A negation, a hedge or a nonresponse word only one side says contradicts, whatever words
+    # the two share (``stance``); the AI side's ``test_numbered_answers_judge_stance_before_words``
+    # holds the same seven cases.
+    ("1: Not current smoker", SMOKING, "", "1"),
+    ("1. Stroke not present", STROKE, "", "1"),
+    ("1. Non-smoker", {"1": "Smoker", "2": "Former smoker"}, "", "1"),
+    ("1. Possible MI", {"1": "Definite MI", "2": "No MI"}, "", "1"),
+    ("1. MI, unknown", {"1": "MI", "2": "No MI"}, "", "1"),
+    ("1. Never a smoker", {"1": "Never smoker", "2": "Current smoker"}, "1", ""),
+    ("1: Current smoker", SMOKING, "1", ""),
 ]
 
 
@@ -70,6 +84,34 @@ def test_only_a_numbered_value_with_a_declared_code_is_judged(key):
     that is no declared code are not numbered values of this codebook."""
     res = K.resolve_key(key, YES_NO)
     assert res is not None and res.via != K.CONTRADICTION
+
+
+@pytest.mark.parametrize("codebook", [{"1": "Yes", "2": "1. No"}, {"1": "", "2": "1. No"}])
+def test_a_numbered_key_is_judged_by_its_prefix_before_another_codes_exact_label(codebook):
+    """R3-8-02: with 2 declared as "1. No", the key "1. No" names code 1 and contradicts its label
+    (or the empty label 1 has); that it equals code 2's label never resolves it to 2. The AI side
+    (``answer_publication.numbered_answer``) reads it the same way."""
+    res = K.resolve_key("1. No", codebook)
+    assert (res.code, res.via, res.contradicts) == ("", K.CONTRADICTION, "1")
+
+
+def test_315_reports_a_key_equal_to_another_codes_label_as_a_contradiction():
+    """Pinned at the diagnostic, not only the resolver: the spec keys "1. No" against 1 = Yes,
+    2 = "1. No"; 3.15 reports it as an ERROR instead of documenting it as code 2."""
+    block, idx, st = _case({"1. No": 30, "2": 50}, ["1. No", "2"],
+                           declared={"1": "Yes", "2": "1. No"})
+    findings = vs.check_phantom_codes(block, 0, "X-ingest/x.yaml", idx, st)
+    assert _contradictions(findings) == ["1. No"]
+
+
+def test_315_reports_a_negated_spelling_of_its_codes_label():
+    """R3-8-01 at the diagnostic: "1: Not current smoker" shares every content word with
+    1 = Current smoker and is its opposite. 3.15 reports it; the agreeing spelling is silent."""
+    block, idx, st = _case({"1: Not current smoker": 30, "2: Former smoker": 50},
+                           ["1: Not current smoker", "2: Former smoker"], declared=SMOKING)
+    findings = vs.check_phantom_codes(block, 0, "X-ingest/x.yaml", idx, st)
+    assert _contradictions(findings) == ["1: Not current smoker"]
+    assert not [f for f in findings if "Former smoker" in f.message]
 
 
 def test_a_code_with_an_empty_label_written_alone_is_still_undocumented():

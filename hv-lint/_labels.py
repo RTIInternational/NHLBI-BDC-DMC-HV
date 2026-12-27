@@ -258,3 +258,15 @@ def is_non_answer(label, code: str = "") -> bool:
     """True for a label that records no answer: unknown or missing. A code so labelled may be
     left unmapped without losing a fact about the participant. A hedged label is an answer."""
     return classify(label, code) in ("unknown", "missing")
+
+
+def nonresponse_word(text) -> str | None:
+    """``"unknown"`` or ``"missing"`` when ``text`` holds a don't-know / refused or a missing
+    word anywhere ("MI, unknown", "Yes - not recorded"), else None. Unlike ``classify`` it reads
+    the whole text, not the answer's place: two spellings of one answer must agree on it."""
+    text = str(text or "")
+    if _UNKNOWN_RE.search(text):
+        return "unknown"
+    if _MISSING_RE.search(text):
+        return "missing"
+    return None
