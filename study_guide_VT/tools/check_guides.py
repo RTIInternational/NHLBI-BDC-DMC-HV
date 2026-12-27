@@ -35,7 +35,9 @@ ERROR_CHECKS = {
             "appears twice, a Cohort Tables cohort/dbgap_version/table appears twice, or a Cohort Visits "
             "cohort/dbgap_version/visit_label appears twice",
     "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
-    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to, a Cohort "
+    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to, an Answer Words "
+             "row outside its rule's class, slot or concept list or naming another value than its rule, an Answer "
+             "Words file without a global label row for missing and for unknown, a Cohort "
              "Tables visit_label that is not a Cohort Visits visit_label of the same cohort and dbGaP release, a "
              "Cohort Visits home_table that is not a Cohort Tables table of the same cohort and release, and a Cohort "
              "Tables or Visits from_production name that is not a column of its file or names a blank cell)",
@@ -380,6 +382,24 @@ def check_releases(rep: Report, tables: dict) -> None:
                               f"{release}")
 
 
+def answer_word_outside_rule(row: dict, rule: dict, concepts: dict) -> str | None:
+    """Why an Answer Words row says more than its cited rule allows, or None: a class the rule does not
+    name, another slot than the rule's, or a wider scope than the rule's concept list. A rule scoped by a
+    selector ("status_class=episodic") is no concept list and is not compared. The value is compared in
+    ``check_hm``, where the enum's value names resolve to keys."""
+    classes = {c for c in rule["class"].split(";") if c != "*"}
+    if classes and row["class"] not in classes:
+        return f"class {row['class']!r} is outside rule {rule['rule_id']}'s class {rule['class']!r}"
+    if rule["slot"] not in ("", "*") and row["slot"] != rule["slot"]:
+        return f"slot {row['slot']!r} is not rule {rule['rule_id']}'s slot {rule['slot']!r}"
+    allowed = {c for c in rule["applies_to"].split(";") if c != "*"}
+    if allowed and all(c in concepts for c in allowed):
+        scope = {c for c in row["applies_to"].split(";") if c != "*"}
+        if not scope or not scope <= allowed:
+            return f"applies_to {row['applies_to']!r} is wider than rule {rule['rule_id']}'s {rule['applies_to']!r}"
+    return None
+
+
 def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str],
                      prefixes: dict[str, dict]) -> dict[str, tuple]:
     concepts: dict[str, tuple] = {}  # concept_id -> (class, where, row)
@@ -474,12 +494,22 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
                     ref = ref.rstrip(".-:")
                     if ref not in rule_ids:
                         rep.error("E-REF", where, f"{col} cites rule {ref!r}, which is not in Rules.tsv")
+    rules = {r["rule_id"]: r for _, r in tables.get("Rules.tsv", [])}
     for where, row in tables.get("Answer Words.tsv", []):
         if row["rule_id"] not in rule_ids:
             rep.error("E-REF", where, f"rule_id {row['rule_id']!r} is not in Rules.tsv")
         if row["applies_to"] != "*":
             for cid in row["applies_to"].split(";"):
                 resolve(where, "applies_to", cid)
+        if row["rule_id"] in rules:
+            problem = answer_word_outside_rule(row, rules[row["rule_id"]], concepts)
+            if problem:
+                rep.error("E-REF", where, problem)
+    for word in ("missing", "unknown"):
+        if not any(r["class"] == "*" and r["slot"] == "*" and r["applies_to"] == "*" and r["match"] == "label"
+                   and r["value"] == word and r["words"] for _, r in tables.get("Answer Words.tsv", [])):
+            rep.error("E-REF", "Answer Words.tsv", f"no global label row for {word!r} (class *, slot *, "
+                      "applies_to *, match label): every reader takes the missing and unknown words from it")
     for where, row in tables.get("Cohort Rules.tsv", []):
         if not row["rule_id"]:
             if row["applies_to"] == "*" or "." in row["applies_to"]:
@@ -539,6 +569,14 @@ def enum_value_ok(model: bg.Model, rng: str, value: str) -> bool:
     return model.enum_accepts(rng, value) or any(pv.get("title") == value for pv in pvs.values())
 
 
+def enum_key(model: bg.Model, rng: str, value: str) -> str:
+    """``value`` as its enum key: a value name (title) resolves to the key it names; anything else is
+    returned unchanged."""
+    if rng not in model.enums or model.enum_accepts(rng, value):
+        return value
+    return next((k for k, pv in model.enum(rng)["pvs"].items() if pv.get("title") == value), value)
+
+
 def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
              prefixes: dict | None = None) -> list[list[str]]:
     """BDC-HM resolution (E-HM) and conformance gaps (returned as hm_gaps.tsv rows)."""
@@ -579,6 +617,7 @@ def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
         elif row["value"] and not any(enum_value_ok(model, s["range"], row["value"]) for s in specs):
             rep.error("E-HM", where, f"value {row['value']!r} is not a key or value name of {specs[0]['range']} "
                       "(value: the enum key or value name the rule is about; must belong to the slot's range enum)")
+    rules = {r["rule_id"]: r for _, r in tables.get("Rules.tsv", [])}
     for where, row in tables.get("Answer Words.tsv", []):
         cls, slot, value = row["class"], row["slot"], row["value"]
         if cls != "*" and cls not in model.classes:
@@ -591,6 +630,12 @@ def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
             rep.error("E-HM", where, f"slot {slot!r} does not resolve on {cls}")
         elif ENUM_KEY_RE.match(value) and not any(enum_value_ok(model, s["range"], value) for s in specs):
             rep.error("E-HM", where, f"value {value!r} is not a key or value name of {specs[0]['range']}")
+        else:
+            rule = rules.get(row["rule_id"])
+            if rule and rule["value"] not in ("", "*") and \
+                    enum_key(model, specs[0]["range"], value) != enum_key(model, specs[0]["range"], rule["value"]):
+                rep.error("E-REF", where, f"value {value!r} is not rule {rule['rule_id']}'s value {rule['value']!r}: "
+                          "a row may give only the value its rule is about")
     for fname, col, cls, slot in (("Cohort Tables.tsv", "body_position", "MeasurementObservation", "body_position"),
                                   ("Cohort Visits.tsv", "visit_category", "Visit", "visit_category")):
         for where, row in tables.get(fname, []):

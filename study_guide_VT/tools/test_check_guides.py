@@ -504,3 +504,26 @@ def test_versioned_home_table_must_match_the_release_version(tmp_path, capsys):
     p.write_text(p.read_text().replace("\tpht000001.v2\t", "\tpht000001\t"))
     rc, out = run(args, capsys)
     assert rc == 0, out
+
+
+def test_answer_word_wider_than_its_rules_concept_list_is_an_error():
+    """A row citing a rule scoped to a concept list must stay inside it; a selector-scoped rule
+    ("status_class=episodic") is no concept list and is not compared."""
+    concepts = {"fev1": None, "fvc": None}
+    rule = {"rule_id": "MO-context-1", "class": "MeasurementObservation", "slot": "context.relative_timing",
+            "applies_to": "fev1"}
+    row = {"class": "MeasurementObservation", "slot": "context.relative_timing", "applies_to": "*"}
+    assert "wider than rule MO-context-1" in cg.answer_word_outside_rule(row, rule, concepts)
+    assert "wider" in cg.answer_word_outside_rule({**row, "applies_to": "fev1;fvc"}, rule, concepts)
+    assert cg.answer_word_outside_rule({**row, "applies_to": "fev1"}, rule, concepts) is None
+    selector = {**rule, "applies_to": "status_class=episodic"}
+    assert cg.answer_word_outside_rule(row, selector, concepts) is None
+    assert "slot" in cg.answer_word_outside_rule({**row, "slot": "body_position", "applies_to": "fev1"},
+                                                 rule, concepts)
+
+
+def test_answer_word_value_is_compared_as_an_enum_key():
+    """A value name and the key it names are one value: MALE is SexEnum's OMOP:8507."""
+    model = bg.load_model("", MINI)
+    assert cg.enum_key(model, "SexEnum", "MALE") == cg.enum_key(model, "SexEnum", "OMOP:8507")
+    assert cg.enum_key(model, "SexEnum", "FEMALE") != cg.enum_key(model, "SexEnum", "MALE")
