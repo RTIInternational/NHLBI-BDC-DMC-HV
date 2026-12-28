@@ -114,7 +114,7 @@ def test_a_checkout_under_an_ingest_directory_keeps_its_fingerprints(wrapped, mo
     assert g.severity == "ERROR"
 
 
-def test_cohort_relative_reads_the_innermost_ingest_directory():
+def test_cohort_relative_reads_the_study_directory_below_the_transform_root():
     assert K.cohort_relative("/x/wrap-ingest/hv/priority_variables_transform/FHS-ingest/a.yaml") \
         == "FHS-ingest/a.yaml"
     assert K.cohort_relative(r"C:\x\wrap-ingest\hv\priority_variables_transform\MESA-ingest") \

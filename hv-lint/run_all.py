@@ -212,7 +212,7 @@ def main() -> int:
     if args.hv_root:
         os.environ["HV_ROOT"] = str(Path(args.hv_root).resolve())
 
-    # Canonicalise the cohort to the casing its ingest directory uses, BEFORE any phase runs.
+    # Canonicalise the cohort to the casing its study folder uses, BEFORE any phase runs.
     # Never upper-case it: `get_ingest_dir` joins the token onto a path, and `COPDGENE-ingest`
     # resolves on a case-insensitive filesystem but not on the ubuntu-latest runner CI uses.
     # `all` in any case is forwarded as lowercase `all`: run_yamllint and check_quoting_rules

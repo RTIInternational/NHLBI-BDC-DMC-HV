@@ -1,4 +1,11 @@
-"""Validate all trans-spec YAML files against the linkml-map transformer model."""
+"""Validate all trans-spec YAML files against the linkml-map transformer model.
+
+The files validated are every YAML file linkml-map reads: every ``*.yaml`` and ``*.yml``,
+recursively, under a study folder of ``priority_variables_transform/`` -- ``<COHORT>-ingest/`` or
+``phs######.v#/`` -- settings-only ``_`` files included. They are found by HV-Lint's
+``_paths.spec_files``, so this gate and the linter read the same files. A directory holding YAML
+that is neither form fails the run: nothing would validate it.
+"""
 
 import sys
 import warnings
@@ -6,6 +13,9 @@ from pathlib import Path
 
 import yaml
 from linkml_map.validator import validate_spec
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "hv-lint"))
+from _paths import spec_files, unrecognised_study_dirs  # noqa: E402
 
 # Known issues to be fixed by curation team. These files are excluded from
 # validation failures so CI stays green while issues are tracked separately.
@@ -30,11 +40,13 @@ def validate_block(block: dict, block_index: int) -> list[str]:
 
 def main() -> int:
     base_dir = Path("priority_variables_transform")
-    yaml_files = sorted(
-        f for f in base_dir.rglob("*.yaml")
-        if any("-ingest" in part for part in f.parts)
-        and not f.name.endswith(".swp")
-    )
+    stray = unrecognised_study_dirs(base_dir)
+    if stray:
+        for name in stray:
+            print(f"ERROR: {base_dir.as_posix()}/{name}/ holds YAML but is not a study folder "
+                  f"(<COHORT>-ingest or phs######.v#), so it is not validated. Rename it.")
+        return 1
+    yaml_files = spec_files(base_dir, specs_only=False)
 
     if not yaml_files:
         print(f"No YAML files found under {base_dir}")

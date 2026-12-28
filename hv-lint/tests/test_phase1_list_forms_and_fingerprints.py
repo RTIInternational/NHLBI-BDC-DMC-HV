@@ -253,7 +253,7 @@ def test_phase1_uses_the_shared_precedence_table():
         assert "SOURCE_KEYS: tuple" not in src
 
 
-def test_18_cohort_is_the_innermost_ingest_directory():
+def test_18_cohort_is_the_study_directory_below_the_transform_root():
     assert c18._cohort_of("priority_variables_transform/MESA-ingest/a.yaml") == "MESA"
     # a checkout that itself sits under a *-ingest directory does not name the cohort
     assert c18._cohort_of("/w/OUTER-ingest/hv/priority_variables_transform/MESA-ingest/a.yaml") \

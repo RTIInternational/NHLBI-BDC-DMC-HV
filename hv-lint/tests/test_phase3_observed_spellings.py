@@ -81,14 +81,16 @@ def test_without_observed_values_only_the_code_or_label_maps_a_declared_code(sty
 
 
 def test_observed_key_that_spells_no_declared_code_is_still_undocumented():
-    """Control for 3.15's undocumented-key INFO: an observed 'N' the dictionary does not declare,
-    and an observed "2 = Maybe" whose text after the code is not code 2's label."""
+    """Control for 3.15's undocumented-key INFO: an observed 'N' the dictionary does not declare.
+    An observed "2 = Maybe", whose text after code 2 is not its label, is numbered with that code
+    and contradicts it: an ERROR, not an undocumented key (test_phase3_numbered_contradiction)."""
     observed = {"1 = Yes": 40, "2 = Maybe": 10, "N": 50}
     block, idx, st = _case(observed, ["1 = Yes", "2 = Maybe", "N"])
     f = vs.check_phantom_codes(block, 0, "X-ingest/x.yaml", idx, st)
     undocumented = sorted(x.message.split("key '")[1].split("'")[0] for x in f
                           if "not in the data dictionary" in x.message)
-    assert undocumented == ["2 = Maybe", "N"]
+    assert undocumented == ["N"]
+    assert [x.severity for x in f if "'2 = Maybe' contradicts its code" in x.message] == ["ERROR"]
 
 
 # -- B10: settings files are not specs ---------------------------------------------------------

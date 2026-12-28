@@ -182,10 +182,16 @@ and two `COHORTS` lists enforced as argparse `choices=` in `phase-1/run_yamllint
 | `ERROR: No dbGaP indexes found. Run build_phv_index.py.` | the cohort was absent from the dicts; the cache was irrelevant |
 | `--cohort all` scanned 0 files and exited 0 | `all` expanded to the fixed ten-cohort list |
 
-The cohort set is now derived: `_cohorts.ingest_cohorts()` reads `*-ingest/` directories and
-`_cohorts.discover_cache_keys()` reads `dbgap-cache/*.json.gz`, which is how the CI workflow
-already picked the cohort (it `sed`s the name out of the PR's changed paths and consults no
-list).
+The cohort set is derived: `_cohorts.ingest_cohorts()` reads the study folders --
+`<COHORT>-ingest/` or `phs######.v#/` (`HV-Lint-Reference.md` A11) -- and
+`_cohorts.discover_cache_keys()` reads `dbgap-cache/*.json.gz`. The CI workflow picks the cohort
+the same way, from the PR's changed paths (`changed_cohorts.py`), and consults no list.
+
+A study onboarded in a `phs######.v#/` folder declares its release by the folder name, so it
+needs no `_manifest-<cohort>.yaml`, and a manifest for the same study at another version does
+not affect it: that manifest's `current_version` governs only the `<COHORT>-ingest/` folder. The
+folder still needs `dbgap-cache/<phs######>.<v#>` artifacts for exactly its release; without them
+Phases 1, 3 and 5 fail as for any missing index.
 
 ### Cache artifacts are named by STUDY RELEASE, not by cohort
 

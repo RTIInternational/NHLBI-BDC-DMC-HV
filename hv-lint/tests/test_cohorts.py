@@ -22,6 +22,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import _cohorts  # noqa: E402
+import _paths  # noqa: E402
 
 
 def _cache(tmp_path: Path, *keys: str, manifest: dict | None = None) -> Path:
@@ -434,17 +435,19 @@ def test_declaration_file_applies_the_hchs_alias():
 
 
 def test_declaration_file_exists_for_every_shipped_ingest_cohort():
-    """Against this repo: the named file is the one `declared_study` actually reads."""
+    """Against this repo: the named file is the one `declared_study` actually reads. A
+    `phs######.v#` folder declares itself, so it needs no file -- but must not contradict one."""
     hv_root = Path(__file__).resolve().parents[2]
     transform = hv_root / "priority_variables_transform"
     if not (hv_root / "hv_dataqc").is_dir() or not transform.is_dir():
         pytest.skip("not run inside an HV checkout")
     for cohort in _cohorts.ingest_cohorts(transform):
-        assert (hv_root / _cohorts.declaration_file(cohort)).is_file(), cohort
+        if not _paths.is_accession_token(cohort):
+            assert (hv_root / _cohorts.declaration_file(cohort)).is_file(), cohort
         assert _cohorts.declared_study(cohort, hv_root=hv_root), cohort
         # A missing visit.yaml fails Phase 5 under `--cohort all` too; this check fails the
         # unit-test job as well, before any lint runs.
-        assert (transform / f"{cohort}-ingest" / "visit.yaml").is_file(), cohort
+        assert (transform / _paths.study_dir_name(cohort) / "visit.yaml").is_file(), cohort
 
 
 def test_writing_refuses_an_unreadable_manifest(tmp_path):

@@ -216,7 +216,7 @@ def find_yaml_files(base_dir: Path, cohort: str) -> list[Path]:
 
 
 def detect_cohort(file_path: Path, base_dir: Path | None = None) -> str:
-    """The cohort whose ingest directory holds ``file_path`` (``_paths.cohort_of_path``)."""
+    """The study token of the folder that holds ``file_path`` (``_paths.cohort_of_path``)."""
     return cohort_of_path(file_path, base_dir) or "UNKNOWN"
 
 
@@ -826,7 +826,7 @@ def check_phv_domain_mismatch(
 # Keys: UCUM notation used in YAML source_unit.
 # Values: set of equivalent dbGaP unit strings (case-insensitive match).
 _UCUM_TO_DBGAP: dict[str, set[str]] = {
-    "[lb_av]": {"lb", "lbs", "pounds", "pound"},
+    "[lb_av]": {"lb", "lbs", "lbs.", "pounds", "pound"},
     "[in_us]": {"in", "inches", "inch"},
     "[in_i]":  {"in", "inches", "inch"},
     "kg":      {"kg", "kilograms", "kilogram"},
@@ -991,6 +991,12 @@ def check_phantom_codes(
     variable whose only declared codes are non-answers (a sentinel such as '.') and whose
     var_report counts non-null rows (``nonnull``) but no coded value is uncoded: its values are
     free text or numbers the codes do not describe, so its keys cannot be checked (one INFO).
+
+    Whatever the counts: a key numbered with a declared code whose text contradicts that code's
+    label ("1. No" or "1 = No" for 1 = "Yes", or any text after a code declared with an empty
+    label; ``_value_keys.resolve_key`` via ``CONTRADICTION``) is an ERROR.
+    The code and the text name different answers, so neither may be trusted until a person rules
+    which one the rows mean.
     """
     findings: list[Finding] = []
     for site, pf, vm in _vm_slots(block):
@@ -1003,6 +1009,22 @@ def check_phantom_codes(
         if observed is not None:
             named |= _documented_observed(declared, observed)
         where = f"value_mappings on {cls_name}.{slot_name} ({pf}{', ' + detail.name if detail else ''})"
+
+        contradicted = set()
+        for key in keys:
+            res = _value_keys.resolve_key(key, declared)
+            if res is not None and res.via == _value_keys.CONTRADICTION:
+                contradicted.add(key)
+                label = str(declared[res.contradicts] or "")
+                says = (f"says code '{res.contradicts}' is '{label}', and the key's text names "
+                        f"another answer" if label else
+                        f"declares code '{res.contradicts}' with no label, and the key's text "
+                        f"says what the dictionary does not")
+                findings.append(Finding(
+                    rel_path, block_idx, "3.15", "ERROR",
+                    f"{where} key '{key}' contradicts its code: the data dictionary {says} -- "
+                    f"rule which one the rows mean before mapping it",
+                ))
 
         if observed is None:
             if not declared:
@@ -1017,7 +1039,7 @@ def check_phantom_codes(
                 ))
                 continue
             for key in keys:
-                if key not in named:
+                if key not in named and key not in contradicted:
                     findings.append(Finding(
                         rel_path, block_idx, "3.15", "WARNING",
                         f"{where} has key '{key}', which is not a declared code, and the "
@@ -1043,6 +1065,8 @@ def check_phantom_codes(
                 ))
                 continue
         for key in keys:
+            if key in contradicted:
+                continue
             if key in observed:
                 if declared and key not in named:
                     findings.append(Finding(
@@ -1305,7 +1329,7 @@ STATS_CHECKS = frozenset({"3.9", "3.15"})
 
 def main() -> int:
     args = parse_args()
-    # The file scan matches `<cohort>-ingest`, so an alias (`hchs_sol`, `HCHS-SOL`) must name
+    # The file scan matches the study folder, so an alias (`hchs_sol`, `HCHS-SOL`) must name
     # the DIRECTORY here, as it already names the cache in `cohorts_to_load`; otherwise the
     # release check passes and the scan finds no file.
     args.cohort = _cohorts.canonical_cohort(args.cohort, find_transform_dir())
@@ -1347,26 +1371,14 @@ def main() -> int:
             print(f"  Loaded {cohort_name}: {count:,} PHVs ({coded:,} coded) "
                   f"[{_cohorts.study_label(cache_dir, cache_key)}]")
             # The release being linted against is ALWAYS checked, never assumed. `--expect-study`
-            # overrides; otherwise the cohort's own declaration in
-            # hv_dataqc/cache_fetcher/manifests/_manifest-<cohort>.yaml is the expectation. A
+            # overrides; otherwise the cohort's own declaration (`_cohorts.declared_study`: its
+            # fetch manifest, or a phs######.v# folder's own name) is the expectation. A
             # cohort that declares nothing is a hard failure, because "lint against whichever
             # cache happens to be present" is how a superseded release goes unnoticed.
-            expected = args.expect_study or _cohorts.declared_study(cohort_name, cache_dir=cache_dir)
-            if not expected:
-                print(
-                    f"ERROR: cohort '{cohort_name}' declares no dbGaP release, so the cache "
-                    f"cannot be checked. Add hv_dataqc/cache_fetcher/manifests/"
-                    f"_manifest-<cohort>.yaml with current_version.study_id and data_version. "
-                    f"(--expect-study phs######.v# overrides it for a one-off Phase 3 run on "
-                    f"one named --cohort; Phase 5 has no override and still fails.)",
-                    file=sys.stderr,
-                )
-                return 1
-            source = "--expect-study" if args.expect_study else "declared release"
-            mismatch = _cohorts.study_mismatch(cache_dir, cache_key, expected)
-            if mismatch:
-                print(f"ERROR: study version check ({source} {expected}): {mismatch}",
-                      file=sys.stderr)
+            release_error = _cohorts.release_check_error(cohort_name, cache_dir, cache_key,
+                                                         args.expect_study)
+            if release_error:
+                print(release_error, file=sys.stderr)
                 return 1
             # After the release check: the n it reads must be the pinned release's.
             nonnull = _css.load_nonnull_counts(cache_dir, cache_key)
