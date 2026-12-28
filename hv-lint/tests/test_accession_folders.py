@@ -10,7 +10,9 @@ Run: python -m pytest hv-lint/tests/test_accession_folders.py
 
 from __future__ import annotations
 
+import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +33,7 @@ import _visit_ids  # noqa: E402
 import changed_cohorts  # noqa: E402
 import check_cross_file_pht_consistency as pht  # noqa: E402
 from test_ci_coverage import _detect  # noqa: E402
+from test_rules_through_main import _relabel  # noqa: E402
 
 PHASE1_COMPONENTS = ("yamllint", "quoting", "structure", "cross-block", "cross-file-pht",
                      "cross-file-dup")
@@ -181,6 +184,62 @@ def test_cohort_keyed_rules_reach_an_accession_folder():
     assert not pht.is_table_name_cohort("phs000280.v8")
     # an accession no manifest names matches no cohort-keyed rule
     assert _visit_ids.sub_phases("phs999999.v1") == {}
+
+
+def _release_cache(t: E.Tree, sub: str, src: str, key: str, cohort: str) -> Path:
+    """A cache outside any HV clone holding the committed ``src`` artifacts re-keyed as release
+    ``key`` of ``cohort``. Neither the committed cache manifest nor any fetch manifest names
+    ``key``, so only the run's own ``--cache-dir`` resolves it to ``cohort``."""
+    cache = t.tmp / sub
+    cache.mkdir(parents=True)
+    entry = dict(json.loads((E.CACHE / "manifest.json").read_text(encoding="utf-8"))
+                 ["entries"][src])
+    artifacts = {}
+    for name, record in entry["artifacts"].items():
+        renamed = key + name[len(src):]
+        shutil.copyfile(E.CACHE / name, cache / renamed)
+        artifacts[renamed] = record
+    entry.update(cohort=cohort, study_version=key.split(".", 1)[1], artifacts=artifacts)
+    (cache / "manifest.json").write_text(json.dumps({"entries": {key: entry}}), encoding="utf-8")
+    return cache
+
+
+def test_a_staged_release_reads_its_cohort_rules_through_the_run_cache_for_phase1(tmp_path):
+    """Copilot review on #1041: on a staged root (no fetch manifests) with a ``--cache-dir`` whose
+    manifest holds a release the committed cache does not, 1.14 found no ARIC rule and reported
+    itself not applicable -- the relabelled block passed. The rule lookup must read the run's
+    cache, not the committed default."""
+    t = E.Tree(tmp_path, "phs000280.v10")
+    t.write("afib.yaml", [_relabel(E.fixture_block("aric_afib_atrfib31.yaml"),
+                                   "ARIC EXAM 3", "ARIC EXAM 2")])
+    assert not (t.root / "hv_dataqc").exists()
+    cache = _release_cache(t, "cache", "phs000280.v8", "phs000280.v10", "ARIC")
+    res = t.run("phase-1/check_cross_file_pht_consistency.py", "--cohort", "phs000280.v10",
+                "--cache-dir", str(cache))
+    assert "Traceback" not in res.stderr, res.stderr[-1500:]
+    assert "1.14 not applicable" not in res.stdout, res.stdout[-1500:]
+    assert res.returncode == 1 and "[1.14]" in res.stdout, res.stdout[-1500:] + res.stderr[-800:]
+
+
+def test_a_staged_release_reads_its_sub_phases_through_the_run_cache_for_phase5(tmp_path):
+    """The same lookup reaches 5.8's sub-phase map: COPDGene's P3B rolls into P3 only when
+    ``phs000179.v8`` resolves to COPDGene, which on a staged root only the run's cache says. A
+    P3B arm on a P3-only variable is then covered, and P3B is a phase 5.8 judges."""
+    t = _copdgene_tree(tmp_path, "phs000179.v8", phase="P3B")
+    assert not (t.root / "hv_dataqc").exists()
+    cache = _release_cache(t, "cache", "phs000179.v7", "phs000179.v8", "COPDGENE")
+    res = t.run("phase-5/validate_visit_structure.py", "--cohort", "phs000179.v8",
+                "--cache-dir", str(cache), "--fail-on", "error")
+    assert "Traceback" not in res.stderr, res.stderr[-1500:]
+    assert "COPDGene P3B" not in res.stdout, res.stdout[-3000:]
+    assert "DID NOT RUN" not in res.stdout, res.stdout[-3000:]
+    assert res.returncode == 0, res.stdout[-3000:]
+    # control: a cohort with no sub-phases gets the P3B label judged as no phase at all
+    other = _copdgene_tree(tmp_path / "other", "phs000179.v8", phase="P3B")
+    other_cache = _release_cache(other, "cache", "phs000179.v7", "phs000179.v8", "OTHER")
+    res = other.run("phase-5/validate_visit_structure.py", "--cohort", "phs000179.v8",
+                    "--cache-dir", str(other_cache), "--fail-on", "error")
+    assert "COPDGene P3B" in res.stdout, res.stdout[-3000:]
 
 
 def test_known_issue_fingerprints_name_the_accession_folder(tmp_path):

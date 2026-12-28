@@ -277,6 +277,25 @@ def declared_study(
     return None
 
 
+#: The ``--cache-dir`` of the run in this process (:func:`set_cache_dir`). The HV root needs no
+#: twin: :func:`_hv_root` already reads the run's root through ``_paths`` (``set_hv_root`` /
+#: ``HV_ROOT``).
+_run_cache_dir: Path | None = None
+
+
+def set_cache_dir(cache_dir: Path | str | None) -> None:
+    """Record the run's ``--cache-dir`` for lookups that take no ``cache_dir`` argument.
+
+    Every phase entry point that parses ``--cache-dir`` calls this before any rule is looked up.
+    Rule tables keyed by cohort are read through :func:`for_cohort`, deep inside the checks, and
+    on a staged root (no fetch manifests) only the run's cache manifest names the cohort of a
+    release the committed cache does not hold; without it the cohort-keyed rules (1.8's FHS
+    table-name arm, 1.14, the 1.8/5.8 sub-phase map) silently match nothing.
+    """
+    global _run_cache_dir
+    _run_cache_dir = Path(cache_dir) if cache_dir else None
+
+
 def cohort_name(
     token: str, hv_root: Path | str | None = None, cache_dir: Path | str | None = None
 ) -> str:
@@ -287,11 +306,13 @@ def cohort_name(
     ``dbgap-cache/manifest.json``'s ``cohort`` field for that release; with neither it is
     returned unchanged, so it matches no cohort-keyed rule. Compare the result with
     :func:`same_cohort`, never ``==``: the manifest stem's casing is not the rule table's.
+    ``cache_dir`` defaults to the run's (:func:`set_cache_dir`), then the committed cache.
     """
     from _paths import is_accession_token
 
     if not is_accession_token(token):
         return token
+    cache_dir = cache_dir or _run_cache_dir
     study = token.split(".", 1)[0]
     for name, release in _fetch_manifests(hv_root, cache_dir):
         if release and release.split(".", 1)[0] == study:

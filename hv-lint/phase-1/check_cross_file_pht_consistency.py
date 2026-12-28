@@ -470,6 +470,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    _cohorts.set_cache_dir(args.cache_dir)
     in_ci = os.environ.get("GITHUB_ACTIONS") == "true"
 
     base_dir = TRANSFORM_DIR
