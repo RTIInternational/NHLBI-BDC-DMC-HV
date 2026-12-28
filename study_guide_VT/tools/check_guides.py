@@ -41,6 +41,9 @@ ERROR_CHECKS = {
              "Tables visit_label that is not a Cohort Visits visit_label of the same cohort and dbGaP release, a "
              "Cohort Visits home_table that is not a Cohort Tables table of the same cohort and release, and a Cohort "
              "Tables or Visits from_production name that is not a column of its file or names a blank cell)",
+    "E-ANSWER": "Answer Words.tsv would read a control label otherwise than its rule says (ANSWER_CONTROLS: No is "
+                "ABSENT, Yes PRESENT, a hedge never PRESENT, a missing word writes no row, an unknown word is "
+                "unknown), or a missing, unknown or status row lists a bare yes/no word (ASSERTION_WORDS)",
     "E-RELEASE": "two Cohort Tables or two Cohort Visits rows of one cohort apply to one effective key for a dbGaP "
                  "release: a blank-dbgap_version row and a version-specific row with the same visit_label, or one "
                  "table spelled two ways (pht000002 and pht000002.v1)",
@@ -400,6 +403,144 @@ def answer_word_outside_rule(row: dict, rule: dict, concepts: dict) -> str | Non
     return None
 
 
+# The answer-word controls: labels whose reading the guides' own rules fix, as (label, class, slot,
+# concept_id, acceptable readings); None is no value (the code goes to review). A control whose concept
+# the guides do not carry is skipped. The AI pipeline's loader refuses a revision on the same list
+# (bdc_ai.answer_words.CONTROLS); change both together.
+ANSWER_CONTROLS = (
+    ("Missing", "MeasurementObservation", "value_quantity", None, ("missing",)),      # P-MISSING-LABEL
+    ("-9=Missing", "MeasurementObservation", "value_quantity", None, ("missing",)),
+    ("Not applicable", "Condition", "condition_status", None, ("UNKNOWN",)),
+    ("Not applicable", "MeasurementObservation", "value_quantity", None, ("missing",)),
+    ("Refused", "MeasurementObservation", "value_quantity", None, ("unknown",)),       # P-MISSING-UNKNOWN
+    ("Don't know", "Condition", "condition_status", None, ("UNKNOWN",)),
+    ("Don't know", "MeasurementObservation", "value_quantity", None, ("unknown",)),
+    ("Unknown", "MeasurementObservation", "value_quantity", None, ("unknown",)),
+    ("No", "Condition", "condition_status", None, ("ABSENT",)),                       # P-YESNO
+    ("Yes", "Condition", "condition_status", None, ("PRESENT",)),
+    ("No", "Procedure", "procedure_status", None, ("ABSENT",)),                       # PRC-procedure_status-ABSENT
+    ("Yes", "Procedure", "procedure_status", None, ("PRESENT",)),
+    ("No", "MeasurementObservation", "value_quantity", None, (None,)),
+    ("Yes", "MeasurementObservation", "value_quantity", None, (None,)),
+    ("Possible stroke", "Condition", "condition_status", None, ("UNKNOWN", None)),   # CND-condition_status-15
+    ("Definite stroke", "Condition", "condition_status", None, ("PRESENT", None)),
+    ("Current smoker", "MeasurementObservation", "value_enum", "cigarette_smoking_status", ("CURRENT_SMOKER",)),
+    ("Former smoker", "MeasurementObservation", "value_enum", "cigarette_smoking_status", ("FORMER_SMOKER",)),
+    ("Never smoker", "MeasurementObservation", "value_enum", "cigarette_smoking_status", ("NEVER_SMOKED",)),
+)
+# Words P-YESNO reads as a bare Yes or No (the AI pipeline's value_norm.ASSERTION_WORDS). A missing, unknown
+# or status row listing one would turn every Yes or No of its slot into no row or UNKNOWN.
+AFFIRMATIVE = frozenset({"yes", "y", "present", "positive", "pos", "true", "t"})
+NEGATIVE = frozenset({"no", "n", "none", "absent", "negative", "neg", "never", "false", "f"})
+ASSERTION_WORDS = AFFIRMATIVE | NEGATIVE
+STATUS_SLOTS = {"Condition": "condition_status", "DrugExposure": "exposure_status", "Procedure": "procedure_status"}
+# The reading rules of the AI pipeline's answer-word interpreter (bdc_ai.answer_words.read), enough to read
+# the controls: whole words and phrases within a clause, the longest phrase winning, a directly negated word
+# not counting, a missing word deciding before an unknown word, and otherwise exactly one meaning or none.
+WORD_NEGATORS = frozenset({"not", "no", "non", "never", "nor"})
+WORD_FILLER = frozenset({"a", "an", "the", "of", "any"})
+CLAUSE_MARK = re.compile(r"[/,;:()=\[\]]|\s-+\s")
+CONTRACTIONS = ((re.compile(r"\bcan['\u2019]t\b|\bcannot\b"), "can not"),
+                (re.compile(r"\bwon['\u2019]t\b"), "will not"), (re.compile(r"n['\u2019]t\b"), " not"))
+ADVERBS = ((re.compile(r"(?<=[a-z])ble$"), "bly"), (re.compile(r"(?<=[a-z]{2})ite$"), "itely"))
+
+
+def answer_tokens(text: str) -> list[str]:
+    """``text`` as lower-case words, with ``|`` wherever a clause ends."""
+    text = (text or "").lower()
+    for pattern, repl in CONTRACTIONS:
+        text = pattern.sub(repl, text)
+    out: list[str] = []
+    for w in re.sub(r"[^a-z0-9|]+", " ", CLAUSE_MARK.sub(" | ", text)).split():
+        if not (w == "|" and (not out or out[-1] == "|")):
+            out.append(w)
+    while out and out[-1] == "|":
+        out.pop()
+    return out
+
+
+def read_answer(text: str, rows: list[dict], cls: str, slot: str, concept: str | None) -> str | None:
+    """The one value the label rows of ``rows`` give ``text`` for ``cls.slot``, ``missing``, ``unknown``,
+    or None (no value, or two with no rule between them)."""
+    toks = answer_tokens(text)
+    def same(a: str, b: str) -> bool:
+        return a == b or {a, b} == {"not", "non"}
+
+    hits = []
+    for row in rows:
+        scope = [c for c in row["applies_to"].split(";") if c != "*"]
+        if row["match"] != "label" or row["class"] not in ("*", cls) or row["slot"] not in ("*", slot) \
+                or (scope and concept not in scope):
+            continue
+        for word in row["words"].split("|"):
+            p = answer_tokens(word)
+            phrases = [p] + ([[pat.sub(end, p[0])] for pat, end in ADVERBS if pat.search(p[0])] if len(p) == 1 else [])
+            for q in (q for q in phrases if q):
+                hits += [(i, i + len(q), row["value"]) for i in range(len(toks) - len(q) + 1)
+                         if all(same(toks[i + k], q[k]) for k in range(len(q)))]
+    live = sorted((h for h in hits if not any(o[0] <= h[0] and h[1] <= o[1] and o[1] - o[0] > h[1] - h[0]
+                                             for o in hits)), key=lambda h: (h[0], -h[1]))
+    negated: set[tuple] = set()
+    for h in live:
+        i = h[0] - 1
+        while i >= 0 and toks[i] in WORD_FILLER:
+            i -= 1
+        if i < 0 or toks[i] == "|":
+            continue
+        direct = toks[i] in WORD_NEGATORS and not any(o[0] <= i < o[1] for o in live)
+        carried = toks[i] in ("or", "nor") and any(o[1] == i and (o in negated or toks[o[0]] in WORD_NEGATORS)
+                                                   for o in live)
+        if direct or carried:
+            negated.add(h)
+    meanings = {h[2] for h in live if h not in negated}
+    for word in ("missing", "unknown"):
+        if word in meanings:
+            return word
+    return meanings.pop() if len(meanings) == 1 else None
+
+
+def read_status(text: str, rows: list[dict], cls: str, slot: str) -> str | None:
+    """A status slot's reading: a missing or unknown word is UNKNOWN, a guide value wins, and only then the
+    bare Yes or No (P-YESNO)."""
+    value = read_answer(text, rows, cls, slot, None)
+    if value in ("missing", "unknown"):
+        return "UNKNOWN"
+    if value is not None:
+        return value
+    toks = answer_tokens(text)
+    if len(toks) == 1 and toks[0] in AFFIRMATIVE:
+        return "PRESENT"
+    if len(toks) == 1 and toks[0] in NEGATIVE:
+        return "ABSENT"
+    return None
+
+
+def answer_word_problems(rows: list[dict], concepts: dict | set) -> list[tuple[str, str]]:
+    """(where, why) for each bare yes/no word in a missing, unknown or status row and each ANSWER_CONTROLS
+    label that ``rows`` would read otherwise than its rule says. ``rows`` are Answer Words.tsv row dicts,
+    each with a ``where``."""
+    out = []
+    for row in rows:
+        if row["match"] == "label" and (row["value"] in ("missing", "unknown", "UNKNOWN")
+                                        or row["slot"] in STATUS_SLOTS.values()):
+            for word in row["words"].split("|"):
+                toks = answer_tokens(word)
+                if len(toks) == 1 and toks[0] in ASSERTION_WORDS:
+                    why = (f"bare answer word {word!r} in a {row['value']!r} row: P-YESNO reads the bare Yes or No, "
+                           "no Answer Words row may")
+                    out.append((row["where"], why))
+    for label, cls, slot, concept, expected in ANSWER_CONTROLS:
+        if concept is not None and concept not in concepts:
+            continue
+        got = read_status(label, rows, cls, slot) if STATUS_SLOTS.get(cls) == slot else \
+            read_answer(label, rows, cls, slot, concept)
+        if got not in expected:
+            scope = f" ({concept})" if concept else ""
+            want = " or ".join(repr(e) for e in expected)
+            out.append(("Answer Words.tsv", f"{label!r} reads {got!r} for {cls}.{slot}{scope}, not {want}"))
+    return out
+
+
 def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str],
                      prefixes: dict[str, dict]) -> dict[str, tuple]:
     concepts: dict[str, tuple] = {}  # concept_id -> (class, where, row)
@@ -505,11 +646,18 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
             problem = answer_word_outside_rule(row, rules[row["rule_id"]], concepts)
             if problem:
                 rep.error("E-REF", where, problem)
+    globals_present = True
     for word in ("missing", "unknown"):
         if not any(r["class"] == "*" and r["slot"] == "*" and r["applies_to"] == "*" and r["match"] == "label"
                    and r["value"] == word and r["words"] for _, r in tables.get("Answer Words.tsv", [])):
+            globals_present = False
             rep.error("E-REF", "Answer Words.tsv", f"no global label row for {word!r} (class *, slot *, "
                       "applies_to *, match label): every reader takes the missing and unknown words from it")
+    # The controls read the global rows; a file without them is already refused above.
+    if globals_present:
+        for where, why in answer_word_problems([{**r, "where": w} for w, r in tables.get("Answer Words.tsv", [])],
+                                               concepts):
+            rep.error("E-ANSWER", where, why)
     for where, row in tables.get("Cohort Rules.tsv", []):
         if not row["rule_id"]:
             if row["applies_to"] == "*" or "." in row["applies_to"]:

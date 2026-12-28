@@ -527,3 +527,51 @@ def test_answer_word_value_is_compared_as_an_enum_key():
     model = bg.load_model("", MINI)
     assert cg.enum_key(model, "SexEnum", "MALE") == cg.enum_key(model, "SexEnum", "OMOP:8507")
     assert cg.enum_key(model, "SexEnum", "FEMALE") != cg.enum_key(model, "SexEnum", "MALE")
+
+
+def _real_answer_words(edit=lambda ln: ln) -> list[dict]:
+    header, rows = cg.read_tsv(TOOLS.parent / "Answer Words.tsv")
+    return [{**dict(zip(header, edit("\t".join(cells)).split("\t"))), "where": f"Answer Words.tsv:{n}"}
+            for n, cells in rows]
+
+
+def _append_word(row_start: str, word: str):
+    def edit(ln: str) -> str:
+        if not ln.startswith(row_start):
+            return ln
+        cells = ln.split("\t")
+        cells[6] += f"|{word}"
+        return "\t".join(cells)
+    return edit
+
+
+def _possible_to_present(ln: str) -> str:
+    if "\tPRESENT\tdefinite|probable\t" in ln:
+        return ln.replace("definite|probable", "definite|probable|possible")
+    return ln.replace("\tUNKNOWN\tpossible|", "\tUNKNOWN\t")
+
+
+def test_the_guides_answer_words_pass_the_answer_controls():
+    assert cg.answer_word_problems(_real_answer_words(), set(cg.emit_ids(TOOLS.parent))) == []
+
+
+@pytest.mark.parametrize("edit, said", [
+    (_possible_to_present, "'Possible stroke' reads 'PRESENT'"),
+    (_append_word("*\t*\t*\tlabel\t\tmissing", "no"), "bare answer word 'no'"),
+    (_append_word("*\t*\t*\tlabel\t\tmissing", "no"), "'No' reads 'UNKNOWN' for Condition.condition_status"),
+    (_append_word("Condition\tcondition_status\t*\tlabel\t\tUNKNOWN", "yes"), "bare answer word 'yes'"),
+    (_append_word("Condition\tcondition_status\t*\tlabel\t\tUNKNOWN", "yes"),
+     "'Yes' reads 'UNKNOWN' for Condition.condition_status"),
+    (_append_word("Procedure\tprocedure_status", "no"), "'No' reads 'UNKNOWN' for Procedure.procedure_status"),
+    (lambda ln: ln.replace("|refused|unknown|", "|unknown|").replace("|not assessed|", "|not assessed|refused|"),
+     "'Refused' reads 'missing'"),
+    (lambda ln: ln.replace("\tFORMER_SMOKER\tformer|", "\tFORMER_SMOKER\tcurrent smoker|former|")
+     .replace("\tCURRENT_SMOKER\tcurrent smoker|current\t", "\tCURRENT_SMOKER\tcurrent\t"),
+     "'Current smoker' reads 'FORMER_SMOKER'"),
+], ids=["possible-to-PRESENT", "no-in-missing", "no-in-missing-control", "yes-in-grade-UNKNOWN",
+        "yes-in-grade-UNKNOWN-control", "no-in-procedure-UNKNOWN", "refused-to-missing", "smoker-to-FORMER"])
+def test_answer_words_that_reverse_or_erase_an_answer_are_errors(edit, said):
+    """Each edit passed every other check, and each turns an answer around: "Possible stroke" PRESENT,
+    every No written as no row, every Yes UNKNOWN, a refusal dropped, a current smoker FORMER."""
+    problems = cg.answer_word_problems(_real_answer_words(edit), set(cg.emit_ids(TOOLS.parent)))
+    assert any(said in why for _, why in problems), problems
