@@ -31,15 +31,28 @@ ERROR_CHECKS = {
     "E-ALLOWED": "a cell is not an allowed value / does not match its regex, or is set where it must be blank",
     "E-CURIE": "bad CURIE syntax, unapproved prefix, or a local id that fails the prefix's id_regex",
     "E-UCUM": "a target_unit is not UCUM-plausible",
-    "E-ID": "a concept_id appears more than once across the Concepts files, or a Slot Examples class/slot/value "
-            "appears twice",
+    "E-ID": "a concept_id appears more than once across the Concepts files, a Slot Examples class/slot/value "
+            "appears twice, a Cohort Tables cohort/dbgap_version/table appears twice, or a Cohort Visits "
+            "cohort/dbgap_version/visit_label appears twice",
     "E-BASELINE": "a concept_id on the base branch no longer exists (retire it instead)",
-    "E-REF": "a cross-file key does not resolve",
+    "E-REF": "a cross-file key does not resolve (including an Answer Words rule_id or applies_to, an Answer Words "
+             "row outside its rule's class, slot or concept list or naming another value than its rule, an Answer "
+             "Words file without a global label row for missing and for unknown, a Cohort "
+             "Tables visit_label that is not a Cohort Visits visit_label of the same cohort and dbGaP release, a "
+             "Cohort Visits home_table that is not a Cohort Tables table of the same cohort and release, and a Cohort "
+             "Tables or Visits from_production name that is not a column of its file or names a blank cell)",
+    "E-ANSWER": "Answer Words.tsv would read a control label otherwise than its rule says (ANSWER_CONTROLS: No is "
+                "ABSENT, Yes PRESENT, a hedge never PRESENT, a missing word writes no row, an unknown word is "
+                "unknown), or a missing, unknown or status row lists a bare yes/no word (ASSERTION_WORDS)",
+    "E-RELEASE": "two Cohort Tables or two Cohort Visits rows of one cohort apply to one effective key for a dbGaP "
+                 "release: a blank-dbgap_version row and a version-specific row with the same visit_label, or one "
+                 "table spelled two ways (pht000002 and pht000002.v1)",
     "E-DEFAULT": "a concept has more than one observation_type code with is_default=yes",
     "E-DUPCODE": "a code appears in more than one place (Concepts curie or Codes), or a Codes row is repeated",
     "E-OUTPUT": "one output_file holds concepts of more than one class",
-    "E-HM": "a class / slot path / enum key does not resolve in the pinned BDC-HM, a Codes role names a slot the "
-            "class does not have, a category key is not in its enum, or a role=answer code or answer_value is a "
+    "E-HM": "a class / slot path / enum key does not resolve in the pinned BDC-HM (including an Answer Words "
+            "class/slot/value, a Cohort Tables body_position and a Cohort Visits visit_category), a Codes role names a slot "
+            "the class does not have, a category key is not in its enum, or a role=answer code or answer_value is a "
             "value a BDC-HM enum already defines (read it from _generated/bdchm_slots.tsv)",
     "E-CONV": "a Conversions row does not parse (zero factor, duplicate row)",
     "E-COHORT": "cohort-free text names a cohort",
@@ -76,7 +89,8 @@ COHORT_RE = re.compile(
     r"|Atherosclerosis Risk|Cardiovascular Health Study|Coronary Artery Risk Development|Lung Tissue Research)(?![A-Za-z])",
     re.IGNORECASE)
 COHORT_FREE = {"Concepts": ["description", "vt_notes"], "Codes.tsv": ["label", "synonyms", "use_when", "notes"],
-               "Conversions.tsv": ["from_unit", "applies_when", "source"], "Rules.tsv": ["rule"]}
+               "Conversions.tsv": ["from_unit", "applies_when", "source"], "Rules.tsv": ["rule"],
+               "Answer Words.tsv": ["words"]}
 PROSE = {"Concepts": ["description", "vt_notes"], "Codes.tsv": ["use_when", "notes"], "Rules.tsv": ["rule"],
          "Cohort Rules.tsv": ["rule"], "Conversions.tsv": ["applies_when"]}
 # Slot each code role is written to, per class; roles absent here (identifies) are never emitted.
@@ -300,6 +314,235 @@ def canonical_curie(curie: str, prefixes: dict[str, dict]) -> str:
     return f"{spelling}:{local}" if spelling else curie
 
 
+def table_base(accession: str) -> str:
+    """A table's effective key: its pht accession without the .vN suffix (pht000002.v1 -> pht000002)."""
+    return accession.split(".", 1)[0]
+
+
+def same_table(a: str, b: str) -> bool:
+    """One table: the same pht, and the same version when both spellings state one."""
+    return table_base(a) == table_base(b) and ("." not in a or "." not in b or a == b)
+
+
+COHORT_KEYS = {"Cohort Visits.tsv": lambda row: row["visit_label"], "Cohort Tables.tsv": lambda row: table_base(row["table"])}
+
+
+def applying(rows: list[tuple[str, dict]], release: str) -> list[tuple[str, dict]]:
+    """The rows a reader of `release` loads: those scoped to it and those with a blank dbgap_version."""
+    return [(w, r) for w, r in rows if r["dbgap_version"] in ("", release)]
+
+
+def check_releases(rep: Report, tables: dict) -> None:
+    """Cohort Tables / Cohort Visits keys and references, per effective dbGaP release.
+
+    A row with a blank dbgap_version applies to every release of its cohort; a row with one applies to that
+    release only. A reader loads the rows applying to one release, so two of them with one effective key
+    (visit_label; table without its .vN suffix) make the guide say two things about one visit or table, and a
+    reference must resolve among the rows of the same release. The releases checked are the dbgap_version values
+    the cohort's rows name. Exact-key repeats are E-ID, not repeated here.
+    """
+    by_cohort: dict[str, dict[str, list[tuple[str, dict]]]] = defaultdict(lambda: defaultdict(list))
+    for fname in COHORT_KEYS:
+        for where, row in tables.get(fname, []):
+            by_cohort[row["cohort"]][fname].append((where, row))
+    reported: set[tuple[str, str]] = set()
+    for cohort, files in sorted(by_cohort.items()):
+        visits, tabs = files["Cohort Visits.tsv"], files["Cohort Tables.tsv"]
+        releases = sorted({r["dbgap_version"] for _, r in visits + tabs if r["dbgap_version"]})
+        for release in releases:
+            for fname, key in COHORT_KEYS.items():
+                first: dict[str, tuple[str, dict]] = {}
+                for where, row in applying(files[fname], release):
+                    k = key(row)
+                    if k not in first:
+                        first[k] = (where, row)
+                        continue
+                    at, other = first[k]
+                    exact = (other["dbgap_version"], other.get("table")) == (row["dbgap_version"], row.get("table"))
+                    if exact or (at, where) in reported:
+                        continue
+                    reported.add((at, where))
+                    what = f"visit_label {k!r}" if fname == "Cohort Visits.tsv" else \
+                        f"table {row['table']!r} and {other['table']!r}"
+                    rep.error("E-RELEASE", where, f"{what}: two {cohort} rows apply for {release} (this row, "
+                              f"dbgap_version {row['dbgap_version'] or 'blank'}, and {at}, dbgap_version "
+                              f"{other['dbgap_version'] or 'blank'}); keep one row per release")
+        # A blank-dbgap_version row is checked against every release its cohort names (dbgap_version is required
+        # in Cohort Tables, so there only a malformed row is blank).
+        for where, row in tabs:
+            label = row["visit_label"]
+            for release in [row["dbgap_version"]] if row["dbgap_version"] else releases:
+                if label and label not in {r["visit_label"] for _, r in applying(visits, release)}:
+                    elsewhere = sorted({r["dbgap_version"] for _, r in visits if r["visit_label"] == label})
+                    hint = f" (it is one only for {', '.join(elsewhere)})" if elsewhere else ""
+                    rep.error("E-REF", where, f"visit_label {label!r} is not a Cohort Visits.tsv visit_label of "
+                              f"{cohort} for {release}{hint}")
+        for where, row in visits:
+            home = row["home_table"]
+            for release in [row["dbgap_version"]] if row["dbgap_version"] else releases:
+                if home and not any(same_table(home, r["table"]) for _, r in applying(tabs, release)):
+                    rep.error("E-REF", where, f"home_table {home!r} is not a Cohort Tables.tsv table of {cohort} for "
+                              f"{release}")
+
+
+def answer_word_outside_rule(row: dict, rule: dict, concepts: dict) -> str | None:
+    """Why an Answer Words row says more than its cited rule allows, or None: a class the rule does not
+    name, another slot than the rule's, or a wider scope than the rule's concept list. A rule scoped by a
+    selector ("status_class=episodic") is no concept list and is not compared. The value is compared in
+    ``check_hm``, where the enum's value names resolve to keys."""
+    classes = {c for c in rule["class"].split(";") if c != "*"}
+    if classes and row["class"] not in classes:
+        return f"class {row['class']!r} is outside rule {rule['rule_id']}'s class {rule['class']!r}"
+    if rule["slot"] not in ("", "*") and row["slot"] != rule["slot"]:
+        return f"slot {row['slot']!r} is not rule {rule['rule_id']}'s slot {rule['slot']!r}"
+    allowed = {c for c in rule["applies_to"].split(";") if c != "*"}
+    if allowed and all(c in concepts for c in allowed):
+        scope = {c for c in row["applies_to"].split(";") if c != "*"}
+        if not scope or not scope <= allowed:
+            return f"applies_to {row['applies_to']!r} is wider than rule {rule['rule_id']}'s {rule['applies_to']!r}"
+    return None
+
+
+# The answer-word controls: labels whose reading the guides' own rules fix, as (label, class, slot,
+# concept_id, acceptable readings); None is no value (the code goes to review), and on a status slot
+# "missing" is no row while UNKNOWN is a row. A control whose concept the guides do not carry is skipped.
+# The AI pipeline's loader refuses a revision on the same list (bdc_ai.answer_words.CONTROLS); change both
+# together.
+ANSWER_CONTROLS = (
+    ("Missing", "MeasurementObservation", "value_quantity", None, ("missing",)),      # P-MISSING-LABEL
+    ("-9=Missing", "MeasurementObservation", "value_quantity", None, ("missing",)),
+    ("Not applicable", "Condition", "condition_status", None, ("missing",)),          # CND-condition_status-5
+    ("Not applicable", "MeasurementObservation", "value_quantity", None, ("missing",)),
+    ("Refused", "MeasurementObservation", "value_quantity", None, ("unknown",)),       # P-MISSING-UNKNOWN
+    ("Don't know", "Condition", "condition_status", None, ("UNKNOWN",)),
+    ("Don't know", "MeasurementObservation", "value_quantity", None, ("unknown",)),
+    ("Unknown", "MeasurementObservation", "value_quantity", None, ("unknown",)),
+    ("No", "Condition", "condition_status", None, ("ABSENT",)),                       # P-YESNO
+    ("Yes", "Condition", "condition_status", None, ("PRESENT",)),
+    ("No", "Procedure", "procedure_status", None, ("ABSENT",)),                       # PRC-procedure_status-ABSENT
+    ("Yes", "Procedure", "procedure_status", None, ("PRESENT",)),
+    ("No", "MeasurementObservation", "value_quantity", None, (None,)),
+    ("Yes", "MeasurementObservation", "value_quantity", None, (None,)),
+    ("Possible stroke", "Condition", "condition_status", None, ("UNKNOWN", None)),   # CND-condition_status-15
+    ("Definite stroke", "Condition", "condition_status", None, ("PRESENT", None)),
+    ("Current smoker", "MeasurementObservation", "value_enum", "cigarette_smoking_status", ("CURRENT_SMOKER",)),
+    ("Former smoker", "MeasurementObservation", "value_enum", "cigarette_smoking_status", ("FORMER_SMOKER",)),
+    ("Never smoker", "MeasurementObservation", "value_enum", "cigarette_smoking_status", ("NEVER_SMOKED",)),
+)
+# Words P-YESNO reads as a bare Yes or No (the AI pipeline's value_norm.ASSERTION_WORDS). A missing, unknown
+# or status row listing one would turn every Yes or No of its slot into no row or UNKNOWN.
+AFFIRMATIVE = frozenset({"yes", "y", "present", "positive", "pos", "true", "t"})
+NEGATIVE = frozenset({"no", "n", "none", "absent", "negative", "neg", "never", "false", "f"})
+ASSERTION_WORDS = AFFIRMATIVE | NEGATIVE
+STATUS_SLOTS = {"Condition": "condition_status", "DrugExposure": "exposure_status", "Procedure": "procedure_status"}
+# The reading rules of the AI pipeline's answer-word interpreter (bdc_ai.answer_words.read), enough to read
+# the controls: whole words and phrases within a clause, the longest phrase winning, a directly negated word
+# not counting, a missing word deciding before an unknown word, and otherwise exactly one meaning or none.
+WORD_NEGATORS = frozenset({"not", "no", "non", "never", "nor"})
+WORD_FILLER = frozenset({"a", "an", "the", "of", "any"})
+CLAUSE_MARK = re.compile(r"[/,;:()=\[\]]|\s-+\s")
+CONTRACTIONS = ((re.compile(r"\bcan['\u2019]t\b|\bcannot\b"), "can not"),
+                (re.compile(r"\bwon['\u2019]t\b"), "will not"), (re.compile(r"n['\u2019]t\b"), " not"))
+ADVERBS = ((re.compile(r"(?<=[a-z])ble$"), "bly"), (re.compile(r"(?<=[a-z]{2})ite$"), "itely"))
+
+
+def answer_tokens(text: str) -> list[str]:
+    """``text`` as lower-case words, with ``|`` wherever a clause ends."""
+    text = (text or "").lower()
+    for pattern, repl in CONTRACTIONS:
+        text = pattern.sub(repl, text)
+    out: list[str] = []
+    for w in re.sub(r"[^a-z0-9|]+", " ", CLAUSE_MARK.sub(" | ", text)).split():
+        if not (w == "|" and (not out or out[-1] == "|")):
+            out.append(w)
+    while out and out[-1] == "|":
+        out.pop()
+    return out
+
+
+def read_answer(text: str, rows: list[dict], cls: str, slot: str, concept: str | None) -> str | None:
+    """The one value the label rows of ``rows`` give ``text`` for ``cls.slot``, ``missing``, ``unknown``,
+    or None (no value, or two with no rule between them)."""
+    toks = answer_tokens(text)
+    def same(a: str, b: str) -> bool:
+        return a == b or {a, b} == {"not", "non"}
+
+    hits = []
+    for row in rows:
+        scope = [c for c in row["applies_to"].split(";") if c != "*"]
+        if row["match"] != "label" or row["class"] not in ("*", cls) or row["slot"] not in ("*", slot) \
+                or (scope and concept not in scope):
+            continue
+        for word in row["words"].split("|"):
+            p = answer_tokens(word)
+            phrases = [p] + ([[pat.sub(end, p[0])] for pat, end in ADVERBS if pat.search(p[0])] if len(p) == 1 else [])
+            for q in (q for q in phrases if q):
+                hits += [(i, i + len(q), row["value"]) for i in range(len(toks) - len(q) + 1)
+                         if all(same(toks[i + k], q[k]) for k in range(len(q)))]
+    live = sorted((h for h in hits if not any(o[0] <= h[0] and h[1] <= o[1] and o[1] - o[0] > h[1] - h[0]
+                                             for o in hits)), key=lambda h: (h[0], -h[1]))
+    negated: set[tuple] = set()
+    for h in live:
+        i = h[0] - 1
+        while i >= 0 and toks[i] in WORD_FILLER:
+            i -= 1
+        if i < 0 or toks[i] == "|":
+            continue
+        direct = toks[i] in WORD_NEGATORS and not any(o[0] <= i < o[1] for o in live)
+        carried = toks[i] in ("or", "nor") and any(o[1] == i and (o in negated or toks[o[0]] in WORD_NEGATORS)
+                                                   for o in live)
+        if direct or carried:
+            negated.add(h)
+    meanings = {h[2] for h in live if h not in negated}
+    for word in ("missing", "unknown"):
+        if word in meanings:
+            return word
+    return meanings.pop() if len(meanings) == 1 else None
+
+
+def read_status(text: str, rows: list[dict], cls: str, slot: str) -> str | None:
+    """A status slot's reading: a missing word is ``missing`` (no status row), an unknown word UNKNOWN, a
+    guide value wins, and only then the bare Yes or No (P-YESNO). Missing and unknown stay apart so a control
+    can tell writing no row from writing UNKNOWN."""
+    value = read_answer(text, rows, cls, slot, None)
+    if value == "unknown":
+        return "UNKNOWN"
+    if value is not None:
+        return value
+    toks = answer_tokens(text)
+    if len(toks) == 1 and toks[0] in AFFIRMATIVE:
+        return "PRESENT"
+    if len(toks) == 1 and toks[0] in NEGATIVE:
+        return "ABSENT"
+    return None
+
+
+def answer_word_problems(rows: list[dict], concepts: dict | set) -> list[tuple[str, str]]:
+    """(where, why) for each bare yes/no word in a missing, unknown or status row and each ANSWER_CONTROLS
+    label that ``rows`` would read otherwise than its rule says. ``rows`` are Answer Words.tsv row dicts,
+    each with a ``where``."""
+    out = []
+    for row in rows:
+        if row["match"] == "label" and (row["value"] in ("missing", "unknown", "UNKNOWN")
+                                        or row["slot"] in STATUS_SLOTS.values()):
+            for word in row["words"].split("|"):
+                toks = answer_tokens(word)
+                if len(toks) == 1 and toks[0] in ASSERTION_WORDS:
+                    why = (f"bare answer word {word!r} in a {row['value']!r} row: P-YESNO reads the bare Yes or No, "
+                           "no Answer Words row may")
+                    out.append((row["where"], why))
+    for label, cls, slot, concept, expected in ANSWER_CONTROLS:
+        if concept is not None and concept not in concepts:
+            continue
+        got = read_status(label, rows, cls, slot) if STATUS_SLOTS.get(cls) == slot else \
+            read_answer(label, rows, cls, slot, concept)
+        if got not in expected:
+            scope = f" ({concept})" if concept else ""
+            want = " or ".join(repr(e) for e in expected)
+            out.append(("Answer Words.tsv", f"{label!r} reads {got!r} for {cls}.{slot}{scope}, not {want}"))
+    return out
+
+
 def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str],
                      prefixes: dict[str, dict]) -> dict[str, tuple]:
     concepts: dict[str, tuple] = {}  # concept_id -> (class, where, row)
@@ -321,6 +564,28 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
         if key in seen_examples:
             rep.error("E-ID", where, f"class/slot/value {'/'.join(key)} already used at {seen_examples[key]}")
         seen_examples.setdefault(key, where)
+    seen_tables: dict[tuple, str] = {}
+    for where, row in tables.get("Cohort Tables.tsv", []):
+        key = (row["cohort"], row["dbgap_version"], row["table"])
+        if key in seen_tables:
+            rep.error("E-ID", where, f"cohort/dbgap_version/table {'/'.join(key)} already used at {seen_tables[key]}")
+        seen_tables.setdefault(key, where)
+    seen_visits: dict[tuple, str] = {}
+    for where, row in tables.get("Cohort Visits.tsv", []):
+        key = (row["cohort"], row["dbgap_version"], row["visit_label"])
+        if key in seen_visits:
+            rep.error("E-ID", where, f"cohort/dbgap_version/visit_label {'/'.join(key)} already used at {seen_visits[key]}")
+        seen_visits.setdefault(key, where)
+    check_releases(rep, tables)
+    # from_production names cells of its own row; a blind run withholds exactly those, so a misspelt name would
+    # leave a production value loaded as if dbGaP said it.
+    for fname in ("Cohort Tables.tsv", "Cohort Visits.tsv"):
+        for where, row in tables.get(fname, []):
+            for name in row.get("from_production", "").split():
+                if name not in row or name in ("from_production", "source"):
+                    rep.error("E-REF", where, f"from_production names {name!r}, which is not a column of {fname}")
+                elif not row[name]:
+                    rep.error("E-REF", where, f"from_production names {name!r}, whose cell is blank")
     for cid in sorted(baseline - set(concepts)):
         rep.error("E-BASELINE", cid, f"concept_id {cid!r} exists on the base branch; retire it, do not delete it")
 
@@ -372,6 +637,29 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
                     ref = ref.rstrip(".-:")
                     if ref not in rule_ids:
                         rep.error("E-REF", where, f"{col} cites rule {ref!r}, which is not in Rules.tsv")
+    rules = {r["rule_id"]: r for _, r in tables.get("Rules.tsv", [])}
+    for where, row in tables.get("Answer Words.tsv", []):
+        if row["rule_id"] not in rule_ids:
+            rep.error("E-REF", where, f"rule_id {row['rule_id']!r} is not in Rules.tsv")
+        if row["applies_to"] != "*":
+            for cid in row["applies_to"].split(";"):
+                resolve(where, "applies_to", cid)
+        if row["rule_id"] in rules:
+            problem = answer_word_outside_rule(row, rules[row["rule_id"]], concepts)
+            if problem:
+                rep.error("E-REF", where, problem)
+    globals_present = True
+    for word in ("missing", "unknown"):
+        if not any(r["class"] == "*" and r["slot"] == "*" and r["applies_to"] == "*" and r["match"] == "label"
+                   and r["value"] == word and r["words"] for _, r in tables.get("Answer Words.tsv", [])):
+            globals_present = False
+            rep.error("E-REF", "Answer Words.tsv", f"no global label row for {word!r} (class *, slot *, "
+                      "applies_to *, match label): every reader takes the missing and unknown words from it")
+    # The controls read the global rows; a file without them is already refused above.
+    if globals_present:
+        for where, why in answer_word_problems([{**r, "where": w} for w, r in tables.get("Answer Words.tsv", [])],
+                                               concepts):
+            rep.error("E-ANSWER", where, why)
     for where, row in tables.get("Cohort Rules.tsv", []):
         if not row["rule_id"]:
             if row["applies_to"] == "*" or "." in row["applies_to"]:
@@ -431,6 +719,14 @@ def enum_value_ok(model: bg.Model, rng: str, value: str) -> bool:
     return model.enum_accepts(rng, value) or any(pv.get("title") == value for pv in pvs.values())
 
 
+def enum_key(model: bg.Model, rng: str, value: str) -> str:
+    """``value`` as its enum key: a value name (title) resolves to the key it names; anything else is
+    returned unchanged."""
+    if rng not in model.enums or model.enum_accepts(rng, value):
+        return value
+    return next((k for k, pv in model.enum(rng)["pvs"].items() if pv.get("title") == value), value)
+
+
 def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
              prefixes: dict | None = None) -> list[list[str]]:
     """BDC-HM resolution (E-HM) and conformance gaps (returned as hm_gaps.tsv rows)."""
@@ -471,6 +767,35 @@ def check_hm(rep: Report, model: bg.Model, tables: dict, concepts: dict,
         elif row["value"] and not any(enum_value_ok(model, s["range"], row["value"]) for s in specs):
             rep.error("E-HM", where, f"value {row['value']!r} is not a key or value name of {specs[0]['range']} "
                       "(value: the enum key or value name the rule is about; must belong to the slot's range enum)")
+    rules = {r["rule_id"]: r for _, r in tables.get("Rules.tsv", [])}
+    for where, row in tables.get("Answer Words.tsv", []):
+        cls, slot, value = row["class"], row["slot"], row["value"]
+        if cls != "*" and cls not in model.classes:
+            rep.error("E-HM", where, f"class {cls!r} is not a BDC-HM class")
+            continue
+        if slot == "*" or not re.fullmatch(r"[a-z_]+(\.[a-z_]+)*", slot):
+            continue  # a malformed slot is already an E-ALLOWED finding
+        specs = [s for s in (model.resolve_path(c, slot) for c in ([cls] if cls != "*" else scope)) if s]
+        if not specs:
+            rep.error("E-HM", where, f"slot {slot!r} does not resolve on {cls}")
+        elif ENUM_KEY_RE.match(value) and not any(enum_value_ok(model, s["range"], value) for s in specs):
+            rep.error("E-HM", where, f"value {value!r} is not a key or value name of {specs[0]['range']}")
+        else:
+            rule = rules.get(row["rule_id"])
+            if rule and rule["value"] not in ("", "*") and \
+                    enum_key(model, specs[0]["range"], value) != enum_key(model, specs[0]["range"], rule["value"]):
+                rep.error("E-REF", where, f"value {value!r} is not rule {rule['rule_id']}'s value {rule['value']!r}: "
+                          "a row may give only the value its rule is about")
+    for fname, col, cls, slot in (("Cohort Tables.tsv", "body_position", "MeasurementObservation", "body_position"),
+                                  ("Cohort Visits.tsv", "visit_category", "Visit", "visit_category")):
+        for where, row in tables.get(fname, []):
+            if not row[col]:
+                continue
+            spec = model.resolve_path(cls, slot) if cls in model.classes else None
+            if not spec:
+                rep.error("E-HM", where, f"{cls}.{slot} does not resolve in BDC-HM")
+            elif not enum_value_ok(model, spec["range"], row[col]):
+                rep.error("E-HM", where, f"{col} {row[col]!r} is not a key or value name of {spec['range']}")
     for where, row in tables.get("Cohort Rules.tsv", []):
         target = row["applies_to"]
         if "." in target and target != "*":
