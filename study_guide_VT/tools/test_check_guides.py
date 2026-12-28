@@ -558,7 +558,7 @@ def test_the_guides_answer_words_pass_the_answer_controls():
 @pytest.mark.parametrize("edit, said", [
     (_possible_to_present, "'Possible stroke' reads 'PRESENT'"),
     (_append_word("*\t*\t*\tlabel\t\tmissing", "no"), "bare answer word 'no'"),
-    (_append_word("*\t*\t*\tlabel\t\tmissing", "no"), "'No' reads 'UNKNOWN' for Condition.condition_status"),
+    (_append_word("*\t*\t*\tlabel\t\tmissing", "no"), "'No' reads 'missing' for Condition.condition_status"),
     (_append_word("Condition\tcondition_status\t*\tlabel\t\tUNKNOWN", "yes"), "bare answer word 'yes'"),
     (_append_word("Condition\tcondition_status\t*\tlabel\t\tUNKNOWN", "yes"),
      "'Yes' reads 'UNKNOWN' for Condition.condition_status"),

@@ -404,13 +404,14 @@ def answer_word_outside_rule(row: dict, rule: dict, concepts: dict) -> str | Non
 
 
 # The answer-word controls: labels whose reading the guides' own rules fix, as (label, class, slot,
-# concept_id, acceptable readings); None is no value (the code goes to review). A control whose concept
-# the guides do not carry is skipped. The AI pipeline's loader refuses a revision on the same list
-# (bdc_ai.answer_words.CONTROLS); change both together.
+# concept_id, acceptable readings); None is no value (the code goes to review), and on a status slot
+# "missing" is no row while UNKNOWN is a row. A control whose concept the guides do not carry is skipped.
+# The AI pipeline's loader refuses a revision on the same list (bdc_ai.answer_words.CONTROLS); change both
+# together.
 ANSWER_CONTROLS = (
     ("Missing", "MeasurementObservation", "value_quantity", None, ("missing",)),      # P-MISSING-LABEL
     ("-9=Missing", "MeasurementObservation", "value_quantity", None, ("missing",)),
-    ("Not applicable", "Condition", "condition_status", None, ("UNKNOWN",)),
+    ("Not applicable", "Condition", "condition_status", None, ("missing",)),          # CND-condition_status-5
     ("Not applicable", "MeasurementObservation", "value_quantity", None, ("missing",)),
     ("Refused", "MeasurementObservation", "value_quantity", None, ("unknown",)),       # P-MISSING-UNKNOWN
     ("Don't know", "Condition", "condition_status", None, ("UNKNOWN",)),
@@ -500,10 +501,11 @@ def read_answer(text: str, rows: list[dict], cls: str, slot: str, concept: str |
 
 
 def read_status(text: str, rows: list[dict], cls: str, slot: str) -> str | None:
-    """A status slot's reading: a missing or unknown word is UNKNOWN, a guide value wins, and only then the
-    bare Yes or No (P-YESNO)."""
+    """A status slot's reading: a missing word is ``missing`` (no status row), an unknown word UNKNOWN, a
+    guide value wins, and only then the bare Yes or No (P-YESNO). Missing and unknown stay apart so a control
+    can tell writing no row from writing UNKNOWN."""
     value = read_answer(text, rows, cls, slot, None)
-    if value in ("missing", "unknown"):
+    if value == "unknown":
         return "UNKNOWN"
     if value is not None:
         return value
