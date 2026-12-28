@@ -52,10 +52,13 @@ def iter_nested_class_derivs(slot_def):
             yield name, spec
 
 
-# PHVs allowed to map to more than one concept, each with the issue that tracks it. An entry
-# that no longer matches a duplicate fails the check, so the list only shrinks as fixes land.
+# Duplicates allowed to stand, each keyed by (study token, PHV) -- the study as
+# ``_paths.cohort_of_path`` names it, ``"ARIC"`` or ``"phs000280.v9"`` -- with the issue that
+# tracks it. Keyed by study because a study folder is one release: an entry keyed by PHV alone
+# would hide the same PHV's untracked duplicate in another release's folder. An entry that no
+# longer matches a duplicate fails the check, so the list only shrinks as fixes land.
 # Empty: both copies of this check report 0 duplicates on main.
-KNOWN_ISSUES: dict[str, str] = {}
+KNOWN_ISSUES: dict[tuple[str, str], str] = {}
 
 
 def _measurement_value_phvs(slots, block_index):
@@ -144,12 +147,10 @@ def main() -> int:
             for phv, concept, block_index in extract_value_phvs(block, i):
                 phv_hits[(study, phv)].append((concept, file_path.as_posix(), block_index))
 
-    # PHVs mapped to more than one distinct concept within one study folder, as
-    # phv -> [(study, hits), ...]. KNOWN_ISSUES is keyed by PHV, so an entry covers every study.
-    duplicates: dict[str, list] = {}
-    for (study, phv), hits in sorted(phv_hits.items()):
-        if len({c for c, _, _ in hits}) > 1:
-            duplicates.setdefault(phv, []).append((study, hits))
+    # PHVs mapped to more than one distinct concept within one study folder, keyed as
+    # KNOWN_ISSUES is: (study, phv) -> hits. An entry covers its own study only.
+    duplicates = {key: hits for key, hits in sorted(phv_hits.items())
+                  if len({c for c, _, _ in hits}) > 1}
 
     print("PHV Deduplication Report")
     print("========================")
@@ -161,34 +162,32 @@ def main() -> int:
         for path, err in parse_errors:
             print(f"  {path}: {err}")
 
-    known = {phv: hits for phv, hits in duplicates.items() if phv in KNOWN_ISSUES}
-    new = {phv: hits for phv, hits in duplicates.items() if phv not in KNOWN_ISSUES}
-    stale = sorted(phv for phv in KNOWN_ISSUES if phv not in duplicates)
+    known = {key: hits for key, hits in duplicates.items() if key in KNOWN_ISSUES}
+    new = {key: hits for key, hits in duplicates.items() if key not in KNOWN_ISSUES}
+    stale = sorted(key for key in KNOWN_ISSUES if key not in duplicates)
 
     if known:
-        print(f"\nKNOWN ISSUES ({len(known)} PHVs):")
-        for phv, groups in known.items():
-            for study, hits in groups:
-                concepts = {c for c, _, _ in hits}
-                print(f"\n  {phv} mapped to {len(concepts)} concepts in {study} "
-                      f"(tracked in {KNOWN_ISSUES[phv]}):")
-                for concept, file, block_index in hits:
-                    print(f"    {concept} in {file} (block {block_index})")
+        print(f"\nKNOWN ISSUES ({len(known)}):")
+        for (study, phv), hits in known.items():
+            concepts = {c for c, _, _ in hits}
+            print(f"\n  {phv} mapped to {len(concepts)} concepts in {study} "
+                  f"(tracked in {KNOWN_ISSUES[(study, phv)]}):")
+            for concept, file, block_index in hits:
+                print(f"    {concept} in {file} (block {block_index})")
 
     if new:
         print(f"\nNEW DUPLICATES ({len(new)}):")
-        for phv, groups in new.items():
-            for study, hits in groups:
-                concepts = {c for c, _, _ in hits}
-                print(f"\n  {phv} mapped to {len(concepts)} concepts in {study}:")
-                for concept, file, block_index in hits:
-                    print(f"    {concept} in {file} (block {block_index})")
+        for (study, phv), hits in new.items():
+            concepts = {c for c, _, _ in hits}
+            print(f"\n  {phv} mapped to {len(concepts)} concepts in {study}:")
+            for concept, file, block_index in hits:
+                print(f"    {concept} in {file} (block {block_index})")
         return 1
 
     if stale:
         print(f"\nSTALE KNOWN_ISSUES ENTRIES ({len(stale)}): no longer duplicated; delete them:")
-        for phv in stale:
-            print(f"  {phv} ({KNOWN_ISSUES[phv]})")
+        for study, phv in stale:
+            print(f"  {study}:{phv} ({KNOWN_ISSUES[(study, phv)]})")
         return 1
 
     if parse_errors:

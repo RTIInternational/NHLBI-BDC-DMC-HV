@@ -474,6 +474,63 @@ def test_root_dedup_still_fails_within_one_release(tmp_path):
     assert "ARIC-ingest/bp.yaml" not in res.stdout
 
 
+_ROOT_DEDUP_KNOWN = """import sys
+sys.path.insert(0, {repo!r})
+import check_phv_dedup
+check_phv_dedup.KNOWN_ISSUES = {known!r}
+sys.exit(check_phv_dedup.main())
+"""
+
+
+def _root_dedup_known(tmp_path: Path, files: dict[str, list],
+                      known: dict) -> subprocess.CompletedProcess:
+    """`_root_dedup` with `KNOWN_ISSUES` set to ``known`` in the real `main()`."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    driver = tmp_path / "dedup_driver.py"
+    driver.write_text(_ROOT_DEDUP_KNOWN.format(repo=str(REPO), known=known), encoding="utf-8")
+    base = tmp_path / "priority_variables_transform"
+    for rel, blocks in files.items():
+        (base / rel).parent.mkdir(parents=True, exist_ok=True)
+        (base / rel).write_text(yaml.safe_dump(blocks), encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "HV_ROOT"}
+    return subprocess.run([sys.executable, str(driver)], cwd=tmp_path, capture_output=True,
+                          text=True, env=env)
+
+
+_TWO_RELEASES_DUPLICATED = {
+    "ARIC-ingest/a.yaml": [_bp("phv00000001", SYS)],
+    "ARIC-ingest/b.yaml": [_bp("phv00000001", DIA)],
+    "phs000280.v9/a.yaml": [_bp("phv00000001", SYS)],
+    "phs000280.v9/b.yaml": [_bp("phv00000001", DIA)],
+}
+
+
+def test_root_dedup_known_issue_covers_one_study_only(tmp_path):
+    """Copilot review on #1041: KNOWN_ISSUES keyed by PHV alone let a duplicate tracked in
+    ARIC-ingest/ hide the same PHV's untracked duplicate in phs000280.v9/."""
+    res = _root_dedup_known(tmp_path, _TWO_RELEASES_DUPLICATED,
+                            {("ARIC", "phv00000001"): "#1"})
+    assert res.returncode == 1, res.stdout
+    new = res.stdout.split("NEW DUPLICATES", 1)[1]
+    assert "phv00000001 mapped to 2 concepts in phs000280.v9" in new, res.stdout
+    assert "in ARIC" not in new, res.stdout
+    known = res.stdout.split("KNOWN ISSUES", 1)[1].split("NEW DUPLICATES", 1)[0]
+    assert "phv00000001 mapped to 2 concepts in ARIC (tracked in #1)" in known, res.stdout
+
+
+def test_root_dedup_tracking_both_studies_passes_and_a_stale_entry_fails(tmp_path):
+    both = {("ARIC", "phv00000001"): "#1", ("phs000280.v9", "phv00000001"): "#2"}
+    res = _root_dedup_known(tmp_path / "both", _TWO_RELEASES_DUPLICATED, both)
+    assert res.returncode == 0, res.stdout
+    assert "NEW DUPLICATES" not in res.stdout and "STALE" not in res.stdout, res.stdout
+    # the PHV is still duplicated in ARIC, but not in phs000280.v9: that entry is stale
+    one = {k: v for k, v in _TWO_RELEASES_DUPLICATED.items() if k != "phs000280.v9/b.yaml"}
+    res = _root_dedup_known(tmp_path / "stale", one, both)
+    assert res.returncode == 1, res.stdout
+    stale = res.stdout.split("STALE KNOWN_ISSUES ENTRIES", 1)[1]
+    assert "phs000280.v9:phv00000001 (#2)" in stale and "ARIC" not in stale, res.stdout
+
+
 @pytest.mark.parametrize("name", ["_x.yaml", "x.yml"])
 def test_root_dedup_reads_every_file_linkml_map_translates(tmp_path, name):
     """A `_` file carrying derivations and a `.yml` file are translated, so their PHVs count."""
