@@ -3,6 +3,7 @@
 
 Orchestrates the Phase 6 sub-components:
   1. Study-guide conformance (validate_guide_conformance.py) -- checks 6.0-6.6
+  2. Study-profile files (validate_study_profile.py) -- check 6.8
 
 Usage:
     python hv-lint/phase-6/run_phase6.py
@@ -27,6 +28,12 @@ COMPONENTS = {
     "guide-conformance": {
         "script": SCRIPT_DIR / "validate_guide_conformance.py",
         "label": "Study-Guide Conformance (6.0-6.6)",
+        "cohort_flag": "--cohort",
+        "extra_args": [],
+    },
+    "study-profile": {
+        "script": SCRIPT_DIR / "validate_study_profile.py",
+        "label": "Study-Profile Files (6.8)",
         "cohort_flag": "--cohort",
         "extra_args": [],
     },

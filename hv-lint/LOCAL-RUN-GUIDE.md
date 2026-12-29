@@ -98,7 +98,7 @@ python hv-lint/phase-5/run_phase5.py --cohort ARIC --fail-on error
 
 ### Phase 6 -- Study-Guide Conformance
 
-No network; reads the study guides in `study_guide_VT/`. Checks that every concept code a spec writes is in the guide and belongs to a concept of that file, units against the concept's `target_unit`, HISTORICAL on permanent conditions, observation-set membership, and that the guide and Phase 2 pin one BDC-HM.
+No network; reads the study guides in `study_guide_VT/`. Checks that every concept code a spec writes is in the guide and belongs to a concept of that file, units against the concept's `target_unit`, HISTORICAL on permanent conditions, observation-set membership, and that the guide and Phase 2 pin one BDC-HM. Also checks the study-profile files of each `phs######.v#` study folder (6.8).
 
 ```bash
 python hv-lint/phase-6/run_phase6.py --cohort ARIC --fail-on error
