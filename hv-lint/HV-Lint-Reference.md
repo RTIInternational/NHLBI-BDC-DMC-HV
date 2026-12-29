@@ -1082,7 +1082,7 @@ Refused, each one finding:
 
 - a header that lacks one of those columns, or names a column twice; a row with more cells than the header;
 - a row whose `dbgap_version` is not the folder name, or whose `cohort` is blank or is not the folder's cohort: the cohort its release resolves to (`_cohorts.cohort_name`, compared with `_cohorts.same_cohort`), or, for a release no manifest names, the cohort the other rows of both files name;
-- a blank `table` (tables) or `visit_label` (visits); a `visit_label`, or a non-blank `source_key`, on two rows;
+- a blank `table` (tables) or `visit_label` (visits); a `visit_label` on two rows; a non-blank `source_key` on two rows with the same `home_table` (a bare code is a code of its home table's key column, so the same code under two home tables is two visits; a table stated without its version is the same home as that pht with one; keys compare in canonical form, each `name=value` component stripped and rejoined with `; `, so `A=1;B=2` and `A=1; B=2` are one key);
 - an `ordinal` that is not a whole number or decimal (`1`, `1.5`);
 - a `confirmed` name that is not a column of the file or whose cell is blank; `confirmed` without `confirmed_by` or `confirmed_date`; a `confirmed_date` that is not an ISO date (`YYYY-MM-DD`);
 - a visits `home_table` that is no `table` of the folder's tables file (a table stated without its version matches the same pht with one; two different versions do not), including when the folder has no tables file;

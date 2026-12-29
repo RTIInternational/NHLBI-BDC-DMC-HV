@@ -25,7 +25,8 @@ Checks (every one an ERROR, rule 6.8):
     a required column missing from the header (every guide column of the file and the added
     columns), or a header column named twice; a row with more cells than the header;
     a row whose ``cohort`` or ``dbgap_version`` does not match the folder; a blank ``table`` /
-    ``visit_label``; a ``visit_label`` or non-blank ``source_key`` used twice; an ``ordinal`` that
+    ``visit_label``; a ``visit_label`` used twice, or a non-blank ``source_key`` used twice
+    under one ``home_table`` (compared in canonical form); an ``ordinal`` that
     is not whole-or-decimal text; a ``confirmed`` name that is not a header column or names a
     blank cell; ``confirmed`` without ``confirmed_by`` / ``confirmed_date``; a ``confirmed_date``
     that is not an ISO date; a ``home_table`` not in the folder's tables file; a profile file
@@ -136,6 +137,30 @@ def load_guide_columns(guides_dir: Path) -> dict[str, list[str]]:
     return out
 
 
+def canonical_source_key(value: str) -> str:
+    """The form two source keys are compared in, the AI pipeline's
+    ``contracts.study_profile.canonical_source_key``: each ``name=value`` component stripped and
+    rejoined with ``"; "``, so ``A=1;B=2`` and ``A=1; B=2`` agree. A single code is only stripped;
+    values stay text (``1.5`` is not ``1.50``)."""
+    text = (value or "").strip()
+    if "=" not in text:
+        return text
+    parts = []
+    for part in text.split(";"):
+        if part.strip():
+            name, _, val = part.partition("=")
+            parts.append(f"{name.strip()}={val.strip()}")
+    return "; ".join(parts)
+
+
+def _bare_table(value: str) -> str:
+    """``pht001902`` for ``pht001902.v1`` or ``pht001902``: a table stated without its version is
+    the same home as that pht with one. Text that is not a pht accession is only stripped."""
+    text = (value or "").strip()
+    m = _PHT_RE.fullmatch(text)
+    return m.group(1) if m else text
+
+
 def _same_table(a: str, b: str) -> bool:
     """One table: equal, or the same pht where one of the two states no version."""
     if a == b:
@@ -206,18 +231,31 @@ def check_file(name: str, table: Table, token: str, guide_columns: list[str],
             add(f"{where}: ordinal '{row['ordinal']}' is not a whole number or decimal")
 
     if name == VISITS_FILE:
-        for col in ("visit_label", "source_key"):
-            if col not in present:
-                continue
-            lines: dict[str, list[int]] = {}
+        if "visit_label" in present:
+            labels: dict[str, list[int]] = {}
             for line, row in table.records():
-                if row[col]:
-                    lines.setdefault(row[col], []).append(line)
-            for value, at in sorted(lines.items()):
+                if row["visit_label"]:
+                    labels.setdefault(row["visit_label"], []).append(line)
+            for value, at in sorted(labels.items()):
                 if len(at) > 1:
-                    add(f"{col} '{value}' appears on {len(at)} rows "
+                    add(f"visit_label '{value}' appears on {len(at)} rows "
                         f"({', '.join(f'row {n}' for n in at)}); it must be unique in the "
                         f"release")
+        # A bare code is a code of its home table's key column, so the same code under two home
+        # tables is two visits; the AI pipeline's loader scopes it the same way.
+        if "source_key" in present:
+            keys: dict[tuple[str, str], list[int]] = {}
+            for line, row in table.records():
+                key = canonical_source_key(row["source_key"])
+                if key:
+                    keys.setdefault((_bare_table(row.get("home_table", "")), key),
+                                    []).append(line)
+            for (home, value), at in sorted(keys.items()):
+                if len(at) > 1:
+                    scope = f"home_table '{home}'" if home else "rows with no home_table"
+                    add(f"source_key '{value}' appears on {len(at)} rows of {scope} "
+                        f"({', '.join(f'row {n}' for n in at)}); it must be unique per "
+                        f"home table")
 
 
 def check_folder(folder: Path, token: str, guide_columns: dict[str, list[str]],

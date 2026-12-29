@@ -219,6 +219,53 @@ def test_home_table_matches_a_table_stated_without_its_version():
     assert not P._same_table("pht001903", "pht001902.v1")
 
 
+
+def _visits_path(root: Path) -> Path:
+    return next(root.rglob(P.VISITS_FILE))
+
+
+def test_one_code_under_two_home_tables_is_two_visits(tmp_path, monkeypatch, capsys):
+    """A bare code is a code of its home table's key column (MESA: visit 3 of two tables)."""
+    root = make_tree(tmp_path)
+    path = _visits_path(root)
+    text = path.read_text(encoding="utf-8")
+    assert text.count("CFS GCRC Lab Visit") == 1
+    lines = text.splitlines()
+    i = next(n for n, line in enumerate(lines) if line.split("\t")[2] == "CFS GCRC Lab Visit")
+    cells = lines[i].split("\t")
+    header = lines[0].split("\t")
+    cells[header.index("home_table")] = "pht001903.v1"
+    cells[header.index("source_key")] = "3"
+    lines[i] = "\t".join(cells)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    rc, rows = run(monkeypatch, root)
+    assert rc == 0, capsys.readouterr().out
+    assert messages(rows) == []
+
+
+def test_source_keys_compare_in_canonical_form(tmp_path, monkeypatch):
+    root = make_tree(tmp_path)
+    path = _visits_path(root)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    header = lines[0].split("\t")
+    for n, key in ((1, "A=1;B=2"), (2, "A=1; B = 2")):
+        cells = lines[n].split("\t")
+        cells[header.index("source_key")] = key
+        lines[n] = "\t".join(cells)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    rc, rows = run(monkeypatch, root)
+    assert rc == 1
+    expected = ("source_key 'A=1; B=2' appears on 2 rows of home_table 'pht001902' "
+                "(row 2, row 3); it must be unique per home table")
+    assert messages(rows) == [expected]
+
+
+def test_canonical_source_key_matches_the_pipeline():
+    assert P.canonical_source_key(" 1.5 ") == "1.5"
+    assert P.canonical_source_key("A=1;B = 2") == "A=1; B=2"
+    assert P.canonical_source_key("A=1; B=2;") == "A=1; B=2"
+    assert P.canonical_source_key("") == ""
+
 # -- fingerprints ------------------------------------------------------------------------------
 
 def test_fingerprint_names_the_row_by_content_not_by_line(tmp_path, monkeypatch):
