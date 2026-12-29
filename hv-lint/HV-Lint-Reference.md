@@ -97,6 +97,7 @@ Indexes are committed to this repo (4.66 MB as committed: 0.51 MB basic, 4.15 MB
 | `hv-lint/phase-5/validate_visit_structure.py` | 5 | Visit structure checks (5.0-5.4, 5.6, 5.8-5.12; 5.5 and 5.7 removed) |
 | `hv-lint/phase-6/run_phase6.py` | 6 | Phase 6 manager -- orchestrates study-guide conformance |
 | `hv-lint/phase-6/validate_guide_conformance.py` | 6 | Study-guide conformance checks (6.0-6.6); `--inventory <file>` writes every finding to a TSV |
+| `hv-lint/phase-6/validate_study_profile.py` | 6 | Study-profile files of a `phs######.v#` study folder (6.8) |
 | `hv-lint/tests/` | -- | pytest suite (`python -m pytest hv-lint/tests/`) for the resolver, builders, visit-id enumerator, each rule on its known cases, known issues, and the validator entry points |
 
 ---
@@ -1001,7 +1002,7 @@ The value-count index feeds the fallback halves of 5.1 and 5.2 and the observed-
 
 ## Phase 6: Study-Guide Conformance
 
-**Scripts**: `hv-lint/phase-6/validate_guide_conformance.py` (checks 6.0-6.6)
+**Scripts**: `hv-lint/phase-6/validate_guide_conformance.py` (checks 6.0-6.6), `hv-lint/phase-6/validate_study_profile.py` (check 6.8)
 **Dependencies**: PyYAML
 **Data**: the study guides (`--guides-dir`, default `<HV root>/study_guide_VT`): every `* Concepts.tsv`, `Codes.tsv` and `manifest.tsv`, read as `study_guide_VT/tools/check_guides.py` reads them (tab-split, no quoting). No network.
 **Files read**: the spec files of each cohort, through `_paths.spec_files` (settings-only files left out), as Phase 5.
@@ -1070,6 +1071,26 @@ A MeasurementObservationSet is identified by its file stem when the stem is one 
 > **Status**: NOT YET IMPLEMENTED
 
 Rules in `Rules.tsv` and cohort clauses in `Cohort Rules.tsv` that can be checked mechanically, such as `may_refer_to_relative`.
+
+### 6.8 Study-Profile Files
+
+A study folder named by its release (`phs######.v#`, A11) may carry two files at its top level: `study-profile-tables.tsv` and `study-profile-visits.tsv`, the study runner's record of the study's tables and visits. For that release the pipeline reads them instead of the study guides' `Cohort Tables.tsv` / `Cohort Visits.tsv` rows, so whatever they hold is read as the study's profile. Either file may be absent, and a folder with neither has nothing to check.
+
+Each file has its guide file's columns, read from the guide's `_schema/columns.tsv` (`--guides-dir`), plus `confirmed` (space-separated names of the row's columns the study runner confirmed), `confirmed_by` and `confirmed_date` in both, and `source_key` (the study's code for the visit, exactly as published: `1.5`, not a number) and `source_decode` (dbGaP's decode of it) in the visits file. Cells are read as the guide checker reads them: tab-split, no quoting, stripped. A row is named in a message by its `table` or `visit_label`, so its fingerprint (A7) does not move when a row is inserted above it.
+
+Refused, each one finding:
+
+- a header that lacks one of those columns, or names a column twice; a row with more cells than the header;
+- a row whose `dbgap_version` is not the folder name, or whose `cohort` is blank or is not the folder's cohort: the cohort its release resolves to (`_cohorts.cohort_name`, compared with `_cohorts.same_cohort`), or, for a release no manifest names, the cohort the other rows of both files name;
+- a blank `table` (tables) or `visit_label` (visits); a `visit_label`, or a non-blank `source_key`, on two rows;
+- an `ordinal` that is not a whole number or decimal (`1`, `1.5`);
+- a `confirmed` name that is not a column of the file or whose cell is blank; `confirmed` without `confirmed_by` or `confirmed_date`; a `confirmed_date` that is not an ISO date (`YYYY-MM-DD`);
+- a visits `home_table` that is no `table` of the folder's tables file (a table stated without its version matches the same pht with one; two different versions do not), including when the folder has no tables file;
+- a profile file anywhere else under a study folder -- in a `<COHORT>-ingest/` folder, or below the top of a `phs######.v#` folder -- where nothing reads it.
+
+The column dictionary's `allowed` values are not applied: they are the guide rows' vocabularies (its `cohort` list, its whole-number `ordinal`), and a profile file is written for a study the guide has not listed. A guide whose `_schema/columns.tsv` defines no `Cohort Tables.tsv` or `Cohort Visits.tsv` columns cannot say what a profile file holds, so each profile file there is a check that did not run (`_known_issues.mark_unrun`); so is a file that is not UTF-8, and a named cohort with no study folder.
+
+- **Severity**: ERROR
 
 ---
 

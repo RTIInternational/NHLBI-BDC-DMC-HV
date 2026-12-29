@@ -1,0 +1,6 @@
+cohort	dbgap_version	table	collection	row_grain	visit_home	visit_key_var	visit_label	body_position	age_variable	age_offset_variable	fasting_hours_variable	from_production	source	confirmed	confirmed_by	confirmed_date
+CFS	phs000284.v2	pht001899.v2		participant	none								dbgap:pht001899.v2 CFS_CARe_Subject, subject ID and consent, one row per participant	row_grain visit_home	Study Runner	2026-12-28
+CFS	phs000284.v2	pht001900.v2		participant	none								dbgap:pht001900.v2 CFS_CARe_Pedigree, family ID, one row per participant	row_grain visit_home	Study Runner	2026-12-28
+CFS	phs000284.v2	pht001901.v1		sample									dbgap:pht001901.v1 CFS_CARe_Sample, subject-sample mapping	row_grain	Study Runner	2026-12-28
+CFS	phs000284.v2	pht001902.v1		visit	row	visit			age				dbgap:pht001902.v1 CFS_CARe_Subject_Phenotypes, unique key Individual_ID + visit (phv00122012), codes 1, 1.5, 2, 3, 5; age (phv00122015)	row_grain visit_home visit_key_var age_variable	Study Runner	2026-12-28
+CFS	phs000284.v2	pht001903.v1											dbgap:pht001903.v1 CFS_CARe_ECG; no visit variable in the dictionary			
