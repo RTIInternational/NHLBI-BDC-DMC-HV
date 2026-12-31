@@ -28,7 +28,9 @@ ERROR_CHECKS = {
     "E-SCHEMA": "a _schema/columns.tsv row has an unknown required or allowed form, or a regex that does not compile",
     "E-HEADER": "header differs from _schema/columns.tsv (names or order), or a row has more cells than the header",
     "E-REQUIRED": "a required cell is blank",
-    "E-ALLOWED": "a cell is not an allowed value / does not match its regex, or is set where it must be blank",
+    "E-ALLOWED": "a cell is not an allowed value / does not match its regex, or is set where it must be blank "
+                 "(including an Answer Words answer outside match=wording, and a table_description or "
+                 "table_name row whose slot, applies_to, value or words do not fit a table match)",
     "E-CURIE": "bad CURIE syntax, unapproved prefix, or a local id that fails the prefix's id_regex",
     "E-UCUM": "a target_unit is not UCUM-plausible",
     "E-ID": "a concept_id appears more than once across the Concepts files, a Slot Examples class/slot/value "
@@ -385,6 +387,49 @@ def check_releases(rep: Report, tables: dict) -> None:
                               f"{release}")
 
 
+
+# Answer Words rows that read a source table's text, not a variable's. Each marks a table fact its rule names
+# (ANCILLARY_STUDY for P-VISITS-ANCILLARY), so it gives no slot a value and is scoped to no concept.
+TABLE_MATCHES = ("table_description", "table_name")
+TABLE_FACT_RE = re.compile(r"[A-Z][A-Z0-9_]*")
+TABLE_NAME_WORD_RE = re.compile(r"[a-z0-9]+")
+# The reading the AI pipeline must reproduce: an upper-case run not followed by a lower-case letter (MESA, the
+# NR of AirNRExam), an optional capital and its lower-case run (Ancil, Mesa), or a digit run.
+TABLE_NAME_SEGMENT_RE = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
+
+
+def table_name_segments(name: str) -> list[str]:
+    """A dbGaP table name's segments, lower case: split at punctuation, at digits and at each lower-to-upper
+    case change (MESA_AncilMesaStressWave1 -> mesa, ancil, mesa, stress, wave, 1). An all-lower-case run stays
+    one segment (ancilmesalungvariant)."""
+    return [s.lower() for s in TABLE_NAME_SEGMENT_RE.findall(name)]
+
+
+def table_name_matches(word: str, name: str) -> bool:
+    """Whether a match=table_name ``word`` marks the table ``name``: some segment of the name starts with it."""
+    return any(seg.startswith(word.lower()) for seg in table_name_segments(name))
+
+
+def table_match_problems(row: dict) -> list[str]:
+    """Why an Answer Words row sets answer outside match=wording, or breaks the table-match shape: slot and
+    applies_to *, an upper-snake-case table fact as value, and for table_name single segment-start words."""
+    out = []
+    if row.get("answer") and row["match"] != "wording":
+        out.append(f"answer is for match=wording only, not match={row['match']}")
+    if row["match"] not in TABLE_MATCHES:
+        return out
+    if row["slot"] != "*" or row["applies_to"] != "*":
+        out.append(f"match={row['match']} reads a table, not a variable: slot and applies_to must be *")
+    if not TABLE_FACT_RE.fullmatch(row["value"]):
+        out.append(f"value {row['value']!r}: a match={row['match']} row names a table fact in upper snake case, "
+                   "never missing or unknown")
+    if row["match"] == "table_name":
+        bad = [w for w in row["words"].split("|") if not TABLE_NAME_WORD_RE.fullmatch(w)]
+        if bad:
+            out.append(f"table_name words are segment starts, lower-case letters and digits only: {bad}")
+    return out
+
+
 def answer_word_outside_rule(row: dict, rule: dict, concepts: dict) -> str | None:
     """Why an Answer Words row says more than its cited rule allows, or None: a class the rule does not
     name, another slot than the rule's, or a wider scope than the rule's concept list. A rule scoped by a
@@ -648,6 +693,8 @@ def check_cross_file(rep: Report, tables: dict, columns: dict, baseline: set[str
             problem = answer_word_outside_rule(row, rules[row["rule_id"]], concepts)
             if problem:
                 rep.error("E-REF", where, problem)
+        for why in table_match_problems(row):
+            rep.error("E-ALLOWED", where, why)
     globals_present = True
     for word in ("missing", "unknown"):
         if not any(r["class"] == "*" and r["slot"] == "*" and r["applies_to"] == "*" and r["match"] == "label"

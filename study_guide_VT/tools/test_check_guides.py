@@ -551,6 +551,59 @@ def _possible_to_present(ln: str) -> str:
     return ln.replace("\tUNKNOWN\tpossible|", "\tUNKNOWN\t")
 
 
+@pytest.mark.parametrize("name, marked", [
+    ("MESA_AncilMesaStressWave1", True),
+    ("MESA_ancilmesalungvariant", True),
+    ("MESA_AncilMesaExam3AbdominalAorticCT", True),
+    ("MESA_AirNRExamMain", False),
+    ("MESA_FamilyExamMain", False),
+    ("vr_fxrev_2012_0_0746s", False),
+    ("WHISE_Subject_Phenotypes", False),
+    ("MESA_Cancil", False),
+])
+def test_table_name_word_matches_a_segment_start(name, marked):
+    """"ancil" marks a table whose name has a segment starting with it, whatever the case, and never a
+    segment that only contains it."""
+    assert cg.table_name_matches("ancil", name) is marked
+
+
+def test_table_name_segments():
+    assert cg.table_name_segments("MESA_AncilMesaStressWave1") == ["mesa", "ancil", "mesa", "stress", "wave", "1"]
+    assert cg.table_name_segments("MESA_AirNRExamMain") == ["mesa", "air", "nr", "exam", "main"]
+    assert cg.table_name_segments("MESA_ancilmesalungvariant") == ["mesa", "ancilmesalungvariant"]
+
+
+_TABLE_ROW = {"class": "*", "slot": "*", "applies_to": "*", "match": "table_name", "answer": "",
+              "value": "ANCILLARY_STUDY", "words": "ancil", "rule_id": "P-VISITS-ANCILLARY"}
+
+
+@pytest.mark.parametrize("change, said", [
+    ({}, None),
+    ({"match": "table_description", "words": "ancillary study|ancillary exam"}, None),
+    ({"slot": "visit_category"}, "slot and applies_to must be *"),
+    ({"applies_to": "fev1"}, "slot and applies_to must be *"),
+    ({"value": "missing"}, "upper snake case"),
+    ({"answer": "yes"}, "answer is for match=wording only"),
+    ({"words": "ancil study"}, "segment starts"),
+    ({"match": "label", "answer": "no", "value": "ABSENT", "words": "gone"}, "answer is for match=wording only"),
+    ({"match": "wording", "answer": "yes", "value": "ABSENT", "words": "gone"}, None),
+], ids=["table-name", "table-description", "slot", "applies-to", "value", "answer", "spaced-word",
+        "label-answer", "wording-answer"])
+def test_table_match_shape(change, said):
+    problems = cg.table_match_problems({**_TABLE_ROW, **change})
+    assert (problems == []) if said is None else any(said in p for p in problems), problems
+
+
+def test_the_guides_table_rows_mark_the_ancillary_tables():
+    """The guides' own table_name rows mark both spellings of the segment and nothing that only contains it."""
+    rows = [r for r in _real_answer_words() if r["match"] == "table_name"]
+    assert rows and all(cg.table_match_problems(r) == [] for r in rows)
+    def marked(name):
+        return any(cg.table_name_matches(w, name) for r in rows for w in r["words"].split("|"))
+    assert marked("MESA_AncilMesaLungA1AT") and marked("MESA_ancilmesaurinesexhormone")
+    assert not marked("MESA_FamilyExamMain")
+
+
 def test_the_guides_answer_words_pass_the_answer_controls():
     assert cg.answer_word_problems(_real_answer_words(), set(cg.emit_ids(TOOLS.parent))) == []
 
